@@ -41,6 +41,7 @@ describe('completion shutdown schemas', () => {
       action: 'shutdown',
       origin: 'manual',
       queueId: null,
+      supportedActions: [],
     })
     const queueState = {
       supported: true,
@@ -50,8 +51,15 @@ describe('completion shutdown schemas', () => {
       action: 'quit',
       origin: 'queue',
       queueId: 'night',
+      supportedActions: ['quit', 'sleep', 'shutdown'],
     }
     expect(completionShutdownStateSchema.parse(queueState)).toEqual(queueState)
+    expect(
+      completionShutdownStateSchema.safeParse({
+        ...queueState,
+        supportedActions: ['hibernate'],
+      }).success
+    ).toBe(false)
     expect(
       completionShutdownStateSchema.safeParse({
         ...queueState,
