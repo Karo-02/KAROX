@@ -118,8 +118,8 @@ export const Commands = {
   InstallFfmpeg: 'command:installFfmpeg',
   // Download queues. Requests and results are defined in
   // @shared/schemas/download-queue.ts. Queue mutations return a
-  // QueueCommandResult carrying the refreshed QueuesSnapshot. Neither shell
-  // registers handlers for the queue and capture channels yet.
+  // QueueCommandResult carrying the refreshed QueuesSnapshot. Both shells
+  // register the queue and capture channels.
   CreateQueue: 'command:createQueue',
   UpdateQueue: 'command:updateQueue',
   // Members of the deleted queue move to the Main queue.

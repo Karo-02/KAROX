@@ -461,6 +461,9 @@ export async function bootstrapBridge(args: {
   // engine, so a submit racing SessionManager.restore() can't get clobbered
   // by its clear() + orphan re-adopt. Optional — Node shell / tests omit it.
   waitForReady?: BridgeReceiverDeps['waitForReady']
+  /** "Confirm browser downloads": holds a direct submit for the user's
+   *  decision in the capture dialog. Absent ⇒ submits are never held. */
+  confirmCapture?: BridgeReceiverDeps['confirmCapture']
   // Plugin subsystem — used to build the resolveToMux pre-resolver
   // (youtube + bilibili → mux task via the url-resolver plugin).
   pluginRegistry: PluginRegistry
@@ -629,6 +632,7 @@ export async function bootstrapBridge(args: {
       recordTransition: args.recordTransition,
       runTaskMutation: args.runTaskMutation,
       ...(args.waitForReady ? { waitForReady: args.waitForReady } : {}),
+      ...(args.confirmCapture ? { confirmCapture: args.confirmCapture } : {}),
     })
     // restoreInflight() may resume coordinator-owned jobs before it rejects.
     // Cache cleanup ownership first so every partial restore/start is drained.

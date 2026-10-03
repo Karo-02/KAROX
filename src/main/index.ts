@@ -3,6 +3,9 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 import { TaskActivityService, TaskActivityStore } from '@core/activity'
 import { createDownloadDirectories } from '@core/bridge-receiver/download-directories'
+import { createBridgeCaptureGate } from '@core/capture/bridge-capture-gate'
+import { cancelCapturesBeforeShutdown } from '@core/capture/capture-bridge-shutdown'
+import { DownloadCaptureCoordinator } from '@core/capture/download-capture-coordinator'
 import { Aria2SegmentClient } from '@core/download/aria2-segment-client'
 import { Aria2Adapter } from '@core/engine/aria2/aria2-adapter'
 import { Aria2ConfigBuilder } from '@core/engine/aria2/aria2-config-builder'
@@ -64,6 +67,11 @@ import { PluginStateStore } from '@core/plugin/state/plugin-state-store'
 import { BuiltinUpdater } from '@core/plugin/update/builtin-updater'
 import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-policy'
 import { ProxyBridgeManager } from '@core/proxy/proxy-bridge-manager'
+import type { QueueTaskControls } from '@core/queue/queue-host-actions'
+import { QueueMembershipSync } from '@core/queue/queue-membership-sync'
+import { QueueRepository } from '@core/queue/queue-repository'
+import { QueueScheduler } from '@core/queue/queue-scheduler'
+import { DownloadQueueService } from '@core/queue/queue-service'
 import type { DurableFinalizeRuntime } from '@core/session/durable-finalize-runtime'
 import { MotrixDatabase } from '@core/session/motrix-database'
 import { SessionManager } from '@core/session/session-manager'
@@ -128,6 +136,7 @@ import {
   resolveTaskRoute,
 } from '@shared/lib/task-navigation'
 import { Events } from '@shared/protocol/events'
+import type { AddTaskUrlParams } from '@shared/schemas/add-task'
 import {
   DEFAULT_BYTE_UNIT_PREFERENCE,
   resolveByteUnitSystem,
@@ -138,7 +147,7 @@ import type { AppNotification } from '@shared/types/notification'
 import { getHiddenNotificationKinds } from '@shared/types/notification'
 import type { AppSettings } from '@shared/types/settings'
 import type { DownloadTask } from '@shared/types/task'
-import { TaskStatus, TaskType } from '@shared/types/task'
+import { TaskType } from '@shared/types/task'
 import type { TaskOccurrence } from '@shared/types/task-occurrence'
 import {
   app,
@@ -186,6 +195,15 @@ import { createOsNotificationBridge } from './notifications/os-bridge'
 import { DisclaimerGate } from './onboarding/disclaimer-gate'
 import { setupAppImageIntegration } from './platform/appimage-integration-host'
 import { syncAutoLaunch } from './platform/auto-launch'
+import {
+  type CaptureWindowPresenter,
+  createCaptureWindowPresenter,
+} from './platform/capture-window-presenter'
+import {
+  type ClipboardMonitorHandle,
+  setupClipboardMonitor,
+} from './platform/clipboard-monitor'
+import { createCompletionSave } from './platform/completion-save'
 import { setupCompletionShutdown } from './platform/completion-shutdown'
 import { resolveDefaultSaveDirOptions } from './platform/default-save-dir'
 import { resolveDesktopBackgroundPolicy } from './platform/desktop-background-policy'
@@ -194,6 +212,7 @@ import { removePathRecursive, renameAtomic } from './platform/fs-helpers'
 import { setupNativeThemeSync } from './platform/native-theme-sync'
 import { setupPowerManager } from './platform/power-manager'
 import { createProtocolManager } from './platform/protocol-manager'
+import { createDesktopQueueHostActions } from './platform/queue-host-actions'
 import { isElectronSelfUpdateSupported } from './platform/self-update-policy'
 import { createElectronPlatformServices } from './platform/services'
 import { setupSystemAccentColorSync } from './platform/system-accent-color'
@@ -516,6 +535,11 @@ let magnetTracker: MagnetTracker | null = null
 let segmentClient: Aria2SegmentClient | null = null
 let disposeIpcIngress: (() => void) | null = null
 let pendingDisclaimerGate: DisclaimerGate | null = null
+// Download queues and browser capture; assigned in initializeMainProcess.
+let queueRuntime: { dispose(): void } | null = null
+let captureCoordinator: DownloadCaptureCoordinator | null = null
+let capturePresenter: CaptureWindowPresenter | null = null
+let clipboardMonitor: ClipboardMonitorHandle | null = null
 const mainProcessWork = new MainProcessWorkCoordinator()
 const pollingNotificationUnsubscribers: Array<() => void> = []
 // Media (hls/dash/mux) segment downloads run on the shared aria2 daemon and
@@ -556,6 +580,17 @@ function performCleanup(): Promise<void> {
     // Disable native menu ingress in the same synchronous shutdown turn.
     // Stale Electron MenuItem references are still guarded by mainProcessWork.
     menuManager?.disable()
+
+    // Stop queue scheduling before the engine goes away, and settle every
+    // browser submit held for a capture decision: the bridge and the work
+    // drain below would otherwise wait for the dialog or its timeout.
+    queueRuntime?.dispose()
+    queueRuntime = null
+    clipboardMonitor?.destroy()
+    clipboardMonitor = null
+    capturePresenter?.dispose()
+    capturePresenter = null
+    captureCoordinator?.cancelAll()
 
     // Removing existing handlers and gating bootstrap/IPC must happen in the
     // same turn. Awaiting the synchronous removal first would yield a microtask
@@ -723,7 +758,29 @@ function hookAddTaskCloseReset(win: BrowserWindow) {
   protocolHookedWindows.add(win)
   win.once('closed', () => {
     protocolManager?.resetDialogState()
+    capturePresenter?.noteDismissed()
   })
+}
+
+// Opens (or focuses) the add-task window and dispatches SetAddTaskMode.
+// show() handles positioning (centers on main when visible). Calling without
+// options skips its built-in setTimeout(100ms) — dispatchWhenReady makes
+// cold-start clicks land after useExternalHydration has subscribed.
+function openAddTaskWindow(params: AddTaskUrlParams) {
+  if (!windowManager) return
+  windowManager.show('add-task')
+  const win = windowManager.get('add-task')
+  if (!win || win.isDestroyed()) return
+  hookAddTaskCloseReset(win)
+  dispatchWhenReady(win, Events.SetAddTaskMode, params)
+}
+
+// A non-capture add-task view (a link from a protocol URL or the clipboard).
+// The capture presenter re-shows a capture it displaces once the window is
+// dismissed.
+function openAddTask(params: AddTaskUrlParams) {
+  capturePresenter?.notePresented(params)
+  openAddTaskWindow(params)
 }
 
 let protocolNoticeActive = false
@@ -763,24 +820,14 @@ const protocolManager = createProtocolManager({
   isAppImage: process.platform === 'linux' && Boolean(process.env.APPIMAGE),
   // External URL clicks (magnet/http(s)/ftp and
   // motrix://new-task?uri=...) open add-task with Links prefilled.
-  onOpenAddTask: (params) => {
-    if (!windowManager) return
-    // show() handles positioning (centers on main when visible). Calling
-    // without options skips its built-in setTimeout(100ms) — we route
-    // through dispatchWhenReady so cold-start clicks land after
-    // useExternalHydration has subscribed.
-    windowManager.show('add-task')
-    const win = windowManager.get('add-task')
-    if (!win || win.isDestroyed()) return
-    hookAddTaskCloseReset(win)
-    dispatchWhenReady(win, Events.SetAddTaskMode, params)
-  },
+  onOpenAddTask: openAddTask,
   // .torrent file association (and queue increments) ship a parsed
   // TorrentMeta to the add-task window — too rich for AddTaskUrlParams,
   // so this routes through ProtocolTorrentFile with the same
   // wait-for-ready guarantee.
   deliverToAddTask: (channel, payload) => {
     if (!windowManager) return
+    capturePresenter?.notePresented({})
     windowManager.show('add-task')
     const win = windowManager.get('add-task')
     if (!win || win.isDestroyed()) return
@@ -2301,6 +2348,130 @@ async function initializeMainProcess(): Promise<void> {
     new TaskTrackerRepository(motrixDb.database)
   )
 
+  // ── Download queues and browser capture ───────────────────
+  // The completion controller also performs queue power actions, so it is
+  // set up before the queue service that uses it as its host.
+  const completion = setupCompletionShutdown({
+    getMainWindow: () => windowManager.get('main') ?? null,
+    showMainWindow: () => windowManager.show('main'),
+    eventBus,
+    getTasks: () => taskManager.getAll(),
+    isReady: () =>
+      mainProcessWork.isAccepting() &&
+      supervisor.getState() === EngineState.Ready &&
+      rpcClient.isConnected(),
+    waitForReady: () => mainProcessWork.waitForStartup(),
+    prepare: () => mainProcessWork.prepareForPowerAction(),
+    // Check the engine too: an in-flight or external add may not yet have a
+    // parent row. A queue action waits only for its own tasks.
+    save: createCompletionSave({
+      getGlobalStats: () => adapter.getGlobalStats(),
+      getTasks: () => taskManager.getAll(),
+      save: () => sessionManager.save(),
+    }),
+    broadcast: (state) =>
+      windowManager.broadcast(Events.CompletionShutdownChanged, state),
+    translate: (key, params) => i18n.t(key, params),
+    logError: (err) => log.warn({ err }, 'completion shutdown failed'),
+    quitController,
+    getQueueName: (queueId) =>
+      queueService.getQueue(queueId)?.config.name ?? null,
+  })
+  const queueService = new DownloadQueueService({
+    repository: new QueueRepository(motrixDb.database),
+    eventBus,
+    host: createDesktopQueueHostActions({ completion }),
+    getTasks: () => taskManager.getAll(),
+  })
+  // Bound by registerCommandHandlers to the pause/resume/retry command deps
+  // without the user-control hooks; the scheduler only acts after startup.
+  let queueTaskControls: QueueTaskControls | null = null
+  const queueControl = (
+    action: keyof QueueTaskControls,
+    taskId: string
+  ): Promise<void> =>
+    queueTaskControls
+      ? queueTaskControls[action](taskId)
+      : Promise.reject(new Error('Queue task controls are not bound'))
+  const queueScheduler = new QueueScheduler({
+    service: queueService,
+    controls: {
+      start: (taskId) => queueControl('start', taskId),
+      hold: (taskId) => queueControl('hold', taskId),
+      retry: (taskId) => queueControl('retry', taskId),
+    },
+    adapterLimits: adapter,
+    getTasks: () => taskManager.getAll(),
+    eventBus,
+    waitForReady: () => mainProcessWork.waitForStartup(),
+    isEngineReady: () => supervisor.getState() === EngineState.Ready,
+  })
+  // Tasks published outside the create path (magnet metadata fetches, media
+  // jobs, engine orphans) get a Main entry on their first TaskUpdated.
+  const queueMembership = new QueueMembershipSync({
+    service: queueService,
+    getTasks: () => taskManager.getAll(),
+    eventBus,
+  })
+  queueMembership.start()
+  const wakeQueues = () => queueScheduler.wake()
+  powerMonitor.on('resume', wakeQueues)
+  queueRuntime = {
+    dispose: () => {
+      powerMonitor.off('resume', wakeQueues)
+      queueScheduler.dispose()
+      queueMembership.dispose()
+      queueService.dispose()
+    },
+  }
+  void queueScheduler
+    .start()
+    .catch((err) => log.warn({ err }, 'queue scheduler start failed'))
+
+  const activeCaptureCoordinator = new DownloadCaptureCoordinator({
+    emit: (channel, payload) => eventBus.emit(channel, payload),
+  })
+  captureCoordinator = activeCaptureCoordinator
+  // Browser captures are shown one at a time in the add-task window; closing
+  // the window on a capture cancels it.
+  const activeCapturePresenter = createCaptureWindowPresenter({
+    eventBus,
+    coordinator: activeCaptureCoordinator,
+    present: (params) => {
+      if (mainProcessWork.isAccepting()) openAddTaskWindow(params)
+    },
+  })
+  capturePresenter = activeCapturePresenter
+  const confirmBrowserCapture = createBridgeCaptureGate({
+    coordinator: activeCaptureCoordinator,
+    isEnabled: () => settingsManager.getApp().confirmBrowserDownloads,
+  })
+  const getDirectResourceProxyOptions = () => {
+    const snapshot = appliedDownloadProxyPolicy.snapshot()
+    return snapshot
+      ? { ...snapshot, userAgent: settingsManager.getEngine().userAgent }
+      : null
+  }
+  // Start after restore so links of restored tasks are recognized as known.
+  void mainProcessWork.waitForStartup().then(() => {
+    if (!mainProcessWork.isAccepting() || clipboardMonitor) return
+    clipboardMonitor = setupClipboardMonitor({
+      eventBus,
+      getAppSettings: () => settingsManager.getApp(),
+      listTasks: () => taskManager.getAll(),
+      isAddTaskWindowVisible: () => {
+        const win = windowManager.get('add-task')
+        return !!win && !win.isDestroyed() && win.isVisible()
+      },
+      openCapture: (request) => {
+        if (mainProcessWork.isAccepting()) {
+          openAddTask({ mode: 'links', ...request })
+        }
+      },
+      log: getLogger('clipboard-monitor'),
+    })
+  })
+
   const proxyApplier = createMainProxyApplier(
     supervisor,
     trackerManager,
@@ -2409,12 +2580,7 @@ async function initializeMainProcess(): Promise<void> {
       publishTaskUpdate,
       publishTaskUpdateNow,
       torrentMetaStore,
-      getDirectResourceProxyOptions: () => {
-        const snapshot = appliedDownloadProxyPolicy.snapshot()
-        return snapshot
-          ? { ...snapshot, userAgent: settingsManager.getEngine().userAgent }
-          : null
-      },
+      getDirectResourceProxyOptions,
       directResourceProxyPolicy: appliedDownloadProxyPolicy,
     }
     const createTaskDeps = {
@@ -2460,6 +2626,7 @@ async function initializeMainProcess(): Promise<void> {
       assertEngineReady: () => supervisor.assertReady(),
       reuseExistingBt: (taskId: string) =>
         reAddTaskAction(taskId, bridgeReAddDeps),
+      queueAdmission: queueService,
     }
     // Deps for the deleteFiles-aware task/remove (Spec 4) — a SEPARATE path
     // from the extension download/cancel closure below (which is always
@@ -2500,10 +2667,17 @@ async function initializeMainProcess(): Promise<void> {
     // control-plane. getMediaSegmentGids is lazy over bridgeManager.current
     // (same as the IPC command path in commands.ts).
     const mediaActionDeps = {
-      onPauseRequested: (taskId: string) =>
-        trackerManager?.noteTaskControl(taskId, true),
-      onResumeRequested: (taskId: string) =>
-        trackerManager?.noteTaskControl(taskId, false),
+      // An extension's pause/resume is the user's: the queue stops
+      // controlling the task.
+      onPauseRequested: (taskId: string) => {
+        trackerManager?.noteTaskControl(taskId, true)
+        queueService.noteUserControl(taskId, 'pause')
+      },
+      onResumeRequested: (taskId: string) => {
+        trackerManager?.noteTaskControl(taskId, false)
+        queueService.noteUserControl(taskId, 'resume')
+      },
+      isQueueHeld: (taskId: string) => queueService.isHeld(taskId),
       taskManager,
       adapter,
       eventBus,
@@ -2553,7 +2727,7 @@ async function initializeMainProcess(): Promise<void> {
     const downloadDirectories = createDownloadDirectories({
       getSettings: () => settingsManager.getApp(),
     })
-    return bootstrapBridge({
+    const runtime = await bootstrapBridge({
       mediaMetaStore,
       getMainWindow: () => windowManager?.get('main') ?? null,
       motrixVersion: app.getVersion(),
@@ -2637,7 +2811,12 @@ async function initializeMainProcess(): Promise<void> {
       pluginRegistry,
       // biome-ignore lint/style/noNonNullAssertion: pluginHost is assigned before bridgeManager.start()
       pluginHost: pluginHost!,
+      confirmCapture: confirmBrowserCapture,
     })
+    // A submit held for a capture decision settles before the listener stops.
+    return runtime
+      ? cancelCapturesBeforeShutdown(runtime, activeCaptureCoordinator)
+      : null
   }
   bridgeManager = new BridgeManager(
     createBridgeRuntime,
@@ -2795,6 +2974,13 @@ async function initializeMainProcess(): Promise<void> {
     hostVersion: app.getVersion(),
     builtinUpdater,
     overlayDir,
+    queueService,
+    evaluateQueues: () => void queueScheduler.evaluate(),
+    bindQueueTaskControls: (controls) => {
+      queueTaskControls = controls
+    },
+    captureCoordinator: activeCaptureCoordinator,
+    addTaskPresentation: activeCapturePresenter,
   })
   const disposeQueryHandlers = registerQueryHandlers({
     getResolvedLanguage: () => resolvedApplicationLocale,
@@ -2825,35 +3011,12 @@ async function initializeMainProcess(): Promise<void> {
     userDataDir: platform.userDataDir,
     speedLimitController,
     updateManager,
-  })
-  const disposeCompletionShutdown = setupCompletionShutdown({
-    getMainWindow: () => windowManager.get('main') ?? null,
-    showMainWindow: () => windowManager.show('main'),
-    eventBus,
-    getTasks: () => taskManager.getAll(),
-    isReady: () =>
-      mainProcessWork.isAccepting() &&
-      supervisor.getState() === EngineState.Ready &&
-      rpcClient.isConnected(),
-    waitForReady: () => mainProcessWork.waitForStartup(),
-    prepare: () => mainProcessWork.prepareForPowerAction(),
-    save: async () => {
-      // Check the engine too: an in-flight or external add may not yet have a parent row.
-      const stats = await adapter.getGlobalStats()
-      const seeding = taskManager
-        .getAll()
-        .filter((task) => task.status === TaskStatus.Seeding).length
-      if (stats.waitingTasks > 0 || stats.activeTasks > seeding)
-        throw new Error('Engine still has unfinished downloads')
-      await sessionManager.save()
-    },
-    broadcast: (state) =>
-      windowManager.broadcast(Events.CompletionShutdownChanged, state),
-    translate: (key, params) => i18n.t(key, params),
-    logError: (err) => log.warn({ err }, 'completion shutdown failed'),
+    queueService,
+    captureCoordinator: activeCaptureCoordinator,
+    getDirectResourceProxyOptions,
   })
   disposeIpcIngress = () => {
-    disposeCompletionShutdown()
+    completion()
     disposeCommandHandlers()
     disposeQueryHandlers()
     disposeNotificationIpc()

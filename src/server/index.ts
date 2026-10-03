@@ -13,6 +13,9 @@ import { FileRegistryStoreAdapter } from '@core/bridge/registry-store-adapter'
 import { TrustedExtensionRegistry } from '@core/bridge/trusted-extension-registry'
 import { BridgeReceiver } from '@core/bridge-receiver/bridge-receiver'
 import { createDownloadDirectories } from '@core/bridge-receiver/download-directories'
+import { createBridgeCaptureGate } from '@core/capture/bridge-capture-gate'
+import { cancelCapturesBeforeShutdown } from '@core/capture/capture-bridge-shutdown'
+import { DownloadCaptureCoordinator } from '@core/capture/download-capture-coordinator'
 import { Aria2SegmentClient } from '@core/download/aria2-segment-client'
 import { Aria2Adapter } from '@core/engine/aria2/aria2-adapter'
 import { Aria2ConfigBuilder } from '@core/engine/aria2/aria2-config-builder'
@@ -70,6 +73,11 @@ import { PluginRuntimeStartupCoordinator } from '@core/plugin/runtime/startup-co
 import { PluginStateStore } from '@core/plugin/state/plugin-state-store'
 import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-policy'
 import { ProxyBridgeManager } from '@core/proxy/proxy-bridge-manager'
+import type { QueueTaskControls } from '@core/queue/queue-host-actions'
+import { QueueMembershipSync } from '@core/queue/queue-membership-sync'
+import { QueueRepository } from '@core/queue/queue-repository'
+import { QueueScheduler } from '@core/queue/queue-scheduler'
+import { DownloadQueueService } from '@core/queue/queue-service'
 import { MotrixDatabase } from '@core/session/motrix-database'
 import { SessionManager } from '@core/session/session-manager'
 import { SettingsManager } from '@core/settings/settings-manager'
@@ -175,6 +183,7 @@ import { resolveServerPluginsDir } from './plugin/plugins-dir'
 import { serverBootstrapInstall } from './plugin/server-bootstrap-installer'
 import { PluginUploadStore } from './plugin/upload-store'
 import { createServerProxyApplier } from './proxy/wiring'
+import { createServerQueueHostActions } from './queue-host-actions'
 import { registerServerDiagnosticsRoute } from './routes/diagnostics'
 import { registerPluginUploadRoute } from './routes/plugin-uploads'
 import { registerTasksBulkRoutes } from './routes/tasks-bulk'
@@ -884,6 +893,66 @@ async function main() {
 
   shutdownActions.disposeTracker = () => trackerManager.stopAndDrain()
 
+  // ─── Download queues and browser capture ──────────────────────
+  const queueService = new DownloadQueueService({
+    repository: new QueueRepository(db.database),
+    eventBus,
+    host: createServerQueueHostActions({ pathPolicy: downloadPathPolicy }),
+    getTasks: () => taskManager.getAll(),
+  })
+  // Bound by buildServerCommandHandlers to the pause/resume/retry command
+  // deps without the user-control hooks.
+  let queueTaskControls: QueueTaskControls | null = null
+  const queueControl = (
+    action: keyof QueueTaskControls,
+    taskId: string
+  ): Promise<void> =>
+    queueTaskControls
+      ? queueTaskControls[action](taskId)
+      : Promise.reject(new Error('Queue task controls are not bound'))
+  // Resolved once restore and startup recovery have settled (startServer).
+  let markTasksRestored: () => void = () => {}
+  const tasksRestored = new Promise<void>((resolve) => {
+    markTasksRestored = resolve
+  })
+  const queueScheduler = new QueueScheduler({
+    service: queueService,
+    controls: {
+      start: (taskId) => queueControl('start', taskId),
+      hold: (taskId) => queueControl('hold', taskId),
+      retry: (taskId) => queueControl('retry', taskId),
+    },
+    adapterLimits: adapter,
+    getTasks: () => taskManager.getAll(),
+    eventBus,
+    waitForReady: () => tasksRestored,
+    isEngineReady: () => supervisor.getState() === EngineState.Ready,
+  })
+  // Tasks published outside the create path (magnet metadata fetches, engine
+  // orphans) get a Main entry on their first TaskUpdated.
+  const queueMembership = new QueueMembershipSync({
+    service: queueService,
+    getTasks: () => taskManager.getAll(),
+    eventBus,
+  })
+  queueMembership.start()
+  void queueScheduler
+    .start()
+    .catch((err) => log.warn({ err }, 'queue scheduler start failed'))
+  const captureCoordinator = new DownloadCaptureCoordinator({
+    emit: (channel, payload) => eventBus.emit(channel, payload),
+  })
+  const confirmBrowserCapture = createBridgeCaptureGate({
+    coordinator: captureCoordinator,
+    isEnabled: () => settingsManager.getApp().confirmBrowserDownloads,
+  })
+  const getDirectResourceProxyOptions = () => {
+    const snapshot = appliedDownloadProxyPolicy.snapshot()
+    return snapshot
+      ? { ...snapshot, userAgent: settingsManager.getEngine().userAgent }
+      : null
+  }
+
   // ─── Proxy Applier ────────────────────────────────────────────
   // Server runtime has no Electron session, so the applier is
   // constructed without `applyUpdateAppProxy`. The engine supervisor has
@@ -1021,6 +1090,10 @@ async function main() {
     handlePolledTasks
   )
   shutdownActions.stopPolling = async () => {
+    // Stop queue scheduling before the engine goes away.
+    queueScheduler.dispose()
+    queueMembership.dispose()
+    queueService.dispose()
     await Promise.all([
       pollingScheduler.stopAndDrain(),
       completedEngineTaskCleanup.stopAndDrain(),
@@ -1196,6 +1269,12 @@ async function main() {
     publishTaskUpdate,
     publishTaskUpdateNow,
     downloadPathPolicy,
+    queueService,
+    evaluateQueues: () => void queueScheduler.evaluate(),
+    bindQueueTaskControls: (controls) => {
+      queueTaskControls = controls
+    },
+    captureCoordinator,
   })
   const createTask = commandHandlers[Commands.CreateTask]
   if (!createTask) throw new Error('CreateTask handler is not registered')
@@ -1244,6 +1323,9 @@ async function main() {
     speedLimitController,
     downloadPathPolicy,
     environment: process.env,
+    queueService,
+    captureCoordinator,
+    getDirectResourceProxyOptions,
   })
 
   const rendererDir =
@@ -1353,6 +1435,8 @@ async function main() {
   // Startup itself is tracked below so a signal cannot race past cleanup and
   // publish a resource after its corresponding shutdown step has already run.
   shutdownActions.closeBridge = async () => {
+    // A submit held for a capture decision must not delay the bridge drain.
+    captureCoordinator.cancelAll()
     await bridgeOwnershipSetup
     await bridgeManager.shutdown()
     bridgeRegistryReady = false
@@ -1704,6 +1788,7 @@ async function main() {
         )
 
         pollingScheduler.start()
+        markTasksRestored()
       })
     } catch (err) {
       if (!shellAsyncWork.isAccepting()) return
@@ -1855,6 +1940,7 @@ async function main() {
         assertEngineReady: () => supervisor.assertReady(),
         prepareSaveDir: (requested: string) =>
           downloadPathPolicy.prepareSaveDir(requested),
+        queueAdmission: queueService,
         reuseExistingBt: (taskId: string) =>
           reAddTaskAction(taskId, {
             ...taskActionDeps,
@@ -1862,10 +1948,17 @@ async function main() {
           }),
       }
       const taskActionDeps = {
-        onPauseRequested: (taskId: string) =>
-          trackerManager.noteTaskControl(taskId, true),
-        onResumeRequested: (taskId: string) =>
-          trackerManager.noteTaskControl(taskId, false),
+        // An extension's or agent's pause/resume is the user's: the queue
+        // stops controlling the task.
+        onPauseRequested: (taskId: string) => {
+          trackerManager.noteTaskControl(taskId, true)
+          queueService.noteUserControl(taskId, 'pause')
+        },
+        onResumeRequested: (taskId: string) => {
+          trackerManager.noteTaskControl(taskId, false)
+          queueService.noteUserControl(taskId, 'resume')
+        },
+        isQueueHeld: (taskId: string) => queueService.isHeld(taskId),
         taskManager,
         adapter,
         eventBus,
@@ -1881,15 +1974,7 @@ async function main() {
         ) => taskInspectorActivityRuntime.runTaskMutation(taskIds, operation),
         publishTaskUpdate,
         publishTaskUpdateNow,
-        getDirectResourceProxyOptions: () => {
-          const snapshot = appliedDownloadProxyPolicy.snapshot()
-          return snapshot
-            ? {
-                ...snapshot,
-                userAgent: settingsManager.getEngine().userAgent,
-              }
-            : null
-        },
+        getDirectResourceProxyOptions,
         directResourceProxyPolicy: appliedDownloadProxyPolicy,
       }
       const configuredMdxpPort = process.env.MOTRIX_MDXP_PORT?.trim()
@@ -2006,6 +2091,7 @@ async function main() {
               taskInspectorActivityRuntime.runTaskMutation(taskIds, operation),
             waitForReady: () =>
               supervisor.waitUntilReady(ENGINE_READY_TIMEOUT_MS),
+            confirmCapture: confirmBrowserCapture,
           }),
         // The web approval UI is a separate (Fastify) service; the operator points
         // device-code clients at it via MOTRIX_PUBLIC_URL. Unset → no URL printed.
@@ -2037,7 +2123,12 @@ async function main() {
       }
       log.info({ port: candidateBridgeRuntime.port }, 'MDXP bridge listening')
       logRemoteExtensionPairingReady(log, remoteExtensionConfig)
-      return candidateBridgeRuntime
+      // A submit held for a capture decision settles before the listener
+      // stops (bridge disable, restart, or shutdown).
+      return cancelCapturesBeforeShutdown(
+        candidateBridgeRuntime,
+        captureCoordinator
+      )
     }
 
     try {

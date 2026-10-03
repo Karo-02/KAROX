@@ -90,8 +90,8 @@ export const Queries = {
   GetWindowsDefaultAssociations: 'query:getWindowsDefaultAssociations',
   GetApplicationMenu: 'query:getApplicationMenu',
   // Download queues (@shared/schemas/download-queue.ts). Returns
-  // QueuesSnapshot; refetch after QueuesChanged. Neither shell registers
-  // handlers for the queue and capture channels yet.
+  // QueuesSnapshot; refetch after QueuesChanged. Both shells register the
+  // queue and capture channels.
   ListQueues: 'query:listQueues',
   // {taskId} -> {description}; an absent description is ''.
   GetTaskDescription: 'query:getTaskDescription',

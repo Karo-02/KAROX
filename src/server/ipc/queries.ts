@@ -1,5 +1,9 @@
 import path from 'node:path'
 import type { TaskActivityService } from '@core/activity'
+import {
+  createCaptureHandlers,
+  type DownloadCaptureCoordinator,
+} from '@core/capture/download-capture-coordinator'
 import type { EngineAdapter } from '@core/engine/engine-adapter'
 import type { EngineSupervisor } from '@core/engine/engine-supervisor'
 import { createGetEngineTaskOptionsHandler } from '@core/engine/get-engine-task-options'
@@ -19,6 +23,8 @@ import {
 } from '@core/plugin/queries'
 import type { RegistryClient } from '@core/plugin/registry/registry-client'
 import { parseProxyEnvironment } from '@core/proxy/system-proxy'
+import { createQueueHandlers } from '@core/queue/queue-handlers'
+import type { DownloadQueueService } from '@core/queue/queue-service'
 import type { MotrixDatabase } from '@core/session/motrix-database'
 import { createDirectoryPreferencesHandlers } from '@core/settings/directory-preferences'
 import { createGetDownloadsSettingsDraftHandler } from '@core/settings/downloads-settings'
@@ -31,10 +37,12 @@ import type {
   TaskSpeedHistoryStore,
   TransferStatsRuntime,
 } from '@core/stats'
+import type { DirectResourceProxyOptionsProvider } from '@core/task/direct-resource-validator'
 import { createGetTaskFilesHandler } from '@core/task/get-task-files'
 import { createGetTaskPeersHandler } from '@core/task/get-task-peers'
 import { createGetTaskPiecesHandler } from '@core/task/get-task-pieces'
 import type { MediaMetaStore } from '@core/task/media-meta-store'
+import { createProbeDownloadUrlHandler } from '@core/task/probe-download-url'
 import { slimTasksForBroadcast } from '@core/task/slim-task-for-broadcast'
 import type { TaskManager } from '@core/task/task-manager'
 import type { TrackerManager } from '@core/tracker'
@@ -134,6 +142,18 @@ export interface ServerQueryContext {
     'list' | 'validate' | 'locations'
   >
   environment: NodeJS.ProcessEnv
+  /** Download queues (`ListQueues`, `GetTaskDescription`). */
+  queueService: DownloadQueueService
+  /** Pending browser captures (`ListPendingDownloadCaptures`). */
+  captureCoordinator: Pick<
+    DownloadCaptureCoordinator,
+    'resolve' | 'listPending'
+  >
+  /**
+   * The applied download-proxy snapshot plus aria2's User-Agent, so
+   * `ProbeDownloadUrl` takes the same route as the download would.
+   */
+  getDirectResourceProxyOptions: DirectResourceProxyOptionsProvider
 }
 
 export function buildServerQueryHandlers(
@@ -172,6 +192,12 @@ export function buildServerQueryHandlers(
   })
 
   return {
+    ...createQueueHandlers(ctx.queueService).queries,
+    ...createCaptureHandlers(ctx.captureCoordinator).queries,
+    [Queries.ProbeDownloadUrl]: createProbeDownloadUrlHandler({
+      getProxyOptions: ctx.getDirectResourceProxyOptions,
+    }),
+
     [Queries.GetFfmpegInstallStatus]: async () => ({
       phase: 'idle',
       bytesReceived: 0,

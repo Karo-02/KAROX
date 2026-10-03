@@ -2,6 +2,10 @@ import { realpath } from 'node:fs/promises'
 import path from 'node:path'
 import { BridgeReceiverError } from '@core/bridge-receiver/errors'
 import type { AdaptedMux } from '@core/bridge-receiver/submit-download-adapter'
+import {
+  createCaptureHandlers,
+  type DownloadCaptureCoordinator,
+} from '@core/capture/download-capture-coordinator'
 import type { DnsFallbackConsumer } from '@core/engine/aria2/dns-fallback'
 import { dnsModeToAsyncDns } from '@core/engine/aria2/dns-fallback'
 import type { EngineAdapter } from '@core/engine/engine-adapter'
@@ -40,6 +44,9 @@ import {
   type AppliedDownloadProxyPolicy,
   UNAVAILABLE_APPLIED_DOWNLOAD_PROXY_POLICY,
 } from '@core/proxy/applied-download-proxy-policy'
+import { createQueueHandlers } from '@core/queue/queue-handlers'
+import type { QueueTaskControls } from '@core/queue/queue-host-actions'
+import type { DownloadQueueService } from '@core/queue/queue-service'
 import type { MotrixDatabase } from '@core/session/motrix-database'
 import type { SessionManager } from '@core/session/session-manager'
 import { applySavedSettings } from '@core/settings/apply-saved-settings'
@@ -109,6 +116,10 @@ import {
   taskIdsPayloadSchema,
 } from '@shared/schemas/bulk-task-command'
 import { closeCurrentWindowSchema } from '@shared/schemas/close-current-window'
+import {
+  type PickOpenPathResult,
+  pickOpenPathRequestSchema,
+} from '@shared/schemas/download-queue'
 import { moveTasksPayloadSchema } from '@shared/schemas/move-tasks'
 import { checkPluginUpdatesPayloadSchema } from '@shared/schemas/plugin-update'
 import { REGISTRY_PLUGIN_ID_RE } from '@shared/schemas/registry'
@@ -150,6 +161,7 @@ import {
   removeAppImageIntegrationFromSettings,
 } from '../platform/appimage-integration-host'
 import { syncAutoLaunch } from '../platform/auto-launch'
+import type { CaptureWindowPresenter } from '../platform/capture-window-presenter'
 import { setLinuxDefaultTorrentHandler } from '../platform/linux-default-apps'
 import type { createProtocolManager } from '../platform/protocol-manager'
 import { resolveWindowsDefaultAppsSettingsUrl } from '../platform/windows-default-apps'
@@ -252,6 +264,29 @@ export interface CommandContext {
   /** Coalesced / immediate TaskUpdated publication (TaskUpdatePublisher). */
   publishTaskUpdate: TaskActionDeps['publishTaskUpdate']
   publishTaskUpdateNow: TaskActionDeps['publishTaskUpdateNow']
+  /**
+   * Download queues: create-task admission, the user-control marking of
+   * pause/resume, and the queue command channels.
+   */
+  queueService: DownloadQueueService
+  /** Runs a queue scheduler pass after a queue starts or stops. */
+  evaluateQueues?: () => void
+  /**
+   * Late-binds the queue scheduler's task controls. They share the deps of
+   * the pause/resume/retry commands minus the hooks that mark a task as
+   * user-controlled. Called synchronously during handler construction.
+   */
+  bindQueueTaskControls?: (controls: QueueTaskControls) => void
+  /** Pending browser captures (`ResolveDownloadCapture`). */
+  captureCoordinator: Pick<
+    DownloadCaptureCoordinator,
+    'resolve' | 'listPending'
+  >
+  /** Told when the add-task window shows another view or is dismissed. */
+  addTaskPresentation?: Pick<
+    CaptureWindowPresenter,
+    'notePresented' | 'noteDismissed'
+  >
 }
 
 function sendToAddTaskWindow(
@@ -326,6 +361,8 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
     parentTaskCreated,
     publishTaskUpdate,
     publishTaskUpdateNow,
+    queueService,
+    captureCoordinator,
   } = ctx
 
   const createDeps: CreateTaskDeps = {
@@ -361,6 +398,7 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
       await waitForTasksReady?.()
     },
     assertEngineReady: () => supervisor.assertReady(),
+    queueAdmission: queueService,
     // Lazy closures over bridgeManager.current so command-registration order
     // vs bridge bootstrap order never matters. When the bridge is disabled or
     // not yet started, resolveToMux returns null → HTTP fallback; dispatchMux
@@ -406,9 +444,10 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
 
   const log = getLogger('commands')
 
-  // Shared by the singular AND plural task command handlers below — one
-  // deps bundle per action family so the two arities cannot drift.
-  const pauseResumeDeps = {
+  // The queue scheduler's start/hold controls. Explicit engine controls still
+  // supersede a temporary Tracker pause lease, but they never mark the queue
+  // entry as user-controlled.
+  const queueControlDeps = {
     onPauseRequested: (taskId: string) =>
       trackerManager.noteTaskControl?.(taskId, true),
     onResumeRequested: (taskId: string) =>
@@ -425,6 +464,22 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
     runTaskMutation,
     publishTaskUpdate,
     publishTaskUpdateNow,
+  }
+  // Shared by the singular AND plural task command handlers below — one
+  // deps bundle per action family so the two arities cannot drift. A user's
+  // pause or resume takes the task out of its queue's control, and bulk
+  // resume leaves held tasks to their queue.
+  const pauseResumeDeps = {
+    ...queueControlDeps,
+    onPauseRequested: (taskId: string) => {
+      trackerManager.noteTaskControl?.(taskId, true)
+      queueService.noteUserControl(taskId, 'pause')
+    },
+    onResumeRequested: (taskId: string) => {
+      trackerManager.noteTaskControl?.(taskId, false)
+      queueService.noteUserControl(taskId, 'resume')
+    },
+    isQueueHeld: (taskId: string) => queueService.isHeld(taskId),
   }
   const stopSeedingDeps = {
     taskManager,
@@ -466,6 +521,56 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
   // The DNS fallback consumer retries through the same deps bundle as
   // Commands.ReAddTasks so the automatic and user-initiated paths match.
   bindTaskRetry?.((id) => reAddTask(id, reAddDeps))
+  /** The Commands.RetryTasks body for one task. */
+  const retryTask = async (id: string): Promise<void> => {
+    const task = taskManager.getById(id)
+    if (task && canRetryMagnetMetadata(task)) {
+      await magnetTracker.retryMetadata(id)
+      return
+    }
+    await reAddTask(id, reAddDeps)
+  }
+  ctx.bindQueueTaskControls?.({
+    start: (id) => resumeTask(id, queueControlDeps),
+    hold: (id) => pauseTask(id, queueControlDeps),
+    retry: retryTask,
+  })
+  /**
+   * Queue placement for a magnet whose metadata MagnetTracker fetches; the
+   * shared create path (and its admission) runs only once files are chosen.
+   */
+  const admitMagnetFetch = (
+    taskId: string,
+    req: { queueId?: string; start: boolean; description?: string }
+  ): void => {
+    try {
+      queueService.assign(taskId, {
+        ...(req.queueId === undefined ? {} : { queueId: req.queueId }),
+        state: req.start ? 'manual' : 'waiting',
+        ...(req.description ? { description: req.description } : {}),
+      })
+    } catch (err) {
+      log.warn({ err, taskId }, 'magnet queue admission failed')
+    }
+  }
+  /**
+   * Whether the BT download that replaces a magnet's metadata fetch starts
+   * paused: its queue holds it, or the files were confirmed with "download
+   * later".
+   */
+  const holdSwappedMagnet = (
+    taskId: string,
+    req: { queueId?: string; start: boolean; description?: string }
+  ): boolean => {
+    if (!req.start && !queueService.isHeld(taskId)) {
+      const queueId = req.queueId ?? queueService.getEntry(taskId)?.queueId
+      admitMagnetFetch(taskId, {
+        ...req,
+        ...(queueId === undefined ? {} : { queueId }),
+      })
+    }
+    return queueService.isHeld(taskId)
+  }
   const removeDeps = {
     taskManager,
     adapter,
@@ -643,6 +748,7 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
     },
   })
   const saveDirPickersInFlight = new WeakSet<WebContents>()
+  const openPathPickersInFlight = new WeakSet<WebContents>()
 
   const directoryPreferences =
     createDirectoryPreferencesHandlers(settingsManager)
@@ -653,6 +759,11 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
   })
 
   return {
+    ...createQueueHandlers(queueService, {
+      evaluate: () => ctx.evaluateQueues?.(),
+    }).commands,
+    ...createCaptureHandlers(captureCoordinator).commands,
+
     [Commands.InstallCliTool]: async (payload: unknown) =>
       cliToolService.install(
         cliInstallRequestSchema.parse(payload) as CliInstallRequest
@@ -772,14 +883,7 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
     [Commands.RetryTasks]: async (rawPayload: unknown) => {
       const taskIds = taskIdsPayloadSchema.parse(rawPayload)
       return toBulkTaskCommandResult(
-        await runBulkTaskAction(taskIds, reAddDeps, async (id) => {
-          const task = taskManager.getById(id)
-          if (task && canRetryMagnetMetadata(task)) {
-            await magnetTracker.retryMetadata(id)
-            return
-          }
-          await reAddTask(id, reAddDeps)
-        })
+        await runBulkTaskAction(taskIds, reAddDeps, retryTask)
       )
     },
 
@@ -861,6 +965,9 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
             }
             if (!taskId) return { ok: true }
             const existing = taskManager.getById(taskId)
+            if (existing?.status === TaskStatus.FetchingMetadata) {
+              admitMagnetFetch(taskId, req)
+            }
             if (
               existing?.status === TaskStatus.Completed ||
               existing?.status === TaskStatus.Error
@@ -935,6 +1042,7 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
                     saveDir: req.saveDir,
                     name: req.displayName,
                     duplicatePolicy: req.duplicatePolicy,
+                    pause: holdSwappedMagnet(req.existingTaskId, req),
                   },
                   {
                     db: motrixDatabase,
@@ -1304,6 +1412,7 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
       if (id) {
         if (id === 'add-task') {
           protocolManager.resetDialogState()
+          ctx.addTaskPresentation?.noteDismissed()
         }
         windowManager.closeAndRecycle(id)
         if (options.showMain) {
@@ -1374,6 +1483,34 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
       }
     },
 
+    // A native file or folder picker for queue post-actions. Never throws to
+    // the renderer: an invalid request or a cancelled dialog yields null.
+    [Commands.PickOpenPath]: async (
+      sender: WebContents,
+      raw: unknown
+    ): Promise<PickOpenPathResult> => {
+      const parsed = pickOpenPathRequestSchema.safeParse(raw)
+      if (!parsed.success || openPathPickersInFlight.has(sender)) return null
+      openPathPickersInFlight.add(sender)
+      try {
+        const options: OpenDialogOptions = {
+          properties: [
+            parsed.data.kind === 'file' ? 'openFile' : 'openDirectory',
+          ],
+        }
+        const parent = BrowserWindow.fromWebContents(sender)
+        const result =
+          parent && !parent.isDestroyed()
+            ? await dialog.showOpenDialog(parent, options)
+            : await dialog.showOpenDialog(options)
+        const chosen = result.canceled ? undefined : result.filePaths[0]
+        if (!chosen) return null
+        return await realpath(chosen).catch(() => null)
+      } finally {
+        openPathPickersInFlight.delete(sender)
+      }
+    },
+
     // ResizeWindow needs event.sender — the wrapper in registerCommandHandlers
     // passes sender as the first arg so this handler can resolve the BrowserWindow.
     [Commands.ResizeWindow]: async (
@@ -1401,6 +1538,7 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
       const { prefill } = showAddTaskWindowSchema.parse(rawPayload ?? {})
       const win = windowManager.open('add-task')
       const showPayload = prefill ?? { mode: 'links' }
+      ctx.addTaskPresentation?.notePresented(showPayload)
       const sendShow = () => {
         if (!win.isDestroyed()) {
           win.webContents.send(Events.SetAddTaskMode, showPayload)
@@ -1888,6 +2026,7 @@ export function registerCommandHandlers(ctx: CommandContext): () => void {
       channel === Commands.MinimizeCurrentWindow ||
       channel === Commands.ToggleMaximizeCurrentWindow ||
       channel === Commands.PickSaveDir ||
+      channel === Commands.PickOpenPath ||
       channel === Commands.ResizeWindow ||
       channel === Commands.UpdateMenuContext
     ) {

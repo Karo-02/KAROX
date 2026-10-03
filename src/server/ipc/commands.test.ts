@@ -16,6 +16,7 @@ import type { PluginRegistry } from '@core/plugin/plugin-registry'
 import type { RegistryClient } from '@core/plugin/registry/registry-client'
 import type { PluginStateStore } from '@core/plugin/state/plugin-state-store'
 import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-policy'
+import type { QueueTaskControls } from '@core/queue/queue-host-actions'
 import { MotrixDatabase } from '@core/session/motrix-database'
 import { SettingsManager } from '@core/settings/settings-manager'
 import type { FileCleanupService } from '@core/task/file-cleanup-service'
@@ -35,10 +36,16 @@ import {
   TransitionPhase,
 } from '@shared/types/task'
 import { makeMediaMetaStoreStub } from '@test-utils/media-meta-store'
+import {
+  makeCaptureCoordinatorStub,
+  makeInMemoryQueueService,
+  makeQueueServiceStub,
+} from '@test-utils/queue'
 import { makeDownloadTask } from '@test-utils/task'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createServerDownloadPathPolicy } from '../download-path-policy'
 import type { ServerPluginInstallService } from '../plugin/install-service'
+import { createServerQueueHostActions } from '../queue-host-actions'
 import { ServerDirectoryService } from '../server-directory-service'
 import type { ServerCommandContext } from './commands'
 import { buildServerCommandHandlers } from './commands'
@@ -198,6 +205,8 @@ function makeFakeCtx() {
       create: vi.fn(),
       resolvePreferenceDirectory: vi.fn(async (value: string) => value),
     },
+    queueService: makeQueueServiceStub(),
+    captureCoordinator: makeCaptureCoordinatorStub(),
   }
 }
 
@@ -1995,5 +2004,159 @@ describe('host-owned task directory history', () => {
       })
     )
     finish({ ok: true, value: { favorites: [], recent: [] } })
+  })
+})
+
+describe('buildServerCommandHandlers — download queues and captures', () => {
+  const NEW_COMMANDS = [
+    Commands.CreateQueue,
+    Commands.UpdateQueue,
+    Commands.DeleteQueue,
+    Commands.StartQueue,
+    Commands.StopQueue,
+    Commands.AssignTasksToQueue,
+    Commands.MoveQueueEntries,
+    Commands.RemoveTasksFromQueue,
+    Commands.SetTaskDescription,
+    Commands.ResolveDownloadCapture,
+    Commands.PickOpenPath,
+  ]
+  let queues: ReturnType<typeof makeInMemoryQueueService> | null = null
+
+  afterEach(() => {
+    queues?.close()
+    queues = null
+  })
+
+  function queueCtx() {
+    queues = makeInMemoryQueueService({
+      host: createServerQueueHostActions({
+        pathPolicy: {
+          authorizeDirectory: vi.fn(async (dir: string) => ({
+            canonicalPath: dir,
+          })) as never,
+        },
+      }),
+    })
+    return { ...makeFakeCtx(), queueService: queues.service }
+  }
+
+  it('answers every queue and capture command channel', async () => {
+    const evaluateQueues = vi.fn()
+    const handlers = buildServerCommandHandlers({
+      ...queueCtx(),
+      evaluateQueues,
+    } as unknown as ServerCommandContext)
+    for (const channel of NEW_COMMANDS) {
+      expect(handlers[channel], channel).toBeInstanceOf(Function)
+    }
+    const created = (await handlers[Commands.CreateQueue]?.({
+      name: 'Night',
+    })) as {
+      ok: boolean
+      snapshot: { capabilities: unknown; queues: { id: string }[] }
+    }
+    expect(created).toMatchObject({
+      ok: true,
+      snapshot: { capabilities: { powerActions: [], openPath: false } },
+    })
+    // The server cannot run power actions after a queue completes.
+    const queueId = created.snapshot.queues.find((q) => q.id !== 'main')?.id
+    await expect(
+      handlers[Commands.UpdateQueue]?.({
+        queueId,
+        patch: { postActions: { openPath: null, power: 'shutdown' } },
+      })
+    ).resolves.toEqual({ ok: false, error: { code: 'unsupportedAction' } })
+    await expect(
+      handlers[Commands.StopQueue]?.({ queueId })
+    ).resolves.toMatchObject({ ok: true })
+    expect(evaluateQueues).toHaveBeenCalledOnce()
+    await expect(
+      handlers[Commands.ResolveDownloadCapture]?.({ captureId: 'nope' })
+    ).resolves.toEqual({ ok: false })
+    await expect(
+      handlers[Commands.PickOpenPath]?.({ kind: 'directory' })
+    ).resolves.toBeNull()
+  })
+
+  it('marks a manual pause as user control but not a scheduler hold', async () => {
+    const ctx = queueCtx()
+    const service = ctx.queueService
+    for (const id of ['user', 'sched']) {
+      queues?.insertTask(id)
+      service.assign(id, { state: 'waiting' })
+    }
+    const tasks = new Map(
+      ['user', 'sched'].map((id) => [
+        id,
+        makeDownloadTask({
+          id,
+          engineTaskId: `gid-${id}`,
+          status: TaskStatus.Downloading,
+        }),
+      ])
+    )
+    const adapter = {
+      pauseTask: vi.fn(async () => {}),
+      resumeTask: vi.fn(async () => {}),
+      getTaskStatus: vi.fn(async () => null),
+    }
+    let controls: QueueTaskControls | undefined
+    const handlers = buildServerCommandHandlers({
+      ...ctx,
+      adapter,
+      taskManager: {
+        getById: vi.fn((id: string) => tasks.get(id)),
+        set: vi.fn(),
+      },
+      bindQueueTaskControls: (bound: QueueTaskControls) => {
+        controls = bound
+      },
+    } as unknown as ServerCommandContext)
+    if (!controls) throw new Error('queue task controls were not bound')
+
+    await handlers[Commands.PauseTask]?.('user')
+    await controls.hold('sched')
+
+    expect(adapter.pauseTask).toHaveBeenCalledTimes(2)
+    expect(service.getEntry('user')?.state).toBe('manual')
+    expect(service.getEntry('sched')?.state).toBe('waiting')
+  })
+
+  it('admits a magnet fetched by MagnetTracker to the requested queue', async () => {
+    const ctx = queueCtx()
+    queues?.insertTask('magnet-task')
+    const created = await ctx.queueService.createQueue({ name: 'Later' })
+    if (!created.ok) throw new Error(created.code)
+    ctx.magnetTracker.submit = vi.fn().mockResolvedValue('magnet-task')
+    const handlers = buildServerCommandHandlers({
+      ...ctx,
+      taskManager: {
+        getById: vi.fn(() =>
+          makeDownloadTask({
+            id: 'magnet-task',
+            status: TaskStatus.FetchingMetadata,
+          })
+        ),
+      },
+    } as unknown as ServerCommandContext)
+
+    await expect(
+      handlers[Commands.CreateTask]?.({
+        type: 'bt',
+        payload: {
+          kind: 'magnet',
+          uri: 'magnet:?xt=urn:btih:a03e3f9a05341aa336e9d9d3f06b33cddafe0bdc',
+        },
+        selectedFiles: [],
+        saveDir: '/downloads',
+        queueId: created.value.id,
+      })
+    ).resolves.toMatchObject({ outcome: 'created', taskId: 'magnet-task' })
+    expect(ctx.queueService.getEntry('magnet-task')).toMatchObject({
+      queueId: created.value.id,
+      state: 'manual',
+    })
   })
 })

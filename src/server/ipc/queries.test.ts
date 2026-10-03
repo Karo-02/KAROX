@@ -8,8 +8,14 @@ import { MotrixDatabase } from '@core/session/motrix-database'
 import { ErrorCode } from '@shared/errors'
 import { Queries } from '@shared/protocol/queries'
 import { generalSettingsSnapshot } from '@test-utils/general-settings'
+import {
+  makeCaptureCoordinatorStub,
+  makeInMemoryQueueService,
+  makeQueueServiceStub,
+} from '@test-utils/queue'
 import { makeDownloadTask } from '@test-utils/task'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createServerQueueHostActions } from '../queue-host-actions'
 import { buildServerQueryHandlers, type ServerQueryContext } from './queries'
 
 vi.mock('../plugin/ffmpeg-detect-server', () => ({
@@ -158,6 +164,9 @@ function makeCtx(over: Record<string, unknown> = {}) {
     serverDirectoryService: { list: vi.fn(), validate: vi.fn() },
     environment: {},
     getResolvedLanguage: () => 'en-US',
+    queueService: makeQueueServiceStub(),
+    captureCoordinator: makeCaptureCoordinatorStub(),
+    getDirectResourceProxyOptions: () => null,
     ...over,
   }
 }
@@ -758,5 +767,45 @@ describe('directory location query validation', () => {
     ).toEqual({ ok: false, error: { code: 'invalidPath' } })
     expect(getApp).not.toHaveBeenCalled()
     expect(locations).not.toHaveBeenCalled()
+  })
+})
+
+describe('buildServerQueryHandlers — download queues and captures', () => {
+  it('answers every queue and capture query channel without power actions', async () => {
+    const queues = makeInMemoryQueueService({
+      host: createServerQueueHostActions({
+        pathPolicy: {
+          authorizeDirectory: vi.fn(async (dir: string) => ({
+            canonicalPath: dir,
+          })) as never,
+        },
+      }),
+    })
+    try {
+      const handlers = buildServerQueryHandlers(
+        makeCtx({
+          queueService: queues.service,
+          captureCoordinator: {
+            resolve: vi.fn(() => false),
+            listPending: vi.fn(() => []),
+          },
+        }) as unknown as ServerQueryContext
+      )
+      await expect(handlers[Queries.ListQueues]?.()).resolves.toMatchObject({
+        capabilities: { powerActions: [], openPath: false },
+        queues: [{ id: 'main' }],
+      })
+      await expect(
+        handlers[Queries.GetTaskDescription]?.({ taskId: 'missing' })
+      ).resolves.toEqual({ description: '' })
+      await expect(
+        handlers[Queries.ProbeDownloadUrl]?.({ url: 'https://example.com/a' })
+      ).resolves.toEqual({ ok: false })
+      await expect(
+        handlers[Queries.ListPendingDownloadCaptures]?.()
+      ).resolves.toEqual([])
+    } finally {
+      queues.close()
+    }
   })
 })
