@@ -58,7 +58,9 @@ describe('AddTaskWindow', () => {
       screen.getByRole('textbox', { name: 'URLs' }),
       'https://example.com/video'
     )
-    const downloadButton = screen.getByRole('button', { name: 'Download' })
+    const downloadButton = screen.getByRole('button', {
+      name: 'Start download',
+    })
     await waitFor(() => expect(downloadButton).toBeEnabled())
     await user.click(downloadButton)
 

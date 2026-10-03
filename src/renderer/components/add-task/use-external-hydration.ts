@@ -9,8 +9,18 @@ import {
   torrentQueueSizeChangedPayloadSchema,
   urlParamsToFormDefaults,
 } from '@shared/schemas/add-task'
+import {
+  type DownloadCaptureSettled,
+  downloadCaptureSettledSchema,
+} from '@shared/schemas/download-capture'
 import { useEffect } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
+import {
+  type AddTaskPresentation,
+  DEFAULT_ADD_TASK_PRESENTATION,
+  presentationFromParams,
+} from './add-task-presentation'
+import { readLastQueueId } from './last-queue-preference'
 
 export interface AddTaskModeHydrationContext {
   refreshDefaultSaveDir: boolean
@@ -31,7 +41,9 @@ export function useExternalHydration(
   enabled: boolean,
   onModeHydrated?: (context: AddTaskModeHydrationContext) => void,
   onTorrentQueueChanged?: (update: TorrentQueueUpdate) => void,
-  onSelectionSettled?: (taskId: string) => void
+  onSelectionSettled?: (taskId: string) => void,
+  onPresentationChanged?: (presentation: AddTaskPresentation) => void,
+  onCaptureSettled?: (settled: DownloadCaptureSettled) => void
 ) {
   useEffect(() => {
     if (!enabled) return
@@ -40,6 +52,7 @@ export function useExternalHydration(
       const parsed = magnetFileSelectionPayloadSchema.safeParse(args[0])
       if (!parsed.success) return
       onTorrentQueueChanged?.(null)
+      onPresentationChanged?.(DEFAULT_ADD_TASK_PRESENTATION)
       form.reset(
         {
           tab: 'torrent',
@@ -53,6 +66,7 @@ export function useExternalHydration(
           // through so the CreateTask handler can swap the instance
           // in place instead of creating a duplicate row.
           existingTaskId: parsed.data.taskId,
+          queueId: readLastQueueId(),
         },
         { keepErrors: false }
       )
@@ -77,6 +91,7 @@ export function useExternalHydration(
         queuePosition: parsed.data.queuePosition,
         queueTotal: parsed.data.queueTotal,
       })
+      onPresentationChanged?.(DEFAULT_ADD_TASK_PRESENTATION)
       form.reset(
         {
           tab: 'torrent',
@@ -85,6 +100,7 @@ export function useExternalHydration(
           torrentMeta: parsed.data.meta,
           selectedFiles: parsed.data.meta.files.map((f) => f.index),
           saveDir: form.getValues('saveDir'),
+          queueId: form.getValues('queueId') ?? readLastQueueId(),
         },
         { keepErrors: false }
       )
@@ -95,6 +111,8 @@ export function useExternalHydration(
       if (!parsed.success) return
       onTorrentQueueChanged?.(null)
       const defaults = urlParamsToFormDefaults(parsed.data)
+      defaults.queueId ??= readLastQueueId()
+      onPresentationChanged?.(presentationFromParams(parsed.data))
       const refreshDefaultSaveDir =
         defaults.saveDir === undefined && !form.getFieldState('saveDir').isDirty
       // A mode switch without an explicit saveDir must not wipe whatever
@@ -115,8 +133,14 @@ export function useExternalHydration(
       onTorrentQueueChanged?.(parsed.data)
     }
 
+    const onCaptureSettledEvent = (...args: unknown[]) => {
+      const parsed = downloadCaptureSettledSchema.safeParse(args[0])
+      if (parsed.success) onCaptureSettled?.(parsed.data)
+    }
+
     transport.on(Events.MagnetFileSelection, onMagnet)
     transport.on(Events.MagnetFileSelectionSettled, onSettled)
+    transport.on(Events.DownloadCaptureSettled, onCaptureSettledEvent)
     transport.on(Events.ProtocolTorrentFile, onProtocol)
     transport.on(Events.SetAddTaskMode, onSetMode)
     transport.on(Events.TorrentQueueSizeChanged, onTorrentQueueSizeChanged)
@@ -124,9 +148,18 @@ export function useExternalHydration(
     return () => {
       transport.off(Events.MagnetFileSelection, onMagnet)
       transport.off(Events.MagnetFileSelectionSettled, onSettled)
+      transport.off(Events.DownloadCaptureSettled, onCaptureSettledEvent)
       transport.off(Events.ProtocolTorrentFile, onProtocol)
       transport.off(Events.SetAddTaskMode, onSetMode)
       transport.off(Events.TorrentQueueSizeChanged, onTorrentQueueSizeChanged)
     }
-  }, [form, enabled, onModeHydrated, onTorrentQueueChanged, onSelectionSettled])
+  }, [
+    form,
+    enabled,
+    onModeHydrated,
+    onTorrentQueueChanged,
+    onSelectionSettled,
+    onPresentationChanged,
+    onCaptureSettled,
+  ])
 }

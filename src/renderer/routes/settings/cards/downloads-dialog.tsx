@@ -34,12 +34,14 @@ import {
   DirectoryPreferencesStatus,
 } from '@renderer/features/directory-preferences/directory-preferences-section'
 import { useByteFormat } from '@renderer/hooks/use-byte-format'
+import { transport } from '@renderer/lib/transport'
 import { createDefaultSpeedLimitSettings } from '@shared/schemas/speed-limit'
 import type { ComponentProps } from 'react'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import type { SettingsCardDialogProps } from './card-types'
+import { ClipboardFileTypesInput } from './clipboard-file-types-input'
 import {
   DOWNLOADS_DEFAULTS,
   type DownloadsFields,
@@ -62,6 +64,7 @@ export function DownloadsDialog({
 }: SettingsCardDialogProps) {
   const { t } = useTranslation()
   const { unitSystem } = useByteFormat()
+  const isWeb = transport.platform === 'web'
   const form = useForm<DownloadsFields>({
     defaultValues: {
       ...DOWNLOADS_DEFAULTS,
@@ -193,6 +196,60 @@ export function DownloadsDialog({
                             />
                           </FormControl>
                         </SettingsFormRow>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="app.clipboardMonitoring"
+                      render={({ field }) => (
+                        <SettingsFormRow>
+                          <div className="space-y-1">
+                            <FormLabel>
+                              {t('settings.general.clipboardMonitoring')}
+                            </FormLabel>
+                            <FormDescription className="text-xs">
+                              {t(
+                                isWeb
+                                  ? 'settings.general.clipboardMonitoringWebDesc'
+                                  : 'settings.general.clipboardMonitoringDesc'
+                              )}
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              disabled={disabled}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </SettingsFormRow>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="app.clipboardFileTypes"
+                      render={({ field }) => (
+                        <FormItem className="space-y-2">
+                          <FormLabel>
+                            {t('settings.general.clipboardFileTypes')}
+                          </FormLabel>
+                          <FormControl>
+                            <ClipboardFileTypesInput
+                              name={field.name}
+                              ref={field.ref}
+                              onBlur={field.onBlur}
+                              value={field.value}
+                              onChange={field.onChange}
+                              disabled={disabled}
+                              placeholder="zip, iso, mp4"
+                              className="h-8 text-xs"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            {t('settings.general.clipboardFileTypesDesc')}
+                          </FormDescription>
+                          <FormMessage className="text-xs" />
+                        </FormItem>
                       )}
                     />
                     <UserAgentSection form={form} />

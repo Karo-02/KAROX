@@ -41,6 +41,7 @@ function TestForm({
   const form = useSettingsForm<IntegrationFormValues>(integrationFormSchema, {
     app: {
       browserBridgeEnabled: false,
+      confirmBrowserDownloads: false,
       protocols: { magnet: false },
     },
     media: { ...DEFAULT_MEDIA_SETTINGS },

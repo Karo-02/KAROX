@@ -335,6 +335,58 @@ describe('IntegrationDialog scaffold', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
+  it('saves only the confirm-browser-downloads switch when it is toggled', async () => {
+    const onClose = vi.fn()
+    const original = vi.mocked(transport.invoke).getMockImplementation()!
+    const saved: unknown[] = []
+    vi.mocked(transport.invoke).mockImplementation(async (channel, ...args) => {
+      if (channel === 'query:getSettings') {
+        return {
+          app: {
+            ...DEFAULT_APP_SETTINGS,
+            browserBridgeEnabled: true,
+            confirmBrowserDownloads: false,
+          },
+          media: DEFAULT_MEDIA_SETTINGS,
+        }
+      }
+      if (channel === 'command:updateSettings') {
+        saved.push(args[0])
+        return { saved: true, requiresRestart: false, changedRestartKeys: [] }
+      }
+      return original(channel, ...args)
+    })
+    try {
+      const user = userEvent.setup()
+      render(
+        <IntegrationDialog
+          open={true}
+          onClose={onClose}
+          labelKey="settings.cards.integration.title"
+          descKey="settings.cards.integration.desc"
+        />
+      )
+      const confirm = await screen.findByRole('switch', {
+        name: 'Ask before downloading from the browser',
+      })
+      expect(
+        screen.getByText(
+          'Show the download dialog for each download handed over by the browser extension.'
+        )
+      ).toBeVisible()
+      await waitFor(() => expect(confirm).toBeEnabled())
+      expect(confirm).not.toBeChecked()
+
+      await user.click(confirm)
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled())
+      expect(saved).toEqual([{ app: { confirmBrowserDownloads: true } }])
+    } finally {
+      vi.mocked(transport.invoke).mockImplementation(original)
+    }
+  })
+
   it('surfaces the degraded-port notice in the browser extensions card when the bridge fell back to an ephemeral port (Task 21)', async () => {
     bridgeStatus.current = {
       port: 54321,
