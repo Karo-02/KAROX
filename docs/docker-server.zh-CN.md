@@ -110,6 +110,21 @@ export MOTRIX_IMAGE='ghcr.io/agalwood/motrix-server:2.3.4'
 docker compose up -d --wait
 ```
 
+### 下载队列计划与时区
+
+下载队列计划使用容器的本地时区。如未设置 `TZ`，容器通常使用 UTC。若要使用不同时区，可在
+Compose 文件中设置 `TZ` 环境变量：
+
+```yaml
+services:
+  server:
+    image: motrixapp/motrix-server
+    environment:
+      TZ: 'Asia/Shanghai'
+```
+
+有效时区标识符请参考 [IANA 时区数据库](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)。
+
 ## 通用 Docker Compose：named volume
 
 如果希望由 NAS 管理存储位置和备份，可使用

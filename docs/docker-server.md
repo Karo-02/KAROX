@@ -118,6 +118,23 @@ export MOTRIX_IMAGE='ghcr.io/agalwood/motrix-server:2.3.4'
 docker compose up -d --wait
 ```
 
+### Queue schedules and time zones
+
+Download queue schedules use the container's local time. Unless you set `TZ`, the container
+typically uses UTC. To use a different time zone, set the `TZ` environment variable in
+your Compose file:
+
+```yaml
+services:
+  server:
+    image: motrixapp/motrix-server
+    environment:
+      TZ: 'America/New_York'
+```
+
+Refer to the [IANA time zone database](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
+for valid time zone identifiers.
+
 ## Generic Docker Compose: named volumes
 
 Use [`compose.named-volumes.yaml`](../compose.named-volumes.yaml) when the NAS
