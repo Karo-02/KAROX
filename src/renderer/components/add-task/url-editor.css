@@ -40,6 +40,10 @@
   color: var(--muted-foreground);
 }
 
+.url-editor[data-compact="true"] .url-editor-control {
+  height: calc(var(--url-line-height) + 24px);
+}
+
 .url-editor[data-enhanced="true"] .url-editor-control {
   color: transparent;
 }

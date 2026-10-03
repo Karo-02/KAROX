@@ -78,7 +78,9 @@ describe('AddTaskForm', () => {
         saveDir: '/d',
       },
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Download' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Start download' })
+    )
     await waitFor(() =>
       expect(screen.getByRole('textbox')).toHaveValue('sftp://a/file')
     )
@@ -109,12 +111,16 @@ describe('AddTaskForm', () => {
         saveDir: '/d',
       },
     })
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     await waitFor(() =>
       expect(screen.getByRole('textbox')).toHaveValue('https://a/second')
     )
     retry = true
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     const submitted = invokeMock.mock.calls
       .filter(([channel]) => channel === 'command:createTask')
       .map(([, request]) => request)
@@ -143,7 +149,7 @@ describe('AddTaskForm', () => {
     renderForm({ onSubmitSuccess })
     const textbox = screen.getByRole('textbox')
     await user.type(textbox, hash)
-    fireEvent.click(screen.getByRole('button', { name: /download/i }))
+    fireEvent.click(screen.getByRole('button', { name: /start download/i }))
     await waitFor(() =>
       expect(
         invokeMock.mock.calls.map(([, payload]) => payload)
@@ -178,7 +184,9 @@ describe('AddTaskForm', () => {
       },
     }
     const first = renderForm(props)
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent(
         'The result is unconfirmed'
@@ -190,7 +198,9 @@ describe('AddTaskForm', () => {
     first.unmount()
     retry = true
     renderForm(props)
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     const submissions = invokeMock.mock.calls.filter(
       ([channel]) => channel === 'command:createTask'
     )
@@ -235,7 +245,7 @@ describe('AddTaskForm', () => {
 
   it('disables submit when urls are empty', () => {
     renderForm()
-    const submit = screen.getByRole('button', { name: /download/i })
+    const submit = screen.getByRole('button', { name: /start download/i })
     expect(submit).toBeDisabled()
   })
 
@@ -266,7 +276,9 @@ describe('AddTaskForm', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       })
       expect(screen.getByRole('status')).toBeEmptyDOMElement()
-      expect(screen.getByRole('button', { name: 'Download' })).toBeDisabled()
+      expect(
+        screen.getByRole('button', { name: 'Start download' })
+      ).toBeDisabled()
       expect(
         invokeMock.mock.calls.filter(
           ([channel]) => channel === 'command:createTask'
@@ -280,7 +292,7 @@ describe('AddTaskForm', () => {
     renderForm({ defaultValues: { tab: 'links', urls: '', saveDir: '' } })
 
     await user.type(screen.getByRole('textbox'), 'https://a/b')
-    const submit = screen.getByRole('button', { name: /download/i })
+    const submit = screen.getByRole('button', { name: /start download/i })
     expect(submit).toBeDisabled()
   })
 
@@ -478,7 +490,7 @@ describe('AddTaskForm', () => {
     renderForm({ onSubmitSuccess })
 
     await user.type(screen.getByRole('textbox'), 'https://a/b')
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(transport.invoke).toHaveBeenCalledWith(
@@ -502,7 +514,9 @@ describe('AddTaskForm', () => {
         defaultValues: { tab: 'links', urls: url, saveDir: '/d' },
       })
 
-      await userEvent.click(screen.getByRole('button', { name: 'Download' }))
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Start download' })
+      )
       await waitFor(() =>
         expect(onSubmitSuccess).toHaveBeenCalledWith('test-gid')
       )
@@ -543,7 +557,7 @@ describe('AddTaskForm', () => {
         { ...mockServices, kind }
       )
       const user = userEvent.setup()
-      await user.click(screen.getByRole('button', { name: 'Download' }))
+      await user.click(screen.getByRole('button', { name: 'Start download' }))
       await waitFor(() => expect(accept).toBeDefined())
       await user.click(screen.getByRole('button', { name: 'History' }))
       expect(recordRecentMock).not.toHaveBeenCalled()
@@ -589,7 +603,7 @@ describe('AddTaskForm', () => {
       screen.getByRole('textbox'),
       'https://a/1{Enter}https://b/2'
     )
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(transport.invoke).toHaveBeenCalledWith(
@@ -838,7 +852,7 @@ describe('AddTaskForm', () => {
       screen.getByRole('textbox'),
       'https://a/1{Enter}https://bad/2'
     )
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(mockServices.notify).toHaveBeenCalledWith(
@@ -868,7 +882,7 @@ describe('AddTaskForm', () => {
     renderForm({ onSubmitSuccess })
 
     await user.type(screen.getByRole('textbox'), 'https://a/video')
-    const submit = screen.getByRole('button', { name: /download/i })
+    const submit = screen.getByRole('button', { name: /start download/i })
     await user.click(submit)
 
     await waitFor(() =>
@@ -901,7 +915,7 @@ describe('AddTaskForm', () => {
       expect(transport.invoke).toHaveBeenCalledWith('query:getSettings')
     )
     await user.type(screen.getByRole('textbox'), 'https://a/profile.zip')
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(transport.invoke).toHaveBeenCalledWith(
@@ -945,7 +959,7 @@ describe('AddTaskForm', () => {
       screen.getByRole('textbox'),
       'magnet:?xt=urn:btih:a03e3f9a05341aa336e9d9d3f06b33cddafe0bdc'
     )
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     expect(
       await screen.findByRole('heading', {

@@ -7,6 +7,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { AdvancedPanel } from './advanced-panel'
 import { FileTypeFilters } from './file-type-filters'
+import { QueueFields } from './queue-fields'
 import { TorrentInfoHeader } from './torrent-info-header'
 
 interface TorrentFilePanelProps {
@@ -49,6 +50,7 @@ export function TorrentFilePanel({ onClear }: TorrentFilePanelProps) {
           headerSlot={<FileTypeFilters />}
         />
       </div>
+      <QueueFields tab="torrent" />
       <DirectoryPicker
         name="saveDir"
         variant="compact"

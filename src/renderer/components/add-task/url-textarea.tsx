@@ -49,9 +49,18 @@ function spliceUrls(
 interface UrlTextareaProps {
   name: FieldPath<AddTaskFormValues>
   autoFocus?: boolean
+  /** Single-line presentation, for a link that is not meant to be edited as a list. */
+  compact?: boolean
+  /** The link is fixed by whoever captured it. */
+  readOnly?: boolean
 }
 
-export function UrlTextarea({ name, autoFocus }: UrlTextareaProps) {
+export function UrlTextarea({
+  name,
+  autoFocus,
+  compact = false,
+  readOnly = false,
+}: UrlTextareaProps) {
   const { t } = useTranslation()
   const platform = usePlatformServices()
   const { setValue, getValues, clearErrors, formState } =
@@ -241,6 +250,8 @@ export function UrlTextarea({ name, autoFocus }: UrlTextareaProps) {
         <UrlEditor
           controlRef={ref}
           lines={parsed}
+          compact={compact}
+          readOnly={readOnly}
           onCorrect={correctLine}
           value={String(field.value ?? '')}
           disabled={formState.isSubmitting}
@@ -256,7 +267,7 @@ export function UrlTextarea({ name, autoFocus }: UrlTextareaProps) {
           }}
           onPaste={handlePaste}
           placeholder={t('task.add.urlPlaceholder')}
-          rows={3}
+          rows={compact ? 1 : 3}
           aria-label={t('task.add.urlsLabel')}
           aria-invalid={invalid > 0 || Boolean(errorMessage)}
           aria-describedby={`${statusId}${errorMessage ? ` ${errorId}` : ''}`}

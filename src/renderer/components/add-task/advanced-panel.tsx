@@ -21,12 +21,14 @@ import { type ReactNode, useLayoutEffect, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useAddTaskLayoutChange } from './add-task-layout-context'
+import { useCaptureLayout } from './use-capture-layout'
 
 export function AdvancedPanel() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const onLayoutChange = useAddTaskLayoutChange()
   const tab = useWatch<AddTaskFormValues, 'tab'>({ name: 'tab' })
+  const { fileInfo } = useCaptureLayout()
 
   useLayoutEffect(() => {
     onLayoutChange?.(open)
@@ -55,22 +57,39 @@ export function AdvancedPanel() {
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-2 ms-1.5 space-y-2 border-s-2 border-border ps-3">
         {tab === 'links' ? <LinksAdvancedFields /> : <TorrentAdvancedFields />}
+        {!fileInfo && <DescriptionField />}
       </CollapsibleContent>
     </Collapsible>
+  )
+}
+
+function DescriptionField() {
+  const { t } = useTranslation()
+  const { control } = useFormContext<AddTaskFormValues>()
+  return (
+    <DenseField
+      control={control}
+      name="description"
+      label={t('task.add.description')}
+      multiline
+    />
   )
 }
 
 function LinksAdvancedFields() {
   const { t } = useTranslation()
   const { control } = useFormContext<AddTaskFormValues>()
+  const { fileInfo } = useCaptureLayout()
   return (
     <>
-      <DenseField
-        control={control}
-        name="filename"
-        label={t('task.add.filename')}
-        placeholder={t('task.add.filenameAuto')}
-      />
+      {!fileInfo && (
+        <DenseField
+          control={control}
+          name="filename"
+          label={t('task.add.filename')}
+          placeholder={t('task.add.filenameAuto')}
+        />
+      )}
       <DenseField
         control={control}
         name="split"
