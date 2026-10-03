@@ -161,6 +161,54 @@ afterEach(() => {
 })
 
 describe('QueueScheduler run processing', () => {
+  it('stops a resumed queue with no work left silently', async () => {
+    const id = makeQueue({
+      postActions: { openPath: null, power: 'shutdown' },
+    })
+    addTask('done', TaskStatus.Completed)
+    addTask('manual', TaskStatus.Paused)
+    service.assign('done', { queueId: id, state: 'manual' })
+    service.assign('manual', { queueId: id, state: 'manual' })
+    service.setEntryStates(['done'], 'released')
+    repository.updateQueueRuntime(
+      id,
+      {
+        running: true,
+        startedBy: 'schedule',
+        scheduledStopAt: Date.UTC(2026, 9, 5, 18),
+        lastScheduleKey: null,
+      },
+      0
+    )
+
+    await makeScheduler().start()
+    await vi.advanceTimersByTimeAsync(QUEUE_TICK_MS)
+
+    expect(service.getQueue(id)?.runtime).toMatchObject({
+      running: false,
+      startedBy: null,
+      scheduledStopAt: null,
+    })
+    expect(completedEvents()).toEqual([])
+    expect(controls.start).not.toHaveBeenCalled()
+  })
+
+  it('keeps a resumed queue with held work running', async () => {
+    const id = makeQueue({ retries: 1 })
+    addTask('failed', TaskStatus.Error)
+    service.assign('failed', { queueId: id, state: 'waiting' })
+    repository.updateQueueRuntime(
+      id,
+      { ...DEFAULT_QUEUE_RUNTIME, running: true, startedBy: 'user' },
+      0
+    )
+
+    await makeScheduler().start()
+
+    expect(service.getQueue(id)?.runtime.running).toBe(true)
+    expect(controls.retry).toHaveBeenCalledWith('failed')
+  })
+
   it('resumes a queue persisted as running after a restart', async () => {
     const id = makeQueue({ maxConcurrent: 1 })
     addTask('a')

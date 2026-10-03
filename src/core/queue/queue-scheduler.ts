@@ -9,6 +9,7 @@ import {
   isActiveTask,
   planQueueTick,
   type QueueAction,
+  queueHasOpenWork,
 } from './queue-planner'
 import { computeNextStart } from './queue-schedule-clock'
 import type { DownloadQueueService } from './queue-service'
@@ -106,7 +107,9 @@ export class QueueScheduler {
     if (this.disposed) return
     const { service } = this.deps
     service.reconcileMembership(this.deps.getTasks())
-    for (const queue of service.listQueues()) {
+    const queues = service.listQueues()
+    this.stopIdleResumedQueues(queues)
+    for (const queue of queues) {
       if (!queue.runtime.running && queue.config.startOnAppStartup) {
         service.startQueue(queue.id, 'startup')
       }
@@ -121,6 +124,26 @@ export class QueueScheduler {
     this.lastMonotonic = this.monotonicNow()
     this.active = true
     await this.evaluate()
+  }
+
+  /**
+   * A queue persisted as running whose run has nothing left (every task it
+   * released finished before the restart, and nothing is held or retryable)
+   * cannot complete: the tasks that took part are no longer known. It is
+   * stopped silently, without `QueueCompleted` or post-actions, rather than
+   * running a power action at app startup.
+   */
+  private stopIdleResumedQueues(
+    queues: ReturnType<DownloadQueueService['listQueues']>
+  ): void {
+    const tasks = new Map(this.deps.getTasks().map((task) => [task.id, task]))
+    for (const queue of queues) {
+      if (!queue.runtime.running) continue
+      const members = this.deps.service.listEntries(queue.id)
+      if (queueHasOpenWork(queue.config, members, tasks)) continue
+      log.info({ queueId: queue.id }, 'stopping idle resumed queue')
+      this.deps.service.stopQueue(queue.id)
+    }
   }
 
   /** Re-evaluates now, for example after the system resumes from sleep. */

@@ -131,6 +131,35 @@ function canRetry(
   )
 }
 
+function canRelease(entry: QueueEntry, task: DownloadTask): boolean {
+  return (
+    entry.state === 'waiting' &&
+    task.status === TaskStatus.Paused &&
+    canBeQueueHeld(task)
+  )
+}
+
+/**
+ * Whether a running queue still has anything to do: a queue-controlled
+ * member that is active, a held member it can release, or a failure it can
+ * retry. User-controlled members never keep a run open.
+ */
+export function queueHasOpenWork(
+  config: DownloadQueueConfig,
+  members: readonly QueueEntry[],
+  tasks: ReadonlyMap<string, DownloadTask>
+): boolean {
+  return members.some((entry) => {
+    const task = tasks.get(entry.taskId)
+    if (!task || entry.state === 'manual') return false
+    return (
+      isActiveTask(task) ||
+      canRelease(entry, task) ||
+      canRetry(entry, task, config)
+    )
+  })
+}
+
 /** Plans one tick. Queues that change running state are planned again on
  *  the next tick, after the scheduler persisted the transition. */
 export function planQueueTick(input: QueuePlanInput): QueueAction[] {
@@ -241,10 +270,7 @@ function planRunning(
       continue
     }
     const retry = canRetry(entry, task, config)
-    const release =
-      entry.state === 'waiting' &&
-      task.status === TaskStatus.Paused &&
-      canBeQueueHeld(task)
+    const release = canRelease(entry, task)
     if (!retry && !release) continue
     pendingWork = true
     if (slots <= 0 || input.deferredStarts?.has(task.id)) continue
