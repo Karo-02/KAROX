@@ -14,7 +14,11 @@ import { v4 } from './v4'
 import { v5 } from './v5'
 import { v6 } from './v6'
 import { v7 } from './v7'
-import { V8_SCHEMA_OBJECTS } from './v8'
+import {
+  V8_MAIN_QUEUE_CONFIG_JSON,
+  V8_MAIN_QUEUE_ID,
+  V8_SCHEMA_OBJECTS,
+} from './v8'
 
 function openMemory(): Database.Database {
   const db = new Database(':memory:')
@@ -90,6 +94,7 @@ describe('download queue migration v8', () => {
       sort_order: 0,
       runtime: '{}',
     })
+    expect(main.config).toBe(V8_MAIN_QUEUE_CONFIG_JSON)
     expect(downloadQueueConfigSchema.parse(JSON.parse(main.config))).toEqual({
       ...DEFAULT_QUEUE_CONFIG,
       name: null,
@@ -103,6 +108,26 @@ describe('download queue migration v8', () => {
     expect(() => migrate(db)).not.toThrow()
     expect(db.prepare('SELECT total_changes() AS count').get()).toEqual(changes)
     db.close()
+  })
+
+  it("seeds a frozen Main snapshot that still matches today's queue defaults", () => {
+    // The literal is historical: if the shared defaults change, this test
+    // fails so the change is a conscious decision, never a silent edit of v8.
+    expect(V8_MAIN_QUEUE_ID).toBe(MAIN_QUEUE_ID)
+    expect(JSON.parse(V8_MAIN_QUEUE_CONFIG_JSON)).toEqual({
+      name: null,
+      icon: 'default',
+      maxConcurrent: 3,
+      schedule: { mode: 'none' },
+      startOnAppStartup: false,
+      retries: 0,
+      speedLimit: 0,
+      postActions: { openPath: null, power: 'none' },
+      defaultSaveDir: null,
+    })
+    expect(
+      downloadQueueConfigSchema.parse(JSON.parse(V8_MAIN_QUEUE_CONFIG_JSON))
+    ).toEqual({ ...DEFAULT_QUEUE_CONFIG, name: null })
   })
 
   it('backfills every v7 task into Main in created_at order', () => {

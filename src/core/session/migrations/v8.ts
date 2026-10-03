@@ -1,7 +1,3 @@
-import {
-  DEFAULT_QUEUE_CONFIG,
-  MAIN_QUEUE_ID,
-} from '@shared/schemas/download-queue'
 import type Database from 'better-sqlite3'
 import type { SchemaObjectDefinition } from './v1'
 
@@ -63,6 +59,23 @@ export const V8_TABLES = [
   'task_descriptions',
 ] as const
 
+/**
+ * Frozen snapshot of the rows v8 seeds. Like the DDL above, these values are
+ * historical and must not follow later changes to the shared queue defaults.
+ */
+export const V8_MAIN_QUEUE_ID = 'main'
+export const V8_MAIN_QUEUE_CONFIG_JSON = JSON.stringify({
+  name: null,
+  icon: 'default',
+  maxConcurrent: 3,
+  schedule: { mode: 'none' },
+  startOnAppStartup: false,
+  retries: 0,
+  speedLimit: 0,
+  postActions: { openPath: null, power: 'none' },
+  defaultSaveDir: null,
+})
+
 export const v8 = {
   version: 8,
   up(db: Database.Database): void {
@@ -72,12 +85,7 @@ export const v8 = {
       `INSERT INTO download_queues
          (queue_id, builtin, sort_order, config, runtime, created_at, updated_at)
        VALUES (?, 1, 0, json(?), '{}', ?, ?)`
-    ).run(
-      MAIN_QUEUE_ID,
-      JSON.stringify({ ...DEFAULT_QUEUE_CONFIG, name: null }),
-      now,
-      now
-    )
+    ).run(V8_MAIN_QUEUE_ID, V8_MAIN_QUEUE_CONFIG_JSON, now, now)
     // Every existing task joins Main under user control, oldest first.
     db.prepare(
       `INSERT INTO task_queue_entries (motrix_id, queue_id, position, state)
@@ -85,6 +93,6 @@ export const v8 = {
               'manual'
        FROM tasks
        WHERE typeof(motrix_id) = 'text' AND length(motrix_id) > 0`
-    ).run(MAIN_QUEUE_ID)
+    ).run(V8_MAIN_QUEUE_ID)
   },
 }
