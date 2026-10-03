@@ -65,6 +65,28 @@ export function BrowserExtensionsSection() {
         )}
       />
 
+      <FormField
+        control={form.control}
+        name="app.confirmBrowserDownloads"
+        render={({ field }) => (
+          <SettingsFormRow>
+            <div className="space-y-1">
+              <FormLabel>{t('bridge.confirmBrowserDownloads')}</FormLabel>
+              <FormDescription className="text-xs">
+                {t('bridge.confirmBrowserDownloadsDesc')}
+              </FormDescription>
+            </div>
+            <FormControl>
+              <Switch
+                checked={field.value}
+                disabled={!enabled}
+                onCheckedChange={field.onChange}
+              />
+            </FormControl>
+          </SettingsFormRow>
+        )}
+      />
+
       <BrowserExtensionInstalls />
 
       {status?.degraded && (

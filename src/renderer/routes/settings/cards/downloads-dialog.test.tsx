@@ -225,6 +225,106 @@ describe('<DownloadsDialog>', () => {
     ).not.toBeInTheDocument()
   })
 
+  describe('clipboard capture settings', () => {
+    function renderDialog() {
+      render(
+        <DownloadsDialog
+          open
+          onClose={vi.fn()}
+          labelKey="settings.cards.downloads.title"
+          descKey="settings.cards.downloads.desc"
+        />
+      )
+    }
+
+    it('saves only the clipboard switch when it is toggled', async () => {
+      renderDialog()
+      const monitoring = await screen.findByRole('switch', {
+        name: 'Watch the clipboard for download links',
+      })
+      await waitFor(() => expect(monitoring).toBeChecked())
+      expect(
+        screen.getByText(
+          'When you copy a link to a matching file type, show the download dialog.'
+        )
+      ).toBeVisible()
+
+      const user = userEvent.setup()
+      await user.click(monitoring)
+      await user.click(screen.getByRole('button', { name: /save/i }))
+      expect(transport.invoke).toHaveBeenCalledWith(
+        Commands.SaveDownloadsSettings,
+        {
+          expectedRevision: TEST_DOWNLOADS_REVISION,
+          settings: { app: { clipboardMonitoring: false } },
+          directories: {
+            addFavorites: [],
+            removeFavorites: [],
+            removeRecent: [],
+          },
+        }
+      )
+    })
+
+    it('explains the browser limits in the web client', async () => {
+      runtime.platform = 'web'
+      renderDialog()
+      await screen.findByRole('switch', {
+        name: 'Watch the clipboard for download links',
+      })
+      expect(
+        screen.getByText(
+          'Browsers only allow this when you paste into the app, or in Chromium after granting clipboard access.'
+        )
+      ).toBeVisible()
+      expect(
+        screen.queryByText(
+          'When you copy a link to a matching file type, show the download dialog.'
+        )
+      ).not.toBeInTheDocument()
+    })
+
+    it('edits the watched file types as a list of extensions', async () => {
+      renderDialog()
+      const types = await screen.findByRole('textbox', {
+        name: 'File types to capture',
+      })
+      await waitFor(() =>
+        expect((types as HTMLInputElement).value).toContain('zip')
+      )
+
+      const user = userEvent.setup()
+      await user.clear(types)
+      await user.type(types, '.ZIP, *.iso  mp4;zip')
+      await user.click(screen.getByRole('button', { name: /save/i }))
+      expect(transport.invoke).toHaveBeenCalledWith(
+        Commands.SaveDownloadsSettings,
+        expect.objectContaining({
+          settings: { app: { clipboardFileTypes: ['zip', 'iso', 'mp4'] } },
+        })
+      )
+    })
+
+    it('rejects an entry that is not a file extension', async () => {
+      renderDialog()
+      const types = await screen.findByRole('textbox', {
+        name: 'File types to capture',
+      })
+      await waitFor(() =>
+        expect((types as HTMLInputElement).value).toContain('zip')
+      )
+
+      const user = userEvent.setup()
+      await user.clear(types)
+      await user.type(types, 'zip, not/an/extension')
+      await user.click(screen.getByRole('button', { name: /save/i }))
+      expect(transport.invoke).not.toHaveBeenCalledWith(
+        Commands.SaveDownloadsSettings,
+        expect.anything()
+      )
+    })
+  })
+
   it('hydrates and submits dirty fields without restart confirm for non-RESTART change', async () => {
     const onClose = vi.fn()
     render(
