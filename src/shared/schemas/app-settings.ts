@@ -1,4 +1,5 @@
 import { RunMode } from '@shared/constants'
+import { DEFAULT_CAPTURE_FILE_TYPES } from '@shared/constants/capture'
 import { DEFAULT_LOCALE } from '@shared/constants/locales'
 import type { MotrixAppSettings } from '@shared/types/settings'
 import { z } from 'zod'
@@ -28,6 +29,10 @@ export const magnetFileSelectionTimeoutSecondsSchema = z
   .min(MAGNET_FILE_SELECTION_TIMEOUT_MIN_SECONDS)
   .max(MAGNET_FILE_SELECTION_TIMEOUT_MAX_SECONDS)
 
+/** Lowercase file extension without the dot, as typed in settings. */
+export const CAPTURE_FILE_TYPE_PATTERN = /^[a-z0-9]{1,10}$/
+export const MAX_CAPTURE_FILE_TYPES = 200
+
 export const appSettingsSchema = z.object({
   launchAtStartup: z.boolean().catch(false),
   showMainWindowAtLogin: z.boolean().catch(false),
@@ -51,6 +56,12 @@ export const appSettingsSchema = z.object({
   notifyInAppOnError: z.boolean().catch(true),
   notificationBadgeStyle: notificationBadgeStyleSchema.catch('count'),
   autofillClipboardLinks: z.boolean().catch(true),
+  clipboardMonitoring: z.boolean().catch(true),
+  clipboardFileTypes: z
+    .array(z.string().regex(CAPTURE_FILE_TYPE_PATTERN))
+    .max(MAX_CAPTURE_FILE_TYPES)
+    .catch(() => [...DEFAULT_CAPTURE_FILE_TYPES]),
+  confirmBrowserDownloads: z.boolean().catch(false),
   protocols: z
     .object({
       magnet: z.boolean().catch(true),

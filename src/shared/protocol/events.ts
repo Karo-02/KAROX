@@ -128,6 +128,15 @@ export const Events = {
   // Renderer-local shell state. Electron sends this directly to the owning
   // BrowserWindow instead of broadcasting it through the core event bus.
   WindowMaximizedChanged: 'event:windowMaximizedChanged',
+  // Download queues. No payload; refetch ListQueues, including after
+  // reconnect.
+  QueuesChanged: 'event:queuesChanged',
+  // Payload: QueueCompletedPayload ({queueId, name}).
+  QueueCompleted: 'event:queueCompleted',
+  // Download capture. Payload: DownloadCaptureRequest.
+  DownloadCaptureRequested: 'event:downloadCaptureRequested',
+  // Payload: DownloadCaptureSettled ({captureId, outcome}).
+  DownloadCaptureSettled: 'event:downloadCaptureSettled',
 } as const
 
 export type EventChannel = (typeof Events)[keyof typeof Events]

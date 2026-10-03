@@ -116,6 +116,28 @@ export const Commands = {
   ClearNotifications: 'command:clearNotifications',
   InstallCliTool: 'command:installCliTool',
   InstallFfmpeg: 'command:installFfmpeg',
+  // Download queues. Requests and results are defined in
+  // @shared/schemas/download-queue.ts. Queue mutations return a
+  // QueueCommandResult carrying the refreshed QueuesSnapshot. Neither shell
+  // registers handlers for the queue and capture channels yet.
+  CreateQueue: 'command:createQueue',
+  UpdateQueue: 'command:updateQueue',
+  // Members of the deleted queue move to the Main queue.
+  DeleteQueue: 'command:deleteQueue',
+  StartQueue: 'command:startQueue',
+  StopQueue: 'command:stopQueue',
+  AssignTasksToQueue: 'command:assignTasksToQueue',
+  MoveQueueEntries: 'command:moveQueueEntries',
+  // Moves the tasks to the Main queue.
+  RemoveTasksFromQueue: 'command:removeTasksFromQueue',
+  // An empty description deletes the stored one.
+  SetTaskDescription: 'command:setTaskDescription',
+  // Download capture (@shared/schemas/download-capture.ts): the user's
+  // decision on a pending browser capture.
+  ResolveDownloadCapture: 'command:resolveDownloadCapture',
+  // {kind: 'file' | 'directory'} -> absolute path or null. Hosts without a
+  // native picker return null.
+  PickOpenPath: 'command:pickOpenPath',
 } as const
 
 export type CommandChannel = (typeof Commands)[keyof typeof Commands]

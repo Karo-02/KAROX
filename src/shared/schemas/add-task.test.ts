@@ -490,3 +490,204 @@ describe('encodeUrlParams', () => {
     expect(encoded).toEqual({ mode: 'torrent', magnet: 'magnet:?x' })
   })
 })
+
+describe('queue placement on task creation', () => {
+  const torrentMeta = {
+    name: 't',
+    infoHash: 'a'.repeat(40),
+    totalSize: 0,
+    files: [],
+  }
+
+  it('defaults requests to start and keeps queue fields optional', () => {
+    const http = taskCreateRequestSchema.parse({
+      type: 'http',
+      uris: ['https://a/b'],
+      saveDir: '/d',
+    })
+    expect(http.start).toBe(true)
+    expect(http.queueId).toBeUndefined()
+    const bt = taskCreateRequestSchema.parse({
+      type: 'bt',
+      payload: { kind: 'magnet', uri: 'magnet:?xt=urn:btih:abc' },
+      saveDir: '/d',
+      queueId: 'night',
+      start: false,
+      description: 'Season 1',
+    })
+    expect(bt).toMatchObject({
+      queueId: 'night',
+      start: false,
+      description: 'Season 1',
+    })
+  })
+
+  it('rejects invalid queue fields instead of defaulting them', () => {
+    for (const invalid of [
+      { queueId: '' },
+      { queueId: 'q'.repeat(65) },
+      { start: 'false' },
+      { description: 'x'.repeat(4097) },
+    ]) {
+      expect(
+        taskCreateRequestSchema.safeParse({
+          type: 'http',
+          uris: ['https://a/b'],
+          saveDir: '/d',
+          ...invalid,
+        }).success
+      ).toBe(false)
+    }
+  })
+
+  it('accepts queue fields on both form tabs', () => {
+    expect(
+      addTaskFormSchema.safeParse({
+        tab: 'links',
+        urls: 'https://a/b',
+        saveDir: '/d',
+        queueId: 'night',
+        description: 'note',
+        rememberQueueDir: true,
+      }).success
+    ).toBe(true)
+    expect(
+      addTaskFormSchema.safeParse({
+        tab: 'torrent',
+        source: 'file',
+        base64: 'AAAA',
+        torrentMeta,
+        selectedFiles: [0],
+        saveDir: '/d',
+        queueId: 'night',
+        rememberQueueDir: false,
+      }).success
+    ).toBe(true)
+  })
+
+  it('carries queue, start flag, and trimmed description to every request', () => {
+    const requests = formValuesToTaskCreateRequests(
+      {
+        tab: 'links',
+        urls: `https://a/1\nmagnet:?xt=urn:btih:${'b'.repeat(40)}`,
+        saveDir: '/d',
+        queueId: 'night',
+        description: '  later  ',
+        rememberQueueDir: true,
+      },
+      { start: false }
+    )
+    expect(requests).toHaveLength(2)
+    for (const request of requests) {
+      expect(request).toMatchObject({
+        queueId: 'night',
+        start: false,
+        description: 'later',
+      })
+      expect(request).not.toHaveProperty('rememberQueueDir')
+    }
+    expect(
+      formValuesToTaskCreateRequest(
+        {
+          tab: 'torrent',
+          source: 'file',
+          base64: 'AAAA',
+          torrentMeta,
+          selectedFiles: [0],
+          saveDir: '/d',
+          queueId: 'night',
+        },
+        { start: true }
+      )
+    ).toMatchObject({ type: 'bt', queueId: 'night', start: true })
+  })
+
+  it('omits queue fields when the form has none', () => {
+    const request = formValuesToTaskCreateRequest({
+      tab: 'links',
+      urls: 'https://a/b',
+      saveDir: '/d',
+      description: '   ',
+    })
+    expect(request).not.toHaveProperty('queueId')
+    expect(request).not.toHaveProperty('start')
+    expect(request).not.toHaveProperty('description')
+  })
+})
+
+describe('capture URL params', () => {
+  const captureId = '6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b'
+
+  it('defaults intent to add', () => {
+    expect(addTaskUrlParamsSchema.parse({}).intent).toBe('add')
+  })
+
+  it('parses capture params, coercing the size from a URL string', () => {
+    expect(
+      addTaskUrlParamsSchema.parse({
+        url: 'https://a/file.zip',
+        intent: 'capture',
+        source: 'clipboard',
+        filename: 'file.zip',
+        queueId: 'night',
+        captureId,
+        sizeBytes: '1024',
+        description: 'note',
+      })
+    ).toMatchObject({
+      intent: 'capture',
+      source: 'clipboard',
+      captureId,
+      sizeBytes: 1024,
+    })
+  })
+
+  it('rejects invalid capture params', () => {
+    for (const invalid of [
+      { intent: 'preview' },
+      { source: 'extension' },
+      { captureId: 'abc' },
+      { sizeBytes: '-1' },
+      { sizeBytes: '1.5' },
+      { sizeBytes: 'big' },
+      { queueId: '' },
+      { filename: '  ' },
+    ]) {
+      expect(addTaskUrlParamsSchema.safeParse(invalid).success).toBe(false)
+    }
+  })
+
+  it('maps filename, queue, and description into form defaults', () => {
+    expect(
+      urlParamsToFormDefaults(
+        addTaskUrlParamsSchema.parse({
+          url: 'https://a/file.zip',
+          intent: 'capture',
+          filename: 'renamed.zip',
+          queueId: 'night',
+          description: 'note',
+          captureId,
+          sizeBytes: 5,
+        })
+      )
+    ).toEqual({
+      tab: 'links',
+      urls: 'https://a/file.zip',
+      saveDir: undefined,
+      filename: 'renamed.zip',
+      queueId: 'night',
+      description: 'note',
+    })
+    expect(
+      urlParamsToFormDefaults({
+        magnet: 'magnet:?xt=urn:btih:abc',
+        queueId: 'night',
+      })
+    ).toEqual({
+      tab: 'links',
+      urls: 'magnet:?xt=urn:btih:abc',
+      saveDir: undefined,
+      queueId: 'night',
+    })
+  })
+})

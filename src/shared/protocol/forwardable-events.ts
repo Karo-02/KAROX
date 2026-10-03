@@ -55,6 +55,10 @@ export const ForwardableEvents = [
   Events.SpeedLimitChanged,
   Events.NotificationAdded,
   Events.NotificationsChanged,
+  Events.QueuesChanged,
+  Events.QueueCompleted,
+  Events.DownloadCaptureRequested,
+  Events.DownloadCaptureSettled,
   // Bridge approval events (Spec 7b) — forwarded so the web renderer's pairing
   // toast + paired-client list work on the server shell, same as Electron IPC.
   BridgeEvents.PairRequested,

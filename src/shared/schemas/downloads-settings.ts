@@ -17,6 +17,8 @@ export const downloadsSettingsSchema = z.object({
   app: appSettingsInputSchema.pick({
     defaultSaveDir: true,
     autofillClipboardLinks: true,
+    clipboardMonitoring: true,
+    clipboardFileTypes: true,
     fileDeletionMode: true,
   }),
   engine: engineSettingsInputSchema.pick({
