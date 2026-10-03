@@ -23,6 +23,11 @@ export interface TaskActionDeps {
   /** Explicit controls supersede a temporary Tracker pause/recovery lease. */
   onPauseRequested?: (taskId: string) => void
   onResumeRequested?: (taskId: string) => void
+  /**
+   * Whether a download queue is holding the task until it releases it. Bulk
+   * resume skips held tasks so "Resume all" never drains a stopped queue.
+   */
+  isQueueHeld?: (taskId: string) => boolean
 
   taskManager: TaskManager
   adapter: EngineAdapter

@@ -54,4 +54,45 @@ describe('resumeAllTasks', () => {
     expect(result).toEqual({ succeeded: ['task-1'], failed: [] })
     expect(deps.recordTransition).toHaveBeenCalledTimes(1)
   })
+
+  it('skips tasks a download queue is holding', async () => {
+    const held = makeDownloadTask({
+      id: 'held',
+      engineTaskId: 'gid-held',
+      status: TaskStatus.Paused,
+    })
+    const free = makeDownloadTask({
+      id: 'free',
+      engineTaskId: 'gid-free',
+      status: TaskStatus.Paused,
+    })
+    const tasks = new Map([
+      [held.id, held],
+      [free.id, free],
+    ])
+    const deps = {
+      taskManager: {
+        getAll: vi.fn(() => [...tasks.values()]),
+        getById: vi.fn((id: string) => tasks.get(id)),
+        set: vi.fn((id: string, task: typeof held) => tasks.set(id, task)),
+      },
+      adapter: {
+        resumeTask: vi.fn().mockResolvedValue(undefined),
+        getTaskStatus: vi.fn().mockResolvedValue(null),
+      },
+      eventBus: { emit: vi.fn() },
+      log: { debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+      persistTask: vi.fn().mockResolvedValue(undefined),
+      isQueueHeld: vi.fn((taskId: string) => taskId === 'held'),
+    }
+
+    const result = await resumeAllTasks({
+      ...deps,
+      ...directTaskUpdatePublication(deps),
+    } as unknown as TaskActionDeps)
+
+    expect(deps.adapter.resumeTask).toHaveBeenCalledTimes(1)
+    expect(deps.adapter.resumeTask).toHaveBeenCalledWith('gid-free')
+    expect(result).toEqual({ succeeded: ['free'], failed: [] })
+  })
 })

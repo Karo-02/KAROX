@@ -684,6 +684,16 @@ export class Aria2Adapter implements EngineAdapter {
     await this.rpc.changeOption(engineTaskId, options)
   }
 
+  async setTaskSpeedLimit(
+    engineTaskId: string,
+    limit: { download: number }
+  ): Promise<void> {
+    const download = Math.max(0, Math.floor(limit.download))
+    await this.rpc.changeOption(engineTaskId, {
+      'max-download-limit': String(download),
+    })
+  }
+
   async getTaskPeers(engineTaskId: string): Promise<TaskPeer[]> {
     try {
       const raw = await this.rpc.getPeers(engineTaskId)

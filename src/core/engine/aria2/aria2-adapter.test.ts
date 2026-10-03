@@ -43,6 +43,7 @@ function createMockRpc(): Aria2RpcClient {
     onDownloadComplete: vi.fn(),
     onDownloadError: vi.fn(),
     getOption: vi.fn(),
+    changeOption: vi.fn(),
     getDownloadResultCount: vi.fn(),
     getCheckpointStatus: vi.fn(),
     searchDownloadResult: vi.fn(),
@@ -1316,6 +1317,23 @@ describe('Aria2Adapter', () => {
 
       await adapter.resumeTask('gid1')
       expect(rpc.unpause).toHaveBeenCalledWith('gid1')
+    })
+  })
+
+  describe('setTaskSpeedLimit', () => {
+    it('maps the download cap to max-download-limit', async () => {
+      const rpc = createMockRpc()
+      vi.mocked(rpc.changeOption).mockResolvedValue('OK')
+      const adapter = new Aria2Adapter(rpc)
+
+      await adapter.setTaskSpeedLimit('gid1', { download: 2048.7 })
+      await adapter.setTaskSpeedLimit('gid1', { download: 0 })
+      expect(rpc.changeOption).toHaveBeenNthCalledWith(1, 'gid1', {
+        'max-download-limit': '2048',
+      })
+      expect(rpc.changeOption).toHaveBeenNthCalledWith(2, 'gid1', {
+        'max-download-limit': '0',
+      })
     })
   })
 
