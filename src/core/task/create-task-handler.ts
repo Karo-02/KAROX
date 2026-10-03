@@ -208,6 +208,26 @@ export interface CreateTaskDeps {
   /** Re-adds a terminal BT task against its final layout with integrity
    * checking. Shell command handlers inject the existing reAddTask action. */
   reuseExistingBt?: (taskId: string) => Promise<void>
+  /**
+   * Download-queue placement. Called once the parent row is durable and
+   * before the task is published, so every published task already has a
+   * queue entry. Implementations fall back to the Main queue for an unknown
+   * `queueId`; a throw is logged and never fails the create.
+   */
+  queueAdmission?: QueueAdmission
+}
+
+/** Places a newly created task in a download queue. */
+export interface QueueAdmission {
+  assign(
+    taskId: string,
+    admission: {
+      queueId?: string
+      /** `waiting` for a held "download later" task, `manual` otherwise. */
+      state: 'waiting' | 'manual'
+      description?: string
+    }
+  ): void
 }
 
 export interface CreateTaskOptions {
@@ -387,6 +407,9 @@ async function handleCreateTaskUnderAdmission(
   const req = parsed.data
   const appSettings = deps.settingsManager.getApp()
   const engineSettings = deps.settingsManager.getEngine()
+  // `start: false` ("download later") adds the task to the engine paused so
+  // no byte moves until a queue or the user resumes it.
+  const startNow = req.start !== false
 
   if (req.type === 'http')
     req.uris = admitDownloadSources(req.uris, 'input', [
@@ -594,6 +617,7 @@ async function handleCreateTaskUnderAdmission(
     (params: CreateDownloadParams) =>
     async (reservedGid: string): Promise<string> => {
       params.gid = reservedGid
+      if (!startNow) params.pause = true
       log.info(
         {
           method: 'createDownload',
@@ -719,6 +743,9 @@ async function handleCreateTaskUnderAdmission(
             receipt: opts.receipt,
           }
           const muxDispatchResult = await deps.dispatchMux(adaptedMux)
+          // Media tasks are queue members but never held (no single engine
+          // handle), so they always join as user-controlled.
+          admitToQueue(deps, muxDispatchResult.taskId, req, true)
           return {
             outcome: 'created',
             gid: muxDispatchResult.taskId,
@@ -951,6 +978,7 @@ async function handleCreateTaskUnderAdmission(
     }
     dispatchEngine = async (reservedGid) => {
       params.gid = reservedGid
+      if (!startNow) params.pause = true
       // Never log `params.metadata` itself: pino would expand the whole
       // torrent byte array into a multi-megabyte JSON line.
       const { metadata, ...loggableParams } = params
@@ -1012,6 +1040,7 @@ async function handleCreateTaskUnderAdmission(
   const gid = newEngineTaskId(deps.createEngineTaskId, 'createTask')
   // 5. Build a fully-populated durable owner before engine dispatch.
   const isBtLike = isTorrentLikeType(taskType)
+  const initialStatus = startNow ? TaskStatus.Queued : TaskStatus.Paused
   const taskKind: TaskKind = isBtLike ? TaskKind.Bt : TaskKind.Direct
   const phase: TaskInstancePhase = isBtLike
     ? TaskInstancePhase.BtDownload
@@ -1021,7 +1050,7 @@ async function handleCreateTaskUnderAdmission(
     motrixId: taskId,
     gid,
     phase,
-    status: TaskStatus.Queued,
+    status: initialStatus,
     progress: 0,
     totalBytes: 0,
     downloadedBytes: 0,
@@ -1049,6 +1078,7 @@ async function handleCreateTaskUnderAdmission(
   const task: DownloadTask = makeDownloadTask({
     id: taskId,
     engineTaskId: gid,
+    status: initialStatus,
     name: finalName,
     kind: taskKind,
     type: taskType,
@@ -1137,6 +1167,8 @@ async function handleCreateTaskUnderAdmission(
       throw cause
     }
 
+    admitToQueue(deps, task.id, req, startNow)
+
     // Silent reservation owner: SessionManager snapshots now see the durable
     // intent, while isEngineTaskIdRetired(gid) continues to block poll merges
     // until the adapter confirms the caller-reserved GID.
@@ -1216,6 +1248,26 @@ async function handleCreateTaskUnderAdmission(
 }
 
 // ─── Helpers ──────────────────────────────────────────────────
+
+function admitToQueue(
+  deps: CreateTaskDeps,
+  taskId: string,
+  req: TaskCreateRequest,
+  startNow: boolean
+): void {
+  if (!deps.queueAdmission) return
+  try {
+    deps.queueAdmission.assign(taskId, {
+      ...(req.queueId === undefined ? {} : { queueId: req.queueId }),
+      state: startNow ? 'manual' : 'waiting',
+      ...(req.description ? { description: req.description } : {}),
+    })
+  } catch (err) {
+    // Queue placement is an organizational overlay; the download itself is
+    // valid without it and the scheduler backfills missing entries to Main.
+    log.warn({ err, taskId }, 'queue admission failed')
+  }
+}
 
 function deriveTaskType(req: TaskCreateRequest): TaskType {
   if (req.type === 'http')

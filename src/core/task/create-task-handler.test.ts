@@ -3177,3 +3177,141 @@ it.each([
   expect(httpTask.finalName).not.toBe(httpName)
   expect(httpTask.diskPath).toBe(`${httpTask.finalPath}.motrix`)
 })
+
+describe('download queue integration', () => {
+  it('adds a start:false HTTP task paused with a Paused initial status', async () => {
+    const deps = makeDeps()
+    await handleCreateTask({ ...httpRequest(), start: false }, deps)
+
+    expect(deps.addUri).toHaveBeenCalledWith(
+      ['https://a/b'],
+      expect.objectContaining({ pause: 'true' })
+    )
+    const task = lastAddedTask(deps)
+    expect(task.status).toBe(TaskStatus.Paused)
+    expect(task.instances[0]?.status).toBe(TaskStatus.Paused)
+  })
+
+  it('keeps the default start behavior unpaused and Queued', async () => {
+    const deps = makeDeps()
+    await handleCreateTask(httpRequest(), deps)
+
+    const options = deps.addUri.mock.calls[0]?.[1] as Record<string, unknown>
+    expect(options.pause).toBeUndefined()
+    expect(lastAddedTask(deps).status).toBe(TaskStatus.Queued)
+  })
+
+  it('adds a start:false torrent paused', async () => {
+    const deps = makeDeps()
+    await handleCreateTask(
+      {
+        type: 'bt',
+        payload: { kind: 'torrent-base64', base64: 'AAAA' },
+        selectedFiles: [0],
+        saveDir: '/d',
+        displayName: 'later',
+        start: false,
+      },
+      deps
+    )
+
+    expect(deps.addTorrent).toHaveBeenCalledWith(
+      'AAAA',
+      [],
+      expect.objectContaining({ pause: 'true' })
+    )
+    expect(lastAddedTask(deps).status).toBe(TaskStatus.Paused)
+  })
+
+  it('adds a start:false magnet paused', async () => {
+    const deps = makeDeps()
+    await handleCreateTask(
+      {
+        type: 'bt',
+        payload: {
+          kind: 'magnet',
+          uri: 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567',
+        },
+        selectedFiles: [],
+        saveDir: '/d',
+        start: false,
+      },
+      deps
+    )
+
+    expect(deps.addUri).toHaveBeenCalledWith(
+      [expect.stringMatching(/^magnet:/)],
+      expect.objectContaining({ pause: 'true' })
+    )
+  })
+
+  it('assigns the queue after persisting the parent and before publishing', async () => {
+    const deps = makeDeps()
+    const order: string[] = []
+    const assign = vi.fn(() => {
+      order.push('assign')
+    })
+    deps.add.mockImplementation(() => {
+      order.push('engine-owner')
+    })
+    const publishTaskUpdate = vi.fn(() => {
+      order.push('publish')
+    })
+    const persistTask = vi.fn(async () => {
+      order.push('persist')
+    })
+
+    const result = await handleCreateTask(
+      {
+        ...httpRequest(),
+        start: false,
+        queueId: 'night',
+        description: 'later tonight',
+      },
+      {
+        ...deps,
+        persistTask,
+        publishTaskUpdate,
+        queueAdmission: { assign },
+      }
+    )
+
+    expect(order).toEqual(['persist', 'assign', 'engine-owner', 'publish'])
+    expect(assign).toHaveBeenCalledWith(result.taskId, {
+      queueId: 'night',
+      state: 'waiting',
+      description: 'later tonight',
+    })
+  })
+
+  it('admits a started task as user-controlled without a queue id', async () => {
+    const deps = makeDeps()
+    const assign = vi.fn()
+
+    const result = await handleCreateTask(httpRequest(), {
+      ...deps,
+      queueAdmission: { assign },
+    })
+
+    expect(assign).toHaveBeenCalledWith(result.taskId, { state: 'manual' })
+  })
+
+  it('never fails the create when queue admission throws', async () => {
+    const deps = makeDeps()
+    const assign = vi.fn(() => {
+      throw new Error('unknown queue')
+    })
+
+    const result = await handleCreateTask(
+      { ...httpRequest(), queueId: 'gone' },
+      { ...deps, queueAdmission: { assign } }
+    )
+
+    expect(result.outcome).toBe('created')
+    expect(deps.add).toHaveBeenCalledOnce()
+    expect(logWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ taskId: result.taskId }),
+      'queue admission failed'
+    )
+  })
+})

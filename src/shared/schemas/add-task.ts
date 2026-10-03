@@ -40,8 +40,9 @@ const queueFormFields = {
 /**
  * Queue placement fields shared by both create requests: the target queue,
  * whether to start immediately (`false` asks for a paused "download later"
- * task), and a description. The create-task handler does not read these
- * fields yet.
+ * task), and a description. The create-task handler adds a `start: false`
+ * task to the engine paused and hands the queue id and description to its
+ * optional queue admission dependency.
  */
 const queueRequestFields = {
   queueId: queueIdSchema.optional(),
