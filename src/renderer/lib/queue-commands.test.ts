@@ -15,7 +15,9 @@ const SNAPSHOT = {
 }
 
 describe('invokeQueueCommand', () => {
-  beforeEach(() => vi.mocked(transport.invoke).mockReset())
+  beforeEach(() => {
+    vi.mocked(transport.invoke).mockReset()
+  })
 
   it('passes the payload through and returns a successful result', async () => {
     vi.mocked(transport.invoke).mockResolvedValue({
