@@ -109,6 +109,7 @@ export function DownloadsToolbar({
           selection={selection}
           onHideInspector={onHideInspector}
           triggerRef={moreRef}
+          showQueueActions
         />
         {count === 3 && (
           <ListViewMenu triggerRef={viewRef} onOpenChange={setViewMenuOpen} />

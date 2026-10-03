@@ -56,6 +56,7 @@ import {
   matchesTaskMenuShortcut,
   taskMenuShortcuts,
 } from './task-menu-shortcuts'
+import { canAssignToQueue, TaskQueueMenuItems } from './task-queue-menu-items'
 import { useTaskInspectorState } from './use-task-inspector-state'
 import { useDownloadsView } from './view-preferences'
 
@@ -97,6 +98,7 @@ export function TaskActionsMenu({
   children,
   onHideInspector,
   triggerRef,
+  showQueueActions = false,
 }: {
   tasks: readonly DownloadTask[]
   selection: SelectionStore<DownloadTask>
@@ -104,6 +106,11 @@ export function TaskActionsMenu({
   children?: ReactElement
   onHideInspector?: () => void
   triggerRef?: Ref<HTMLButtonElement>
+  /**
+   * Offer "Move to queue" (and "Start now" for a held task). Off by default so
+   * a menu outside the downloads page does not subscribe to the queue mirror.
+   */
+  showQueueActions?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const selectedIds = selection((state) => state.committedSelectedIds)
@@ -393,6 +400,13 @@ export function TaskActionsMenu({
       ),
     },
     {
+      // Draws its own separator: it renders nothing until the host reports
+      // queues, which only the group itself can know.
+      id: 'queue',
+      visible: showQueueActions && selected.some(canAssignToQueue),
+      content: null,
+    },
+    {
       id: 'all-transfers',
       visible: !children,
       content: <GlobalTransferMenuItems pending={pending} onAction={runAll} />,
@@ -483,12 +497,20 @@ export function TaskActionsMenu({
       ),
     },
   ].filter((group) => group.visible)
-  const items = groups.map((group, index) => (
-    <Fragment key={group.id}>
-      {index > 0 && <DropdownMenuSeparator />}
-      <DropdownMenuGroup>{group.content}</DropdownMenuGroup>
-    </Fragment>
-  ))
+  const items = groups.map((group, index) =>
+    group.id === 'queue' ? (
+      <TaskQueueMenuItems
+        key={group.id}
+        tasks={selected}
+        separated={index > 0}
+      />
+    ) : (
+      <Fragment key={group.id}>
+        {index > 0 && <DropdownMenuSeparator />}
+        <DropdownMenuGroup>{group.content}</DropdownMenuGroup>
+      </Fragment>
+    )
+  )
   if (children)
     return (
       <ContextMenu

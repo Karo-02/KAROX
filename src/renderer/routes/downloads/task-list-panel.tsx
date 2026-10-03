@@ -166,7 +166,7 @@ export function TaskListPanel({
 
   if (tasks.length === 0)
     return (
-      <TaskActionsMenu tasks={tasks} selection={selection}>
+      <TaskActionsMenu tasks={tasks} selection={selection} showQueueActions>
         <div className="flex min-h-0 flex-1 flex-col outline-none">
           <EmptyTasks
             filter={filter}
@@ -179,7 +179,7 @@ export function TaskListPanel({
     )
 
   return (
-    <TaskActionsMenu tasks={tasks} selection={selection}>
+    <TaskActionsMenu tasks={tasks} selection={selection} showQueueActions>
       {/* biome-ignore lint/a11y/useSemanticElements: A native table cannot contain the virtualizer positioning wrappers. */}
       <div
         ref={gridRef}
