@@ -32,7 +32,7 @@ Choose how many times KAROX retries a file that fails before giving up (0–10 r
 
 ### Queue speed limit
 
-Set a download speed limit for the entire queue in bytes per second. Set this to 0 for unlimited speed. This limit applies to all downloads in the queue together, split fairly among active files.
+Set a download speed limit for the entire queue. Leave it at 0 (unlimited) to apply no queue limit. This limit applies to all downloads in the queue together, split fairly among active files.
 
 ## Schedules
 
