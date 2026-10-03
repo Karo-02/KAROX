@@ -1,27 +1,10 @@
 import path from 'node:path'
 import { getLogger } from '@core/logger'
+import type { QueueHostActions } from '@core/queue/queue-host-actions'
 import { resolveDesktopDirectory } from '@core/settings/directory-preferences'
 import { CompletionArmRejectedError } from '@core/task/completion-shutdown-controller'
-import type { QueueHostCapabilities } from '@shared/schemas/download-queue'
 import { shell } from 'electron'
 import type { CompletionShutdownHandle } from './completion-shutdown'
-
-type HostPowerAction = QueueHostCapabilities['powerActions'][number]
-
-/**
- * Structural copy of the plan's core `QueueHostActions` contract.
- * TODO(WP3-composition): replace with the interface exported by
- * `@core/queue/queue-host-actions` once it lands.
- */
-export interface QueueHostActionsContract {
-  capabilities(): QueueHostCapabilities
-  resolveDirectory(dir: string): Promise<string>
-  openPath?(path: string): Promise<void>
-  requestPowerAction?(
-    action: HostPowerAction,
-    ctx: { queueId: string; taskIds: string[] }
-  ): Promise<void>
-}
 
 interface Logger {
   info(details: object, message: string): void
@@ -50,7 +33,7 @@ function isOpenablePath(target: string): boolean {
 
 export function createDesktopQueueHostActions(
   deps: DesktopQueueHostActionsDeps
-): Required<QueueHostActionsContract> {
+): Required<QueueHostActions> {
   const opener = deps.shell ?? shell
   const resolveDirectory = deps.resolveDirectory ?? resolveDesktopDirectory
   const log = deps.log ?? getLogger('queue-host')
