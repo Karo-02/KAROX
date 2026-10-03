@@ -74,3 +74,71 @@ describe('system shutdown adapter', () => {
     }
   )
 })
+
+describe('system sleep adapter', () => {
+  it('suspends Windows through a fixed rundll32 argv', async () => {
+    const run = vi.fn(async () => '')
+    const system = createSystemShutdown('win32', { SystemRoot: 'D:\\Win' }, run)
+    await system.probe('sleep')
+    expect(run).not.toHaveBeenCalled()
+    await system.requestSleep()
+    expect(run).toHaveBeenCalledExactlyOnceWith(
+      'D:\\Win\\System32\\rundll32.exe',
+      ['powrprof.dll,SetSuspendState', '0,1,0']
+    )
+  })
+
+  it('sleeps macOS with pmset and needs no Automation probe', async () => {
+    const run = vi.fn(async () => '')
+    const system = createSystemShutdown('darwin', {}, run)
+    await system.probe('sleep')
+    expect(run).not.toHaveBeenCalled()
+    await system.requestSleep()
+    expect(run).toHaveBeenCalledExactlyOnceWith('/usr/bin/pmset', ['sleepnow'])
+  })
+
+  it('probes and requests noninteractive logind suspend on Linux', async () => {
+    const run = vi.fn(async () => 's "yes"\n')
+    const system = createSystemShutdown('linux', {}, run)
+    await system.probe('sleep')
+    await system.requestSleep()
+    const logind = [
+      '--system',
+      'call',
+      'org.freedesktop.login1',
+      '/org/freedesktop/login1',
+      'org.freedesktop.login1.Manager',
+    ]
+    expect(run.mock.calls).toEqual([
+      ['/usr/bin/busctl', [...logind, 'CanSuspend']],
+      ['/usr/bin/busctl', [...logind, 'Suspend', 'b', 'false']],
+    ])
+  })
+
+  it.each(['s "challenge"', 's "no"', 's "na"', 'unexpected'])(
+    'rejects unattended Linux suspend for %s',
+    async (result) => {
+      const run = vi.fn(async () => result)
+      await expect(
+        createSystemShutdown('linux', {}, run).probe('sleep')
+      ).rejects.toThrow('not authorized')
+      expect(run.mock.calls).toHaveLength(1)
+    }
+  )
+
+  it.each([
+    { platform: 'linux' as const, env: { SNAP: '/snap/motrix' } },
+    { platform: 'linux' as const, env: { FLATPAK_ID: 'app.motrix.native' } },
+    { platform: 'freebsd' as const, env: {} },
+  ])(
+    'reports sleep unsupported for $platform $env',
+    async ({ platform, env }) => {
+      const run = vi.fn(async () => '')
+      const system = createSystemShutdown(platform, env, run)
+      expect(system.supported).toBe(false)
+      await expect(system.probe('sleep')).rejects.toThrow('unavailable')
+      await expect(system.requestSleep()).rejects.toThrow('unavailable')
+      expect(run).not.toHaveBeenCalled()
+    }
+  )
+})

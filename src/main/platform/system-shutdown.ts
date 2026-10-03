@@ -22,6 +22,8 @@ const LOGIND = [
   'org.freedesktop.login1.Manager',
 ]
 
+export type SystemPowerAction = 'shutdown' | 'sleep'
+
 /** Fixed commands only; never invoke a shell or interpolate task/user input. */
 export function createSystemShutdown(
   platform = process.platform,
@@ -34,9 +36,21 @@ export function createSystemShutdown(
     !env.SNAP
   return {
     supported: Boolean(supported),
-    async probe(): Promise<void> {
+    /** Checks that `action` can run unattended without performing it. */
+    async probe(action: SystemPowerAction = 'shutdown'): Promise<void> {
       if (!supported)
-        throw new Error('System shutdown is unavailable in this distribution')
+        throw new Error(
+          'System power actions are unavailable in this distribution'
+        )
+      if (action === 'sleep') {
+        // pmset and SetSuspendState need no extra authorization to probe.
+        if (platform === 'linux') {
+          const result = await run('/usr/bin/busctl', [...LOGIND, 'CanSuspend'])
+          if (result.trim() !== 's "yes"')
+            throw new Error('Unattended sleep is not authorized')
+        }
+        return
+      }
       if (platform === 'darwin') {
         // Request Automation access while the user is enabling the feature.
         await run('/usr/bin/osascript', [
@@ -69,6 +83,25 @@ export function createSystemShutdown(
         ])
       } else {
         await run('/usr/bin/busctl', [...LOGIND, 'PowerOff', 'b', 'false'])
+      }
+    },
+    async requestSleep(): Promise<void> {
+      if (!supported)
+        throw new Error('System sleep is unavailable in this distribution')
+      if (platform === 'win32') {
+        // Fixed argv: hibernate=0, forceCritical=1, disableWakeEvent=0.
+        await run(
+          path.win32.join(
+            env.SystemRoot ?? 'C:\\Windows',
+            'System32',
+            'rundll32.exe'
+          ),
+          ['powrprof.dll,SetSuspendState', '0,1,0']
+        )
+      } else if (platform === 'darwin') {
+        await run('/usr/bin/pmset', ['sleepnow'])
+      } else {
+        await run('/usr/bin/busctl', [...LOGIND, 'Suspend', 'b', 'false'])
       }
     },
   }
