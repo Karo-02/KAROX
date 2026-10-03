@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { getLogger } from '@core/logger'
 import { resolveDesktopDirectory } from '@core/settings/directory-preferences'
+import { CompletionArmRejectedError } from '@core/task/completion-shutdown-controller'
 import type { QueueHostCapabilities } from '@shared/schemas/download-queue'
 import { shell } from 'electron'
 import type { CompletionShutdownHandle } from './completion-shutdown'
@@ -23,6 +24,7 @@ export interface QueueHostActionsContract {
 }
 
 interface Logger {
+  info(details: object, message: string): void
   warn(details: object, message: string): void
 }
 
@@ -71,6 +73,11 @@ export function createDesktopQueueHostActions(
         log.warn({ err }, 'queue post-action open failed')
       }
     },
+    /**
+     * A pending manual arm takes precedence and already waits for every
+     * download, including this queue's, so `manualActive` resolves after an
+     * info log. Every other refusal is logged and re-thrown.
+     */
     async requestPowerAction(action, ctx) {
       try {
         await deps.completion.requestQueuePowerAction(action, {
@@ -78,6 +85,16 @@ export function createDesktopQueueHostActions(
           taskIds: [...ctx.taskIds],
         })
       } catch (err) {
+        if (
+          err instanceof CompletionArmRejectedError &&
+          err.reason === 'manualActive'
+        ) {
+          log.info(
+            { action, queueId: ctx.queueId },
+            'queue power action skipped: a manual completion action is active'
+          )
+          return
+        }
         log.warn(
           { err, action, queueId: ctx.queueId },
           'queue power action was not armed'

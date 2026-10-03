@@ -76,15 +76,35 @@ describe('system shutdown adapter', () => {
 })
 
 describe('system sleep adapter', () => {
-  it('suspends Windows through a fixed rundll32 argv', async () => {
+  it('suspends Windows through a fixed PowerShell argv', async () => {
     const run = vi.fn(async () => '')
     const system = createSystemShutdown('win32', { SystemRoot: 'D:\\Win' }, run)
     await system.probe('sleep')
     expect(run).not.toHaveBeenCalled()
     await system.requestSleep()
     expect(run).toHaveBeenCalledExactlyOnceWith(
-      'D:\\Win\\System32\\rundll32.exe',
-      ['powrprof.dll,SetSuspendState', '0,1,0']
+      'D:\\Win\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-Command',
+        "Add-Type -AssemblyName System.Windows.Forms; if (-not [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)) { exit 1 }",
+      ]
+    )
+  })
+
+  it('defaults SystemRoot and reports a refused Windows suspend as failure', async () => {
+    const run = vi.fn(async () => {
+      throw new Error('Command failed: exit code 1')
+    })
+    await expect(
+      createSystemShutdown('win32', {}, run).requestSleep()
+    ).rejects.toThrow('exit code 1')
+    expect(run).toHaveBeenCalledWith(
+      'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
+      expect.any(Array)
     )
   })
 

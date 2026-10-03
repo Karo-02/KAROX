@@ -7,9 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({ openPath: vi.fn(async () => '') }))
 vi.mock('electron', () => ({ shell: { openPath: mocks.openPath } }))
 vi.mock('@core/logger', () => ({
-  getLogger: () => ({ warn: vi.fn() }),
+  getLogger: () => ({ info: vi.fn(), warn: vi.fn() }),
 }))
 
+import { CompletionArmRejectedError } from '@core/task/completion-shutdown-controller'
 import { createDesktopQueueHostActions } from './queue-host-actions'
 
 function setup(supportedActions: ('quit' | 'sleep' | 'shutdown')[] = []) {
@@ -17,7 +18,7 @@ function setup(supportedActions: ('quit' | 'sleep' | 'shutdown')[] = []) {
     supportedActions,
     requestQueuePowerAction: vi.fn(async () => {}),
   }
-  const log = { warn: vi.fn() }
+  const log = { info: vi.fn(), warn: vi.fn() }
   const host = createDesktopQueueHostActions({ completion, log })
   return { host, completion, log }
 }
@@ -89,6 +90,33 @@ describe('desktop queue host actions', () => {
     ).rejects.toThrow('unsupported')
     expect(log.warn).toHaveBeenCalledOnce()
   })
+
+  it('logs a manualActive refusal at info level without failing', async () => {
+    const { host, completion, log } = setup(['shutdown'])
+    completion.requestQueuePowerAction.mockRejectedValueOnce(
+      new CompletionArmRejectedError('manualActive')
+    )
+    await expect(
+      host.requestPowerAction('shutdown', { queueId: 'q', taskIds: ['a'] })
+    ).resolves.toBeUndefined()
+    expect(log.info).toHaveBeenCalledOnce()
+    expect(log.warn).not.toHaveBeenCalled()
+  })
+
+  it.each(['unsupported', 'requested', 'invalid'] as const)(
+    'logs and re-throws a %s refusal',
+    async (reason) => {
+      const { host, completion, log } = setup(['shutdown'])
+      completion.requestQueuePowerAction.mockRejectedValueOnce(
+        new CompletionArmRejectedError(reason)
+      )
+      await expect(
+        host.requestPowerAction('shutdown', { queueId: 'q', taskIds: ['a'] })
+      ).rejects.toMatchObject({ reason })
+      expect(log.warn).toHaveBeenCalledOnce()
+      expect(log.info).not.toHaveBeenCalled()
+    }
+  )
 
   describe('resolveDirectory', () => {
     let dir: string | null = null

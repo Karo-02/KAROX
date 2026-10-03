@@ -33,6 +33,7 @@ export type CompletionArmRejection =
   | 'unsupported'
   | 'invalid'
   | 'requested'
+  | 'manualActive'
 
 /** An arm request refused before any state changed. */
 export class CompletionArmRejectedError extends Error {
@@ -88,11 +89,11 @@ interface Arm {
 }
 
 const COUNTDOWN_MS = 60_000
-const ACTIVE_PHASES: readonly CompletionShutdownState['phase'][] = [
+/** Phases of an arm that is active but has not invoked its action yet. */
+const PENDING_PHASES: readonly CompletionShutdownState['phase'][] = [
   'waiting',
   'countdown',
   'preparing',
-  'requested',
 ]
 
 function isFinished(task: DownloadTask): boolean {
@@ -112,14 +113,19 @@ function isFinished(task: DownloadTask): boolean {
  * - Queue (`armForTasks`): exactly the given task ids participate; other tasks,
  *   paused or active, never gate readiness.
  *
- * Precedence (only one arm exists at a time):
- * - `armForTasks` supersedes any arm that has not been requested yet, manual or
- *   queue. The superseded arm is cancelled first and reported through an `off`
- *   state carrying its own action/origin/queueId, then the new arm starts.
- *   Once an action is `requested`, `armForTasks` is rejected.
- * - `setEnabled(true)` never supersedes: while any arm is authorizing or active
- *   it returns the current state unchanged (the state names the active origin).
- * - `setEnabled(false)` and `cancel()` cancel whichever arm is active.
+ * Precedence (only one arm exists at a time). An explicit user intent is
+ * never discarded by an automatic one. "Pending" below means authorizing,
+ * `waiting`, `countdown` or `preparing`.
+ * - Queue arm while a manual arm is pending: rejected with `manualActive`; the
+ *   manual arm stays untouched. It waits for all downloads, including the
+ *   queue's, so the user's intent still covers the machine.
+ * - Queue arm while a queue arm is pending: the newer one replaces the older.
+ * - Manual enable while a queue arm is pending: the manual arm replaces it.
+ * - Manual enable while a manual arm is pending: no-op; returns the state.
+ * A replaced arm is cancelled first and announced through an `off` state that
+ * carries its own action/origin/queueId; then the new arm starts. Once an
+ * action is `requested`, `armForTasks` is rejected and `setEnabled(true)` is a
+ * no-op. `setEnabled(false)` and `cancel()` cancel whichever arm is active.
  *
  * In `off` and `failed`, action/origin/queueId describe the most recent arm.
  */
@@ -148,7 +154,10 @@ export class CompletionShutdownController {
   }
 
   getState(): CompletionShutdownSnapshot {
-    return { ...this.state }
+    return {
+      ...this.state,
+      supportedActions: [...this.state.supportedActions],
+    }
   }
 
   async setEnabled(
@@ -160,16 +169,19 @@ export class CompletionShutdownController {
       this.cancel()
       return this.getState()
     }
-    if (this.authorizing || ACTIVE_PHASES.includes(this.state.phase))
-      return this.getState()
+    if (this.state.phase === 'requested') return this.getState()
+    if (this.isPending()) {
+      if (this.arm.origin === 'manual') return this.getState()
+      this.cancel()
+    }
     return this.begin({ action, origin: 'manual', queueId: null }, null)
   }
 
   /**
-   * Arms `action` for exactly `taskIds`, superseding any unrequested arm.
+   * Arms `action` for exactly `taskIds`, replacing a pending queue arm.
    * Rejects with `CompletionArmRejectedError` (leaving state untouched) when
-   * the action is unsupported, the request is empty, or an action is already
-   * requested. Resolves with the state after authorization: `waiting` or
+   * the action is unsupported, the request is empty, an action is already
+   * requested, or a manual arm is pending (`manualActive`). Resolves with the state after authorization: `waiting` or
    * later on success, `failed` when authorization failed, `off` when the arm
    * was cancelled meanwhile (for example a listed task was removed).
    */
@@ -186,9 +198,16 @@ export class CompletionShutdownController {
       throw new CompletionArmRejectedError('invalid')
     if (this.state.phase === 'requested')
       throw new CompletionArmRejectedError('requested')
-    if (this.authorizing || ACTIVE_PHASES.includes(this.state.phase))
+    if (this.isPending()) {
+      if (this.arm.origin === 'manual')
+        throw new CompletionArmRejectedError('manualActive')
       this.cancel()
+    }
     return this.begin({ action, origin: 'queue', queueId: origin.queueId }, ids)
+  }
+
+  private isPending(): boolean {
+    return this.authorizing || PENDING_PHASES.includes(this.state.phase)
   }
 
   cancel(): void {
@@ -420,6 +439,7 @@ export class CompletionShutdownController {
       action: this.arm.action,
       origin: this.arm.origin,
       queueId: this.arm.queueId,
+      supportedActions: [...this.actions.supportedActions],
     }
   }
 

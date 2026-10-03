@@ -398,6 +398,7 @@ describe('CompletionShutdownController manual action mapping', () => {
       action: 'shutdown',
       origin: 'manual',
       queueId: null,
+      supportedActions: ['quit', 'sleep', 'shutdown'],
     })
     await f.controller.setEnabled(true)
     expect(f.deps.probe).toHaveBeenCalledWith('shutdown')
@@ -645,41 +646,74 @@ describe('CompletionShutdownController.armForTasks', () => {
     expect(f.deps.perform).not.toHaveBeenCalled()
   })
 
-  it('supersedes an active manual arm and reports its cancellation', async () => {
+  it('rejects a queue arm while a manual arm is pending and keeps the manual arm', async () => {
     const f = fixture([task('a', TaskStatus.Completed), task('b')])
     await f.controller.setEnabled(true)
-    expect(f.controller.getState()).toMatchObject({
-      phase: 'waiting',
-      origin: 'manual',
-    })
+    const before = f.controller.getState()
+    expect(before).toMatchObject({ phase: 'waiting', origin: 'manual' })
     f.deps.onState.mockClear()
-    await f.controller.armForTasks(['a'], 'sleep', queue)
-    const phases = f.deps.onState.mock.calls.map(([state]) => ({
-      phase: state.phase,
-      origin: state.origin,
-      action: state.action,
-    }))
-    expect(phases.slice(0, 2)).toEqual([
-      { phase: 'off', origin: 'manual', action: 'shutdown' },
-      { phase: 'waiting', origin: 'queue', action: 'sleep' },
+    f.deps.probe.mockClear()
+    const arming = f.controller.armForTasks(['a'], 'sleep', queue)
+    await expect(arming).rejects.toBeInstanceOf(CompletionArmRejectedError)
+    await expect(arming).rejects.toMatchObject({ reason: 'manualActive' })
+    expect(f.controller.getState()).toEqual(before)
+    expect(f.deps.onState).not.toHaveBeenCalled()
+    expect(f.deps.probe).not.toHaveBeenCalled()
+    // The manual arm still waits for every download, including `b`.
+    await vi.advanceTimersByTimeAsync(90_000)
+    expect(f.deps.perform).not.toHaveBeenCalled()
+    f.setTasks([
+      task('a', TaskStatus.Completed),
+      task('b', TaskStatus.Completed),
     ])
-    // The manual participant `b` no longer gates anything.
     await vi.advanceTimersByTimeAsync(60_000)
-    expect(f.deps.perform).toHaveBeenCalledExactlyOnceWith('sleep')
+    expect(f.deps.perform).toHaveBeenCalledExactlyOnceWith('shutdown')
     f.controller.dispose()
   })
 
-  it('supersedes a manual arm whose authorization is still pending', async () => {
-    const f = fixture([task('a', TaskStatus.Completed)])
+  it.each(['countdown', 'preparing'] as const)(
+    'rejects a queue arm while a manual arm is in %s',
+    async (phase) => {
+      const f = fixture([task('a')])
+      const save = Promise.withResolvers<void>()
+      f.deps.save.mockReturnValueOnce(save.promise)
+      await f.controller.setEnabled(true, 'quit')
+      f.setTasks([task('a', TaskStatus.Completed)])
+      await vi.advanceTimersByTimeAsync(phase === 'countdown' ? 30_000 : 60_000)
+      expect(f.controller.getState().phase).toBe(phase)
+      await expect(
+        f.controller.armForTasks(['a'], 'sleep', queue)
+      ).rejects.toMatchObject({ reason: 'manualActive' })
+      expect(f.controller.getState()).toMatchObject({ phase, origin: 'manual' })
+      save.resolve()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(f.deps.perform).toHaveBeenCalledExactlyOnceWith('quit')
+      f.controller.dispose()
+    }
+  )
+
+  it('rejects a queue arm while manual authorization is still pending', async () => {
+    const f = fixture([task('a')])
     const authorization = Promise.withResolvers<void>()
     f.deps.probe.mockReturnValueOnce(authorization.promise)
     const manual = f.controller.setEnabled(true)
-    await f.controller.armForTasks(['a'], 'quit', queue)
+    f.setTasks([task('a', TaskStatus.Completed)])
+    await expect(
+      f.controller.armForTasks(['a'], 'quit', queue)
+    ).rejects.toMatchObject({ reason: 'manualActive' })
     authorization.resolve()
-    expect(await manual).toMatchObject({ origin: 'queue' })
+    expect(await manual).toMatchObject({ phase: 'countdown', origin: 'manual' })
     await vi.advanceTimersByTimeAsync(60_000)
-    expect(f.deps.perform).toHaveBeenCalledExactlyOnceWith('quit')
-    expect(vi.getTimerCount()).toBe(0)
+    expect(f.deps.perform).toHaveBeenCalledExactlyOnceWith('shutdown')
+    f.controller.dispose()
+  })
+
+  it('accepts a queue arm after a manual arm was cancelled or failed', async () => {
+    const f = fixture([task('a', TaskStatus.Completed)])
+    await f.controller.setEnabled(true)
+    await f.controller.setEnabled(false)
+    await f.controller.armForTasks(['a'], 'sleep', queue)
+    expect(f.controller.getState()).toMatchObject({ origin: 'queue' })
     f.controller.dispose()
   })
 
@@ -707,21 +741,77 @@ describe('CompletionShutdownController.armForTasks', () => {
     f.controller.dispose()
   })
 
-  it('does not let a manual enable replace an active queue arm', async () => {
+  it('lets a manual enable replace a pending queue arm and announces it', async () => {
     const f = fixture([task('a'), task('b')])
     await f.controller.armForTasks(['a'], 'sleep', queue)
-    f.deps.probe.mockClear()
+    f.deps.onState.mockClear()
     const state = await f.controller.setEnabled(true, 'shutdown')
     expect(state).toMatchObject({
       phase: 'waiting',
-      origin: 'queue',
-      action: 'sleep',
-      queueId: 'night',
+      origin: 'manual',
+      action: 'shutdown',
+      queueId: null,
     })
-    expect(f.deps.probe).not.toHaveBeenCalled()
+    const phases = f.deps.onState.mock.calls.map(([s]) => ({
+      phase: s.phase,
+      origin: s.origin,
+      action: s.action,
+      queueId: s.queueId,
+    }))
+    expect(phases.slice(0, 2)).toEqual([
+      { phase: 'off', origin: 'queue', action: 'sleep', queueId: 'night' },
+      { phase: 'waiting', origin: 'manual', action: 'shutdown', queueId: null },
+    ])
+    // Manual now waits for every task, so `a` alone no longer suffices.
     f.setTasks([task('a', TaskStatus.Completed), task('b')])
+    await vi.advanceTimersByTimeAsync(90_000)
+    expect(f.deps.perform).not.toHaveBeenCalled()
+    f.setTasks([
+      task('a', TaskStatus.Completed),
+      task('b', TaskStatus.Completed),
+    ])
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(f.deps.perform).toHaveBeenCalledExactlyOnceWith('shutdown')
+    f.controller.dispose()
+  })
+
+  it('lets a manual enable replace a queue arm in countdown', async () => {
+    const f = fixture([task('a', TaskStatus.Completed), task('b')])
+    await f.controller.armForTasks(['a'], 'quit', queue)
+    await vi.advanceTimersByTimeAsync(59_000)
+    expect(f.controller.getState().phase).toBe('countdown')
+    await f.controller.setEnabled(true, 'sleep')
+    expect(f.deps.onState).toHaveBeenCalledWith(
+      expect.objectContaining({ phase: 'off', origin: 'queue' })
+    )
+    await vi.advanceTimersByTimeAsync(90_000)
+    expect(f.deps.perform).not.toHaveBeenCalled()
+    f.setTasks([
+      task('a', TaskStatus.Completed),
+      task('b', TaskStatus.Completed),
+    ])
     await vi.advanceTimersByTimeAsync(60_000)
     expect(f.deps.perform).toHaveBeenCalledExactlyOnceWith('sleep')
     f.controller.dispose()
+  })
+
+  it('keeps a repeated manual enable a no-op', async () => {
+    const f = fixture()
+    await f.controller.setEnabled(true)
+    f.deps.onState.mockClear()
+    f.deps.probe.mockClear()
+    const state = await f.controller.setEnabled(true, 'sleep')
+    expect(state).toMatchObject({ phase: 'waiting', action: 'shutdown' })
+    expect(f.deps.onState).not.toHaveBeenCalled()
+    expect(f.deps.probe).not.toHaveBeenCalled()
+    f.controller.dispose()
+  })
+
+  it('populates supportedActions in every snapshot without sharing the array', () => {
+    const f = fixture()
+    const state = f.controller.getState()
+    expect(state.supportedActions).toEqual(['quit', 'sleep', 'shutdown'])
+    state.supportedActions.push('quit')
+    expect(f.controller.getState().supportedActions).toHaveLength(3)
   })
 })

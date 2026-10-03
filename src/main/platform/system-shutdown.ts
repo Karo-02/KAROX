@@ -24,6 +24,10 @@ const LOGIND = [
 
 export type SystemPowerAction = 'shutdown' | 'sleep'
 
+/** Constant literal; nothing is ever interpolated into it. */
+const WINDOWS_SUSPEND_COMMAND =
+  "Add-Type -AssemblyName System.Windows.Forms; if (-not [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)) { exit 1 }"
+
 /** Fixed commands only; never invoke a shell or interpolate task/user input. */
 export function createSystemShutdown(
   platform = process.platform,
@@ -43,7 +47,7 @@ export function createSystemShutdown(
           'System power actions are unavailable in this distribution'
         )
       if (action === 'sleep') {
-        // pmset and SetSuspendState need no extra authorization to probe.
+        // pmset and the PowerShell suspend call need no authorization probe.
         if (platform === 'linux') {
           const result = await run('/usr/bin/busctl', [...LOGIND, 'CanSuspend'])
           if (result.trim() !== 's "yes"')
@@ -89,14 +93,25 @@ export function createSystemShutdown(
       if (!supported)
         throw new Error('System sleep is unavailable in this distribution')
       if (platform === 'win32') {
-        // Fixed argv: hibernate=0, forceCritical=1, disableWakeEvent=0.
+        // rundll32 SetSuspendState hibernates when hibernation is enabled and
+        // always exits 0. This constant command suspends (never hibernates)
+        // and exits non-zero when Windows refuses, which rejects `run`.
         await run(
           path.win32.join(
             env.SystemRoot ?? 'C:\\Windows',
             'System32',
-            'rundll32.exe'
+            'WindowsPowerShell',
+            'v1.0',
+            'powershell.exe'
           ),
-          ['powrprof.dll,SetSuspendState', '0,1,0']
+          [
+            '-NoProfile',
+            '-NonInteractive',
+            '-ExecutionPolicy',
+            'Bypass',
+            '-Command',
+            WINDOWS_SUSPEND_COMMAND,
+          ]
         )
       } else if (platform === 'darwin') {
         await run('/usr/bin/pmset', ['sleepnow'])

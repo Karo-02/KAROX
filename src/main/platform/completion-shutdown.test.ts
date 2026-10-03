@@ -275,7 +275,10 @@ describe('desktop completion shutdown wiring', () => {
       const confined = setup({ quitController: quitController() })
       expect(confined.handle.supportedActions).toEqual(['quit'])
       expect(confined.broadcast).toHaveBeenCalledWith(
-        expect.objectContaining({ supported: false })
+        expect.objectContaining({
+          supported: false,
+          supportedActions: ['quit'],
+        })
       )
       confined.dispose()
       const legacy = setup()
@@ -416,6 +419,35 @@ describe('desktop completion shutdown wiring', () => {
       await vi.advanceTimersByTimeAsync(90_000)
       expect(mocks.poweroff).not.toHaveBeenCalled()
       expect(mocks.sleep).not.toHaveBeenCalled()
+      f.dispose()
+    })
+
+    it('refuses a queue arm while a manual arm is pending', async () => {
+      const f = setup()
+      await f.enable()
+      await expect(
+        f.handle.requestQueuePowerAction('sleep', {
+          queueId: 'night',
+          taskIds: ['one'],
+        })
+      ).rejects.toMatchObject({ reason: 'manualActive' })
+      expect(f.broadcast).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'waiting', origin: 'manual' })
+      )
+      f.dispose()
+    })
+
+    it('lets a manual IPC enable replace a pending queue arm', async () => {
+      const f = setup()
+      await f.handle.requestQueuePowerAction('sleep', {
+        queueId: 'night',
+        taskIds: ['one'],
+      })
+      const state = await f.enable()
+      expect(state).toMatchObject({ phase: 'waiting', origin: 'manual' })
+      expect(f.broadcast).toHaveBeenCalledWith(
+        expect.objectContaining({ phase: 'off', origin: 'queue' })
+      )
       f.dispose()
     })
 
