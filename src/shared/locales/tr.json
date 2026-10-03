@@ -94,7 +94,104 @@
     "trackers": "İzleyiciler",
     "plugins": "Eklentiler",
     "notifications": "Bildirimler",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "queues": "Kuyruklar"
+  },
+  "queues": {
+    "title": "Kuyruklar",
+    "main": "Ana kuyruk",
+    "newQueue": "Yeni kuyruk",
+    "rename": "Yeniden adlandır",
+    "delete": "Sil",
+    "deleteConfirm": "“{{name}}” kuyruğu silinsin mi?",
+    "deleteConfirmDesc": "İndirmeleri Ana kuyruğa taşınır. Dosyalar silinmez.",
+    "name": "Ad",
+    "icon": "Simge",
+    "changeIcon": "Simgeyi değiştir",
+    "tabs": {
+      "schedule": "Zamanlama",
+      "files": "Dosyalar"
+    },
+    "icons": {
+      "default": "Varsayılan",
+      "scheduled": "Zamanlanmış",
+      "periodic": "Periyodik",
+      "night": "Gece",
+      "limited": "Hız sınırlı",
+      "priority": "Öncelikli",
+      "archive": "Arşiv"
+    },
+    "start": "Şimdi başlat",
+    "stop": "Durdur",
+    "running": "Çalışıyor",
+    "stopped": "Durduruldu",
+    "waitingCount_one": "{{count}} bekliyor",
+    "waitingCount_other": "{{count}} bekliyor",
+    "activeCount_one": "{{count}} etkin",
+    "activeCount_other": "{{count}} etkin",
+    "schedule": {
+      "general": "Genel",
+      "maxConcurrent": "Eşzamanlı indirmeler",
+      "maxConcurrentDesc": "Bu kuyruktan aynı anda kaç dosyanın indirileceği. Ayarlar’daki genel sınır yine geçerlidir.",
+      "retries": "Hata durumunda dosya başına yeniden deneme",
+      "speedLimit": "Kuyruk hız sınırı",
+      "mode": "Zamanlama",
+      "modeNone": "Zamanlama yok",
+      "modeOnce": "Bir kez",
+      "modeDaily": "Her gün",
+      "date": "Tarih",
+      "startTime": "İndirmeyi başlatma saati",
+      "stopTime": "İndirmeyi durdurma saati",
+      "days": "Günler",
+      "weekday": {
+        "0": "Pazar",
+        "1": "Pazartesi",
+        "2": "Salı",
+        "3": "Çarşamba",
+        "4": "Perşembe",
+        "5": "Cuma",
+        "6": "Cumartesi"
+      },
+      "startOnAppStartup": "Uygulama açıldığında başlat",
+      "nextStart": "Sonraki başlatma: {{time}}",
+      "nextStop": "Sonraki durdurma: {{time}}"
+    },
+    "postActions": {
+      "title": "Kuyruk bittiğinde",
+      "openPath": "Bu dosyayı aç",
+      "browse": "Gözat",
+      "power": "Güç eylemi",
+      "none": "Hiçbir şey yapma",
+      "quit": "Uygulamadan çık",
+      "sleep": "Uyku",
+      "shutdown": "Kapat",
+      "unavailableOnServer": "Sunucu sürümünde kullanılamaz"
+    },
+    "files": {
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "moveTop": "En üste taşı",
+      "moveBottom": "En alta taşı",
+      "moveTo": "Kuyruğa taşı…",
+      "remove": "Kuyruktan kaldır",
+      "showCompleted": "Tamamlananları göster",
+      "empty": "Bu kuyrukta indirme yok",
+      "attempts": "Denemeler"
+    },
+    "errors": {
+      "notFound": "Bu kuyruk artık yok.",
+      "builtinImmutable": "Ana kuyruk yeniden adlandırılamaz veya silinemez.",
+      "nameTaken": "Başka bir kuyruk bu adı zaten kullanıyor.",
+      "limitReached": "Kuyruk sayısı üst sınırına ulaştınız.",
+      "invalid": "Bazı kuyruk ayarları geçersiz.",
+      "unsupportedAction": "Bu eylem burada desteklenmiyor.",
+      "invalidDirectory": "Bu klasör geçersiz.",
+      "unavailable": "Kuyruklar şu anda kullanılamıyor."
+    },
+    "completed": "“{{name}}” kuyruğu tamamlandı",
+    "state": {
+      "waiting": "Bekliyor"
+    }
   },
   "chrome": {
     "minimize": "Simge durumuna küçült",
@@ -981,7 +1078,37 @@
         "unavailable": "Otomatik kapatma kullanılamıyor veya izin reddedildi.",
         "failed": "Kapatma hazırlanamadı veya istenemedi. Bilgisayar zorla kapatılmadı.",
         "preparing": "Kapatmaya hazırlanıyor…",
-        "requested": "Kapatma istendi"
+        "requested": "Kapatma istendi",
+        "sleep": {
+          "enable": "Tüm indirmeler bitince uykuya geç",
+          "disable": "İndirmelerden sonra uykuya geçmeyi iptal et",
+          "countdown": "{{seconds}} saniye sonra uykuya geçilecek",
+          "detail": "Yalnızca bir kez uygulanır. Duraklatılmış veya başarısız görevler uykuya geçmeyi engeller.",
+          "unavailable": "Otomatik uyku kullanılamıyor veya izin reddedildi.",
+          "failed": "Uyku hazırlanamadı veya istenemedi. Bilgisayar zorla uykuya alınmadı.",
+          "preparing": "Uykuya hazırlanıyor…",
+          "requested": "Uyku istendi"
+        },
+        "quit": {
+          "enable": "Tüm indirmeler bitince uygulamadan çık",
+          "disable": "İndirmelerden sonra çıkmayı iptal et",
+          "countdown": "{{seconds}} saniye sonra çıkılacak",
+          "detail": "Yalnızca bir kez uygulanır. Duraklatılmış veya başarısız görevler çıkışı engeller.",
+          "failed": "Uygulamadan çıkış hazırlanamadı.",
+          "preparing": "Çıkışa hazırlanıyor…",
+          "requested": "Çıkış istendi"
+        },
+        "queue": {
+          "waiting": "“{{name}}” kuyruğunun bitmesi bekleniyor",
+          "finished": "“{{name}}” kuyruğu tamamlandı",
+          "detail": "“{{name}}” kuyruğu tarafından başlatıldı. Yalnızca bu kuyruğun indirmeleri dikkate alınır."
+        }
+      },
+      "queue": {
+        "filterLabel": "Kuyruk",
+        "column": "Kuyruk",
+        "moveTo": "Kuyruğa taşı",
+        "waitingIn": "{{queue}} kuyruğunda bekliyor"
       }
     }
   },
@@ -1090,7 +1217,27 @@
         "failed": "{{name}} otomatik olarak başlatılamadı. Dosyaları seçip tekrar denemek için görev ayrıntılarını açın."
       },
       "undoCorrection": "URL düzeltmesini geri al",
-      "submissionUnconfirmed": "Sonuç doğrulanmadı. Yeniden denediğinizde, başka bir görev oluşturulmadan önce ilk isteğin sonucu kontrol edilir."
+      "submissionUnconfirmed": "Sonuç doğrulanmadı. Yeniden denediğinizde, başka bir görev oluşturulmadan önce ilk isteğin sonucu kontrol edilir.",
+      "queue": "Kuyruk",
+      "downloadLater": "Sonra indir",
+      "startDownload": "İndirmeyi başlat",
+      "description": "Açıklama",
+      "rememberPath": "Bu klasörü bu kuyruk için hatırla",
+      "capture": {
+        "title": "İndirilecek dosya bilgisi",
+        "size": "Boyut",
+        "sizeUnknown": "Bilinmiyor",
+        "probing": "Denetleniyor…",
+        "source": {
+          "clipboard": "Panodan",
+          "browser": "Tarayıcıdan",
+          "protocol": "Bağlantıdan"
+        },
+        "settled": {
+          "expired": "Bu indirme isteğinin süresi doldu ve kuyruğa eklendi.",
+          "cancelled": "İndirme isteği iptal edildi."
+        }
+      }
     },
     "detail": {
       "peers": "Eş: {{count}}",
@@ -1259,7 +1406,12 @@
       "downloadCompleted": "İndirme tamamlandı",
       "downloadFailed": "İndirme başarısız oldu",
       "description": "Başlangıç, çıkış ve bildirimler",
-      "desktopOnly": "Başlangıç ve bildirim tercihleri masaüstü uygulamasında kullanılabilir."
+      "desktopOnly": "Başlangıç ve bildirim tercihleri masaüstü uygulamasında kullanılabilir.",
+      "clipboardMonitoring": "Panoda indirme bağlantılarını izle",
+      "clipboardMonitoringDesc": "Eşleşen bir dosya türüne ait bağlantıyı kopyaladığınızda indirme penceresi gösterilir.",
+      "clipboardMonitoringWebDesc": "Tarayıcılar buna yalnızca uygulamaya yapıştırdığınızda veya Chromium’da pano erişimi verdikten sonra izin verir.",
+      "clipboardFileTypes": "Yakalanacak dosya türleri",
+      "clipboardFileTypesDesc": "Kopyalandığında indirme penceresini açan dosya uzantıları."
     },
     "appearance": {
       "theme": "Tema",
@@ -2722,7 +2874,9 @@
         "cancelled": "İptal edildi",
         "internalError": "İç hata: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Tarayıcıdan indirmeden önce sor",
+    "confirmBrowserDownloadsDesc": "Tarayıcı uzantısının ilettiği her indirme için indirme penceresini göster."
   },
   "onboarding": {
     "disclaimer": {

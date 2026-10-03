@@ -35,7 +35,9 @@
         "unsupportedLive": "Les flux en direct ne peuvent pas être téléchargés",
         "unsupportedMaster": "L’extension a envoyé une liste de lecture principale alors qu’une variante était attendue"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Demander avant de télécharger depuis le navigateur",
+    "confirmBrowserDownloadsDesc": "Afficher la boîte de dialogue de téléchargement pour chaque téléchargement transmis par l’extension du navigateur."
   },
   "chrome": {
     "close": "Fermer",
@@ -235,7 +237,106 @@
     "notifications": "Notifications",
     "plugins": "Extensions",
     "settings": "Paramètres",
-    "trackers": "Trackers"
+    "trackers": "Trackers",
+    "queues": "Files d’attente"
+  },
+  "queues": {
+    "title": "Files d’attente",
+    "main": "File principale",
+    "newQueue": "Nouvelle file",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer la file « {{name}} » ?",
+    "deleteConfirmDesc": "Ses téléchargements passent dans la file principale. Les fichiers ne sont pas supprimés.",
+    "name": "Nom",
+    "icon": "Icône",
+    "changeIcon": "Changer l’icône",
+    "tabs": {
+      "schedule": "Planification",
+      "files": "Fichiers"
+    },
+    "icons": {
+      "default": "Par défaut",
+      "scheduled": "Planifiée",
+      "periodic": "Périodique",
+      "night": "Nuit",
+      "limited": "Débit limité",
+      "priority": "Priorité",
+      "archive": "Archive"
+    },
+    "start": "Démarrer maintenant",
+    "stop": "Arrêter",
+    "running": "En cours",
+    "stopped": "Arrêtée",
+    "waitingCount_one": "{{count}} en attente",
+    "waitingCount_many": "{{count}} en attente",
+    "waitingCount_other": "{{count}} en attente",
+    "activeCount_one": "{{count}} actif",
+    "activeCount_many": "{{count}} actifs",
+    "activeCount_other": "{{count}} actifs",
+    "schedule": {
+      "general": "Général",
+      "maxConcurrent": "Téléchargements simultanés",
+      "maxConcurrentDesc": "Nombre de fichiers de cette file téléchargés en même temps. La limite globale des paramètres s’applique toujours.",
+      "retries": "Nouvelles tentatives par fichier en cas d’échec",
+      "speedLimit": "Limite de débit de la file",
+      "mode": "Planification",
+      "modeNone": "Aucune planification",
+      "modeOnce": "Une fois",
+      "modeDaily": "Tous les jours",
+      "date": "Date",
+      "startTime": "Démarrer le téléchargement à",
+      "stopTime": "Arrêter le téléchargement à",
+      "days": "Jours",
+      "weekday": {
+        "0": "Dimanche",
+        "1": "Lundi",
+        "2": "Mardi",
+        "3": "Mercredi",
+        "4": "Jeudi",
+        "5": "Vendredi",
+        "6": "Samedi"
+      },
+      "startOnAppStartup": "Démarrer au lancement de l’application",
+      "nextStart": "Prochain démarrage : {{time}}",
+      "nextStop": "Prochain arrêt : {{time}}"
+    },
+    "postActions": {
+      "title": "Quand la file est terminée",
+      "openPath": "Ouvrir ce fichier",
+      "browse": "Parcourir",
+      "power": "Action d’alimentation",
+      "none": "Ne rien faire",
+      "quit": "Quitter l’application",
+      "sleep": "Mettre en veille",
+      "shutdown": "Éteindre",
+      "unavailableOnServer": "Non disponible dans l’édition serveur"
+    },
+    "files": {
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "moveTop": "Placer en premier",
+      "moveBottom": "Placer en dernier",
+      "moveTo": "Déplacer vers la file…",
+      "remove": "Retirer de la file",
+      "showCompleted": "Afficher les terminés",
+      "empty": "Aucun téléchargement dans cette file",
+      "attempts": "Tentatives"
+    },
+    "errors": {
+      "notFound": "Cette file n’existe plus.",
+      "builtinImmutable": "La file principale ne peut être ni renommée ni supprimée.",
+      "nameTaken": "Une autre file porte déjà ce nom.",
+      "limitReached": "Le nombre maximal de files est atteint.",
+      "invalid": "Certains paramètres de la file ne sont pas valides.",
+      "unsupportedAction": "Cette action n’est pas prise en charge ici.",
+      "invalidDirectory": "Ce dossier n’est pas valide.",
+      "unavailable": "Les files d’attente ne sont pas disponibles pour le moment."
+    },
+    "completed": "La file « {{name}} » est terminée",
+    "state": {
+      "waiting": "En attente"
+    }
   },
   "notification": {
     "center": {
@@ -1226,7 +1327,37 @@
         "unavailable": "L’arrêt automatique est indisponible ou l’autorisation a été refusée.",
         "failed": "Impossible de préparer ou de demander l’arrêt. Aucun arrêt forcé n’a été effectué.",
         "preparing": "Préparation de l’arrêt…",
-        "requested": "Arrêt demandé"
+        "requested": "Arrêt demandé",
+        "sleep": {
+          "enable": "Mettre en veille après tous les téléchargements",
+          "disable": "Annuler la mise en veille après les téléchargements",
+          "countdown": "Mise en veille dans {{seconds}} secondes",
+          "detail": "S’applique une seule fois. Les tâches en pause ou en échec empêchent la mise en veille.",
+          "unavailable": "La mise en veille automatique n’est pas disponible ou l’autorisation a été refusée.",
+          "failed": "Impossible de préparer ou de demander la mise en veille. L’ordinateur n’a pas été mis en veille de force.",
+          "preparing": "Préparation de la mise en veille…",
+          "requested": "Mise en veille demandée"
+        },
+        "quit": {
+          "enable": "Quitter l’application après tous les téléchargements",
+          "disable": "Annuler la fermeture après les téléchargements",
+          "countdown": "Fermeture de l’application dans {{seconds}} secondes",
+          "detail": "S’applique une seule fois. Les tâches en pause ou en échec empêchent la fermeture.",
+          "failed": "Impossible de préparer la fermeture de l’application.",
+          "preparing": "Préparation de la fermeture…",
+          "requested": "Fermeture demandée"
+        },
+        "queue": {
+          "waiting": "En attente de la fin de la file « {{name}} »",
+          "finished": "La file « {{name}} » est terminée",
+          "detail": "Lancé par la file « {{name}} ». Seuls les téléchargements de cette file sont pris en compte."
+        }
+      },
+      "queue": {
+        "filterLabel": "File d’attente",
+        "column": "File d’attente",
+        "moveTo": "Déplacer vers la file",
+        "waitingIn": "En attente dans {{queue}}"
       }
     },
     "trackers": {
@@ -2182,7 +2313,12 @@
       "startupAndQuitting": "Démarrage et fermeture",
       "systemNotifications": "Notifications système",
       "warnBeforeQuit": "Confirmer avant de quitter",
-      "warnBeforeQuitDesc": "Demander confirmation avant de quitter si des téléchargements sont en cours."
+      "warnBeforeQuitDesc": "Demander confirmation avant de quitter si des téléchargements sont en cours.",
+      "clipboardMonitoring": "Surveiller le presse-papiers pour les liens de téléchargement",
+      "clipboardMonitoringDesc": "Lorsque vous copiez un lien vers un type de fichier correspondant, la boîte de dialogue de téléchargement s’affiche.",
+      "clipboardMonitoringWebDesc": "Les navigateurs ne l’autorisent que lorsque vous collez dans l’application, ou dans Chromium après avoir accordé l’accès au presse-papiers.",
+      "clipboardFileTypes": "Types de fichiers à capturer",
+      "clipboardFileTypesDesc": "Extensions de fichier qui ouvrent la boîte de dialogue de téléchargement lorsqu’elles sont copiées."
     },
     "integration": {
       "appimage": {
@@ -2725,7 +2861,27 @@
       "urlsLabel": "URL",
       "urlsWithInvalid": "Valides : {{valid}}, invalides : {{invalid}}",
       "userAgent": "User-Agent",
-      "validUrlCount": "Valides : {{count}}"
+      "validUrlCount": "Valides : {{count}}",
+      "queue": "File d’attente",
+      "downloadLater": "Télécharger plus tard",
+      "startDownload": "Démarrer le téléchargement",
+      "description": "Description",
+      "rememberPath": "Mémoriser ce dossier pour cette file",
+      "capture": {
+        "title": "Informations sur le fichier à télécharger",
+        "size": "Taille",
+        "sizeUnknown": "Inconnue",
+        "probing": "Vérification…",
+        "source": {
+          "clipboard": "Depuis le presse-papiers",
+          "browser": "Depuis le navigateur",
+          "protocol": "Depuis un lien"
+        },
+        "settled": {
+          "expired": "Cette demande de téléchargement a expiré et a été ajoutée à la file.",
+          "cancelled": "La demande de téléchargement a été annulée."
+        }
+      }
     },
     "detail": {
       "peers": "Pairs : {{count}}",

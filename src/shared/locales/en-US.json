@@ -94,7 +94,104 @@
     "trackers": "Trackers",
     "plugins": "Plugins",
     "notifications": "Notifications",
-    "settings": "Settings"
+    "settings": "Settings",
+    "queues": "Queues"
+  },
+  "queues": {
+    "title": "Queues",
+    "main": "Main queue",
+    "newQueue": "New queue",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteConfirm": "Delete queue “{{name}}”?",
+    "deleteConfirmDesc": "Its downloads move to the Main queue. Files are not deleted.",
+    "name": "Name",
+    "icon": "Icon",
+    "changeIcon": "Change icon",
+    "tabs": {
+      "schedule": "Schedule",
+      "files": "Files"
+    },
+    "icons": {
+      "default": "Default",
+      "scheduled": "Scheduled",
+      "periodic": "Periodic",
+      "night": "Night",
+      "limited": "Speed-limited",
+      "priority": "Priority",
+      "archive": "Archive"
+    },
+    "start": "Start now",
+    "stop": "Stop",
+    "running": "Running",
+    "stopped": "Stopped",
+    "waitingCount_one": "{{count}} waiting",
+    "waitingCount_other": "{{count}} waiting",
+    "activeCount_one": "{{count}} active",
+    "activeCount_other": "{{count}} active",
+    "schedule": {
+      "general": "General",
+      "maxConcurrent": "Simultaneous downloads",
+      "maxConcurrentDesc": "How many files from this queue download at once. The global limit in Settings still applies.",
+      "retries": "Retries per file on failure",
+      "speedLimit": "Queue speed limit",
+      "mode": "Schedule",
+      "modeNone": "No schedule",
+      "modeOnce": "Once",
+      "modeDaily": "Daily",
+      "date": "Date",
+      "startTime": "Start download at",
+      "stopTime": "Stop download at",
+      "days": "Days",
+      "weekday": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "startOnAppStartup": "Start when the app launches",
+      "nextStart": "Next start: {{time}}",
+      "nextStop": "Next stop: {{time}}"
+    },
+    "postActions": {
+      "title": "When the queue finishes",
+      "openPath": "Open this file",
+      "browse": "Browse",
+      "power": "Power action",
+      "none": "Do nothing",
+      "quit": "Exit the app",
+      "sleep": "Sleep",
+      "shutdown": "Shut down",
+      "unavailableOnServer": "Not available on the server edition"
+    },
+    "files": {
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveTop": "Move to top",
+      "moveBottom": "Move to bottom",
+      "moveTo": "Move to queue…",
+      "remove": "Remove from queue",
+      "showCompleted": "Show completed",
+      "empty": "No downloads in this queue",
+      "attempts": "Attempts"
+    },
+    "errors": {
+      "notFound": "This queue no longer exists.",
+      "builtinImmutable": "The Main queue can’t be renamed or deleted.",
+      "nameTaken": "Another queue already uses this name.",
+      "limitReached": "You’ve reached the maximum number of queues.",
+      "invalid": "Some queue settings are not valid.",
+      "unsupportedAction": "This action isn’t supported here.",
+      "invalidDirectory": "This folder isn’t valid.",
+      "unavailable": "Queues are not available right now."
+    },
+    "completed": "Queue “{{name}}” finished",
+    "state": {
+      "waiting": "Waiting"
+    }
   },
   "chrome": {
     "minimize": "Minimize",
@@ -981,7 +1078,37 @@
         "unavailable": "Automatic shutdown is unavailable or permission was denied.",
         "failed": "Could not prepare or request shutdown. Your computer has not been forced to shut down.",
         "preparing": "Preparing to shut down…",
-        "requested": "Shutdown requested"
+        "requested": "Shutdown requested",
+        "sleep": {
+          "enable": "Sleep after all downloads finish",
+          "disable": "Cancel sleep after downloads",
+          "countdown": "Going to sleep in {{seconds}} seconds",
+          "detail": "Applies once. Paused or failed tasks prevent sleep.",
+          "unavailable": "Automatic sleep is unavailable or permission was denied.",
+          "failed": "Could not prepare or request sleep. Your computer has not been forced to sleep.",
+          "preparing": "Preparing to sleep…",
+          "requested": "Sleep requested"
+        },
+        "quit": {
+          "enable": "Exit the app after all downloads finish",
+          "disable": "Cancel exit after downloads",
+          "countdown": "Exiting in {{seconds}} seconds",
+          "detail": "Applies once. Paused or failed tasks prevent exit.",
+          "failed": "Could not prepare to exit the app.",
+          "preparing": "Preparing to exit…",
+          "requested": "Exit requested"
+        },
+        "queue": {
+          "waiting": "Waiting for queue “{{name}}” to finish",
+          "finished": "Queue “{{name}}” finished",
+          "detail": "Started by queue “{{name}}”. Only this queue’s downloads are considered."
+        }
+      },
+      "queue": {
+        "filterLabel": "Queue",
+        "column": "Queue",
+        "moveTo": "Move to queue",
+        "waitingIn": "Waiting in {{queue}}"
       }
     }
   },
@@ -1090,7 +1217,27 @@
         "failed": "Could not start {{name}} automatically. Open task details to select files and retry."
       },
       "undoCorrection": "Undo URL correction",
-      "submissionUnconfirmed": "The result is unconfirmed. Retry will check the original request before creating another task."
+      "submissionUnconfirmed": "The result is unconfirmed. Retry will check the original request before creating another task.",
+      "queue": "Queue",
+      "downloadLater": "Download later",
+      "startDownload": "Start download",
+      "description": "Description",
+      "rememberPath": "Remember this folder for this queue",
+      "capture": {
+        "title": "Download file info",
+        "size": "Size",
+        "sizeUnknown": "Unknown",
+        "probing": "Checking…",
+        "source": {
+          "clipboard": "From clipboard",
+          "browser": "From browser",
+          "protocol": "From link"
+        },
+        "settled": {
+          "expired": "This download request expired and was added to the queue.",
+          "cancelled": "The download request was cancelled."
+        }
+      }
     },
     "detail": {
       "peers": "Peers: {{count}}",
@@ -1259,7 +1406,12 @@
       "downloadCompleted": "Download completed",
       "downloadFailed": "Download failed",
       "description": "Startup, quitting and notifications",
-      "desktopOnly": "Startup and notification preferences are available in the desktop app."
+      "desktopOnly": "Startup and notification preferences are available in the desktop app.",
+      "clipboardMonitoring": "Watch the clipboard for download links",
+      "clipboardMonitoringDesc": "When you copy a link to a matching file type, show the download dialog.",
+      "clipboardMonitoringWebDesc": "Browsers only allow this when you paste into the app, or in Chromium after granting clipboard access.",
+      "clipboardFileTypes": "File types to capture",
+      "clipboardFileTypesDesc": "File extensions that open the download dialog when copied."
     },
     "appearance": {
       "theme": "Theme",
@@ -2722,7 +2874,9 @@
         "cancelled": "Cancelled",
         "internalError": "Internal error: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Ask before downloading from the browser",
+    "confirmBrowserDownloadsDesc": "Show the download dialog for each download handed over by the browser extension."
   },
   "onboarding": {
     "disclaimer": {

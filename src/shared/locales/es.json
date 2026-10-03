@@ -95,7 +95,106 @@
     "trackers": "Trackers",
     "plugins": "Plugins",
     "notifications": "Notificaciones",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "queues": "Colas"
+  },
+  "queues": {
+    "title": "Colas",
+    "main": "Cola principal",
+    "newQueue": "Nueva cola",
+    "rename": "Renombrar",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar la cola «{{name}}»?",
+    "deleteConfirmDesc": "Sus descargas pasan a la cola principal. Los archivos no se eliminan.",
+    "name": "Nombre",
+    "icon": "Icono",
+    "changeIcon": "Cambiar icono",
+    "tabs": {
+      "schedule": "Programación",
+      "files": "Archivos"
+    },
+    "icons": {
+      "default": "Predeterminada",
+      "scheduled": "Programada",
+      "periodic": "Periódica",
+      "night": "Nocturna",
+      "limited": "Velocidad limitada",
+      "priority": "Prioridad",
+      "archive": "Archivo"
+    },
+    "start": "Iniciar ahora",
+    "stop": "Detener",
+    "running": "En ejecución",
+    "stopped": "Detenida",
+    "waitingCount_one": "{{count}} en espera",
+    "waitingCount_many": "{{count}} en espera",
+    "waitingCount_other": "{{count}} en espera",
+    "activeCount_one": "{{count}} activa",
+    "activeCount_many": "{{count}} activas",
+    "activeCount_other": "{{count}} activas",
+    "schedule": {
+      "general": "General",
+      "maxConcurrent": "Descargas simultáneas",
+      "maxConcurrentDesc": "Cuántos archivos de esta cola se descargan a la vez. El límite global de Ajustes sigue aplicándose.",
+      "retries": "Reintentos por archivo en caso de error",
+      "speedLimit": "Límite de velocidad de la cola",
+      "mode": "Programación",
+      "modeNone": "Sin programación",
+      "modeOnce": "Una vez",
+      "modeDaily": "A diario",
+      "date": "Fecha",
+      "startTime": "Iniciar la descarga a las",
+      "stopTime": "Detener la descarga a las",
+      "days": "Días",
+      "weekday": {
+        "0": "Domingo",
+        "1": "Lunes",
+        "2": "Martes",
+        "3": "Miércoles",
+        "4": "Jueves",
+        "5": "Viernes",
+        "6": "Sábado"
+      },
+      "startOnAppStartup": "Iniciar al abrir la aplicación",
+      "nextStart": "Próximo inicio: {{time}}",
+      "nextStop": "Próxima detención: {{time}}"
+    },
+    "postActions": {
+      "title": "Cuando termine la cola",
+      "openPath": "Abrir este archivo",
+      "browse": "Examinar",
+      "power": "Acción de energía",
+      "none": "No hacer nada",
+      "quit": "Salir de la aplicación",
+      "sleep": "Suspender",
+      "shutdown": "Apagar",
+      "unavailableOnServer": "No disponible en la edición de servidor"
+    },
+    "files": {
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "moveTop": "Mover al principio",
+      "moveBottom": "Mover al final",
+      "moveTo": "Mover a la cola…",
+      "remove": "Quitar de la cola",
+      "showCompleted": "Mostrar completadas",
+      "empty": "No hay descargas en esta cola",
+      "attempts": "Intentos"
+    },
+    "errors": {
+      "notFound": "Esta cola ya no existe.",
+      "builtinImmutable": "La cola principal no se puede renombrar ni eliminar.",
+      "nameTaken": "Otra cola ya usa este nombre.",
+      "limitReached": "Has alcanzado el número máximo de colas.",
+      "invalid": "Algunos ajustes de la cola no son válidos.",
+      "unsupportedAction": "Esta acción no es compatible aquí.",
+      "invalidDirectory": "Esta carpeta no es válida.",
+      "unavailable": "Las colas no están disponibles en este momento."
+    },
+    "completed": "La cola «{{name}}» ha terminado",
+    "state": {
+      "waiting": "En espera"
+    }
   },
   "chrome": {
     "minimize": "Minimizar",
@@ -993,7 +1092,37 @@
         "unavailable": "El apagado automático no está disponible o se denegó el permiso.",
         "failed": "No se pudo preparar o solicitar el apagado. No se ha forzado el apagado.",
         "preparing": "Preparando el apagado…",
-        "requested": "Apagado solicitado"
+        "requested": "Apagado solicitado",
+        "sleep": {
+          "enable": "Suspender al finalizar todas las descargas",
+          "disable": "Cancelar la suspensión tras las descargas",
+          "countdown": "Suspensión en {{seconds}} segundos",
+          "detail": "Se aplica una sola vez. Las tareas en pausa o con error impiden la suspensión.",
+          "unavailable": "La suspensión automática no está disponible o se denegó el permiso.",
+          "failed": "No se pudo preparar ni solicitar la suspensión. No se ha forzado la suspensión del equipo.",
+          "preparing": "Preparando la suspensión…",
+          "requested": "Suspensión solicitada"
+        },
+        "quit": {
+          "enable": "Salir de la aplicación al finalizar todas las descargas",
+          "disable": "Cancelar la salida tras las descargas",
+          "countdown": "Saliendo en {{seconds}} segundos",
+          "detail": "Se aplica una sola vez. Las tareas en pausa o con error impiden la salida.",
+          "failed": "No se pudo preparar la salida de la aplicación.",
+          "preparing": "Preparando la salida…",
+          "requested": "Salida solicitada"
+        },
+        "queue": {
+          "waiting": "Esperando a que termine la cola «{{name}}»",
+          "finished": "La cola «{{name}}» ha terminado",
+          "detail": "Iniciado por la cola «{{name}}». Solo se tienen en cuenta las descargas de esta cola."
+        }
+      },
+      "queue": {
+        "filterLabel": "Cola",
+        "column": "Cola",
+        "moveTo": "Mover a la cola",
+        "waitingIn": "En espera en {{queue}}"
       }
     }
   },
@@ -1103,7 +1232,27 @@
       },
       "undoCorrection": "Deshacer corrección de URL",
       "submissionUnconfirmed": "El resultado no está confirmado. Al reintentar, se comprobará la solicitud original antes de crear otra tarea.",
-      "urlsCount_many": "{{count}} URL"
+      "urlsCount_many": "{{count}} URL",
+      "queue": "Cola",
+      "downloadLater": "Descargar más tarde",
+      "startDownload": "Iniciar descarga",
+      "description": "Descripción",
+      "rememberPath": "Recordar esta carpeta para esta cola",
+      "capture": {
+        "title": "Información del archivo de descarga",
+        "size": "Tamaño",
+        "sizeUnknown": "Desconocido",
+        "probing": "Comprobando…",
+        "source": {
+          "clipboard": "Desde el portapapeles",
+          "browser": "Desde el navegador",
+          "protocol": "Desde un enlace"
+        },
+        "settled": {
+          "expired": "Esta solicitud de descarga ha caducado y se ha añadido a la cola.",
+          "cancelled": "La solicitud de descarga se ha cancelado."
+        }
+      }
     },
     "detail": {
       "peers": "Pares: {{count}}",
@@ -1273,7 +1422,12 @@
       "downloadCompleted": "Descarga completada",
       "downloadFailed": "Descarga fallida",
       "description": "Inicio, cierre y notificaciones",
-      "desktopOnly": "Las preferencias de inicio y notificaciones están disponibles en la aplicación de escritorio."
+      "desktopOnly": "Las preferencias de inicio y notificaciones están disponibles en la aplicación de escritorio.",
+      "clipboardMonitoring": "Vigilar el portapapeles en busca de enlaces de descarga",
+      "clipboardMonitoringDesc": "Al copiar un enlace a un tipo de archivo coincidente, se muestra el cuadro de diálogo de descarga.",
+      "clipboardMonitoringWebDesc": "Los navegadores solo lo permiten cuando pegas en la aplicación, o en Chromium tras conceder acceso al portapapeles.",
+      "clipboardFileTypes": "Tipos de archivo que capturar",
+      "clipboardFileTypesDesc": "Extensiones de archivo que abren el cuadro de diálogo de descarga al copiarse."
     },
     "appearance": {
       "theme": "Tema",
@@ -2743,7 +2897,9 @@
         "cancelled": "Cancelado",
         "internalError": "Error interno: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Preguntar antes de descargar desde el navegador",
+    "confirmBrowserDownloadsDesc": "Mostrar el cuadro de diálogo de descarga para cada descarga entregada por la extensión del navegador."
   },
   "onboarding": {
     "disclaimer": {

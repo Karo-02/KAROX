@@ -96,7 +96,108 @@
     "trackers": "Trackery",
     "plugins": "Wtyczki",
     "notifications": "Powiadomienia",
-    "settings": "Ustawienia"
+    "settings": "Ustawienia",
+    "queues": "Kolejki"
+  },
+  "queues": {
+    "title": "Kolejki",
+    "main": "Kolejka główna",
+    "newQueue": "Nowa kolejka",
+    "rename": "Zmień nazwę",
+    "delete": "Usuń",
+    "deleteConfirm": "Usunąć kolejkę „{{name}}”?",
+    "deleteConfirmDesc": "Jej pobrania zostaną przeniesione do kolejki głównej. Pliki nie są usuwane.",
+    "name": "Nazwa",
+    "icon": "Ikona",
+    "changeIcon": "Zmień ikonę",
+    "tabs": {
+      "schedule": "Harmonogram",
+      "files": "Pliki"
+    },
+    "icons": {
+      "default": "Domyślna",
+      "scheduled": "Zaplanowana",
+      "periodic": "Okresowa",
+      "night": "Nocna",
+      "limited": "Z limitem prędkości",
+      "priority": "Priorytetowa",
+      "archive": "Archiwum"
+    },
+    "start": "Uruchom teraz",
+    "stop": "Zatrzymaj",
+    "running": "Działa",
+    "stopped": "Zatrzymana",
+    "waitingCount_one": "Oczekuje: {{count}}",
+    "waitingCount_few": "Oczekuje: {{count}}",
+    "waitingCount_many": "Oczekuje: {{count}}",
+    "waitingCount_other": "Oczekuje: {{count}}",
+    "activeCount_one": "Aktywne: {{count}}",
+    "activeCount_few": "Aktywne: {{count}}",
+    "activeCount_many": "Aktywne: {{count}}",
+    "activeCount_other": "Aktywne: {{count}}",
+    "schedule": {
+      "general": "Ogólne",
+      "maxConcurrent": "Jednoczesne pobierania",
+      "maxConcurrentDesc": "Ile plików z tej kolejki jest pobieranych jednocześnie. Globalny limit w Ustawieniach nadal obowiązuje.",
+      "retries": "Liczba ponownych prób na plik w razie błędu",
+      "speedLimit": "Limit prędkości kolejki",
+      "mode": "Harmonogram",
+      "modeNone": "Bez harmonogramu",
+      "modeOnce": "Jednorazowo",
+      "modeDaily": "Codziennie",
+      "date": "Data",
+      "startTime": "Rozpocznij pobieranie o",
+      "stopTime": "Zatrzymaj pobieranie o",
+      "days": "Dni",
+      "weekday": {
+        "0": "Niedziela",
+        "1": "Poniedziałek",
+        "2": "Wtorek",
+        "3": "Środa",
+        "4": "Czwartek",
+        "5": "Piątek",
+        "6": "Sobota"
+      },
+      "startOnAppStartup": "Uruchom przy starcie aplikacji",
+      "nextStart": "Następne uruchomienie: {{time}}",
+      "nextStop": "Następne zatrzymanie: {{time}}"
+    },
+    "postActions": {
+      "title": "Po zakończeniu kolejki",
+      "openPath": "Otwórz ten plik",
+      "browse": "Przeglądaj",
+      "power": "Akcja zasilania",
+      "none": "Nic nie rób",
+      "quit": "Zamknij aplikację",
+      "sleep": "Uśpij",
+      "shutdown": "Wyłącz",
+      "unavailableOnServer": "Niedostępne w wersji serwerowej"
+    },
+    "files": {
+      "moveUp": "Przesuń w górę",
+      "moveDown": "Przesuń w dół",
+      "moveTop": "Przenieś na początek",
+      "moveBottom": "Przenieś na koniec",
+      "moveTo": "Przenieś do kolejki…",
+      "remove": "Usuń z kolejki",
+      "showCompleted": "Pokaż ukończone",
+      "empty": "Brak pobrań w tej kolejce",
+      "attempts": "Próby"
+    },
+    "errors": {
+      "notFound": "Ta kolejka już nie istnieje.",
+      "builtinImmutable": "Kolejki głównej nie można zmienić nazwy ani usunąć.",
+      "nameTaken": "Inna kolejka już używa tej nazwy.",
+      "limitReached": "Osiągnięto maksymalną liczbę kolejek.",
+      "invalid": "Niektóre ustawienia kolejki są nieprawidłowe.",
+      "unsupportedAction": "Ta akcja nie jest tutaj obsługiwana.",
+      "invalidDirectory": "Ten folder jest nieprawidłowy.",
+      "unavailable": "Kolejki są obecnie niedostępne."
+    },
+    "completed": "Kolejka „{{name}}” została zakończona",
+    "state": {
+      "waiting": "Oczekuje"
+    }
   },
   "chrome": {
     "minimize": "Minimalizuj",
@@ -1005,7 +1106,37 @@
         "unavailable": "Automatyczne wyłączenie jest niedostępne lub odmówiono uprawnień.",
         "failed": "Nie udało się przygotować ani zażądać wyłączenia. Nie wymuszono wyłączenia.",
         "preparing": "Przygotowywanie do wyłączenia…",
-        "requested": "Zażądano wyłączenia"
+        "requested": "Zażądano wyłączenia",
+        "sleep": {
+          "enable": "Uśpij po zakończeniu wszystkich pobrań",
+          "disable": "Anuluj uśpienie po pobraniach",
+          "countdown": "Uśpienie za {{seconds}} s",
+          "detail": "Dotyczy jednorazowo. Wstrzymane lub nieudane zadania uniemożliwiają uśpienie.",
+          "unavailable": "Automatyczne uśpienie jest niedostępne lub odmówiono uprawnień.",
+          "failed": "Nie udało się przygotować ani zażądać uśpienia. Komputer nie został uśpiony na siłę.",
+          "preparing": "Przygotowywanie do uśpienia…",
+          "requested": "Zażądano uśpienia"
+        },
+        "quit": {
+          "enable": "Zamknij aplikację po zakończeniu wszystkich pobrań",
+          "disable": "Anuluj zamknięcie po pobraniach",
+          "countdown": "Zamknięcie aplikacji za {{seconds}} s",
+          "detail": "Dotyczy jednorazowo. Wstrzymane lub nieudane zadania uniemożliwiają zamknięcie.",
+          "failed": "Nie udało się przygotować zamknięcia aplikacji.",
+          "preparing": "Przygotowywanie do zamknięcia…",
+          "requested": "Zażądano zamknięcia"
+        },
+        "queue": {
+          "waiting": "Oczekiwanie na zakończenie kolejki „{{name}}”",
+          "finished": "Kolejka „{{name}}” została zakończona",
+          "detail": "Uruchomione przez kolejkę „{{name}}”. Uwzględniane są tylko pobrania z tej kolejki."
+        }
+      },
+      "queue": {
+        "filterLabel": "Kolejka",
+        "column": "Kolejka",
+        "moveTo": "Przenieś do kolejki",
+        "waitingIn": "Oczekuje w kolejce {{queue}}"
       }
     }
   },
@@ -1116,7 +1247,27 @@
         "failed": "Nie udało się automatycznie rozpocząć {{name}}. Otwórz szczegóły zadania, wybierz pliki i spróbuj ponownie."
       },
       "undoCorrection": "Cofnij poprawkę adresu URL",
-      "submissionUnconfirmed": "Wynik nie został potwierdzony. Ponowna próba sprawdzi pierwotne żądanie przed utworzeniem kolejnego zadania."
+      "submissionUnconfirmed": "Wynik nie został potwierdzony. Ponowna próba sprawdzi pierwotne żądanie przed utworzeniem kolejnego zadania.",
+      "queue": "Kolejka",
+      "downloadLater": "Pobierz później",
+      "startDownload": "Rozpocznij pobieranie",
+      "description": "Opis",
+      "rememberPath": "Zapamiętaj ten folder dla tej kolejki",
+      "capture": {
+        "title": "Informacje o pobieranym pliku",
+        "size": "Rozmiar",
+        "sizeUnknown": "Nieznany",
+        "probing": "Sprawdzanie…",
+        "source": {
+          "clipboard": "Ze schowka",
+          "browser": "Z przeglądarki",
+          "protocol": "Z linku"
+        },
+        "settled": {
+          "expired": "To żądanie pobrania wygasło i zostało dodane do kolejki.",
+          "cancelled": "Żądanie pobrania zostało anulowane."
+        }
+      }
     },
     "detail": {
       "peers": "Peery: {{count}}",
@@ -1287,7 +1438,12 @@
       "downloadCompleted": "Pobieranie ukończone",
       "downloadFailed": "Pobieranie nieudane",
       "description": "Uruchamianie, kończenie i powiadomienia",
-      "desktopOnly": "Ustawienia uruchamiania i powiadomień są dostępne w aplikacji komputerowej."
+      "desktopOnly": "Ustawienia uruchamiania i powiadomień są dostępne w aplikacji komputerowej.",
+      "clipboardMonitoring": "Obserwuj schowek pod kątem linków do pobrania",
+      "clipboardMonitoringDesc": "Gdy skopiujesz link do pliku pasującego typu, zostanie wyświetlone okno pobierania.",
+      "clipboardMonitoringWebDesc": "Przeglądarki zezwalają na to tylko po wklejeniu do aplikacji lub w Chromium po przyznaniu dostępu do schowka.",
+      "clipboardFileTypes": "Typy plików do przechwytywania",
+      "clipboardFileTypesDesc": "Rozszerzenia plików, które po skopiowaniu otwierają okno pobierania."
     },
     "appearance": {
       "theme": "Motyw",
@@ -2764,7 +2920,9 @@
         "cancelled": "Anulowano",
         "internalError": "Błąd wewnętrzny: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Pytaj przed pobraniem z przeglądarki",
+    "confirmBrowserDownloadsDesc": "Wyświetlaj okno pobierania dla każdego pobrania przekazanego przez rozszerzenie przeglądarki."
   },
   "onboarding": {
     "disclaimer": {

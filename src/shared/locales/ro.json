@@ -35,7 +35,9 @@
         "unsupportedLive": "Transmisiunile în direct nu pot fi descărcate",
         "unsupportedMaster": "Extensia a trimis lista de redare principală; era așteptată o variantă"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Întreabă înainte de a descărca din browser",
+    "confirmBrowserDownloadsDesc": "Afișează dialogul de descărcare pentru fiecare descărcare transmisă de extensia browserului."
   },
   "chrome": {
     "close": "Închide",
@@ -235,7 +237,106 @@
     "notifications": "Notificări",
     "plugins": "Module",
     "settings": "Setări",
-    "trackers": "Trackere"
+    "trackers": "Trackere",
+    "queues": "Cozi"
+  },
+  "queues": {
+    "title": "Cozi",
+    "main": "Coada principală",
+    "newQueue": "Coadă nouă",
+    "rename": "Redenumește",
+    "delete": "Șterge",
+    "deleteConfirm": "Ștergi coada „{{name}}”?",
+    "deleteConfirmDesc": "Descărcările ei se mută în coada principală. Fișierele nu se șterg.",
+    "name": "Nume",
+    "icon": "Pictogramă",
+    "changeIcon": "Schimbă pictograma",
+    "tabs": {
+      "schedule": "Programare",
+      "files": "Fișiere"
+    },
+    "icons": {
+      "default": "Implicită",
+      "scheduled": "Programată",
+      "periodic": "Periodică",
+      "night": "Nocturnă",
+      "limited": "Viteză limitată",
+      "priority": "Prioritară",
+      "archive": "Arhivă"
+    },
+    "start": "Pornește acum",
+    "stop": "Oprește",
+    "running": "În execuție",
+    "stopped": "Oprită",
+    "waitingCount_one": "{{count}} în așteptare",
+    "waitingCount_few": "{{count}} în așteptare",
+    "waitingCount_other": "{{count}} în așteptare",
+    "activeCount_one": "{{count}} activă",
+    "activeCount_few": "{{count}} active",
+    "activeCount_other": "{{count}} active",
+    "schedule": {
+      "general": "General",
+      "maxConcurrent": "Descărcări simultane",
+      "maxConcurrentDesc": "Câte fișiere din această coadă se descarcă simultan. Limita globală din Setări se aplică în continuare.",
+      "retries": "Reîncercări per fișier în caz de eșec",
+      "speedLimit": "Limita de viteză a cozii",
+      "mode": "Programare",
+      "modeNone": "Fără programare",
+      "modeOnce": "O dată",
+      "modeDaily": "Zilnic",
+      "date": "Data",
+      "startTime": "Începe descărcarea la",
+      "stopTime": "Oprește descărcarea la",
+      "days": "Zile",
+      "weekday": {
+        "0": "Duminică",
+        "1": "Luni",
+        "2": "Marți",
+        "3": "Miercuri",
+        "4": "Joi",
+        "5": "Vineri",
+        "6": "Sâmbătă"
+      },
+      "startOnAppStartup": "Pornește la lansarea aplicației",
+      "nextStart": "Următoarea pornire: {{time}}",
+      "nextStop": "Următoarea oprire: {{time}}"
+    },
+    "postActions": {
+      "title": "Când coada se termină",
+      "openPath": "Deschide acest fișier",
+      "browse": "Răsfoiește",
+      "power": "Acțiune de alimentare",
+      "none": "Nu face nimic",
+      "quit": "Închide aplicația",
+      "sleep": "Repaus",
+      "shutdown": "Oprește calculatorul",
+      "unavailableOnServer": "Indisponibil în ediția pentru server"
+    },
+    "files": {
+      "moveUp": "Mută în sus",
+      "moveDown": "Mută în jos",
+      "moveTop": "Mută la început",
+      "moveBottom": "Mută la sfârșit",
+      "moveTo": "Mută în coadă…",
+      "remove": "Elimină din coadă",
+      "showCompleted": "Arată finalizatele",
+      "empty": "Nicio descărcare în această coadă",
+      "attempts": "Încercări"
+    },
+    "errors": {
+      "notFound": "Această coadă nu mai există.",
+      "builtinImmutable": "Coada principală nu poate fi redenumită sau ștearsă.",
+      "nameTaken": "O altă coadă folosește deja acest nume.",
+      "limitReached": "Ai atins numărul maxim de cozi.",
+      "invalid": "Unele setări ale cozii nu sunt valide.",
+      "unsupportedAction": "Această acțiune nu este acceptată aici.",
+      "invalidDirectory": "Acest dosar nu este valid.",
+      "unavailable": "Cozile nu sunt disponibile momentan."
+    },
+    "completed": "Coada „{{name}}” s-a terminat",
+    "state": {
+      "waiting": "În așteptare"
+    }
   },
   "notification": {
     "center": {
@@ -1226,7 +1327,37 @@
         "unavailable": "Oprirea automată nu este disponibilă sau permisiunea a fost refuzată.",
         "failed": "Nu s-a putut pregăti sau solicita oprirea. Oprirea nu a fost forțată.",
         "preparing": "Se pregătește oprirea…",
-        "requested": "Oprire solicitată"
+        "requested": "Oprire solicitată",
+        "sleep": {
+          "enable": "Intră în repaus după toate descărcările",
+          "disable": "Anulează repausul după descărcări",
+          "countdown": "Intrare în repaus în {{seconds}} secunde",
+          "detail": "Se aplică o singură dată. Sarcinile oprite sau eșuate împiedică intrarea în repaus.",
+          "unavailable": "Repausul automat nu este disponibil sau permisiunea a fost refuzată.",
+          "failed": "Nu s-a putut pregăti sau solicita repausul. Calculatorul nu a fost forțat să intre în repaus.",
+          "preparing": "Se pregătește repausul…",
+          "requested": "Repaus solicitat"
+        },
+        "quit": {
+          "enable": "Închide aplicația după toate descărcările",
+          "disable": "Anulează închiderea după descărcări",
+          "countdown": "Închidere în {{seconds}} secunde",
+          "detail": "Se aplică o singură dată. Sarcinile oprite sau eșuate împiedică închiderea.",
+          "failed": "Nu s-a putut pregăti închiderea aplicației.",
+          "preparing": "Se pregătește închiderea…",
+          "requested": "Închidere solicitată"
+        },
+        "queue": {
+          "waiting": "Se așteaptă terminarea cozii „{{name}}”",
+          "finished": "Coada „{{name}}” s-a terminat",
+          "detail": "Pornit de coada „{{name}}”. Se iau în calcul doar descărcările acestei cozi."
+        }
+      },
+      "queue": {
+        "filterLabel": "Coadă",
+        "column": "Coadă",
+        "moveTo": "Mută în coadă",
+        "waitingIn": "În așteptare în {{queue}}"
       }
     },
     "trackers": {
@@ -2182,7 +2313,12 @@
       "startupAndQuitting": "Pornire și ieșire",
       "systemNotifications": "Notificări de sistem",
       "warnBeforeQuit": "Confirmă înainte de ieșire",
-      "warnBeforeQuitDesc": "Cere confirmare la ieșire dacă există descărcări active."
+      "warnBeforeQuitDesc": "Cere confirmare la ieșire dacă există descărcări active.",
+      "clipboardMonitoring": "Urmărește clipboardul pentru linkuri de descărcare",
+      "clipboardMonitoringDesc": "Când copiezi un link către un tip de fișier potrivit, se afișează dialogul de descărcare.",
+      "clipboardMonitoringWebDesc": "Browserele permit acest lucru doar când lipești în aplicație sau, în Chromium, după acordarea accesului la clipboard.",
+      "clipboardFileTypes": "Tipuri de fișiere de captat",
+      "clipboardFileTypesDesc": "Extensii de fișiere care deschid dialogul de descărcare atunci când sunt copiate."
     },
     "integration": {
       "appimage": {
@@ -2725,7 +2861,27 @@
       "urlsLabel": "URL-uri",
       "urlsWithInvalid": "Valide: {{valid}}, nevalide: {{invalid}}",
       "userAgent": "User-Agent",
-      "validUrlCount": "Valide: {{count}}"
+      "validUrlCount": "Valide: {{count}}",
+      "queue": "Coadă",
+      "downloadLater": "Descarcă mai târziu",
+      "startDownload": "Începe descărcarea",
+      "description": "Descriere",
+      "rememberPath": "Reține acest dosar pentru această coadă",
+      "capture": {
+        "title": "Informații despre fișierul de descărcat",
+        "size": "Dimensiune",
+        "sizeUnknown": "Necunoscută",
+        "probing": "Se verifică…",
+        "source": {
+          "clipboard": "Din clipboard",
+          "browser": "Din browser",
+          "protocol": "Dintr-un link"
+        },
+        "settled": {
+          "expired": "Această solicitare de descărcare a expirat și a fost adăugată în coadă.",
+          "cancelled": "Solicitarea de descărcare a fost anulată."
+        }
+      }
     },
     "detail": {
       "peers": "Parteneri: {{count}}",

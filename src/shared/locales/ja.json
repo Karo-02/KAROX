@@ -93,7 +93,102 @@
     "trackers": "トラッカー",
     "plugins": "プラグイン",
     "notifications": "通知",
-    "settings": "設定"
+    "settings": "設定",
+    "queues": "キュー"
+  },
+  "queues": {
+    "title": "キュー",
+    "main": "メインキュー",
+    "newQueue": "新しいキュー",
+    "rename": "名前を変更",
+    "delete": "削除",
+    "deleteConfirm": "キュー「{{name}}」を削除しますか？",
+    "deleteConfirmDesc": "このキューのダウンロードはメインキューに移動します。ファイルは削除されません。",
+    "name": "名前",
+    "icon": "アイコン",
+    "changeIcon": "アイコンを変更",
+    "tabs": {
+      "schedule": "スケジュール",
+      "files": "ファイル"
+    },
+    "icons": {
+      "default": "標準",
+      "scheduled": "スケジュール",
+      "periodic": "定期",
+      "night": "夜間",
+      "limited": "速度制限",
+      "priority": "優先",
+      "archive": "アーカイブ"
+    },
+    "start": "今すぐ開始",
+    "stop": "停止",
+    "running": "実行中",
+    "stopped": "停止中",
+    "waitingCount_other": "待機中 {{count}} 件",
+    "activeCount_other": "実行中 {{count}} 件",
+    "schedule": {
+      "general": "全般",
+      "maxConcurrent": "同時ダウンロード数",
+      "maxConcurrentDesc": "このキューから同時にダウンロードするファイルの数です。設定のグローバル上限も引き続き適用されます。",
+      "retries": "失敗時のファイルごとの再試行回数",
+      "speedLimit": "キューの速度制限",
+      "mode": "スケジュール",
+      "modeNone": "スケジュールなし",
+      "modeOnce": "1 回のみ",
+      "modeDaily": "毎日",
+      "date": "日付",
+      "startTime": "ダウンロード開始時刻",
+      "stopTime": "ダウンロード停止時刻",
+      "days": "曜日",
+      "weekday": {
+        "0": "日曜日",
+        "1": "月曜日",
+        "2": "火曜日",
+        "3": "水曜日",
+        "4": "木曜日",
+        "5": "金曜日",
+        "6": "土曜日"
+      },
+      "startOnAppStartup": "アプリの起動時に開始",
+      "nextStart": "次回の開始: {{time}}",
+      "nextStop": "次回の停止: {{time}}"
+    },
+    "postActions": {
+      "title": "キューの完了時",
+      "openPath": "このファイルを開く",
+      "browse": "参照",
+      "power": "電源の操作",
+      "none": "何もしない",
+      "quit": "アプリを終了",
+      "sleep": "スリープ",
+      "shutdown": "シャットダウン",
+      "unavailableOnServer": "サーバー版では利用できません"
+    },
+    "files": {
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "moveTop": "先頭へ移動",
+      "moveBottom": "末尾へ移動",
+      "moveTo": "キューへ移動…",
+      "remove": "キューから削除",
+      "showCompleted": "完了したものを表示",
+      "empty": "このキューにダウンロードはありません",
+      "attempts": "試行回数"
+    },
+    "errors": {
+      "notFound": "このキューは存在しなくなりました。",
+      "builtinImmutable": "メインキューの名前変更や削除はできません。",
+      "nameTaken": "この名前は別のキューで使用されています。",
+      "limitReached": "キューの最大数に達しました。",
+      "invalid": "キューの設定に無効な項目があります。",
+      "unsupportedAction": "この操作はここではサポートされていません。",
+      "invalidDirectory": "このフォルダーは無効です。",
+      "unavailable": "現在キューを利用できません。"
+    },
+    "completed": "キュー「{{name}}」が完了しました",
+    "state": {
+      "waiting": "待機中"
+    }
   },
   "chrome": {
     "minimize": "最小化",
@@ -969,7 +1064,37 @@
         "unavailable": "自動シャットダウンを利用できないか、権限が拒否されました。",
         "failed": "シャットダウンの準備または要求に失敗しました。強制シャットダウンは行っていません。",
         "preparing": "シャットダウンの準備中…",
-        "requested": "シャットダウンを要求しました"
+        "requested": "シャットダウンを要求しました",
+        "sleep": {
+          "enable": "すべてのダウンロード完了後にスリープ",
+          "disable": "ダウンロード後のスリープをキャンセル",
+          "countdown": "{{seconds}} 秒後にスリープします",
+          "detail": "1 回のみ適用されます。一時停止中または失敗したタスクがあるとスリープできません。",
+          "unavailable": "自動スリープは利用できないか、権限が拒否されました。",
+          "failed": "スリープの準備または要求に失敗しました。コンピューターは強制的にスリープされていません。",
+          "preparing": "スリープの準備中…",
+          "requested": "スリープを要求しました"
+        },
+        "quit": {
+          "enable": "すべてのダウンロード完了後にアプリを終了",
+          "disable": "ダウンロード後の終了をキャンセル",
+          "countdown": "{{seconds}} 秒後にアプリを終了します",
+          "detail": "1 回のみ適用されます。一時停止中または失敗したタスクがあると終了できません。",
+          "failed": "アプリの終了を準備できませんでした。",
+          "preparing": "終了の準備中…",
+          "requested": "終了を要求しました"
+        },
+        "queue": {
+          "waiting": "キュー「{{name}}」の完了を待機中",
+          "finished": "キュー「{{name}}」が完了しました",
+          "detail": "キュー「{{name}}」によって開始されました。このキューのダウンロードのみが対象です。"
+        }
+      },
+      "queue": {
+        "filterLabel": "キュー",
+        "column": "キュー",
+        "moveTo": "キューへ移動",
+        "waitingIn": "{{queue}} で待機中"
       }
     }
   },
@@ -1077,7 +1202,27 @@
         "failed": "{{name}} を自動で開始できませんでした。タスクの詳細を開き、ファイルを選択して再試行してください。"
       },
       "undoCorrection": "URL の修正を取り消す",
-      "submissionUnconfirmed": "結果を確認できていません。再試行時は、別のタスクを作成する前に元のリクエストを確認します。"
+      "submissionUnconfirmed": "結果を確認できていません。再試行時は、別のタスクを作成する前に元のリクエストを確認します。",
+      "queue": "キュー",
+      "downloadLater": "あとでダウンロード",
+      "startDownload": "ダウンロードを開始",
+      "description": "説明",
+      "rememberPath": "このキューにこのフォルダーを記憶する",
+      "capture": {
+        "title": "ダウンロードファイルの情報",
+        "size": "サイズ",
+        "sizeUnknown": "不明",
+        "probing": "確認中…",
+        "source": {
+          "clipboard": "クリップボードから",
+          "browser": "ブラウザーから",
+          "protocol": "リンクから"
+        },
+        "settled": {
+          "expired": "このダウンロード要求は期限切れになり、キューに追加されました。",
+          "cancelled": "ダウンロード要求はキャンセルされました。"
+        }
+      }
     },
     "detail": {
       "peers": "ピア: {{count}}",
@@ -1245,7 +1390,12 @@
       "downloadCompleted": "ダウンロード完了",
       "downloadFailed": "ダウンロード失敗",
       "description": "起動、終了、通知",
-      "desktopOnly": "起動と通知の設定はデスクトップアプリで利用できます。"
+      "desktopOnly": "起動と通知の設定はデスクトップアプリで利用できます。",
+      "clipboardMonitoring": "クリップボードのダウンロードリンクを監視",
+      "clipboardMonitoringDesc": "一致するファイル形式へのリンクをコピーすると、ダウンロードダイアログを表示します。",
+      "clipboardMonitoringWebDesc": "ブラウザーでは、アプリに貼り付けたとき、または Chromium でクリップボードへのアクセスを許可した後にのみ利用できます。",
+      "clipboardFileTypes": "取得するファイル形式",
+      "clipboardFileTypesDesc": "コピーするとダウンロードダイアログが開くファイル拡張子です。"
     },
     "appearance": {
       "theme": "テーマ",
@@ -2701,7 +2851,9 @@
         "cancelled": "キャンセルしました",
         "internalError": "内部エラー: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "ブラウザーからのダウンロード前に確認",
+    "confirmBrowserDownloadsDesc": "ブラウザー拡張機能から渡されたダウンロードごとに、ダウンロードダイアログを表示します。"
   },
   "onboarding": {
     "disclaimer": {

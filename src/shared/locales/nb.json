@@ -35,7 +35,9 @@
         "unsupportedLive": "Direktesendinger kan ikke lastes ned",
         "unsupportedMaster": "Utvidelsen sendte en hovedspilleliste; forventet en variant"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Spør før nedlasting fra nettleseren",
+    "confirmBrowserDownloadsDesc": "Vis nedlastingsdialogen for hver nedlasting som nettleserutvidelsen sender over."
   },
   "chrome": {
     "close": "Lukk",
@@ -235,7 +237,104 @@
     "notifications": "Varsler",
     "plugins": "Programtillegg",
     "settings": "Innstillinger",
-    "trackers": "Trackere"
+    "trackers": "Trackere",
+    "queues": "Køer"
+  },
+  "queues": {
+    "title": "Køer",
+    "main": "Hovedkø",
+    "newQueue": "Ny kø",
+    "rename": "Gi nytt navn",
+    "delete": "Slett",
+    "deleteConfirm": "Vil du slette køen «{{name}}»?",
+    "deleteConfirmDesc": "Nedlastingene flyttes til hovedkøen. Filer slettes ikke.",
+    "name": "Navn",
+    "icon": "Ikon",
+    "changeIcon": "Endre ikon",
+    "tabs": {
+      "schedule": "Tidsplan",
+      "files": "Filer"
+    },
+    "icons": {
+      "default": "Standard",
+      "scheduled": "Planlagt",
+      "periodic": "Periodisk",
+      "night": "Natt",
+      "limited": "Fartsbegrenset",
+      "priority": "Prioritet",
+      "archive": "Arkiv"
+    },
+    "start": "Start nå",
+    "stop": "Stopp",
+    "running": "Kjører",
+    "stopped": "Stoppet",
+    "waitingCount_one": "{{count}} venter",
+    "waitingCount_other": "{{count}} venter",
+    "activeCount_one": "{{count}} aktiv",
+    "activeCount_other": "{{count}} aktive",
+    "schedule": {
+      "general": "Generelt",
+      "maxConcurrent": "Samtidige nedlastinger",
+      "maxConcurrentDesc": "Hvor mange filer fra denne køen som lastes ned samtidig. Den globale grensen i Innstillinger gjelder fortsatt.",
+      "retries": "Nye forsøk per fil ved feil",
+      "speedLimit": "Fartsgrense for køen",
+      "mode": "Tidsplan",
+      "modeNone": "Ingen tidsplan",
+      "modeOnce": "Én gang",
+      "modeDaily": "Daglig",
+      "date": "Dato",
+      "startTime": "Start nedlasting kl.",
+      "stopTime": "Stopp nedlasting kl.",
+      "days": "Dager",
+      "weekday": {
+        "0": "Søndag",
+        "1": "Mandag",
+        "2": "Tirsdag",
+        "3": "Onsdag",
+        "4": "Torsdag",
+        "5": "Fredag",
+        "6": "Lørdag"
+      },
+      "startOnAppStartup": "Start når appen åpnes",
+      "nextStart": "Neste start: {{time}}",
+      "nextStop": "Neste stopp: {{time}}"
+    },
+    "postActions": {
+      "title": "Når køen er ferdig",
+      "openPath": "Åpne denne filen",
+      "browse": "Bla gjennom",
+      "power": "Strømhandling",
+      "none": "Ikke gjør noe",
+      "quit": "Avslutt appen",
+      "sleep": "Dvale",
+      "shutdown": "Slå av",
+      "unavailableOnServer": "Ikke tilgjengelig i serverutgaven"
+    },
+    "files": {
+      "moveUp": "Flytt opp",
+      "moveDown": "Flytt ned",
+      "moveTop": "Flytt til toppen",
+      "moveBottom": "Flytt til bunnen",
+      "moveTo": "Flytt til kø…",
+      "remove": "Fjern fra køen",
+      "showCompleted": "Vis fullførte",
+      "empty": "Ingen nedlastinger i denne køen",
+      "attempts": "Forsøk"
+    },
+    "errors": {
+      "notFound": "Denne køen finnes ikke lenger.",
+      "builtinImmutable": "Hovedkøen kan ikke gis nytt navn eller slettes.",
+      "nameTaken": "En annen kø bruker allerede dette navnet.",
+      "limitReached": "Du har nådd maksimalt antall køer.",
+      "invalid": "Noen innstillinger for køen er ugyldige.",
+      "unsupportedAction": "Denne handlingen støttes ikke her.",
+      "invalidDirectory": "Denne mappen er ugyldig.",
+      "unavailable": "Køer er ikke tilgjengelige akkurat nå."
+    },
+    "completed": "Køen «{{name}}» er ferdig",
+    "state": {
+      "waiting": "Venter"
+    }
   },
   "notification": {
     "center": {
@@ -1214,7 +1313,37 @@
         "unavailable": "Automatisk avslåing er utilgjengelig eller tillatelse ble avslått.",
         "failed": "Kunne ikke forberede eller be om avslåing. Ingen tvungen avslåing ble utført.",
         "preparing": "Forbereder avslåing…",
-        "requested": "Avslåing forespurt"
+        "requested": "Avslåing forespurt",
+        "sleep": {
+          "enable": "Gå i dvale når alle nedlastinger er ferdige",
+          "disable": "Avbryt dvale etter nedlastinger",
+          "countdown": "Går i dvale om {{seconds}} sekunder",
+          "detail": "Gjelder én gang. Pausede eller mislykkede oppgaver hindrer dvale.",
+          "unavailable": "Automatisk dvale er utilgjengelig, eller tillatelsen ble nektet.",
+          "failed": "Kunne ikke forberede eller be om dvale. Datamaskinen er ikke tvunget i dvale.",
+          "preparing": "Forbereder dvale…",
+          "requested": "Dvale forespurt"
+        },
+        "quit": {
+          "enable": "Avslutt appen når alle nedlastinger er ferdige",
+          "disable": "Avbryt avslutning etter nedlastinger",
+          "countdown": "Avslutter om {{seconds}} sekunder",
+          "detail": "Gjelder én gang. Pausede eller mislykkede oppgaver hindrer avslutning.",
+          "failed": "Kunne ikke forberede avslutning av appen.",
+          "preparing": "Forbereder avslutning…",
+          "requested": "Avslutning forespurt"
+        },
+        "queue": {
+          "waiting": "Venter på at køen «{{name}}» blir ferdig",
+          "finished": "Køen «{{name}}» er ferdig",
+          "detail": "Startet av køen «{{name}}». Bare nedlastinger fra denne køen tas med."
+        }
+      },
+      "queue": {
+        "filterLabel": "Kø",
+        "column": "Kø",
+        "moveTo": "Flytt til kø",
+        "waitingIn": "Venter i {{queue}}"
       }
     },
     "trackers": {
@@ -2163,7 +2292,12 @@
       "startupAndQuitting": "Oppstart og avslutning",
       "systemNotifications": "Systemvarsler",
       "warnBeforeQuit": "Bekreft før avslutning",
-      "warnBeforeQuitDesc": "Spør før avslutning hvis nedlastinger fortsatt pågår."
+      "warnBeforeQuitDesc": "Spør før avslutning hvis nedlastinger fortsatt pågår.",
+      "clipboardMonitoring": "Se etter nedlastingslenker på utklippstavlen",
+      "clipboardMonitoringDesc": "Når du kopierer en lenke til en samsvarende filtype, vises nedlastingsdialogen.",
+      "clipboardMonitoringWebDesc": "Nettlesere tillater dette bare når du limer inn i appen, eller i Chromium etter at du har gitt tilgang til utklippstavlen.",
+      "clipboardFileTypes": "Filtyper som skal fanges opp",
+      "clipboardFileTypesDesc": "Filendelser som åpner nedlastingsdialogen når de kopieres."
     },
     "integration": {
       "appimage": {
@@ -2704,7 +2838,27 @@
       "urlsLabel": "URL-er",
       "urlsWithInvalid": "Gyldige: {{valid}}, ugyldige: {{invalid}}",
       "userAgent": "User-Agent",
-      "validUrlCount": "Gyldige: {{count}}"
+      "validUrlCount": "Gyldige: {{count}}",
+      "queue": "Kø",
+      "downloadLater": "Last ned senere",
+      "startDownload": "Start nedlasting",
+      "description": "Beskrivelse",
+      "rememberPath": "Husk denne mappen for denne køen",
+      "capture": {
+        "title": "Informasjon om nedlastingsfil",
+        "size": "Størrelse",
+        "sizeUnknown": "Ukjent",
+        "probing": "Sjekker…",
+        "source": {
+          "clipboard": "Fra utklippstavlen",
+          "browser": "Fra nettleseren",
+          "protocol": "Fra lenke"
+        },
+        "settled": {
+          "expired": "Denne nedlastingsforespørselen utløp og ble lagt til i køen.",
+          "cancelled": "Nedlastingsforespørselen ble avbrutt."
+        }
+      }
     },
     "detail": {
       "peers": "Noder: {{count}}",
