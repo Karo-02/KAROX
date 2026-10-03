@@ -93,7 +93,102 @@
     "trackers": "Pelacak",
     "plugins": "Plugin",
     "notifications": "Notifikasi",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "queues": "Antrean"
+  },
+  "queues": {
+    "title": "Antrean",
+    "main": "Antrean utama",
+    "newQueue": "Antrean baru",
+    "rename": "Ubah nama",
+    "delete": "Hapus",
+    "deleteConfirm": "Hapus antrean “{{name}}”?",
+    "deleteConfirmDesc": "Unduhannya dipindahkan ke antrean Utama. File tidak dihapus.",
+    "name": "Nama",
+    "icon": "Ikon",
+    "changeIcon": "Ubah ikon",
+    "tabs": {
+      "schedule": "Jadwal",
+      "files": "File"
+    },
+    "icons": {
+      "default": "Bawaan",
+      "scheduled": "Terjadwal",
+      "periodic": "Berkala",
+      "night": "Malam",
+      "limited": "Kecepatan terbatas",
+      "priority": "Prioritas",
+      "archive": "Arsip"
+    },
+    "start": "Mulai sekarang",
+    "stop": "Hentikan",
+    "running": "Berjalan",
+    "stopped": "Dihentikan",
+    "waitingCount_other": "{{count}} menunggu",
+    "activeCount_other": "{{count}} aktif",
+    "schedule": {
+      "general": "Umum",
+      "maxConcurrent": "Unduhan simultan",
+      "maxConcurrentDesc": "Berapa banyak file dari antrean ini yang diunduh sekaligus. Batas global di Pengaturan tetap berlaku.",
+      "retries": "Percobaan ulang per file jika gagal",
+      "speedLimit": "Batas kecepatan antrean",
+      "mode": "Jadwal",
+      "modeNone": "Tanpa jadwal",
+      "modeOnce": "Sekali",
+      "modeDaily": "Setiap hari",
+      "date": "Tanggal",
+      "startTime": "Mulai mengunduh pada",
+      "stopTime": "Hentikan unduhan pada",
+      "days": "Hari",
+      "weekday": {
+        "0": "Minggu",
+        "1": "Senin",
+        "2": "Selasa",
+        "3": "Rabu",
+        "4": "Kamis",
+        "5": "Jumat",
+        "6": "Sabtu"
+      },
+      "startOnAppStartup": "Mulai saat aplikasi dibuka",
+      "nextStart": "Mulai berikutnya: {{time}}",
+      "nextStop": "Berhenti berikutnya: {{time}}"
+    },
+    "postActions": {
+      "title": "Saat antrean selesai",
+      "openPath": "Buka file ini",
+      "browse": "Telusuri",
+      "power": "Tindakan daya",
+      "none": "Jangan lakukan apa pun",
+      "quit": "Keluar dari aplikasi",
+      "sleep": "Tidur",
+      "shutdown": "Matikan",
+      "unavailableOnServer": "Tidak tersedia di edisi server"
+    },
+    "files": {
+      "moveUp": "Naikkan",
+      "moveDown": "Turunkan",
+      "moveTop": "Pindahkan ke paling atas",
+      "moveBottom": "Pindahkan ke paling bawah",
+      "moveTo": "Pindahkan ke antrean…",
+      "remove": "Hapus dari antrean",
+      "showCompleted": "Tampilkan yang selesai",
+      "empty": "Tidak ada unduhan di antrean ini",
+      "attempts": "Percobaan"
+    },
+    "errors": {
+      "notFound": "Antrean ini sudah tidak ada.",
+      "builtinImmutable": "Antrean Utama tidak dapat diganti namanya atau dihapus.",
+      "nameTaken": "Antrean lain sudah memakai nama ini.",
+      "limitReached": "Anda telah mencapai jumlah antrean maksimum.",
+      "invalid": "Beberapa pengaturan antrean tidak valid.",
+      "unsupportedAction": "Tindakan ini tidak didukung di sini.",
+      "invalidDirectory": "Folder ini tidak valid.",
+      "unavailable": "Antrean tidak tersedia saat ini."
+    },
+    "completed": "Antrean “{{name}}” selesai",
+    "state": {
+      "waiting": "Menunggu"
+    }
   },
   "chrome": {
     "minimize": "Minimalkan",
@@ -969,7 +1064,37 @@
         "unavailable": "Pematian otomatis tidak tersedia atau izin ditolak.",
         "failed": "Tidak dapat menyiapkan atau meminta pematian. Komputer tidak dimatikan secara paksa.",
         "preparing": "Menyiapkan pematian…",
-        "requested": "Pematian diminta"
+        "requested": "Pematian diminta",
+        "sleep": {
+          "enable": "Tidur setelah semua unduhan selesai",
+          "disable": "Batalkan tidur setelah unduhan",
+          "countdown": "Masuk mode tidur dalam {{seconds}} detik",
+          "detail": "Berlaku sekali. Tugas yang dijeda atau gagal mencegah mode tidur.",
+          "unavailable": "Mode tidur otomatis tidak tersedia atau izin ditolak.",
+          "failed": "Tidak dapat menyiapkan atau meminta mode tidur. Komputer tidak dipaksa tidur.",
+          "preparing": "Menyiapkan mode tidur…",
+          "requested": "Mode tidur diminta"
+        },
+        "quit": {
+          "enable": "Keluar dari aplikasi setelah semua unduhan selesai",
+          "disable": "Batalkan keluar setelah unduhan",
+          "countdown": "Keluar dalam {{seconds}} detik",
+          "detail": "Berlaku sekali. Tugas yang dijeda atau gagal mencegah aplikasi keluar.",
+          "failed": "Tidak dapat menyiapkan keluar dari aplikasi.",
+          "preparing": "Menyiapkan untuk keluar…",
+          "requested": "Keluar diminta"
+        },
+        "queue": {
+          "waiting": "Menunggu antrean “{{name}}” selesai",
+          "finished": "Antrean “{{name}}” selesai",
+          "detail": "Dimulai oleh antrean “{{name}}”. Hanya unduhan di antrean ini yang diperhitungkan."
+        }
+      },
+      "queue": {
+        "filterLabel": "Antrean",
+        "column": "Antrean",
+        "moveTo": "Pindahkan ke antrean",
+        "waitingIn": "Menunggu di {{queue}}"
       }
     }
   },
@@ -1077,7 +1202,27 @@
         "failed": "{{name}} tidak dapat dimulai secara otomatis. Buka detail tugas untuk memilih berkas dan mencoba lagi."
       },
       "undoCorrection": "Urungkan koreksi URL",
-      "submissionUnconfirmed": "Hasilnya belum terkonfirmasi. Saat dicoba lagi, permintaan awal akan diperiksa sebelum membuat tugas lain."
+      "submissionUnconfirmed": "Hasilnya belum terkonfirmasi. Saat dicoba lagi, permintaan awal akan diperiksa sebelum membuat tugas lain.",
+      "queue": "Antrean",
+      "downloadLater": "Unduh nanti",
+      "startDownload": "Mulai unduh",
+      "description": "Deskripsi",
+      "rememberPath": "Ingat folder ini untuk antrean ini",
+      "capture": {
+        "title": "Info file unduhan",
+        "size": "Ukuran",
+        "sizeUnknown": "Tidak diketahui",
+        "probing": "Memeriksa…",
+        "source": {
+          "clipboard": "Dari papan klip",
+          "browser": "Dari browser",
+          "protocol": "Dari tautan"
+        },
+        "settled": {
+          "expired": "Permintaan unduhan ini kedaluwarsa dan ditambahkan ke antrean.",
+          "cancelled": "Permintaan unduhan dibatalkan."
+        }
+      }
     },
     "detail": {
       "peers": "Peer: {{count}}",
@@ -1245,7 +1390,12 @@
       "downloadCompleted": "Unduhan selesai",
       "downloadFailed": "Unduhan gagal",
       "description": "Startup, keluar, dan notifikasi",
-      "desktopOnly": "Preferensi startup dan notifikasi tersedia di aplikasi desktop."
+      "desktopOnly": "Preferensi startup dan notifikasi tersedia di aplikasi desktop.",
+      "clipboardMonitoring": "Pantau papan klip untuk tautan unduhan",
+      "clipboardMonitoringDesc": "Saat Anda menyalin tautan ke jenis file yang cocok, dialog unduhan akan ditampilkan.",
+      "clipboardMonitoringWebDesc": "Browser hanya mengizinkan ini saat Anda menempel ke aplikasi, atau di Chromium setelah memberikan akses papan klip.",
+      "clipboardFileTypes": "Jenis file yang ditangkap",
+      "clipboardFileTypesDesc": "Ekstensi file yang membuka dialog unduhan saat disalin."
     },
     "appearance": {
       "theme": "Tema",
@@ -2701,7 +2851,9 @@
         "cancelled": "Dibatalkan",
         "internalError": "Kesalahan internal: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Tanya sebelum mengunduh dari browser",
+    "confirmBrowserDownloadsDesc": "Tampilkan dialog unduhan untuk setiap unduhan yang diteruskan oleh ekstensi browser."
   },
   "onboarding": {
     "disclaimer": {

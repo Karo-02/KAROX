@@ -93,7 +93,102 @@
     "trackers": "Máy chủ theo dõi",
     "plugins": "Tiện ích",
     "notifications": "Thông báo",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "queues": "Hàng đợi"
+  },
+  "queues": {
+    "title": "Hàng đợi",
+    "main": "Hàng đợi chính",
+    "newQueue": "Hàng đợi mới",
+    "rename": "Đổi tên",
+    "delete": "Xóa",
+    "deleteConfirm": "Xóa hàng đợi “{{name}}”?",
+    "deleteConfirmDesc": "Các tệp tải xuống của hàng đợi này sẽ chuyển sang Hàng đợi chính. Tệp sẽ không bị xóa.",
+    "name": "Tên",
+    "icon": "Biểu tượng",
+    "changeIcon": "Đổi biểu tượng",
+    "tabs": {
+      "schedule": "Lịch",
+      "files": "Tệp"
+    },
+    "icons": {
+      "default": "Mặc định",
+      "scheduled": "Theo lịch",
+      "periodic": "Định kỳ",
+      "night": "Ban đêm",
+      "limited": "Giới hạn tốc độ",
+      "priority": "Ưu tiên",
+      "archive": "Lưu trữ"
+    },
+    "start": "Bắt đầu ngay",
+    "stop": "Dừng",
+    "running": "Đang chạy",
+    "stopped": "Đã dừng",
+    "waitingCount_other": "{{count}} đang chờ",
+    "activeCount_other": "{{count}} đang hoạt động",
+    "schedule": {
+      "general": "Chung",
+      "maxConcurrent": "Số lượt tải đồng thời",
+      "maxConcurrentDesc": "Số tệp từ hàng đợi này được tải cùng lúc. Giới hạn chung trong Cài đặt vẫn được áp dụng.",
+      "retries": "Số lần thử lại cho mỗi tệp khi lỗi",
+      "speedLimit": "Giới hạn tốc độ của hàng đợi",
+      "mode": "Lịch",
+      "modeNone": "Không có lịch",
+      "modeOnce": "Một lần",
+      "modeDaily": "Hằng ngày",
+      "date": "Ngày",
+      "startTime": "Bắt đầu tải xuống lúc",
+      "stopTime": "Dừng tải xuống lúc",
+      "days": "Ngày trong tuần",
+      "weekday": {
+        "0": "Chủ nhật",
+        "1": "Thứ hai",
+        "2": "Thứ ba",
+        "3": "Thứ tư",
+        "4": "Thứ năm",
+        "5": "Thứ sáu",
+        "6": "Thứ bảy"
+      },
+      "startOnAppStartup": "Bắt đầu khi ứng dụng khởi chạy",
+      "nextStart": "Lần bắt đầu tiếp theo: {{time}}",
+      "nextStop": "Lần dừng tiếp theo: {{time}}"
+    },
+    "postActions": {
+      "title": "Khi hàng đợi hoàn tất",
+      "openPath": "Mở tệp này",
+      "browse": "Duyệt",
+      "power": "Thao tác nguồn",
+      "none": "Không làm gì",
+      "quit": "Thoát ứng dụng",
+      "sleep": "Ngủ",
+      "shutdown": "Tắt máy",
+      "unavailableOnServer": "Không có trên phiên bản máy chủ"
+    },
+    "files": {
+      "moveUp": "Chuyển lên",
+      "moveDown": "Chuyển xuống",
+      "moveTop": "Chuyển lên đầu",
+      "moveBottom": "Chuyển xuống cuối",
+      "moveTo": "Chuyển đến hàng đợi…",
+      "remove": "Xóa khỏi hàng đợi",
+      "showCompleted": "Hiện mục đã hoàn tất",
+      "empty": "Không có lượt tải xuống nào trong hàng đợi này",
+      "attempts": "Số lần thử"
+    },
+    "errors": {
+      "notFound": "Hàng đợi này không còn tồn tại.",
+      "builtinImmutable": "Không thể đổi tên hoặc xóa Hàng đợi chính.",
+      "nameTaken": "Một hàng đợi khác đã dùng tên này.",
+      "limitReached": "Bạn đã đạt số hàng đợi tối đa.",
+      "invalid": "Một số cài đặt của hàng đợi không hợp lệ.",
+      "unsupportedAction": "Thao tác này không được hỗ trợ ở đây.",
+      "invalidDirectory": "Thư mục này không hợp lệ.",
+      "unavailable": "Hiện không thể dùng hàng đợi."
+    },
+    "completed": "Hàng đợi “{{name}}” đã hoàn tất",
+    "state": {
+      "waiting": "Đang chờ"
+    }
   },
   "chrome": {
     "minimize": "Thu nhỏ",
@@ -969,7 +1064,37 @@
         "unavailable": "Không hỗ trợ tắt máy tự động hoặc quyền đã bị từ chối.",
         "failed": "Không thể chuẩn bị hoặc yêu cầu tắt máy. Máy tính chưa bị buộc tắt.",
         "preparing": "Đang chuẩn bị tắt máy…",
-        "requested": "Đã yêu cầu tắt máy"
+        "requested": "Đã yêu cầu tắt máy",
+        "sleep": {
+          "enable": "Chuyển sang chế độ ngủ khi tải xuống hoàn tất",
+          "disable": "Hủy chế độ ngủ sau khi tải xuống",
+          "countdown": "Chuyển sang chế độ ngủ sau {{seconds}} giây",
+          "detail": "Chỉ áp dụng một lần. Các tác vụ bị tạm dừng hoặc lỗi sẽ ngăn máy chuyển sang chế độ ngủ.",
+          "unavailable": "Chế độ ngủ tự động không khả dụng hoặc quyền đã bị từ chối.",
+          "failed": "Không thể chuẩn bị hoặc yêu cầu chế độ ngủ. Máy tính không bị buộc chuyển sang chế độ ngủ.",
+          "preparing": "Đang chuẩn bị chuyển sang chế độ ngủ…",
+          "requested": "Đã yêu cầu chế độ ngủ"
+        },
+        "quit": {
+          "enable": "Thoát ứng dụng khi tải xuống hoàn tất",
+          "disable": "Hủy việc thoát sau khi tải xuống",
+          "countdown": "Thoát ứng dụng sau {{seconds}} giây",
+          "detail": "Chỉ áp dụng một lần. Các tác vụ bị tạm dừng hoặc lỗi sẽ ngăn việc thoát.",
+          "failed": "Không thể chuẩn bị để thoát ứng dụng.",
+          "preparing": "Đang chuẩn bị thoát…",
+          "requested": "Đã yêu cầu thoát"
+        },
+        "queue": {
+          "waiting": "Đang chờ hàng đợi “{{name}}” hoàn tất",
+          "finished": "Hàng đợi “{{name}}” đã hoàn tất",
+          "detail": "Được bắt đầu bởi hàng đợi “{{name}}”. Chỉ các lượt tải xuống của hàng đợi này được tính."
+        }
+      },
+      "queue": {
+        "filterLabel": "Hàng đợi",
+        "column": "Hàng đợi",
+        "moveTo": "Chuyển đến hàng đợi",
+        "waitingIn": "Đang chờ trong {{queue}}"
       }
     }
   },
@@ -1077,7 +1202,27 @@
         "failed": "Không thể tự động bắt đầu {{name}}. Hãy mở chi tiết tác vụ để chọn tệp rồi thử lại."
       },
       "undoCorrection": "Hoàn tác sửa URL",
-      "submissionUnconfirmed": "Chưa xác nhận được kết quả. Khi thử lại, yêu cầu ban đầu sẽ được kiểm tra trước khi tạo tác vụ khác."
+      "submissionUnconfirmed": "Chưa xác nhận được kết quả. Khi thử lại, yêu cầu ban đầu sẽ được kiểm tra trước khi tạo tác vụ khác.",
+      "queue": "Hàng đợi",
+      "downloadLater": "Tải sau",
+      "startDownload": "Bắt đầu tải xuống",
+      "description": "Mô tả",
+      "rememberPath": "Ghi nhớ thư mục này cho hàng đợi này",
+      "capture": {
+        "title": "Thông tin tệp tải xuống",
+        "size": "Kích thước",
+        "sizeUnknown": "Không rõ",
+        "probing": "Đang kiểm tra…",
+        "source": {
+          "clipboard": "Từ bảng nhớ tạm",
+          "browser": "Từ trình duyệt",
+          "protocol": "Từ liên kết"
+        },
+        "settled": {
+          "expired": "Yêu cầu tải xuống này đã hết hạn và được thêm vào hàng đợi.",
+          "cancelled": "Yêu cầu tải xuống đã bị hủy."
+        }
+      }
     },
     "detail": {
       "peers": "Máy ngang hàng: {{count}}",
@@ -1245,7 +1390,12 @@
       "downloadCompleted": "Tải xuống hoàn tất",
       "downloadFailed": "Tải xuống thất bại",
       "description": "Khởi động, thoát và thông báo",
-      "desktopOnly": "Các tùy chọn khởi động và thông báo có trong ứng dụng máy tính."
+      "desktopOnly": "Các tùy chọn khởi động và thông báo có trong ứng dụng máy tính.",
+      "clipboardMonitoring": "Theo dõi bảng nhớ tạm để tìm liên kết tải xuống",
+      "clipboardMonitoringDesc": "Khi bạn sao chép liên kết đến loại tệp phù hợp, hộp thoại tải xuống sẽ hiện ra.",
+      "clipboardMonitoringWebDesc": "Trình duyệt chỉ cho phép khi bạn dán vào ứng dụng, hoặc trong Chromium sau khi cấp quyền truy cập bảng nhớ tạm.",
+      "clipboardFileTypes": "Loại tệp cần bắt",
+      "clipboardFileTypesDesc": "Phần mở rộng tệp sẽ mở hộp thoại tải xuống khi được sao chép."
     },
     "appearance": {
       "theme": "Chủ đề",
@@ -2701,7 +2851,9 @@
         "cancelled": "Đã hủy",
         "internalError": "Lỗi nội bộ: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Hỏi trước khi tải xuống từ trình duyệt",
+    "confirmBrowserDownloadsDesc": "Hiện hộp thoại tải xuống cho mỗi lượt tải do tiện ích mở rộng của trình duyệt chuyển đến."
   },
   "onboarding": {
     "disclaimer": {

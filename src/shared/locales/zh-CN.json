@@ -93,7 +93,102 @@
     "trackers": "Trackers",
     "plugins": "插件",
     "notifications": "通知",
-    "settings": "设置"
+    "settings": "设置",
+    "queues": "队列"
+  },
+  "queues": {
+    "title": "队列",
+    "main": "主队列",
+    "newQueue": "新建队列",
+    "rename": "重命名",
+    "delete": "删除",
+    "deleteConfirm": "删除队列“{{name}}”？",
+    "deleteConfirmDesc": "该队列中的下载将移至主队列，文件不会被删除。",
+    "name": "名称",
+    "icon": "图标",
+    "changeIcon": "更改图标",
+    "tabs": {
+      "schedule": "计划",
+      "files": "文件"
+    },
+    "icons": {
+      "default": "默认",
+      "scheduled": "定时",
+      "periodic": "周期",
+      "night": "夜间",
+      "limited": "限速",
+      "priority": "优先",
+      "archive": "归档"
+    },
+    "start": "立即开始",
+    "stop": "停止",
+    "running": "运行中",
+    "stopped": "已停止",
+    "waitingCount_other": "{{count}} 个等待中",
+    "activeCount_other": "{{count}} 个进行中",
+    "schedule": {
+      "general": "常规",
+      "maxConcurrent": "同时下载数",
+      "maxConcurrentDesc": "此队列中同时下载的文件数量。设置中的全局限制仍然有效。",
+      "retries": "每个文件失败后的重试次数",
+      "speedLimit": "队列限速",
+      "mode": "计划",
+      "modeNone": "无计划",
+      "modeOnce": "一次",
+      "modeDaily": "每天",
+      "date": "日期",
+      "startTime": "开始下载时间",
+      "stopTime": "停止下载时间",
+      "days": "星期",
+      "weekday": {
+        "0": "星期日",
+        "1": "星期一",
+        "2": "星期二",
+        "3": "星期三",
+        "4": "星期四",
+        "5": "星期五",
+        "6": "星期六"
+      },
+      "startOnAppStartup": "应用启动时开始",
+      "nextStart": "下次开始：{{time}}",
+      "nextStop": "下次停止：{{time}}"
+    },
+    "postActions": {
+      "title": "队列完成后",
+      "openPath": "打开此文件",
+      "browse": "浏览",
+      "power": "电源操作",
+      "none": "不执行任何操作",
+      "quit": "退出应用",
+      "sleep": "睡眠",
+      "shutdown": "关机",
+      "unavailableOnServer": "服务器版不可用"
+    },
+    "files": {
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "moveTop": "移到顶部",
+      "moveBottom": "移到底部",
+      "moveTo": "移到队列…",
+      "remove": "从队列中移除",
+      "showCompleted": "显示已完成",
+      "empty": "此队列中没有下载",
+      "attempts": "尝试次数"
+    },
+    "errors": {
+      "notFound": "该队列已不存在。",
+      "builtinImmutable": "主队列无法重命名或删除。",
+      "nameTaken": "已有其他队列使用此名称。",
+      "limitReached": "已达到队列数量上限。",
+      "invalid": "部分队列设置无效。",
+      "unsupportedAction": "此处不支持该操作。",
+      "invalidDirectory": "此文件夹无效。",
+      "unavailable": "队列当前不可用。"
+    },
+    "completed": "队列“{{name}}”已完成",
+    "state": {
+      "waiting": "等待中"
+    }
   },
   "chrome": {
     "minimize": "最小化",
@@ -969,7 +1064,37 @@
         "unavailable": "当前环境不支持自动关机，或未获得系统权限。",
         "failed": "无法完成关机准备或请求关机，未强制关闭电脑。",
         "preparing": "正在准备关机…",
-        "requested": "已请求系统关机"
+        "requested": "已请求系统关机",
+        "sleep": {
+          "enable": "全部下载完成后睡眠",
+          "disable": "取消下载完成后睡眠",
+          "countdown": "将在 {{seconds}} 秒后进入睡眠",
+          "detail": "仅生效一次。存在已暂停或失败的任务时不会睡眠。",
+          "unavailable": "自动睡眠不可用，或权限被拒绝。",
+          "failed": "无法准备或请求睡眠。电脑未被强制睡眠。",
+          "preparing": "正在准备睡眠…",
+          "requested": "已请求睡眠"
+        },
+        "quit": {
+          "enable": "全部下载完成后退出应用",
+          "disable": "取消下载完成后退出",
+          "countdown": "将在 {{seconds}} 秒后退出应用",
+          "detail": "仅生效一次。存在已暂停或失败的任务时不会退出。",
+          "failed": "无法准备退出应用。",
+          "preparing": "正在准备退出…",
+          "requested": "已请求退出"
+        },
+        "queue": {
+          "waiting": "正在等待队列“{{name}}”完成",
+          "finished": "队列“{{name}}”已完成",
+          "detail": "由队列“{{name}}”触发。仅考虑此队列中的下载。"
+        }
+      },
+      "queue": {
+        "filterLabel": "队列",
+        "column": "队列",
+        "moveTo": "移到队列",
+        "waitingIn": "在 {{queue}} 中等待"
       }
     }
   },
@@ -1077,7 +1202,27 @@
         "failed": "无法自动开始下载 {{name}}，请打开任务详情，选择文件后重试。"
       },
       "undoCorrection": "撤销 URL 修正",
-      "submissionUnconfirmed": "结果尚未确认。再次提交时会先核对原请求，避免重复创建任务。"
+      "submissionUnconfirmed": "结果尚未确认。再次提交时会先核对原请求，避免重复创建任务。",
+      "queue": "队列",
+      "downloadLater": "稍后下载",
+      "startDownload": "开始下载",
+      "description": "描述",
+      "rememberPath": "为此队列记住该文件夹",
+      "capture": {
+        "title": "下载文件信息",
+        "size": "大小",
+        "sizeUnknown": "未知",
+        "probing": "正在检查…",
+        "source": {
+          "clipboard": "来自剪贴板",
+          "browser": "来自浏览器",
+          "protocol": "来自链接"
+        },
+        "settled": {
+          "expired": "此下载请求已过期，并已添加到队列。",
+          "cancelled": "下载请求已取消。"
+        }
+      }
     },
     "detail": {
       "peers": "节点：{{count}}",
@@ -1245,7 +1390,12 @@
       "downloadCompleted": "下载完成",
       "downloadFailed": "下载失败",
       "description": "启动、退出与通知",
-      "desktopOnly": "启动和通知偏好可在桌面应用中设置。"
+      "desktopOnly": "启动和通知偏好可在桌面应用中设置。",
+      "clipboardMonitoring": "监视剪贴板中的下载链接",
+      "clipboardMonitoringDesc": "复制匹配文件类型的链接时，显示下载对话框。",
+      "clipboardMonitoringWebDesc": "浏览器仅在你粘贴到应用中时允许此操作；在 Chromium 中，授予剪贴板访问权限后也可使用。",
+      "clipboardFileTypes": "要捕获的文件类型",
+      "clipboardFileTypesDesc": "复制后会打开下载对话框的文件扩展名。"
     },
     "appearance": {
       "theme": "主题",
@@ -2701,7 +2851,9 @@
         "cancelled": "已取消",
         "internalError": "内部错误：{{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "从浏览器下载前先询问",
+    "confirmBrowserDownloadsDesc": "浏览器扩展交来的每个下载都显示下载对话框。"
   },
   "onboarding": {
     "disclaimer": {

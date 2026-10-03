@@ -95,7 +95,106 @@
     "trackers": "Rastreadores",
     "plugins": "Plugins",
     "notifications": "Notificações",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "queues": "Filas"
+  },
+  "queues": {
+    "title": "Filas",
+    "main": "Fila principal",
+    "newQueue": "Nova fila",
+    "rename": "Renomear",
+    "delete": "Excluir",
+    "deleteConfirm": "Excluir a fila “{{name}}”?",
+    "deleteConfirmDesc": "Os downloads dela vão para a fila principal. Os arquivos não são excluídos.",
+    "name": "Nome",
+    "icon": "Ícone",
+    "changeIcon": "Alterar ícone",
+    "tabs": {
+      "schedule": "Agendamento",
+      "files": "Arquivos"
+    },
+    "icons": {
+      "default": "Padrão",
+      "scheduled": "Agendada",
+      "periodic": "Periódica",
+      "night": "Noturna",
+      "limited": "Velocidade limitada",
+      "priority": "Prioridade",
+      "archive": "Arquivo"
+    },
+    "start": "Iniciar agora",
+    "stop": "Parar",
+    "running": "Em execução",
+    "stopped": "Parada",
+    "waitingCount_one": "{{count}} aguardando",
+    "waitingCount_many": "{{count}} aguardando",
+    "waitingCount_other": "{{count}} aguardando",
+    "activeCount_one": "{{count}} ativo",
+    "activeCount_many": "{{count}} ativos",
+    "activeCount_other": "{{count}} ativos",
+    "schedule": {
+      "general": "Geral",
+      "maxConcurrent": "Downloads simultâneos",
+      "maxConcurrentDesc": "Quantos arquivos desta fila são baixados ao mesmo tempo. O limite global em Configurações continua valendo.",
+      "retries": "Novas tentativas por arquivo em caso de falha",
+      "speedLimit": "Limite de velocidade da fila",
+      "mode": "Agendamento",
+      "modeNone": "Sem agendamento",
+      "modeOnce": "Uma vez",
+      "modeDaily": "Diariamente",
+      "date": "Data",
+      "startTime": "Iniciar o download às",
+      "stopTime": "Parar o download às",
+      "days": "Dias",
+      "weekday": {
+        "0": "Domingo",
+        "1": "Segunda-feira",
+        "2": "Terça-feira",
+        "3": "Quarta-feira",
+        "4": "Quinta-feira",
+        "5": "Sexta-feira",
+        "6": "Sábado"
+      },
+      "startOnAppStartup": "Iniciar quando o app for aberto",
+      "nextStart": "Próximo início: {{time}}",
+      "nextStop": "Próxima parada: {{time}}"
+    },
+    "postActions": {
+      "title": "Quando a fila terminar",
+      "openPath": "Abrir este arquivo",
+      "browse": "Procurar",
+      "power": "Ação de energia",
+      "none": "Não fazer nada",
+      "quit": "Sair do app",
+      "sleep": "Suspender",
+      "shutdown": "Desligar",
+      "unavailableOnServer": "Indisponível na edição para servidor"
+    },
+    "files": {
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "moveTop": "Mover para o topo",
+      "moveBottom": "Mover para o fim",
+      "moveTo": "Mover para a fila…",
+      "remove": "Remover da fila",
+      "showCompleted": "Mostrar concluídos",
+      "empty": "Nenhum download nesta fila",
+      "attempts": "Tentativas"
+    },
+    "errors": {
+      "notFound": "Esta fila não existe mais.",
+      "builtinImmutable": "A fila principal não pode ser renomeada nem excluída.",
+      "nameTaken": "Outra fila já usa este nome.",
+      "limitReached": "Você atingiu o número máximo de filas.",
+      "invalid": "Algumas configurações da fila são inválidas.",
+      "unsupportedAction": "Esta ação não é compatível aqui.",
+      "invalidDirectory": "Esta pasta não é válida.",
+      "unavailable": "As filas não estão disponíveis no momento."
+    },
+    "completed": "A fila “{{name}}” terminou",
+    "state": {
+      "waiting": "Aguardando"
+    }
   },
   "chrome": {
     "minimize": "Minimizar",
@@ -993,7 +1092,37 @@
         "unavailable": "O desligamento automático está indisponível ou a permissão foi negada.",
         "failed": "Não foi possível preparar ou solicitar o desligamento. Nenhum desligamento foi forçado.",
         "preparing": "Preparando para desligar…",
-        "requested": "Desligamento solicitado"
+        "requested": "Desligamento solicitado",
+        "sleep": {
+          "enable": "Suspender após todos os downloads",
+          "disable": "Cancelar suspensão após os downloads",
+          "countdown": "Suspendendo em {{seconds}} segundos",
+          "detail": "Aplica-se uma única vez. Tarefas pausadas ou com falha impedem a suspensão.",
+          "unavailable": "A suspensão automática não está disponível ou a permissão foi negada.",
+          "failed": "Não foi possível preparar ou solicitar a suspensão. O computador não foi forçado a suspender.",
+          "preparing": "Preparando para suspender…",
+          "requested": "Suspensão solicitada"
+        },
+        "quit": {
+          "enable": "Sair do app após todos os downloads",
+          "disable": "Cancelar saída após os downloads",
+          "countdown": "Saindo em {{seconds}} segundos",
+          "detail": "Aplica-se uma única vez. Tarefas pausadas ou com falha impedem a saída.",
+          "failed": "Não foi possível preparar a saída do app.",
+          "preparing": "Preparando para sair…",
+          "requested": "Saída solicitada"
+        },
+        "queue": {
+          "waiting": "Aguardando o fim da fila “{{name}}”",
+          "finished": "A fila “{{name}}” terminou",
+          "detail": "Iniciado pela fila “{{name}}”. Somente os downloads desta fila são considerados."
+        }
+      },
+      "queue": {
+        "filterLabel": "Fila",
+        "column": "Fila",
+        "moveTo": "Mover para a fila",
+        "waitingIn": "Aguardando em {{queue}}"
       }
     }
   },
@@ -1103,7 +1232,27 @@
         "failed": "Não foi possível iniciar {{name}} automaticamente. Abra os detalhes da tarefa para selecionar arquivos e tentar novamente."
       },
       "undoCorrection": "Desfazer correção do URL",
-      "submissionUnconfirmed": "O resultado não foi confirmado. Ao tentar novamente, a solicitação original será verificada antes de criar outra tarefa."
+      "submissionUnconfirmed": "O resultado não foi confirmado. Ao tentar novamente, a solicitação original será verificada antes de criar outra tarefa.",
+      "queue": "Fila",
+      "downloadLater": "Baixar depois",
+      "startDownload": "Iniciar download",
+      "description": "Descrição",
+      "rememberPath": "Lembrar esta pasta para esta fila",
+      "capture": {
+        "title": "Informações do arquivo para download",
+        "size": "Tamanho",
+        "sizeUnknown": "Desconhecido",
+        "probing": "Verificando…",
+        "source": {
+          "clipboard": "Da área de transferência",
+          "browser": "Do navegador",
+          "protocol": "De um link"
+        },
+        "settled": {
+          "expired": "Esta solicitação de download expirou e foi adicionada à fila.",
+          "cancelled": "A solicitação de download foi cancelada."
+        }
+      }
     },
     "detail": {
       "peers": "Pares: {{count}}",
@@ -1273,7 +1422,12 @@
       "downloadCompleted": "Download concluído",
       "downloadFailed": "Falha no download",
       "description": "Inicialização, encerramento e notificações",
-      "desktopOnly": "As preferências de inicialização e notificações estão disponíveis no aplicativo para computador."
+      "desktopOnly": "As preferências de inicialização e notificações estão disponíveis no aplicativo para computador.",
+      "clipboardMonitoring": "Monitorar a área de transferência em busca de links de download",
+      "clipboardMonitoringDesc": "Ao copiar um link para um tipo de arquivo correspondente, mostra a caixa de diálogo de download.",
+      "clipboardMonitoringWebDesc": "Os navegadores só permitem isso quando você cola no app ou, no Chromium, após conceder acesso à área de transferência.",
+      "clipboardFileTypes": "Tipos de arquivo a capturar",
+      "clipboardFileTypesDesc": "Extensões de arquivo que abrem a caixa de diálogo de download quando copiadas."
     },
     "appearance": {
       "theme": "Tema",
@@ -2743,7 +2897,9 @@
         "cancelled": "Cancelado",
         "internalError": "Erro interno: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Perguntar antes de baixar pelo navegador",
+    "confirmBrowserDownloadsDesc": "Mostrar a caixa de diálogo de download para cada download enviado pela extensão do navegador."
   },
   "onboarding": {
     "disclaimer": {

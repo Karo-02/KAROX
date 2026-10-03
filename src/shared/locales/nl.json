@@ -35,7 +35,9 @@
         "unsupportedLive": "Livestreams kunnen niet worden gedownload",
         "unsupportedMaster": "De extensie heeft een hoofdafspeellijst verzonden; er werd een variant verwacht"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Vragen vóór downloaden vanuit de browser",
+    "confirmBrowserDownloadsDesc": "Toon het downloadvenster voor elke download die door de browserextensie wordt doorgegeven."
   },
   "chrome": {
     "close": "Sluiten",
@@ -235,7 +237,104 @@
     "notifications": "Meldingen",
     "plugins": "Plug-ins",
     "settings": "Instellingen",
-    "trackers": "Trackers"
+    "trackers": "Trackers",
+    "queues": "Wachtrijen"
+  },
+  "queues": {
+    "title": "Wachtrijen",
+    "main": "Hoofdwachtrij",
+    "newQueue": "Nieuwe wachtrij",
+    "rename": "Naam wijzigen",
+    "delete": "Verwijderen",
+    "deleteConfirm": "Wachtrij “{{name}}” verwijderen?",
+    "deleteConfirmDesc": "De downloads gaan naar de hoofdwachtrij. Bestanden worden niet verwijderd.",
+    "name": "Naam",
+    "icon": "Pictogram",
+    "changeIcon": "Pictogram wijzigen",
+    "tabs": {
+      "schedule": "Planning",
+      "files": "Bestanden"
+    },
+    "icons": {
+      "default": "Standaard",
+      "scheduled": "Gepland",
+      "periodic": "Periodiek",
+      "night": "Nacht",
+      "limited": "Snelheidsbeperkt",
+      "priority": "Prioriteit",
+      "archive": "Archief"
+    },
+    "start": "Nu starten",
+    "stop": "Stoppen",
+    "running": "Actief",
+    "stopped": "Gestopt",
+    "waitingCount_one": "{{count}} wachtend",
+    "waitingCount_other": "{{count}} wachtend",
+    "activeCount_one": "{{count}} actief",
+    "activeCount_other": "{{count}} actief",
+    "schedule": {
+      "general": "Algemeen",
+      "maxConcurrent": "Gelijktijdige downloads",
+      "maxConcurrentDesc": "Hoeveel bestanden uit deze wachtrij tegelijk worden gedownload. De globale limiet in Instellingen blijft gelden.",
+      "retries": "Pogingen per bestand bij mislukking",
+      "speedLimit": "Snelheidslimiet van de wachtrij",
+      "mode": "Planning",
+      "modeNone": "Geen planning",
+      "modeOnce": "Eenmalig",
+      "modeDaily": "Dagelijks",
+      "date": "Datum",
+      "startTime": "Download starten om",
+      "stopTime": "Download stoppen om",
+      "days": "Dagen",
+      "weekday": {
+        "0": "Zondag",
+        "1": "Maandag",
+        "2": "Dinsdag",
+        "3": "Woensdag",
+        "4": "Donderdag",
+        "5": "Vrijdag",
+        "6": "Zaterdag"
+      },
+      "startOnAppStartup": "Starten wanneer de app wordt geopend",
+      "nextStart": "Volgende start: {{time}}",
+      "nextStop": "Volgende stop: {{time}}"
+    },
+    "postActions": {
+      "title": "Wanneer de wachtrij klaar is",
+      "openPath": "Dit bestand openen",
+      "browse": "Bladeren",
+      "power": "Energieactie",
+      "none": "Niets doen",
+      "quit": "App afsluiten",
+      "sleep": "Slaapstand",
+      "shutdown": "Afsluiten",
+      "unavailableOnServer": "Niet beschikbaar in de serverversie"
+    },
+    "files": {
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "moveTop": "Naar boven verplaatsen",
+      "moveBottom": "Naar onderen verplaatsen",
+      "moveTo": "Naar wachtrij verplaatsen…",
+      "remove": "Uit wachtrij verwijderen",
+      "showCompleted": "Voltooide tonen",
+      "empty": "Geen downloads in deze wachtrij",
+      "attempts": "Pogingen"
+    },
+    "errors": {
+      "notFound": "Deze wachtrij bestaat niet meer.",
+      "builtinImmutable": "De hoofdwachtrij kan niet worden hernoemd of verwijderd.",
+      "nameTaken": "Een andere wachtrij gebruikt deze naam al.",
+      "limitReached": "Het maximale aantal wachtrijen is bereikt.",
+      "invalid": "Sommige instellingen van de wachtrij zijn ongeldig.",
+      "unsupportedAction": "Deze actie wordt hier niet ondersteund.",
+      "invalidDirectory": "Deze map is ongeldig.",
+      "unavailable": "Wachtrijen zijn momenteel niet beschikbaar."
+    },
+    "completed": "Wachtrij “{{name}}” is klaar",
+    "state": {
+      "waiting": "Wachtend"
+    }
   },
   "notification": {
     "center": {
@@ -1214,7 +1313,37 @@
         "unavailable": "Automatisch afsluiten is niet beschikbaar of toestemming is geweigerd.",
         "failed": "Afsluiten kon niet worden voorbereid of aangevraagd. Afsluiten is niet geforceerd.",
         "preparing": "Afsluiten voorbereiden…",
-        "requested": "Afsluiten aangevraagd"
+        "requested": "Afsluiten aangevraagd",
+        "sleep": {
+          "enable": "Slaapstand na alle downloads",
+          "disable": "Slaapstand na downloads annuleren",
+          "countdown": "Slaapstand over {{seconds}} seconden",
+          "detail": "Geldt eenmalig. Gepauzeerde of mislukte taken voorkomen de slaapstand.",
+          "unavailable": "Automatische slaapstand is niet beschikbaar of toestemming is geweigerd.",
+          "failed": "De slaapstand kon niet worden voorbereid of aangevraagd. De computer is niet geforceerd in slaapstand gezet.",
+          "preparing": "Slaapstand voorbereiden…",
+          "requested": "Slaapstand aangevraagd"
+        },
+        "quit": {
+          "enable": "App afsluiten na alle downloads",
+          "disable": "Afsluiten na downloads annuleren",
+          "countdown": "App wordt afgesloten over {{seconds}} seconden",
+          "detail": "Geldt eenmalig. Gepauzeerde of mislukte taken voorkomen het afsluiten.",
+          "failed": "Het afsluiten van de app kon niet worden voorbereid.",
+          "preparing": "Afsluiten voorbereiden…",
+          "requested": "Afsluiten aangevraagd"
+        },
+        "queue": {
+          "waiting": "Wachten tot wachtrij “{{name}}” klaar is",
+          "finished": "Wachtrij “{{name}}” is klaar",
+          "detail": "Gestart door wachtrij “{{name}}”. Alleen downloads uit deze wachtrij tellen mee."
+        }
+      },
+      "queue": {
+        "filterLabel": "Wachtrij",
+        "column": "Wachtrij",
+        "moveTo": "Naar wachtrij verplaatsen",
+        "waitingIn": "Wacht in {{queue}}"
       }
     },
     "trackers": {
@@ -2163,7 +2292,12 @@
       "startupAndQuitting": "Opstarten en afsluiten",
       "systemNotifications": "Systeemmeldingen",
       "warnBeforeQuit": "Bevestigen voor afsluiten",
-      "warnBeforeQuitDesc": "Om bevestiging vragen bij het afsluiten als er nog downloads actief zijn."
+      "warnBeforeQuitDesc": "Om bevestiging vragen bij het afsluiten als er nog downloads actief zijn.",
+      "clipboardMonitoring": "Klembord controleren op downloadlinks",
+      "clipboardMonitoringDesc": "Wanneer je een link naar een overeenkomend bestandstype kopieert, wordt het downloadvenster getoond.",
+      "clipboardMonitoringWebDesc": "Browsers staan dit alleen toe wanneer je in de app plakt, of in Chromium nadat je toegang tot het klembord hebt verleend.",
+      "clipboardFileTypes": "Te onderscheppen bestandstypen",
+      "clipboardFileTypesDesc": "Bestandsextensies die het downloadvenster openen wanneer ze worden gekopieerd."
     },
     "integration": {
       "appimage": {
@@ -2704,7 +2838,27 @@
       "urlsLabel": "URL's",
       "urlsWithInvalid": "{{valid}} geldig, {{invalid}} ongeldig",
       "userAgent": "User-Agent",
-      "validUrlCount": "{{count}} geldig"
+      "validUrlCount": "{{count}} geldig",
+      "queue": "Wachtrij",
+      "downloadLater": "Later downloaden",
+      "startDownload": "Download starten",
+      "description": "Beschrijving",
+      "rememberPath": "Deze map onthouden voor deze wachtrij",
+      "capture": {
+        "title": "Gegevens van te downloaden bestand",
+        "size": "Grootte",
+        "sizeUnknown": "Onbekend",
+        "probing": "Controleren…",
+        "source": {
+          "clipboard": "Van klembord",
+          "browser": "Van browser",
+          "protocol": "Van link"
+        },
+        "settled": {
+          "expired": "Dit downloadverzoek is verlopen en aan de wachtrij toegevoegd.",
+          "cancelled": "Het downloadverzoek is geannuleerd."
+        }
+      }
     },
     "detail": {
       "peers": "Peers: {{count}}",

@@ -94,7 +94,104 @@
     "trackers": "Tracker",
     "plugins": "Plugins",
     "notifications": "Benachrichtigungen",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "queues": "Warteschlangen"
+  },
+  "queues": {
+    "title": "Warteschlangen",
+    "main": "Hauptwarteschlange",
+    "newQueue": "Neue Warteschlange",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "deleteConfirm": "Warteschlange „{{name}}“ löschen?",
+    "deleteConfirmDesc": "Ihre Downloads werden in die Hauptwarteschlange verschoben. Dateien werden nicht gelöscht.",
+    "name": "Name",
+    "icon": "Symbol",
+    "changeIcon": "Symbol ändern",
+    "tabs": {
+      "schedule": "Zeitplan",
+      "files": "Dateien"
+    },
+    "icons": {
+      "default": "Standard",
+      "scheduled": "Geplant",
+      "periodic": "Periodisch",
+      "night": "Nacht",
+      "limited": "Geschwindigkeitsbegrenzt",
+      "priority": "Priorität",
+      "archive": "Archiv"
+    },
+    "start": "Jetzt starten",
+    "stop": "Stoppen",
+    "running": "Läuft",
+    "stopped": "Gestoppt",
+    "waitingCount_one": "{{count}} wartet",
+    "waitingCount_other": "{{count}} warten",
+    "activeCount_one": "{{count}} aktiv",
+    "activeCount_other": "{{count}} aktiv",
+    "schedule": {
+      "general": "Allgemein",
+      "maxConcurrent": "Gleichzeitige Downloads",
+      "maxConcurrentDesc": "Wie viele Dateien aus dieser Warteschlange gleichzeitig heruntergeladen werden. Das globale Limit in den Einstellungen gilt weiterhin.",
+      "retries": "Wiederholungen pro Datei bei Fehlern",
+      "speedLimit": "Geschwindigkeitslimit der Warteschlange",
+      "mode": "Zeitplan",
+      "modeNone": "Kein Zeitplan",
+      "modeOnce": "Einmalig",
+      "modeDaily": "Täglich",
+      "date": "Datum",
+      "startTime": "Download starten um",
+      "stopTime": "Download beenden um",
+      "days": "Tage",
+      "weekday": {
+        "0": "Sonntag",
+        "1": "Montag",
+        "2": "Dienstag",
+        "3": "Mittwoch",
+        "4": "Donnerstag",
+        "5": "Freitag",
+        "6": "Samstag"
+      },
+      "startOnAppStartup": "Beim Start der App starten",
+      "nextStart": "Nächster Start: {{time}}",
+      "nextStop": "Nächster Stopp: {{time}}"
+    },
+    "postActions": {
+      "title": "Wenn die Warteschlange abgeschlossen ist",
+      "openPath": "Diese Datei öffnen",
+      "browse": "Durchsuchen",
+      "power": "Energieaktion",
+      "none": "Nichts tun",
+      "quit": "App beenden",
+      "sleep": "Ruhezustand",
+      "shutdown": "Herunterfahren",
+      "unavailableOnServer": "In der Server-Edition nicht verfügbar"
+    },
+    "files": {
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "moveTop": "An den Anfang verschieben",
+      "moveBottom": "Ans Ende verschieben",
+      "moveTo": "In Warteschlange verschieben…",
+      "remove": "Aus Warteschlange entfernen",
+      "showCompleted": "Abgeschlossene anzeigen",
+      "empty": "Keine Downloads in dieser Warteschlange",
+      "attempts": "Versuche"
+    },
+    "errors": {
+      "notFound": "Diese Warteschlange existiert nicht mehr.",
+      "builtinImmutable": "Die Hauptwarteschlange kann weder umbenannt noch gelöscht werden.",
+      "nameTaken": "Dieser Name wird bereits von einer anderen Warteschlange verwendet.",
+      "limitReached": "Die maximale Anzahl an Warteschlangen ist erreicht.",
+      "invalid": "Einige Einstellungen der Warteschlange sind ungültig.",
+      "unsupportedAction": "Diese Aktion wird hier nicht unterstützt.",
+      "invalidDirectory": "Dieser Ordner ist ungültig.",
+      "unavailable": "Warteschlangen sind derzeit nicht verfügbar."
+    },
+    "completed": "Warteschlange „{{name}}“ abgeschlossen",
+    "state": {
+      "waiting": "Wartet"
+    }
   },
   "chrome": {
     "minimize": "Minimieren",
@@ -981,7 +1078,37 @@
         "unavailable": "Automatisches Herunterfahren ist nicht verfügbar oder wurde nicht erlaubt.",
         "failed": "Das Herunterfahren konnte nicht vorbereitet oder angefordert werden. Es wurde nicht erzwungen.",
         "preparing": "Herunterfahren wird vorbereitet…",
-        "requested": "Herunterfahren angefordert"
+        "requested": "Herunterfahren angefordert",
+        "sleep": {
+          "enable": "Nach allen Downloads in den Ruhezustand wechseln",
+          "disable": "Ruhezustand nach Downloads abbrechen",
+          "countdown": "Ruhezustand in {{seconds}} Sekunden",
+          "detail": "Gilt einmalig. Pausierte oder fehlgeschlagene Aufgaben verhindern den Ruhezustand.",
+          "unavailable": "Der automatische Ruhezustand ist nicht verfügbar oder die Berechtigung wurde verweigert.",
+          "failed": "Der Ruhezustand konnte nicht vorbereitet oder angefordert werden. Der Computer wurde nicht in den Ruhezustand versetzt.",
+          "preparing": "Ruhezustand wird vorbereitet…",
+          "requested": "Ruhezustand angefordert"
+        },
+        "quit": {
+          "enable": "Nach allen Downloads die App beenden",
+          "disable": "Beenden nach Downloads abbrechen",
+          "countdown": "App wird in {{seconds}} Sekunden beendet",
+          "detail": "Gilt einmalig. Pausierte oder fehlgeschlagene Aufgaben verhindern das Beenden.",
+          "failed": "Das Beenden der App konnte nicht vorbereitet werden.",
+          "preparing": "Beenden wird vorbereitet…",
+          "requested": "Beenden angefordert"
+        },
+        "queue": {
+          "waiting": "Warten auf Abschluss der Warteschlange „{{name}}“",
+          "finished": "Warteschlange „{{name}}“ abgeschlossen",
+          "detail": "Gestartet von der Warteschlange „{{name}}“. Nur Downloads dieser Warteschlange werden berücksichtigt."
+        }
+      },
+      "queue": {
+        "filterLabel": "Warteschlange",
+        "column": "Warteschlange",
+        "moveTo": "In Warteschlange verschieben",
+        "waitingIn": "Wartet in {{queue}}"
       }
     }
   },
@@ -1090,7 +1217,27 @@
         "failed": "{{name}} konnte nicht automatisch gestartet werden. Öffnen Sie die Aufgabendetails, um Dateien auszuwählen, und versuchen Sie es erneut."
       },
       "undoCorrection": "URL-Korrektur rückgängig machen",
-      "submissionUnconfirmed": "Das Ergebnis ist nicht bestätigt. Ein erneuter Versuch prüft die ursprüngliche Anfrage, bevor eine weitere Aufgabe erstellt wird."
+      "submissionUnconfirmed": "Das Ergebnis ist nicht bestätigt. Ein erneuter Versuch prüft die ursprüngliche Anfrage, bevor eine weitere Aufgabe erstellt wird.",
+      "queue": "Warteschlange",
+      "downloadLater": "Später herunterladen",
+      "startDownload": "Download starten",
+      "description": "Beschreibung",
+      "rememberPath": "Diesen Ordner für diese Warteschlange merken",
+      "capture": {
+        "title": "Dateiinformationen zum Download",
+        "size": "Größe",
+        "sizeUnknown": "Unbekannt",
+        "probing": "Wird geprüft…",
+        "source": {
+          "clipboard": "Aus der Zwischenablage",
+          "browser": "Aus dem Browser",
+          "protocol": "Aus einem Link"
+        },
+        "settled": {
+          "expired": "Diese Download-Anfrage ist abgelaufen und wurde der Warteschlange hinzugefügt.",
+          "cancelled": "Die Download-Anfrage wurde abgebrochen."
+        }
+      }
     },
     "detail": {
       "peers": "Peers: {{count}}",
@@ -1259,7 +1406,12 @@
       "downloadCompleted": "Download abgeschlossen",
       "downloadFailed": "Download fehlgeschlagen",
       "description": "Starten, Beenden und Benachrichtigungen",
-      "desktopOnly": "Einstellungen zum Startverhalten und zu Benachrichtigungen sind in der Desktop-Anwendung verfügbar."
+      "desktopOnly": "Einstellungen zum Startverhalten und zu Benachrichtigungen sind in der Desktop-Anwendung verfügbar.",
+      "clipboardMonitoring": "Zwischenablage auf Download-Links überwachen",
+      "clipboardMonitoringDesc": "Wenn Sie einen Link zu einem passenden Dateityp kopieren, wird der Download-Dialog angezeigt.",
+      "clipboardMonitoringWebDesc": "Browser erlauben dies nur, wenn Sie in die App einfügen, oder in Chromium nach Freigabe des Zugriffs auf die Zwischenablage.",
+      "clipboardFileTypes": "Zu erfassende Dateitypen",
+      "clipboardFileTypesDesc": "Dateiendungen, bei deren Kopieren der Download-Dialog geöffnet wird."
     },
     "appearance": {
       "theme": "Design",
@@ -2722,7 +2874,9 @@
         "cancelled": "Abgebrochen",
         "internalError": "Interner Fehler: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Vor Downloads aus dem Browser nachfragen",
+    "confirmBrowserDownloadsDesc": "Den Download-Dialog für jeden Download anzeigen, der von der Browser-Erweiterung übergeben wird."
   },
   "onboarding": {
     "disclaimer": {

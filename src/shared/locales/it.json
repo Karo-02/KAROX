@@ -95,7 +95,106 @@
     "trackers": "Tracker",
     "plugins": "Plugin",
     "notifications": "Notifiche",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "queues": "Code"
+  },
+  "queues": {
+    "title": "Code",
+    "main": "Coda principale",
+    "newQueue": "Nuova coda",
+    "rename": "Rinomina",
+    "delete": "Elimina",
+    "deleteConfirm": "Eliminare la coda «{{name}}»?",
+    "deleteConfirmDesc": "I suoi download passano alla coda principale. I file non vengono eliminati.",
+    "name": "Nome",
+    "icon": "Icona",
+    "changeIcon": "Cambia icona",
+    "tabs": {
+      "schedule": "Pianificazione",
+      "files": "File"
+    },
+    "icons": {
+      "default": "Predefinita",
+      "scheduled": "Pianificata",
+      "periodic": "Periodica",
+      "night": "Notte",
+      "limited": "Velocità limitata",
+      "priority": "Priorità",
+      "archive": "Archivio"
+    },
+    "start": "Avvia ora",
+    "stop": "Interrompi",
+    "running": "In esecuzione",
+    "stopped": "Interrotta",
+    "waitingCount_one": "{{count}} in attesa",
+    "waitingCount_many": "{{count}} in attesa",
+    "waitingCount_other": "{{count}} in attesa",
+    "activeCount_one": "{{count}} attivo",
+    "activeCount_many": "{{count}} attivi",
+    "activeCount_other": "{{count}} attivi",
+    "schedule": {
+      "general": "Generale",
+      "maxConcurrent": "Download simultanei",
+      "maxConcurrentDesc": "Quanti file di questa coda vengono scaricati contemporaneamente. Il limite globale nelle Impostazioni continua ad applicarsi.",
+      "retries": "Tentativi per file in caso di errore",
+      "speedLimit": "Limite di velocità della coda",
+      "mode": "Pianificazione",
+      "modeNone": "Nessuna pianificazione",
+      "modeOnce": "Una volta",
+      "modeDaily": "Ogni giorno",
+      "date": "Data",
+      "startTime": "Avvia il download alle",
+      "stopTime": "Interrompi il download alle",
+      "days": "Giorni",
+      "weekday": {
+        "0": "Domenica",
+        "1": "Lunedì",
+        "2": "Martedì",
+        "3": "Mercoledì",
+        "4": "Giovedì",
+        "5": "Venerdì",
+        "6": "Sabato"
+      },
+      "startOnAppStartup": "Avvia all’apertura dell’app",
+      "nextStart": "Prossimo avvio: {{time}}",
+      "nextStop": "Prossima interruzione: {{time}}"
+    },
+    "postActions": {
+      "title": "Al termine della coda",
+      "openPath": "Apri questo file",
+      "browse": "Sfoglia",
+      "power": "Azione di alimentazione",
+      "none": "Non fare nulla",
+      "quit": "Esci dall’app",
+      "sleep": "Sospendi",
+      "shutdown": "Spegni",
+      "unavailableOnServer": "Non disponibile nell’edizione server"
+    },
+    "files": {
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
+      "moveTop": "Sposta in cima",
+      "moveBottom": "Sposta in fondo",
+      "moveTo": "Sposta nella coda…",
+      "remove": "Rimuovi dalla coda",
+      "showCompleted": "Mostra completati",
+      "empty": "Nessun download in questa coda",
+      "attempts": "Tentativi"
+    },
+    "errors": {
+      "notFound": "Questa coda non esiste più.",
+      "builtinImmutable": "La coda principale non può essere rinominata né eliminata.",
+      "nameTaken": "Un’altra coda usa già questo nome.",
+      "limitReached": "Hai raggiunto il numero massimo di code.",
+      "invalid": "Alcune impostazioni della coda non sono valide.",
+      "unsupportedAction": "Questa azione non è supportata qui.",
+      "invalidDirectory": "Questa cartella non è valida.",
+      "unavailable": "Le code non sono disponibili al momento."
+    },
+    "completed": "La coda «{{name}}» è terminata",
+    "state": {
+      "waiting": "In attesa"
+    }
   },
   "chrome": {
     "minimize": "Riduci a icona",
@@ -993,7 +1092,37 @@
         "unavailable": "Lo spegnimento automatico non è disponibile o il permesso è stato negato.",
         "failed": "Impossibile preparare o richiedere lo spegnimento. Lo spegnimento non è stato forzato.",
         "preparing": "Preparazione allo spegnimento…",
-        "requested": "Spegnimento richiesto"
+        "requested": "Spegnimento richiesto",
+        "sleep": {
+          "enable": "Sospendi al termine di tutti i download",
+          "disable": "Annulla la sospensione dopo i download",
+          "countdown": "Sospensione tra {{seconds}} secondi",
+          "detail": "Si applica una sola volta. Le attività in pausa o non riuscite impediscono la sospensione.",
+          "unavailable": "La sospensione automatica non è disponibile oppure l’autorizzazione è stata negata.",
+          "failed": "Impossibile preparare o richiedere la sospensione. Il computer non è stato sospeso forzatamente.",
+          "preparing": "Preparazione della sospensione…",
+          "requested": "Sospensione richiesta"
+        },
+        "quit": {
+          "enable": "Esci dall’app al termine di tutti i download",
+          "disable": "Annulla l’uscita dopo i download",
+          "countdown": "Uscita tra {{seconds}} secondi",
+          "detail": "Si applica una sola volta. Le attività in pausa o non riuscite impediscono l’uscita.",
+          "failed": "Impossibile preparare l’uscita dall’app.",
+          "preparing": "Preparazione dell’uscita…",
+          "requested": "Uscita richiesta"
+        },
+        "queue": {
+          "waiting": "In attesa del termine della coda «{{name}}»",
+          "finished": "La coda «{{name}}» è terminata",
+          "detail": "Avviato dalla coda «{{name}}». Vengono considerati solo i download di questa coda."
+        }
+      },
+      "queue": {
+        "filterLabel": "Coda",
+        "column": "Coda",
+        "moveTo": "Sposta nella coda",
+        "waitingIn": "In attesa in {{queue}}"
       }
     }
   },
@@ -1103,7 +1232,27 @@
         "failed": "Impossibile avviare {{name}} automaticamente. Apri i dettagli dell’attività per selezionare i file e riprovare."
       },
       "undoCorrection": "Annulla correzione URL",
-      "submissionUnconfirmed": "L’esito non è confermato. Un nuovo tentativo verificherà la richiesta originale prima di creare un’altra attività."
+      "submissionUnconfirmed": "L’esito non è confermato. Un nuovo tentativo verificherà la richiesta originale prima di creare un’altra attività.",
+      "queue": "Coda",
+      "downloadLater": "Scarica più tardi",
+      "startDownload": "Avvia download",
+      "description": "Descrizione",
+      "rememberPath": "Ricorda questa cartella per questa coda",
+      "capture": {
+        "title": "Informazioni sul file da scaricare",
+        "size": "Dimensione",
+        "sizeUnknown": "Sconosciuta",
+        "probing": "Verifica in corso…",
+        "source": {
+          "clipboard": "Dagli appunti",
+          "browser": "Dal browser",
+          "protocol": "Da un link"
+        },
+        "settled": {
+          "expired": "Questa richiesta di download è scaduta ed è stata aggiunta alla coda.",
+          "cancelled": "La richiesta di download è stata annullata."
+        }
+      }
     },
     "detail": {
       "peers": "Peer: {{count}}",
@@ -1273,7 +1422,12 @@
       "downloadCompleted": "Download completato",
       "downloadFailed": "Download non riuscito",
       "description": "Avvio, uscita e notifiche",
-      "desktopOnly": "Le preferenze di avvio e notifica sono disponibili nell’app desktop."
+      "desktopOnly": "Le preferenze di avvio e notifica sono disponibili nell’app desktop.",
+      "clipboardMonitoring": "Controlla gli appunti per i link di download",
+      "clipboardMonitoringDesc": "Quando copi un link a un tipo di file corrispondente, viene mostrata la finestra di download.",
+      "clipboardMonitoringWebDesc": "I browser lo consentono solo quando incolli nell’app oppure, in Chromium, dopo aver concesso l’accesso agli appunti.",
+      "clipboardFileTypes": "Tipi di file da intercettare",
+      "clipboardFileTypesDesc": "Estensioni di file che aprono la finestra di download quando vengono copiate."
     },
     "appearance": {
       "theme": "Tema",
@@ -2743,7 +2897,9 @@
         "cancelled": "Annullato",
         "internalError": "Errore interno: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Chiedi prima di scaricare dal browser",
+    "confirmBrowserDownloadsDesc": "Mostra la finestra di download per ogni download inoltrato dall’estensione del browser."
   },
   "onboarding": {
     "disclaimer": {

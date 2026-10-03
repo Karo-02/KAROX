@@ -93,7 +93,102 @@
     "trackers": "Tracker",
     "plugins": "外掛程式",
     "notifications": "通知",
-    "settings": "設定"
+    "settings": "設定",
+    "queues": "佇列"
+  },
+  "queues": {
+    "title": "佇列",
+    "main": "主佇列",
+    "newQueue": "新增佇列",
+    "rename": "重新命名",
+    "delete": "刪除",
+    "deleteConfirm": "要刪除佇列「{{name}}」嗎？",
+    "deleteConfirmDesc": "此佇列中的下載會移至主佇列，檔案不會被刪除。",
+    "name": "名稱",
+    "icon": "圖示",
+    "changeIcon": "變更圖示",
+    "tabs": {
+      "schedule": "排程",
+      "files": "檔案"
+    },
+    "icons": {
+      "default": "預設",
+      "scheduled": "排程",
+      "periodic": "週期",
+      "night": "夜間",
+      "limited": "限速",
+      "priority": "優先",
+      "archive": "封存"
+    },
+    "start": "立即開始",
+    "stop": "停止",
+    "running": "執行中",
+    "stopped": "已停止",
+    "waitingCount_other": "{{count}} 個等待中",
+    "activeCount_other": "{{count}} 個進行中",
+    "schedule": {
+      "general": "一般",
+      "maxConcurrent": "同時下載數",
+      "maxConcurrentDesc": "此佇列中同時下載的檔案數量。設定中的全域限制仍然有效。",
+      "retries": "每個檔案失敗後的重試次數",
+      "speedLimit": "佇列限速",
+      "mode": "排程",
+      "modeNone": "無排程",
+      "modeOnce": "一次",
+      "modeDaily": "每天",
+      "date": "日期",
+      "startTime": "開始下載時間",
+      "stopTime": "停止下載時間",
+      "days": "星期",
+      "weekday": {
+        "0": "星期日",
+        "1": "星期一",
+        "2": "星期二",
+        "3": "星期三",
+        "4": "星期四",
+        "5": "星期五",
+        "6": "星期六"
+      },
+      "startOnAppStartup": "應用程式啟動時開始",
+      "nextStart": "下次開始：{{time}}",
+      "nextStop": "下次停止：{{time}}"
+    },
+    "postActions": {
+      "title": "佇列完成後",
+      "openPath": "開啟此檔案",
+      "browse": "瀏覽",
+      "power": "電源動作",
+      "none": "不執行任何動作",
+      "quit": "結束應用程式",
+      "sleep": "睡眠",
+      "shutdown": "關機",
+      "unavailableOnServer": "伺服器版無法使用"
+    },
+    "files": {
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "moveTop": "移到最上方",
+      "moveBottom": "移到最下方",
+      "moveTo": "移至佇列…",
+      "remove": "從佇列中移除",
+      "showCompleted": "顯示已完成",
+      "empty": "此佇列中沒有下載",
+      "attempts": "嘗試次數"
+    },
+    "errors": {
+      "notFound": "此佇列已不存在。",
+      "builtinImmutable": "主佇列無法重新命名或刪除。",
+      "nameTaken": "已有其他佇列使用此名稱。",
+      "limitReached": "已達到佇列數量上限。",
+      "invalid": "部分佇列設定無效。",
+      "unsupportedAction": "此處不支援該動作。",
+      "invalidDirectory": "此資料夾無效。",
+      "unavailable": "佇列目前無法使用。"
+    },
+    "completed": "佇列「{{name}}」已完成",
+    "state": {
+      "waiting": "等待中"
+    }
   },
   "chrome": {
     "minimize": "最小化",
@@ -969,7 +1064,37 @@
         "unavailable": "目前環境不支援自動關機，或未取得系統權限。",
         "failed": "無法完成關機準備或請求關機，未強制關閉電腦。",
         "preparing": "正在準備關機…",
-        "requested": "已請求系統關機"
+        "requested": "已請求系統關機",
+        "sleep": {
+          "enable": "全部下載完成後睡眠",
+          "disable": "取消下載完成後睡眠",
+          "countdown": "將在 {{seconds}} 秒後進入睡眠",
+          "detail": "僅生效一次。若有已暫停或失敗的任務，將不會睡眠。",
+          "unavailable": "自動睡眠無法使用，或權限遭拒。",
+          "failed": "無法準備或要求睡眠。電腦並未被強制睡眠。",
+          "preparing": "正在準備睡眠…",
+          "requested": "已要求睡眠"
+        },
+        "quit": {
+          "enable": "全部下載完成後結束應用程式",
+          "disable": "取消下載完成後結束",
+          "countdown": "將在 {{seconds}} 秒後結束應用程式",
+          "detail": "僅生效一次。若有已暫停或失敗的任務，將不會結束。",
+          "failed": "無法準備結束應用程式。",
+          "preparing": "正在準備結束…",
+          "requested": "已要求結束"
+        },
+        "queue": {
+          "waiting": "正在等待佇列「{{name}}」完成",
+          "finished": "佇列「{{name}}」已完成",
+          "detail": "由佇列「{{name}}」觸發。僅考量此佇列中的下載。"
+        }
+      },
+      "queue": {
+        "filterLabel": "佇列",
+        "column": "佇列",
+        "moveTo": "移至佇列",
+        "waitingIn": "在 {{queue}} 中等待"
       }
     }
   },
@@ -1077,7 +1202,27 @@
         "failed": "無法自動開始下載 {{name}}，請開啟任務詳細資料，選擇檔案後重試。"
       },
       "undoCorrection": "復原 URL 修正",
-      "submissionUnconfirmed": "結果尚未確認。再次提交時會先核對原請求，避免重複建立任務。"
+      "submissionUnconfirmed": "結果尚未確認。再次提交時會先核對原請求，避免重複建立任務。",
+      "queue": "佇列",
+      "downloadLater": "稍後下載",
+      "startDownload": "開始下載",
+      "description": "說明",
+      "rememberPath": "為此佇列記住這個資料夾",
+      "capture": {
+        "title": "下載檔案資訊",
+        "size": "大小",
+        "sizeUnknown": "未知",
+        "probing": "檢查中…",
+        "source": {
+          "clipboard": "來自剪貼簿",
+          "browser": "來自瀏覽器",
+          "protocol": "來自連結"
+        },
+        "settled": {
+          "expired": "此下載要求已逾時，並已加入佇列。",
+          "cancelled": "下載要求已取消。"
+        }
+      }
     },
     "detail": {
       "peers": "對等節點：{{count}}",
@@ -1245,7 +1390,12 @@
       "downloadCompleted": "下載完成",
       "downloadFailed": "下載失敗",
       "description": "啟動、結束與通知",
-      "desktopOnly": "啟動和通知偏好可在桌面應用程式中設定。"
+      "desktopOnly": "啟動和通知偏好可在桌面應用程式中設定。",
+      "clipboardMonitoring": "監看剪貼簿中的下載連結",
+      "clipboardMonitoringDesc": "複製符合檔案類型的連結時，顯示下載對話方塊。",
+      "clipboardMonitoringWebDesc": "瀏覽器僅在你貼到應用程式中時允許此操作；在 Chromium 中，授予剪貼簿存取權後也可使用。",
+      "clipboardFileTypes": "要擷取的檔案類型",
+      "clipboardFileTypesDesc": "複製後會開啟下載對話方塊的副檔名。"
     },
     "appearance": {
       "theme": "主題",
@@ -2323,7 +2473,9 @@
         "cancelled": "已取消",
         "internalError": "內部錯誤：{{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "從瀏覽器下載前先詢問",
+    "confirmBrowserDownloadsDesc": "瀏覽器擴充功能交來的每個下載都顯示下載對話方塊。"
   },
   "onboarding": {
     "disclaimer": {

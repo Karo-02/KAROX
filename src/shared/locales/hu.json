@@ -94,7 +94,104 @@
     "trackers": "Trackerek",
     "plugins": "Bővítmények",
     "notifications": "Értesítések",
-    "settings": "Beállítások"
+    "settings": "Beállítások",
+    "queues": "Sorok"
+  },
+  "queues": {
+    "title": "Sorok",
+    "main": "Fő sor",
+    "newQueue": "Új sor",
+    "rename": "Átnevezés",
+    "delete": "Törlés",
+    "deleteConfirm": "Törlöd a(z) „{{name}}” sort?",
+    "deleteConfirmDesc": "A sor letöltései átkerülnek a Fő sorba. A fájlok nem törlődnek.",
+    "name": "Név",
+    "icon": "Ikon",
+    "changeIcon": "Ikon módosítása",
+    "tabs": {
+      "schedule": "Ütemezés",
+      "files": "Fájlok"
+    },
+    "icons": {
+      "default": "Alapértelmezett",
+      "scheduled": "Ütemezett",
+      "periodic": "Időszakos",
+      "night": "Éjszakai",
+      "limited": "Sebességkorlátozott",
+      "priority": "Kiemelt",
+      "archive": "Archívum"
+    },
+    "start": "Indítás most",
+    "stop": "Leállítás",
+    "running": "Fut",
+    "stopped": "Leállítva",
+    "waitingCount_one": "{{count}} várakozik",
+    "waitingCount_other": "{{count}} várakozik",
+    "activeCount_one": "{{count}} aktív",
+    "activeCount_other": "{{count}} aktív",
+    "schedule": {
+      "general": "Általános",
+      "maxConcurrent": "Egyidejű letöltések",
+      "maxConcurrentDesc": "Hány fájl töltődik le egyszerre ebből a sorból. A Beállításokban megadott globális korlát továbbra is érvényes.",
+      "retries": "Újrapróbálkozások fájlonként hiba esetén",
+      "speedLimit": "A sor sebességkorlátja",
+      "mode": "Ütemezés",
+      "modeNone": "Nincs ütemezés",
+      "modeOnce": "Egyszer",
+      "modeDaily": "Naponta",
+      "date": "Dátum",
+      "startTime": "Letöltés indítása ekkor",
+      "stopTime": "Letöltés leállítása ekkor",
+      "days": "Napok",
+      "weekday": {
+        "0": "Vasárnap",
+        "1": "Hétfő",
+        "2": "Kedd",
+        "3": "Szerda",
+        "4": "Csütörtök",
+        "5": "Péntek",
+        "6": "Szombat"
+      },
+      "startOnAppStartup": "Indítás az alkalmazás indulásakor",
+      "nextStart": "Következő indítás: {{time}}",
+      "nextStop": "Következő leállítás: {{time}}"
+    },
+    "postActions": {
+      "title": "Amikor a sor befejeződik",
+      "openPath": "A fájl megnyitása",
+      "browse": "Tallózás",
+      "power": "Energiagazdálkodási művelet",
+      "none": "Ne történjen semmi",
+      "quit": "Kilépés az alkalmazásból",
+      "sleep": "Alvó mód",
+      "shutdown": "Leállítás",
+      "unavailableOnServer": "A szerverkiadásban nem érhető el"
+    },
+    "files": {
+      "moveUp": "Feljebb",
+      "moveDown": "Lejjebb",
+      "moveTop": "Áthelyezés az elejére",
+      "moveBottom": "Áthelyezés a végére",
+      "moveTo": "Áthelyezés másik sorba…",
+      "remove": "Eltávolítás a sorból",
+      "showCompleted": "Befejezettek megjelenítése",
+      "empty": "Nincs letöltés ebben a sorban",
+      "attempts": "Próbálkozások"
+    },
+    "errors": {
+      "notFound": "Ez a sor már nem létezik.",
+      "builtinImmutable": "A Fő sort nem lehet átnevezni vagy törölni.",
+      "nameTaken": "Egy másik sor már használja ezt a nevet.",
+      "limitReached": "Elérted a sorok maximális számát.",
+      "invalid": "A sor néhány beállítása érvénytelen.",
+      "unsupportedAction": "Ez a művelet itt nem támogatott.",
+      "invalidDirectory": "Ez a mappa érvénytelen.",
+      "unavailable": "A sorok jelenleg nem érhetők el."
+    },
+    "completed": "A(z) „{{name}}” sor befejeződött",
+    "state": {
+      "waiting": "Várakozik"
+    }
   },
   "chrome": {
     "minimize": "Kis méretre",
@@ -981,7 +1078,37 @@
         "unavailable": "Az automatikus leállítás nem érhető el, vagy az engedélyt megtagadták.",
         "failed": "Nem sikerült előkészíteni vagy kérni a leállítást. A számítógép leállítása nem lett kényszerítve.",
         "preparing": "Leállítás előkészítése…",
-        "requested": "Leállítás kérve"
+        "requested": "Leállítás kérve",
+        "sleep": {
+          "enable": "Alvó mód az összes letöltés befejezése után",
+          "disable": "Alvó mód megszakítása a letöltések után",
+          "countdown": "Alvó mód {{seconds}} másodperc múlva",
+          "detail": "Egyszer érvényes. A szüneteltetett vagy sikertelen feladatok megakadályozzák az alvó módot.",
+          "unavailable": "Az automatikus alvó mód nem érhető el, vagy az engedélyt megtagadták.",
+          "failed": "Az alvó mód előkészítése vagy kérése nem sikerült. A számítógép nem lett erőszakkal alvó módba kapcsolva.",
+          "preparing": "Alvó mód előkészítése…",
+          "requested": "Alvó mód kérve"
+        },
+        "quit": {
+          "enable": "Kilépés az alkalmazásból az összes letöltés befejezése után",
+          "disable": "Kilépés megszakítása a letöltések után",
+          "countdown": "Kilépés {{seconds}} másodperc múlva",
+          "detail": "Egyszer érvényes. A szüneteltetett vagy sikertelen feladatok megakadályozzák a kilépést.",
+          "failed": "Az alkalmazásból való kilépés előkészítése nem sikerült.",
+          "preparing": "Kilépés előkészítése…",
+          "requested": "Kilépés kérve"
+        },
+        "queue": {
+          "waiting": "Várakozás a(z) „{{name}}” sor befejezésére",
+          "finished": "A(z) „{{name}}” sor befejeződött",
+          "detail": "A(z) „{{name}}” sor indította. Csak ennek a sornak a letöltéseit veszi figyelembe."
+        }
+      },
+      "queue": {
+        "filterLabel": "Sor",
+        "column": "Sor",
+        "moveTo": "Áthelyezés másik sorba",
+        "waitingIn": "Várakozik itt: {{queue}}"
       }
     }
   },
@@ -1090,7 +1217,27 @@
         "failed": "A(z) {{name}} automatikus indítása sikertelen. Nyisd meg a feladat részleteit, válaszd ki a fájlokat, majd próbáld újra."
       },
       "undoCorrection": "URL-javítás visszavonása",
-      "submissionUnconfirmed": "Az eredmény nincs megerősítve. Újrapróbáláskor a rendszer ellenőrzi az eredeti kérést, mielőtt újabb feladatot hozna létre."
+      "submissionUnconfirmed": "Az eredmény nincs megerősítve. Újrapróbáláskor a rendszer ellenőrzi az eredeti kérést, mielőtt újabb feladatot hozna létre.",
+      "queue": "Sor",
+      "downloadLater": "Letöltés később",
+      "startDownload": "Letöltés indítása",
+      "description": "Leírás",
+      "rememberPath": "Mappa megjegyzése ehhez a sorhoz",
+      "capture": {
+        "title": "Letöltendő fájl adatai",
+        "size": "Méret",
+        "sizeUnknown": "Ismeretlen",
+        "probing": "Ellenőrzés…",
+        "source": {
+          "clipboard": "A vágólapról",
+          "browser": "A böngészőből",
+          "protocol": "Hivatkozásból"
+        },
+        "settled": {
+          "expired": "Ez a letöltési kérés lejárt, és bekerült a sorba.",
+          "cancelled": "A letöltési kérés megszakadt."
+        }
+      }
     },
     "detail": {
       "peers": "Partnerek: {{count}}",
@@ -1259,7 +1406,12 @@
       "description": "Indítás, kilépés és értesítések",
       "desktopOnly": "Az indítási és értesítési beállítások az asztali alkalmazásban érhetők el.",
       "linuxAutostartDesc": "A bejelentkezéskori automatikus indítást az asztali környezetben kezelheted.",
-      "linuxAutostartGuide": "Beállítási útmutató megtekintése"
+      "linuxAutostartGuide": "Beállítási útmutató megtekintése",
+      "clipboardMonitoring": "Vágólap figyelése letöltési hivatkozásokért",
+      "clipboardMonitoringDesc": "Ha egy megfelelő fájltípusra mutató hivatkozást másolsz, megjelenik a letöltési párbeszédablak.",
+      "clipboardMonitoringWebDesc": "A böngészők ezt csak akkor engedik, ha beillesztesz az alkalmazásba, vagy Chromiumban a vágólap-hozzáférés megadása után.",
+      "clipboardFileTypes": "Elfogandó fájltípusok",
+      "clipboardFileTypesDesc": "Fájlkiterjesztések, amelyek másoláskor megnyitják a letöltési párbeszédablakot."
     },
     "appearance": {
       "theme": "Téma",
@@ -2722,7 +2874,9 @@
         "cancelled": "Megszakítva",
         "internalError": "Belső hiba: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Rákérdezés a böngészőből indított letöltés előtt",
+    "confirmBrowserDownloadsDesc": "A letöltési párbeszédablak megjelenítése a böngészőbővítmény által átadott minden letöltésnél."
   },
   "onboarding": {
     "disclaimer": {

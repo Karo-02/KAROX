@@ -35,7 +35,9 @@
         "unsupportedLive": "No es poden baixar transmissions en directe",
         "unsupportedMaster": "L'extensió ha enviat una llista de reproducció mestra; s'esperava una llista d'una variant"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Pregunta abans de baixar des del navegador",
+    "confirmBrowserDownloadsDesc": "Mostra el diàleg de baixada per a cada baixada lliurada per l’extensió del navegador."
   },
   "chrome": {
     "close": "Tancar",
@@ -235,7 +237,106 @@
     "notifications": "Notificacions",
     "plugins": "Connectors",
     "settings": "Configuració",
-    "trackers": "Rastrejadors"
+    "trackers": "Rastrejadors",
+    "queues": "Cues"
+  },
+  "queues": {
+    "title": "Cues",
+    "main": "Cua principal",
+    "newQueue": "Cua nova",
+    "rename": "Canvia el nom",
+    "delete": "Suprimeix",
+    "deleteConfirm": "Voleu suprimir la cua «{{name}}»?",
+    "deleteConfirmDesc": "Les seves baixades passen a la cua principal. Els fitxers no se suprimeixen.",
+    "name": "Nom",
+    "icon": "Icona",
+    "changeIcon": "Canvia la icona",
+    "tabs": {
+      "schedule": "Planificació",
+      "files": "Fitxers"
+    },
+    "icons": {
+      "default": "Predeterminada",
+      "scheduled": "Planificada",
+      "periodic": "Periòdica",
+      "night": "Nocturna",
+      "limited": "Velocitat limitada",
+      "priority": "Prioritat",
+      "archive": "Arxiu"
+    },
+    "start": "Inicia ara",
+    "stop": "Atura",
+    "running": "En execució",
+    "stopped": "Aturada",
+    "waitingCount_one": "{{count}} en espera",
+    "waitingCount_many": "{{count}} en espera",
+    "waitingCount_other": "{{count}} en espera",
+    "activeCount_one": "{{count}} activa",
+    "activeCount_many": "{{count}} actives",
+    "activeCount_other": "{{count}} actives",
+    "schedule": {
+      "general": "General",
+      "maxConcurrent": "Baixades simultànies",
+      "maxConcurrentDesc": "Quants fitxers d’aquesta cua es baixen alhora. El límit global de la configuració continua aplicant-se.",
+      "retries": "Reintents per fitxer en cas d’error",
+      "speedLimit": "Límit de velocitat de la cua",
+      "mode": "Planificació",
+      "modeNone": "Sense planificació",
+      "modeOnce": "Una vegada",
+      "modeDaily": "Cada dia",
+      "date": "Data",
+      "startTime": "Inicia la baixada a les",
+      "stopTime": "Atura la baixada a les",
+      "days": "Dies",
+      "weekday": {
+        "0": "Diumenge",
+        "1": "Dilluns",
+        "2": "Dimarts",
+        "3": "Dimecres",
+        "4": "Dijous",
+        "5": "Divendres",
+        "6": "Dissabte"
+      },
+      "startOnAppStartup": "Inicia en obrir l’aplicació",
+      "nextStart": "Propera execució: {{time}}",
+      "nextStop": "Propera aturada: {{time}}"
+    },
+    "postActions": {
+      "title": "Quan la cua acabi",
+      "openPath": "Obre aquest fitxer",
+      "browse": "Explora",
+      "power": "Acció d’energia",
+      "none": "No facis res",
+      "quit": "Surt de l’aplicació",
+      "sleep": "Suspèn",
+      "shutdown": "Apaga",
+      "unavailableOnServer": "No disponible a l’edició de servidor"
+    },
+    "files": {
+      "moveUp": "Mou amunt",
+      "moveDown": "Mou avall",
+      "moveTop": "Mou al principi",
+      "moveBottom": "Mou al final",
+      "moveTo": "Mou a la cua…",
+      "remove": "Treu de la cua",
+      "showCompleted": "Mostra els completats",
+      "empty": "No hi ha baixades en aquesta cua",
+      "attempts": "Intents"
+    },
+    "errors": {
+      "notFound": "Aquesta cua ja no existeix.",
+      "builtinImmutable": "La cua principal no es pot canviar de nom ni suprimir.",
+      "nameTaken": "Una altra cua ja utilitza aquest nom.",
+      "limitReached": "Heu arribat al nombre màxim de cues.",
+      "invalid": "Alguns paràmetres de la cua no són vàlids.",
+      "unsupportedAction": "Aquesta acció no és compatible aquí.",
+      "invalidDirectory": "Aquesta carpeta no és vàlida.",
+      "unavailable": "Les cues no estan disponibles ara mateix."
+    },
+    "completed": "La cua «{{name}}» ha acabat",
+    "state": {
+      "waiting": "En espera"
+    }
   },
   "notification": {
     "center": {
@@ -1226,7 +1327,37 @@
         "unavailable": "L’apagada automàtica no està disponible o s’ha denegat el permís.",
         "failed": "No s’ha pogut preparar o sol·licitar l’apagada. No s’ha forçat l’apagada.",
         "preparing": "S’està preparant l’apagada…",
-        "requested": "S’ha sol·licitat l’apagada"
+        "requested": "S’ha sol·licitat l’apagada",
+        "sleep": {
+          "enable": "Suspèn en acabar totes les baixades",
+          "disable": "Cancel·la la suspensió després de les baixades",
+          "countdown": "Suspensió d’aquí a {{seconds}} segons",
+          "detail": "S’aplica una sola vegada. Les tasques en pausa o amb error impedeixen la suspensió.",
+          "unavailable": "La suspensió automàtica no està disponible o s’ha denegat el permís.",
+          "failed": "No s’ha pogut preparar ni sol·licitar la suspensió. L’ordinador no s’ha forçat a suspendre’s.",
+          "preparing": "S’està preparant la suspensió…",
+          "requested": "S’ha sol·licitat la suspensió"
+        },
+        "quit": {
+          "enable": "Surt de l’aplicació en acabar totes les baixades",
+          "disable": "Cancel·la la sortida després de les baixades",
+          "countdown": "Sortida d’aquí a {{seconds}} segons",
+          "detail": "S’aplica una sola vegada. Les tasques en pausa o amb error impedeixen la sortida.",
+          "failed": "No s’ha pogut preparar la sortida de l’aplicació.",
+          "preparing": "S’està preparant la sortida…",
+          "requested": "S’ha sol·licitat la sortida"
+        },
+        "queue": {
+          "waiting": "S’està esperant que acabi la cua «{{name}}»",
+          "finished": "La cua «{{name}}» ha acabat",
+          "detail": "Iniciat per la cua «{{name}}». Només es tenen en compte les baixades d’aquesta cua."
+        }
+      },
+      "queue": {
+        "filterLabel": "Cua",
+        "column": "Cua",
+        "moveTo": "Mou a la cua",
+        "waitingIn": "En espera a {{queue}}"
       }
     },
     "trackers": {
@@ -2182,7 +2313,12 @@
       "startupAndQuitting": "Inici i sortida",
       "systemNotifications": "Notificacions del sistema",
       "warnBeforeQuit": "Confirmar abans de sortir",
-      "warnBeforeQuitDesc": "Demana confirmació abans de sortir si encara hi ha baixades actives."
+      "warnBeforeQuitDesc": "Demana confirmació abans de sortir si encara hi ha baixades actives.",
+      "clipboardMonitoring": "Vigila el porta-retalls per detectar enllaços de baixada",
+      "clipboardMonitoringDesc": "Quan copieu un enllaç a un tipus de fitxer coincident, es mostra el diàleg de baixada.",
+      "clipboardMonitoringWebDesc": "Els navegadors només ho permeten quan enganxeu a l’aplicació o, al Chromium, després de concedir accés al porta-retalls.",
+      "clipboardFileTypes": "Tipus de fitxer que cal capturar",
+      "clipboardFileTypesDesc": "Extensions de fitxer que obren el diàleg de baixada en copiar-se."
     },
     "integration": {
       "appimage": {
@@ -2725,7 +2861,27 @@
       "urlsLabel": "URL",
       "urlsWithInvalid": "Vàlids: {{valid}}, no vàlids: {{invalid}}",
       "userAgent": "User-Agent",
-      "validUrlCount": "Vàlids: {{count}}"
+      "validUrlCount": "Vàlids: {{count}}",
+      "queue": "Cua",
+      "downloadLater": "Baixa més tard",
+      "startDownload": "Inicia la baixada",
+      "description": "Descripció",
+      "rememberPath": "Recorda aquesta carpeta per a aquesta cua",
+      "capture": {
+        "title": "Informació del fitxer de baixada",
+        "size": "Mida",
+        "sizeUnknown": "Desconeguda",
+        "probing": "S’està comprovant…",
+        "source": {
+          "clipboard": "Del porta-retalls",
+          "browser": "Del navegador",
+          "protocol": "D’un enllaç"
+        },
+        "settled": {
+          "expired": "Aquesta sol·licitud de baixada ha caducat i s’ha afegit a la cua.",
+          "cancelled": "S’ha cancel·lat la sol·licitud de baixada."
+        }
+      }
     },
     "detail": {
       "peers": "Parells: {{count}}",
