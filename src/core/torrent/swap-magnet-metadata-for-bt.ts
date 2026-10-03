@@ -67,6 +67,8 @@ export interface SwapMagnetMetadataInput {
    *  `[METADATA] …` placeholder name on the task row. */
   name?: string
   duplicatePolicy?: 'reuse' | 'create-copy'
+  /** Add the download paused (a download queue holds the task). */
+  pause?: boolean
 }
 
 export interface SwapMagnetMetadataDeps {
@@ -136,6 +138,7 @@ async function swapMagnetMetadataForBtUnderMutation(
     saveDir,
     name,
     duplicatePolicy = 'reuse',
+    pause = false,
   } = input
   const {
     db,
@@ -524,7 +527,7 @@ async function swapMagnetMetadataForBtUnderMutation(
     motrixId: taskId,
     gid: newGid,
     phase: TaskInstancePhase.BtDownload,
-    status: TaskStatus.Downloading,
+    status: pause ? TaskStatus.Paused : TaskStatus.Downloading,
     progress: 0,
     totalBytes: 0,
     downloadedBytes: 0,
@@ -553,7 +556,7 @@ async function swapMagnetMetadataForBtUnderMutation(
     torrentMetaPath,
     infoHash: parsedBtLayout?.infoHash ?? existing.task.infoHash,
     isPrivate: parsedBtLayout?.isPrivate ?? existing.task.isPrivate,
-    aggStatus: TaskStatus.Downloading,
+    aggStatus: pause ? TaskStatus.Paused : TaskStatus.Downloading,
     finishedAt: null,
     errorMessage: null,
     errorCode: null,
@@ -593,7 +596,7 @@ async function swapMagnetMetadataForBtUnderMutation(
       outputFilePaths: btStoragePlan.outputFilePaths,
       outputRoot: btStoragePlan.outputRoot,
       checkIntegrity: reuseOutput,
-      pause: false,
+      pause,
       isPrivate: parsedBtLayout?.isPrivate ?? false,
       ...(parsedBtLayout && shouldPrioritizeBtPreviewPieces(parsedBtLayout)
         ? { prioritizePreviewPieces: true }
