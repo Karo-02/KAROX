@@ -1,3 +1,4 @@
+import { MAIN_QUEUE_ID } from '@shared/schemas/download-queue'
 import type Database from 'better-sqlite3'
 import {
   ACTIVITY_SCHEMA_OBJECTS,
@@ -11,6 +12,7 @@ import { V4_SCHEMA_OBJECTS, v4 } from './v4'
 import { V5_TASK_SCHEMA_OBJECTS, v5 } from './v5'
 import { V6_SCHEMA_OBJECTS, v6 } from './v6'
 import { V7_SCHEMA_OBJECTS, v7 } from './v7'
+import { V8_SCHEMA_OBJECTS, V8_TABLES, v8 } from './v8'
 
 interface Migration {
   version: number
@@ -26,8 +28,10 @@ interface Migration {
 // durable plugin finalize journals plus post-delivery and quota state. v5
 // persists the user-selected save directory independently of engine paths and
 // repairs stale instance statuses beneath terminal tasks. v6 adds independent
-// seeding-time counters without inventing pre-upgrade history.
-const MIGRATIONS: Migration[] = [v1, v2, v3, v4, v5, v6, v7]
+// seeding-time counters without inventing pre-upgrade history. v7 adds the
+// task Tracker ownership journal. v8 adds download queues, task queue
+// membership (backfilled into the builtin Main queue), and task descriptions.
+const MIGRATIONS: Migration[] = [v1, v2, v3, v4, v5, v6, v7, v8]
 
 const HIGHEST_KNOWN_VERSION = MIGRATIONS.reduce(
   (max, m) => (m.version > max ? m.version : max),
@@ -68,6 +72,7 @@ export class StaleSchemaError extends Error {
       | 'inspector_activity_schema_missing'
       | 'plugin_hook_schema_missing'
       | 'task_tracker_schema_missing'
+      | 'download_queue_schema_missing'
       | 'foreign_key_violation',
     public readonly dbPath: string
   ) {
@@ -97,7 +102,12 @@ export class StaleSchemaError extends Error {
                       ? 'expected plugin finalize, post-delivery, or quota tables, constraints, and indexes are invalid'
                       : reason === 'task_tracker_schema_missing'
                         ? 'expected task Tracker ownership journal schema is invalid'
-                        : 'the canonical schema contains foreign-key violations'
+                        : reason === 'download_queue_schema_missing'
+                          ? 'expected download queue, task queue membership, ' +
+                            'or task description tables, constraints, ' +
+                            'indexes, trigger policy, or the builtin Main ' +
+                            'queue are invalid'
+                          : 'the canonical schema contains foreign-key violations'
     super(
       `The versioned database schema is incompatible with this build: ` +
         `${detail}. ` +
@@ -284,7 +294,40 @@ function validateCanonicalTaskAndActivitySchema(db: Database.Database): void {
   }
 }
 
+/** Only the declared v8 index may exist, and no triggers. */
+function hasOnlyDeclaredDownloadQueueIndexes(db: Database.Database): boolean {
+  const declared = new Set(V8_SCHEMA_OBJECTS.map((object) => object.name))
+  const objects = db
+    .prepare(
+      `SELECT name, type
+       FROM sqlite_master
+       WHERE tbl_name IN (${V8_TABLES.map(() => '?').join(', ')})
+         AND (
+           type = 'trigger'
+           OR (type = 'index' AND sql IS NOT NULL)
+         )`
+    )
+    .all(...V8_TABLES) as Array<{ name: string; type: string }>
+  return objects.every(
+    (object) => object.type === 'index' && declared.has(object.name)
+  )
+}
+
+function hasBuiltinMainQueue(db: Database.Database): boolean {
+  const row = db
+    .prepare('SELECT builtin FROM download_queues WHERE queue_id = ?')
+    .get(MAIN_QUEUE_ID) as { builtin: number } | undefined
+  return row?.builtin === 1
+}
+
 function validateCanonicalSchema(db: Database.Database): void {
+  if (
+    !hasExactSchemaObjects(db, V8_SCHEMA_OBJECTS) ||
+    !hasOnlyDeclaredDownloadQueueIndexes(db) ||
+    !hasBuiltinMainQueue(db)
+  ) {
+    throw new StaleSchemaError('download_queue_schema_missing', db.name)
+  }
   if (
     !hasExactSchemaObjects(db, V7_SCHEMA_OBJECTS) ||
     !hasNoExplicitIndexesOrTriggers(db, ['task_tracker_state'])
