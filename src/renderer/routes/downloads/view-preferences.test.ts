@@ -117,4 +117,45 @@ describe('Downloads view preferences', () => {
     expect(() => blocked.getState().setInspectorVisible(true)).not.toThrow()
     expect(blocked.getState().inspectorVisible).toBe(true)
   })
+
+  it('starts with the Queue column hidden and last', () => {
+    const columns = defaultTaskColumns()
+    expect(columns.at(-1)).toMatchObject({ id: 'queue', visible: false })
+    expect(columns.filter((column) => !column.visible)).toHaveLength(1)
+  })
+
+  it('adds the Queue column, hidden, to a layout saved before it existed', () => {
+    const saved = defaultTaskColumns()
+      .filter((column) => column.id !== 'queue')
+      .map((column) => ({
+        ...column,
+        width: column.id === 'name' ? 320 : column.width,
+        visible: column.id === 'eta' ? false : column.visible,
+      }))
+    localStorage.setItem(
+      'motrix.downloads.view.v1',
+      JSON.stringify({
+        version: 2,
+        columns: saved,
+        inspectorVisible: true,
+        inspectorSnap: 'compact',
+      })
+    )
+    const restored = createDownloadsViewStore().getState()
+    expect(restored.columns).toHaveLength(11)
+    expect(restored.columns.slice(0, 10)).toEqual(saved)
+    expect(restored.columns[10]).toMatchObject({ id: 'queue', visible: false })
+    expect(restored.inspectorVisible).toBe(true)
+    expect(restored.inspectorSnap).toBe('compact')
+  })
+
+  it('lets the user show the Queue column and keeps it across reloads', () => {
+    const store = createDownloadsViewStore()
+    store.getState().setColumnVisible('queue', true)
+    expect(
+      createDownloadsViewStore()
+        .getState()
+        .columns.find((column) => column.id === 'queue')?.visible
+    ).toBe(true)
+  })
 })

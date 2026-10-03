@@ -17,6 +17,7 @@ import {
 } from '@renderer/components/ui/dropdown-menu'
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { taskColumnLabelKey } from './columns'
 import { DownloadsToolbarButton } from './downloads-toolbar-button'
 import {
   DEFAULT_TASK_SORT,
@@ -47,7 +48,7 @@ export function ColumnVisibilityItems() {
             closeOnClick={false}
             onCheckedChange={(visible) => setVisible(column.id, visible)}
           >
-            {t(`panel.downloads.column.${column.id}`)}
+            {t(taskColumnLabelKey(column.id))}
           </DropdownMenuCheckboxItem>
         ))}
       </DropdownMenuGroup>
@@ -80,7 +81,7 @@ export function ListViewMenuItems() {
           >
             {TASK_SORT_COLUMNS.map((column) => (
               <DropdownMenuRadioItem key={column} value={column}>
-                {t(`panel.downloads.column.${column}`)}
+                {t(taskColumnLabelKey(column))}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

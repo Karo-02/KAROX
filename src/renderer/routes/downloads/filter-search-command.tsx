@@ -34,6 +34,10 @@ export function FilterSearchCommand({
   types,
   onTypesChange,
   typeCounts,
+  queues,
+  queueId,
+  onQueueChange,
+  queueCounts,
   expanded,
   onExpandedChange,
   width,
@@ -43,7 +47,7 @@ export function FilterSearchCommand({
   const [popupPresent, setPopupPresent] = useState(false)
   const popupRef = useRef<HTMLDivElement>(null)
   const filterRef = useRef<HTMLButtonElement>(null)
-  const active = Boolean(query.trim()) || types.length > 0
+  const active = Boolean(query.trim()) || types.length > 0 || Boolean(queueId)
   const descriptions = [
     query.trim()
       ? t('panel.downloads.search.activeQuery', { query: query.trim() })
@@ -76,7 +80,7 @@ export function FilterSearchCommand({
       clearLabel={t('common.clearSearch')}
       expanded={expanded}
       onExpandedChange={onExpandedChange}
-      keepExpanded={types.length > 0 || open}
+      keepExpanded={types.length > 0 || Boolean(queueId) || open}
       onEmptyEscape={() => filterRef.current?.focus()}
       width={width}
       leading={({ anchorRef, collapseIfIdle }) => (
@@ -150,6 +154,10 @@ export function FilterSearchCommand({
               types={types}
               onTypesChange={onTypesChange}
               typeCounts={typeCounts}
+              queues={queues}
+              queueId={queueId}
+              onQueueChange={onQueueChange}
+              queueCounts={queueCounts}
             />
           </PopoverContent>
         </Popover>

@@ -1,5 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import '@renderer/lib/i18n'
+import {
+  DEFAULT_QUEUE_CONFIG,
+  MAIN_QUEUE_ID,
+} from '@shared/schemas/download-queue'
 import { TaskType } from '@shared/types/task'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -59,5 +63,56 @@ describe('FilterSearchPanel', () => {
     })
     await user.click(screen.getByRole('button', { name: 'Reset filters' }))
     expect(onTypesChange).toHaveBeenCalledWith([])
+  })
+
+  describe('queue chips', () => {
+    const queues = [
+      { id: MAIN_QUEUE_ID, config: DEFAULT_QUEUE_CONFIG },
+      { id: 'night', config: { ...DEFAULT_QUEUE_CONFIG, name: 'Night run' } },
+      { id: 'idle', config: { ...DEFAULT_QUEUE_CONFIG, name: 'Idle' } },
+    ]
+    const queueCounts = new Map([
+      [MAIN_QUEUE_ID, 3],
+      ['night', 2],
+    ])
+
+    it('hides the row unless more than one queue exists', () => {
+      setup({
+        queues: [queues[0]],
+        onQueueChange: vi.fn(),
+        queueCounts,
+      })
+      expect(screen.queryByText('Queue')).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /Main queue/ })
+      ).not.toBeInTheDocument()
+    })
+
+    it('lists localized queue names with counts and toggles the selection', async () => {
+      const onQueueChange = vi.fn()
+      const { user } = setup({ queues, onQueueChange, queueCounts })
+      const main = screen.getByRole('button', { name: /Main queue/ })
+      expect(main).toHaveTextContent('3')
+      expect(
+        screen.getByRole('button', { name: /Night run/ })
+      ).toHaveTextContent('2')
+      await user.click(screen.getByRole('button', { name: /Night run/ }))
+      expect(onQueueChange).toHaveBeenLastCalledWith('night')
+    })
+
+    it('clears the selected queue and disables empty unselected queues', async () => {
+      const onQueueChange = vi.fn()
+      const { user } = setup({
+        queues,
+        queueId: 'night',
+        onQueueChange,
+        queueCounts,
+      })
+      const night = screen.getByRole('button', { name: /Night run/ })
+      expect(night).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('button', { name: /Idle/ })).toBeDisabled()
+      await user.click(night)
+      expect(onQueueChange).toHaveBeenLastCalledWith(null)
+    })
   })
 })

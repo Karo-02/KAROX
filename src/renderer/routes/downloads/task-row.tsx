@@ -8,7 +8,7 @@ import { getOutputSize } from '@shared/utils/media-progress'
 import { memo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  defaultTaskColumns,
+  defaultVisibleTaskColumns,
   TASK_COLUMNS,
   type TaskColumn,
   taskGridStyle,
@@ -24,6 +24,7 @@ import {
   isTaskSpeedApplicable,
 } from './task-column-values'
 import { TaskProgress } from './task-progress'
+import { TaskQueueCell } from './task-queue-cell'
 import { TaskTimestamp } from './task-timestamp'
 
 export interface TaskRowProps {
@@ -42,7 +43,7 @@ export interface TaskRowProps {
 function TaskRowBase({
   task,
   rowProps,
-  columns = defaultTaskColumns(),
+  columns = defaultVisibleTaskColumns(),
   index = 0,
   id,
 }: TaskRowProps) {
@@ -115,6 +116,7 @@ function TaskRowBase({
         pending={task.status !== TaskStatus.Completed}
       />
     ),
+    queue: <TaskQueueCell taskId={task.id} />,
   }
   return (
     // biome-ignore lint/a11y/useSemanticElements: This row is positioned by the virtual ARIA grid.

@@ -137,4 +137,32 @@ describe('TaskColumnHeader', () => {
         ?.visible
     ).toBe(false)
   })
+
+  it('hides the Queue column by default and labels and sorts it when shown', async () => {
+    const onSort = vi.fn()
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <TaskColumnHeader sort={null} onSort={onSort} />
+    )
+    expect(
+      screen.queryByRole('columnheader', { name: /Queue/ })
+    ).not.toBeInTheDocument()
+
+    rerender(
+      <TaskColumnHeader
+        sort={{ column: 'queue', direction: 'asc' }}
+        onSort={onSort}
+        columns={defaultTaskColumns().map((column) => ({
+          ...column,
+          visible: true,
+        }))}
+      />
+    )
+    expect(screen.getByRole('columnheader', { name: /Queue/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending'
+    )
+    await user.click(screen.getByRole('button', { name: /Queue/ }))
+    expect(onSort).toHaveBeenCalledWith('queue')
+  })
 })

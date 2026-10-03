@@ -1,6 +1,7 @@
 import { PanelShell } from '@renderer/components/desktop-kit/panel/panel-shell'
 import { Button } from '@renderer/components/ui/button'
 import { Skeleton } from '@renderer/components/ui/skeleton'
+import { useQueueEntryMap, useQueues } from '@renderer/hooks/use-queues'
 import { useTaskList } from '@renderer/hooks/use-task-list'
 import { isTaskAvailable, resolveTaskRoute } from '@shared/lib/task-navigation'
 import type { TaskType } from '@shared/types/task'
@@ -22,13 +23,16 @@ import {
 import { DownloadsToolbar } from './downloads-toolbar'
 import {
   applyFilter,
+  countTasksByQueue,
   countTasksByTab,
   countTasksByType,
   type DownloadsTab,
   isValidTab,
+  parseQueueParam,
   parseTypeParam,
   serializeTypeParam,
   taskMatchesQuery,
+  taskMatchesQueue,
   taskMatchesTab,
 } from './filter'
 import { GlobalStatsBar } from './global-stats-bar'
@@ -128,6 +132,12 @@ export function DownloadsPage() {
     [searchParams]
   )
   const query = searchParams.get('q') ?? ''
+  const queueId = useMemo(
+    () => parseQueueParam(searchParams.get('queue')),
+    [searchParams]
+  )
+  const { queues } = useQueues()
+  const entryMap = useQueueEntryMap()
   const taskParam = searchParams.get('task')?.trim() || null
   const deepLinkSignature = `${location.key}:${location.pathname}${location.search}`
 
@@ -137,14 +147,24 @@ export function DownloadsPage() {
       countTasksByType(
         tasks.filter(
           (task) =>
-            taskMatchesTab(task, filter) && taskMatchesQuery(task, query)
+            taskMatchesTab(task, filter) &&
+            taskMatchesQuery(task, query) &&
+            taskMatchesQueue(task, queueId, entryMap)
         )
       ),
-    [tasks, filter, query]
+    [tasks, filter, query, queueId, entryMap]
+  )
+  const queueCounts = useMemo(
+    () =>
+      countTasksByQueue(
+        applyFilter(tasks, filter, types, query, null, entryMap),
+        entryMap
+      ),
+    [tasks, filter, types, query, entryMap]
   )
   const filtered = useMemo(
-    () => applyFilter(tasks, filter, types, query),
-    [tasks, filter, types, query]
+    () => applyFilter(tasks, filter, types, query, queueId, entryMap),
+    [tasks, filter, types, query, queueId, entryMap]
   )
 
   const onTabChange = useCallback(
@@ -164,6 +184,17 @@ export function DownloadsPage() {
       else sp.delete('type')
       sp.delete('task')
       setSearchParams(sp, { replace: true })
+    },
+    [searchParams, setSearchParams]
+  )
+
+  const onQueueChange = useCallback(
+    (next: string | null) => {
+      const params = new URLSearchParams(searchParams)
+      if (next) params.set('queue', next)
+      else params.delete('queue')
+      params.delete('task')
+      setSearchParams(params, { replace: true })
     },
     [searchParams, setSearchParams]
   )
@@ -250,13 +281,15 @@ export function DownloadsPage() {
     if (
       !taskMatchesTab(target, filter) ||
       !matchesType ||
-      !taskMatchesQuery(target, query)
+      !taskMatchesQuery(target, query) ||
+      !taskMatchesQueue(target, queueId, entryMap)
     ) {
       consumedDeepLinks.current.add(deepLinkSignature)
       const next = new URLSearchParams(searchParams)
       next.set('task', target.id)
       next.delete('type')
       next.delete('q')
+      next.delete('queue')
       navigate(
         {
           pathname: '/downloads/all',
@@ -274,8 +307,10 @@ export function DownloadsPage() {
     handlingDeepLinkSelection.current = false
   }, [
     deepLinkSignature,
+    entryMap,
     filter,
     query,
+    queueId,
     hasReadySnapshot,
     navigate,
     searchParams,
@@ -286,7 +321,7 @@ export function DownloadsPage() {
   ])
 
   const [container, setContainer] = useState<HTMLElement | null>(null)
-  const taskListKey = `${filter}:${serializeTypeParam(types)}`
+  const taskListKey = `${filter}:${serializeTypeParam(types)}:${queueId ?? ''}`
 
   // The inspector drawer overlays the page root without resizing the list, so
   // the list must reserve scroll space for the band the drawer covers;
@@ -393,6 +428,10 @@ export function DownloadsPage() {
               types={types}
               onTypesChange={onTypesChange}
               typeCounts={typeCounts}
+              queues={queues}
+              queueId={queueId}
+              onQueueChange={onQueueChange}
+              queueCounts={queueCounts}
               onHideInspector={removeTaskQuery}
             />
           }
