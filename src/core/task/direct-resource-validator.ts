@@ -94,6 +94,13 @@ export interface DirectResourceMetadata {
   validator: DirectResourceValidator | null
 }
 
+export interface DirectResourceDetails extends DirectResourceMetadata {
+  /** Complete length from `Content-Range`, else a 200's `Content-Length`. */
+  contentLength: number | null
+  /** `Accept-Ranges: bytes`, or the server answered 206. */
+  acceptsRanges: boolean
+}
+
 interface ResourceMetadata {
   finalUrl: string
   headers: Headers
@@ -343,6 +350,43 @@ export class DirectResourceValidatorService {
     uri: string,
     options: DirectResourceRequestOptions = {}
   ): Promise<DirectResourceMetadata | null> {
+    const probed = await this.probeResource(uri, options)
+    if (!probed) return null
+    return {
+      filename: filenameFromMetadata(probed.initialUrl, probed.metadata),
+      validator: readMetadataValidator(probed.metadata, this.now()),
+    }
+  }
+
+  /**
+   * `probe()` plus the resource size and byte-range support, for showing a
+   * download's details before it is created. Same request, headers, proxy
+   * routing, and timeout as `probe()`.
+   */
+  async probeDetails(
+    uri: string,
+    options: DirectResourceRequestOptions = {}
+  ): Promise<DirectResourceDetails | null> {
+    const probed = await this.probeResource(uri, options)
+    if (!probed) return null
+    const { initialUrl, metadata } = probed
+    const acceptRanges = metadata.headers.get('accept-ranges') ?? ''
+    return {
+      filename: filenameFromMetadata(initialUrl, metadata),
+      validator: readMetadataValidator(metadata, this.now()),
+      contentLength: totalMetadataLength(metadata),
+      acceptsRanges:
+        metadata.status === 206 ||
+        acceptRanges
+          .split(',')
+          .some((unit) => unit.trim().toLowerCase() === 'bytes'),
+    }
+  }
+
+  private async probeResource(
+    uri: string,
+    options: DirectResourceRequestOptions
+  ): Promise<{ initialUrl: URL; metadata: ResourceMetadata } | null> {
     const initialUrl = parseHttpUrl(uri)
     if (!initialUrl) return null
     const headers = probeHeaders(options.headers, options.userAgent)
@@ -364,10 +408,7 @@ export class DirectResourceValidatorService {
       if (!metadata || metadata.status < 200 || metadata.status >= 300) {
         return null
       }
-      return {
-        filename: filenameFromMetadata(initialUrl, metadata),
-        validator: readMetadataValidator(metadata, this.now()),
-      }
+      return { initialUrl, metadata }
     } finally {
       clearTimeout(timeout)
       await closeHttpClient(client)
