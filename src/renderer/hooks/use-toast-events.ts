@@ -1,6 +1,7 @@
 import { toast } from '@renderer/components/ui/toast'
 import { transport } from '@renderer/lib/transport'
 import { Events } from '@shared/protocol/events'
+import { queueCompletedPayloadSchema } from '@shared/schemas/download-queue'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -21,9 +22,10 @@ function isToastPayload(value: unknown): value is ToastPayload {
 
 /**
  * Mount exactly once at the top of the app tree (AppLayout) — not per page.
- * Subscribes to `Events.ToastShow` for the app lifetime; the translator is
- * held through a ref so locale switches don't tear down the subscription
- * (which would drop events fired during the switch).
+ * Subscribes to `Events.ToastShow` and `Events.QueueCompleted` for the app
+ * lifetime; the translator is held through a ref so locale switches don't
+ * tear down the subscriptions (which would drop events fired during the
+ * switch).
  */
 export function useToastEvents(): void {
   const { t } = useTranslation()
@@ -39,9 +41,23 @@ export function useToastEvents(): void {
         type: 'info',
       })
     }
+    const onQueueCompleted = (...args: unknown[]) => {
+      const payload = queueCompletedPayloadSchema.safeParse(args[0])
+      if (!payload.success) return
+      const t = tRef.current
+      // The builtin queue has no stored name; it renders as the localized Main.
+      toast.add({
+        title: t('queues.completed', {
+          name: payload.data.name ?? t('queues.main'),
+        }),
+        type: 'success',
+      })
+    }
     transport.on(Events.ToastShow, handler)
+    transport.on(Events.QueueCompleted, onQueueCompleted)
     return () => {
       transport.off(Events.ToastShow, handler)
+      transport.off(Events.QueueCompleted, onQueueCompleted)
     }
   }, [])
 }
