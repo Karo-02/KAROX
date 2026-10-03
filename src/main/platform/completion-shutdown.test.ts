@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   handlers: new Map<string, (...args: unknown[]) => unknown>(),
   dialog: vi.fn(),
+  errorBox: vi.fn(),
   poweroff: vi.fn(async () => {}),
   sleep: vi.fn(async () => {}),
   systemSupported: true,
@@ -24,7 +25,7 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
 }))
 vi.mock('electron', () => ({
-  dialog: { showMessageBox: mocks.dialog, showErrorBox: vi.fn() },
+  dialog: { showMessageBox: mocks.dialog, showErrorBox: mocks.errorBox },
   ipcMain: { removeHandler: mocks.remove },
   powerSaveBlocker: { start: mocks.start, stop: mocks.stop },
   powerMonitor: { on: mocks.monitorOn, off: mocks.monitorOff },
@@ -447,6 +448,80 @@ describe('desktop completion shutdown wiring', () => {
       expect(state).toMatchObject({ phase: 'waiting', origin: 'manual' })
       expect(f.broadcast).toHaveBeenCalledWith(
         expect.objectContaining({ phase: 'off', origin: 'queue' })
+      )
+      f.dispose()
+    })
+
+    it('treats a Windows sleep still running at its deadline as done, and ignores its late failure', async () => {
+      const actual =
+        await vi.importActual<typeof import('./system-shutdown')>(
+          './system-shutdown'
+        )
+      const exit = Promise.withResolvers<void>()
+      const log = { debug: vi.fn() }
+      mocks.sleep.mockImplementationOnce(() =>
+        actual
+          .createSystemShutdown('win32', {}, vi.fn(), {
+            launch: () => exit.promise,
+            log,
+          })
+          .requestSleep()
+      )
+      mocks.dialog.mockImplementation(() => new Promise(() => {}))
+      const f = setup()
+      await f.handle.requestQueuePowerAction('sleep', {
+        queueId: 'night',
+        taskIds: ['one'],
+      })
+      f.finish()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(mocks.sleep).toHaveBeenCalledOnce()
+      expect(f.broadcast).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'requested', action: 'sleep' })
+      )
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(f.broadcast).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'off', action: 'sleep', error: null })
+      )
+      const calls = f.broadcast.mock.calls.length
+      exit.reject(new Error('Command failed: exit code 1'))
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(log.debug).toHaveBeenCalledOnce()
+      expect(f.broadcast).toHaveBeenCalledTimes(calls)
+      expect(mocks.errorBox).not.toHaveBeenCalled()
+      f.dispose()
+    })
+
+    it('shows the sleep failure dialog when the command fails inside its window', async () => {
+      const actual =
+        await vi.importActual<typeof import('./system-shutdown')>(
+          './system-shutdown'
+        )
+      const exit = Promise.withResolvers<void>()
+      mocks.sleep.mockImplementationOnce(() =>
+        actual
+          .createSystemShutdown('win32', {}, vi.fn(), {
+            launch: () => exit.promise,
+            log: { debug: vi.fn() },
+          })
+          .requestSleep()
+      )
+      mocks.dialog.mockImplementation(() => new Promise(() => {}))
+      const f = setup()
+      await f.handle.requestQueuePowerAction('sleep', {
+        queueId: 'night',
+        taskIds: ['one'],
+      })
+      f.finish()
+      await vi.advanceTimersByTimeAsync(62_000)
+      exit.reject(new Error('Command failed: exit code 1'))
+      await vi.advanceTimersByTimeAsync(0)
+      expect(f.broadcast).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'failed', error: 'failed' })
+      )
+      expect(mocks.errorBox).toHaveBeenCalledExactlyOnceWith(
+        'Motrix',
+        'panel.downloads.completionShutdown.sleep.failed'
       )
       f.dispose()
     })
