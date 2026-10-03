@@ -422,13 +422,13 @@ describe('createProtocolManager', () => {
       })
       pm.handle('magnet:?xt=urn:btih:abc123')
 
-      expect(onOpenAddTask).toHaveBeenCalledWith({
+      expect(onOpenAddTask).toHaveBeenCalledExactlyOnceWith({
         mode: 'links',
         url: 'magnet:?xt=urn:btih:abc123',
       })
     })
 
-    it('opens add-task window with url prefill for http(s)/ftp', () => {
+    it('opens the capture presentation for a single http(s)/ftp link', () => {
       const {
         settingsManager,
         torrentParser,
@@ -452,10 +452,19 @@ describe('createProtocolManager', () => {
         onNotice,
       })
       pm.handle('https://example.com/file.zip')
+      pm.handle('ftp://example.com/file.iso')
 
-      expect(onOpenAddTask).toHaveBeenCalledWith({
+      expect(onOpenAddTask).toHaveBeenNthCalledWith(1, {
         mode: 'links',
         url: 'https://example.com/file.zip',
+        intent: 'capture',
+        source: 'protocol',
+      })
+      expect(onOpenAddTask).toHaveBeenNthCalledWith(2, {
+        mode: 'links',
+        url: 'ftp://example.com/file.iso',
+        intent: 'capture',
+        source: 'protocol',
       })
     })
 
