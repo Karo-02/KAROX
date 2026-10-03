@@ -5,15 +5,17 @@ import { MarqueeOverlay } from '@renderer/components/desktop-kit/marquee-selecti
 import type { SelectionStore } from '@renderer/components/desktop-kit/selection/types'
 import { VirtualList } from '@renderer/components/desktop-kit/virtual-list/virtual-list'
 import { useIpcEvent } from '@renderer/hooks/use-ipc-event'
+import { useQueueEntryMap, useQueues } from '@renderer/hooks/use-queues'
 import { transport } from '@renderer/lib/transport'
 import { Events } from '@shared/protocol/events'
+import { MAIN_QUEUE_ID } from '@shared/schemas/download-queue'
 import type { DownloadTask } from '@shared/types/task'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TASK_HEADER_HEIGHT, TASK_ROW_HEIGHT } from './columns'
 import { EmptyTasks } from './empty-tasks'
 import type { DownloadsTab } from './filter'
-import { sortTasks } from './sort'
+import { type QueueRank, sortTasks } from './sort'
 import { useDownloadsSort } from './store'
 import { TaskActionsMenu } from './task-actions-menu'
 import { TaskColumnHeader } from './task-column-header'
@@ -52,9 +54,24 @@ export function TaskListPanel({
     () => allColumns.filter((column) => column.visible),
     [allColumns]
   )
+  const entryMap = useQueueEntryMap()
+  const { queues } = useQueues()
+  const sortsByQueue = sort?.column === 'queue'
+  // Built only while the Queue column is the sort key, so other sorts do not
+  // reorder on membership changes.
+  const queueRank = useMemo<QueueRank | undefined>(() => {
+    if (!sortsByQueue) return undefined
+    const positions = new Map(
+      [...queues]
+        .sort((a, b) => a.order - b.order)
+        .map((queue, index) => [queue.id, index])
+    )
+    return (task) =>
+      positions.get(entryMap.get(task.id)?.queueId ?? MAIN_QUEUE_ID) ?? null
+  }, [sortsByQueue, queues, entryMap])
   const sorted = useMemo(
-    () => sortTasks(tasks, sort, i18n.language),
-    [tasks, sort, i18n.language]
+    () => sortTasks(tasks, sort, i18n.language, queueRank),
+    [tasks, sort, i18n.language, queueRank]
   )
   const [frozenIds, setFrozenIds] = useState<string[] | null>(null)
   const displayed = useMemo(() => {
@@ -149,7 +166,7 @@ export function TaskListPanel({
 
   if (tasks.length === 0)
     return (
-      <TaskActionsMenu tasks={tasks} selection={selection}>
+      <TaskActionsMenu tasks={tasks} selection={selection} showQueueActions>
         <div className="flex min-h-0 flex-1 flex-col outline-none">
           <EmptyTasks
             filter={filter}
@@ -162,7 +179,7 @@ export function TaskListPanel({
     )
 
   return (
-    <TaskActionsMenu tasks={tasks} selection={selection}>
+    <TaskActionsMenu tasks={tasks} selection={selection} showQueueActions>
       {/* biome-ignore lint/a11y/useSemanticElements: A native table cannot contain the virtualizer positioning wrappers. */}
       <div
         ref={gridRef}

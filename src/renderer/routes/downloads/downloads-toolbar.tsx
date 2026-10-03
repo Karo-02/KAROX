@@ -59,7 +59,8 @@ export function DownloadsToolbar({
   const expanded =
     searchRequested ||
     Boolean(searchProps.query.trim()) ||
-    searchProps.types.length > 0
+    searchProps.types.length > 0 ||
+    Boolean(searchProps.queueId)
   const [width, setWidth] = useState(400)
   const [count, setCount] = useState(3)
   const [viewMenuOpen, setViewMenuOpen] = useState(false)
@@ -108,6 +109,7 @@ export function DownloadsToolbar({
           selection={selection}
           onHideInspector={onHideInspector}
           triggerRef={moreRef}
+          showQueueActions
         />
         {count === 3 && (
           <ListViewMenu triggerRef={viewRef} onOpenChange={setViewMenuOpen} />

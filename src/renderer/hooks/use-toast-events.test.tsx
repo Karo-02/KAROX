@@ -88,4 +88,46 @@ describe('useToastEvents', () => {
 
     expect(toastAddMock).not.toHaveBeenCalled()
   })
+
+  describe('queue completion', () => {
+    it('subscribes to Events.QueueCompleted and unsubscribes on unmount', () => {
+      const { unmount } = renderHook(() => useToastEvents())
+      expect(listeners[Events.QueueCompleted]).toHaveLength(1)
+      unmount()
+      expect(listeners[Events.QueueCompleted]).toHaveLength(0)
+    })
+
+    it('announces a finished queue by name', () => {
+      renderHook(() => useToastEvents())
+      act(() => {
+        fire(Events.QueueCompleted, { queueId: 'night', name: 'Night run' })
+      })
+      expect(toastAddMock).toHaveBeenCalledTimes(1)
+      expect(toastAddMock).toHaveBeenCalledWith({
+        title: 'Queue “Night run” finished',
+        type: 'success',
+      })
+    })
+
+    it('uses the localized Main name for the builtin queue', () => {
+      renderHook(() => useToastEvents())
+      act(() => {
+        fire(Events.QueueCompleted, { queueId: 'main', name: null })
+      })
+      expect(toastAddMock).toHaveBeenCalledWith({
+        title: 'Queue “Main queue” finished',
+        type: 'success',
+      })
+    })
+
+    it('ignores malformed payloads', () => {
+      renderHook(() => useToastEvents())
+      act(() => {
+        fire(Events.QueueCompleted, { name: 'No id' })
+        fire(Events.QueueCompleted, null)
+        fire(Events.QueueCompleted, 'nope')
+      })
+      expect(toastAddMock).not.toHaveBeenCalled()
+    })
+  })
 })

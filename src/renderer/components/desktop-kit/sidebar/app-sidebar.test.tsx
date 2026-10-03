@@ -74,6 +74,19 @@ describe('AppSidebar', () => {
     expect(screen.getByText('Settings')).toBeInTheDocument()
   })
 
+  it('links the Queues entry to the queue manager and marks it active there', () => {
+    const { unmount } = render(wrap(<AppSidebar />))
+    expect(screen.getByText('Queues').closest('a')).toHaveAttribute(
+      'href',
+      '/queues'
+    )
+    unmount()
+    render(wrap(<AppSidebar />, ['/queues?queue=night']))
+    expect(
+      screen.getByText('Queues').closest('a')?.getAttribute('aria-current')
+    ).toBe('page')
+  })
+
   it('marks the route-matched item as active', () => {
     render(wrap(<AppSidebar />, ['/trackers']))
     const trackers = screen.getByText('Trackers').closest('a')
@@ -86,6 +99,7 @@ describe('AppSidebar', () => {
     for (const label of [
       'Dashboard',
       'Downloads',
+      'Queues',
       'Trackers',
       'Plugins',
       'Settings',

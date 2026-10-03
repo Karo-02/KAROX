@@ -16,9 +16,15 @@ vi.mock('@renderer/lib/open-add-task-dialog', () => ({
 
 import '@renderer/lib/i18n'
 import { TooltipProvider } from '@renderer/components/ui/tooltip'
+import { __resetQueuesStoreForTests } from '@renderer/hooks/use-queues'
 import { transport } from '@renderer/lib/transport'
 import { DownloadErrorCode } from '@shared/errors'
 import { Commands } from '@shared/protocol/commands'
+import { Queries } from '@shared/protocol/queries'
+import {
+  DEFAULT_QUEUE_CONFIG,
+  DEFAULT_QUEUE_RUNTIME,
+} from '@shared/schemas/download-queue'
 import type { DownloadTask } from '@shared/types/task'
 import {
   TaskInstancePhase,
@@ -27,7 +33,13 @@ import {
   TaskType,
   TransitionPhase,
 } from '@shared/types/task'
-import { fireEvent, render, screen } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { OverviewTab } from './overview-tab'
@@ -291,4 +303,99 @@ it('separates completed segment downloads from active mux progress and unknown o
   expect(screen.getByText('Merging')).toBeInTheDocument()
   expect(screen.getByText('Output size').parentElement).toHaveTextContent('—')
   expect(screen.getByText('Download ETA').parentElement).toHaveTextContent('—')
+})
+
+describe('OverviewTab queue and description', () => {
+  beforeEach(() => {
+    __resetQueuesStoreForTests()
+    vi.mocked(transport.invoke).mockReset()
+  })
+
+  function serveQueues(entries: unknown[]) {
+    const store = {
+      description: 'Mirror of the release',
+      saved: [] as string[],
+    }
+    vi.mocked(transport.invoke).mockImplementation(
+      async (channel: string, payload?: unknown) => {
+        if (channel === Queries.ListQueues)
+          return {
+            revision: 1,
+            queues: [
+              {
+                id: 'main',
+                builtin: true,
+                order: 0,
+                config: DEFAULT_QUEUE_CONFIG,
+                runtime: DEFAULT_QUEUE_RUNTIME,
+                nextStartAt: null,
+                nextStopAt: null,
+              },
+              {
+                id: 'night',
+                builtin: false,
+                order: 1,
+                config: {
+                  ...DEFAULT_QUEUE_CONFIG,
+                  name: 'Night run',
+                  icon: 'night',
+                },
+                runtime: DEFAULT_QUEUE_RUNTIME,
+                nextStartAt: null,
+                nextStopAt: null,
+              },
+            ],
+            entries,
+            capabilities: { powerActions: [], openPath: false },
+          }
+        if (channel === Queries.GetTaskDescription)
+          return { description: store.description }
+        if (channel === Commands.SetTaskDescription) {
+          store.description = (payload as { description: string }).description
+          store.saved.push(store.description)
+          return { ok: true }
+        }
+        return { ok: true }
+      }
+    )
+    return store
+  }
+
+  it('shows the task’s queue read-only', async () => {
+    serveQueues([
+      {
+        taskId: 't',
+        queueId: 'night',
+        position: 1,
+        state: 'released',
+        attempts: 0,
+      },
+    ])
+    renderOverviewTab(task)
+    const row = (await screen.findByText('Queue')).parentElement
+    expect(row).toHaveTextContent('Night run')
+    expect(within(row as HTMLElement).queryByRole('textbox')).toBeNull()
+  })
+
+  it('puts an unassigned task in the Main queue', async () => {
+    serveQueues([])
+    renderOverviewTab(task)
+    expect((await screen.findByText('Queue')).parentElement).toHaveTextContent(
+      'Main queue'
+    )
+  })
+
+  it('edits the description and saves it explicitly', async () => {
+    const store = serveQueues([])
+    const user = userEvent.setup()
+    renderOverviewTab(task)
+    const field = await screen.findByRole('textbox', { name: 'Description' })
+    await waitFor(() => expect(field).toHaveValue('Mirror of the release'))
+    await user.type(field, ' v2')
+    expect(store.saved).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(store.saved).toEqual(['Mirror of the release v2'])
+    )
+  })
 })

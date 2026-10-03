@@ -6,6 +6,7 @@ import { Queries } from '@shared/protocol/queries'
 import type { CompletionShutdownState } from '@shared/schemas/completion-shutdown'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -121,5 +122,33 @@ describe('DownloadsMoreMenu', () => {
       )
     )
     expect(screen.getByRole('button')).toHaveAttribute('data-active', 'false')
+  })
+
+  it('links to the Queue Manager when rendered inside a router', async () => {
+    function Location() {
+      return <output data-testid="path">{useLocation().pathname}</output>
+    }
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/downloads/all']}>
+        <DownloadsMoreMenu />
+        <Location />
+      </MemoryRouter>
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'More download actions' })
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Queues' }))
+    expect(screen.getByTestId('path')).toHaveTextContent('/queues')
+  })
+
+  it('leaves the Queues link out of an isolated mount without a router', async () => {
+    const user = userEvent.setup()
+    render(<DownloadsMoreMenu />)
+    await user.click(
+      screen.getByRole('button', { name: 'More download actions' })
+    )
+    await screen.findAllByRole('menuitem')
+    expect(screen.queryByRole('menuitem', { name: 'Queues' })).toBeNull()
   })
 })

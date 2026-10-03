@@ -312,4 +312,42 @@ describe('download sorting', () => {
       )
     ).toEqual([...expected].reverse())
   })
+
+  it('sorts by queue position with unknown queues last in both directions', () => {
+    const rank: Record<string, number | null> = {
+      first: 0,
+      second: 1,
+      tied: 1,
+      loose: null,
+    }
+    const tasks = ['second', 'loose', 'first', 'tied'].map((id) =>
+      makeDownloadTask({ id })
+    )
+    const queueRank = (task: { id: string }) => rank[task.id] ?? null
+    expect(
+      sortTasks(
+        tasks,
+        { column: 'queue', direction: 'asc' },
+        'en-US',
+        queueRank
+      ).map((task) => task.id)
+    ).toEqual(['first', 'second', 'tied', 'loose'])
+    expect(
+      sortTasks(
+        tasks,
+        { column: 'queue', direction: 'desc' },
+        'en-US',
+        queueRank
+      ).map((task) => task.id)
+    ).toEqual(['second', 'tied', 'first', 'loose'])
+  })
+
+  it('keeps the source order when sorting by queue without a ranker', () => {
+    const tasks = ['b', 'a', 'c'].map((id) => makeDownloadTask({ id }))
+    expect(
+      sortTasks(tasks, { column: 'queue', direction: 'asc' }, 'en-US').map(
+        (task) => task.id
+      )
+    ).toEqual(['b', 'a', 'c'])
+  })
 })

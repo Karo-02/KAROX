@@ -4,14 +4,18 @@ import { makeDownloadTask } from '@test-utils/task'
 import { describe, expect, it } from 'vitest'
 import {
   applyFilter,
+  countTasksByQueue,
   countTasksByTab,
   countTasksByType,
   DOWNLOADS_TABS,
   isValidTab,
+  parseQueueParam,
   parseTypeParam,
   serializeTypeParam,
   taskMatchesQuery,
+  taskMatchesQueue,
   taskMatchesTab,
+  taskQueueId,
 } from './filter'
 
 function fake(overrides: Partial<DownloadTask> = {}): DownloadTask {
@@ -166,5 +170,94 @@ describe('taskMatchesQuery (finder)', () => {
   })
   it('non-match returns false', () => {
     expect(taskMatchesQuery(t, 'fedora')).toBe(false)
+  })
+})
+
+describe('queue filter', () => {
+  const entryMap = new Map([
+    ['a', { queueId: 'night' }],
+    ['b', { queueId: 'night' }],
+    ['c', { queueId: 'weekend' }],
+  ])
+  const tasks = [
+    fake({ id: 'a', name: 'alpha.iso', status: TaskStatus.Downloading }),
+    fake({
+      id: 'b',
+      name: 'bravo.torrent',
+      type: TaskType.Bt,
+      status: TaskStatus.Paused,
+    }),
+    fake({ id: 'c', name: 'charlie.iso', status: TaskStatus.Completed }),
+    fake({ id: 'd', name: 'delta.iso', status: TaskStatus.Downloading }),
+  ]
+  const ids = (list: readonly DownloadTask[]) => list.map((task) => task.id)
+
+  it('treats a task without a membership as Main', () => {
+    expect(taskQueueId(tasks[3], entryMap)).toBe('main')
+    expect(taskQueueId(tasks[0], entryMap)).toBe('night')
+    expect(taskQueueId(tasks[0], undefined)).toBe('main')
+  })
+
+  it('matches every task when no queue is selected', () => {
+    for (const queueId of [undefined, null, '']) {
+      expect(ids(applyFilter(tasks, 'all', [], '', queueId, entryMap))).toEqual(
+        ['a', 'b', 'c', 'd']
+      )
+    }
+    expect(taskMatchesQueue(tasks[0], null, entryMap)).toBe(true)
+  })
+
+  it('keeps only the selected queue, including Main for unassigned tasks', () => {
+    expect(ids(applyFilter(tasks, 'all', [], '', 'night', entryMap))).toEqual([
+      'a',
+      'b',
+    ])
+    expect(ids(applyFilter(tasks, 'all', [], '', 'main', entryMap))).toEqual([
+      'd',
+    ])
+    expect(ids(applyFilter(tasks, 'all', [], '', 'gone', entryMap))).toEqual([])
+  })
+
+  it('composes with the tab, the protocol types and the search text', () => {
+    expect(
+      ids(applyFilter(tasks, 'active', [], '', 'night', entryMap))
+    ).toEqual(['a', 'b'])
+    expect(
+      ids(applyFilter(tasks, 'completed', [], '', 'night', entryMap))
+    ).toEqual([])
+    expect(
+      ids(applyFilter(tasks, 'all', [TaskType.Bt], '', 'night', entryMap))
+    ).toEqual(['b'])
+    expect(
+      ids(applyFilter(tasks, 'all', [], 'ALPHA', 'night', entryMap))
+    ).toEqual(['a'])
+    expect(
+      ids(applyFilter(tasks, 'all', [], 'charlie', 'night', entryMap))
+    ).toEqual([])
+    expect(
+      ids(
+        applyFilter(tasks, 'all', [TaskType.Http], 'iso', 'weekend', entryMap)
+      )
+    ).toEqual(['c'])
+  })
+
+  it('counts tasks per queue and ignores removed tasks', () => {
+    const counts = countTasksByQueue(
+      [...tasks, fake({ id: 'e', status: TaskStatus.Removed })],
+      entryMap
+    )
+    expect(Object.fromEntries(counts)).toEqual({
+      night: 2,
+      weekend: 1,
+      main: 1,
+    })
+  })
+
+  it('parses ?queue= and treats blanks as no filter', () => {
+    expect(parseQueueParam('night')).toBe('night')
+    expect(parseQueueParam(' night ')).toBe('night')
+    expect(parseQueueParam('')).toBeNull()
+    expect(parseQueueParam('  ')).toBeNull()
+    expect(parseQueueParam(null)).toBeNull()
   })
 })

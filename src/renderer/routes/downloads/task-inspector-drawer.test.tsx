@@ -19,6 +19,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TaskInspectorDrawer } from './task-inspector-drawer'
 import { useDownloadsView } from './view-preferences'
 
+// Rows read the shared queue mirror, which subscribes through the transport.
+vi.mock('@renderer/lib/transport', () => ({
+  transport: {
+    invoke: vi.fn().mockResolvedValue(undefined),
+    on: vi.fn(),
+    off: vi.fn(),
+  },
+}))
+
 const activityHookState = vi.hoisted(() => ({
   current: null as unknown,
   calls: [] as unknown[][],
