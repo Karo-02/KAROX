@@ -379,6 +379,7 @@ describe('DownloadQueueService run state', () => {
     const id = await createQueue('Night', {
       postActions: { openPath: '/done', power: 'shutdown' },
     })
+    insertTask('a', TaskStatus.Completed)
     service.startQueue(id, 'user')
     const first = service.completeQueue(id, ['a'])
     await first.postActions
@@ -395,6 +396,45 @@ describe('DownloadQueueService run state', () => {
     expect(host.requestPowerAction).toHaveBeenCalledWith('shutdown', {
       queueId: id,
       taskIds: ['a'],
+    })
+  })
+
+  it('passes only completed downloads to the power action', async () => {
+    const id = await createQueue('Night', {
+      postActions: { openPath: null, power: 'shutdown' },
+    })
+    insertTask('done', TaskStatus.Completed)
+    insertTask('seeding', TaskStatus.Seeding)
+    insertTask('failed', TaskStatus.Error)
+    insertTask('removed', TaskStatus.Removed)
+    service.startQueue(id, 'user')
+    await service.completeQueue(id, [
+      'done',
+      'failed',
+      'seeding',
+      'removed',
+      'gone',
+    ]).postActions
+    expect(host.requestPowerAction).toHaveBeenCalledExactlyOnceWith(
+      'shutdown',
+      { queueId: id, taskIds: ['done', 'seeding'] }
+    )
+  })
+
+  it('skips the power action when no download completed', async () => {
+    const id = await createQueue('Night', {
+      postActions: { openPath: '/done', power: 'shutdown' },
+    })
+    insertTask('failed', TaskStatus.Error)
+    service.startQueue(id, 'user')
+    const result = service.completeQueue(id, ['failed', 'gone'])
+    await result.postActions
+    expect(result.completed).toBe(true)
+    expect(host.requestPowerAction).not.toHaveBeenCalled()
+    expect(host.openPath).toHaveBeenCalledWith('/done')
+    expect(emit).toHaveBeenCalledWith(Events.QueueCompleted, {
+      queueId: id,
+      name: 'Night',
     })
   })
 

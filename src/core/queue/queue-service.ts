@@ -551,8 +551,28 @@ export class DownloadQueueService implements QueueAdmission {
       capabilities.powerActions.includes(power) &&
       this.deps.host.requestPowerAction
     ) {
+      // The completion controller waits for every task it is given and
+      // treats failed or paused tasks as unfinished, so it only receives the
+      // run's downloads that still exist and finished successfully.
+      const tasks = new Map(
+        (this.deps.getTasks?.() ?? []).map((task) => [task.id, task])
+      )
+      const completed = taskIds.filter((taskId) => {
+        const status = tasks.get(taskId)?.status
+        return status === TaskStatus.Completed || status === TaskStatus.Seeding
+      })
+      if (completed.length === 0) {
+        log.info(
+          { queueId, power },
+          'queue power action skipped: no completed downloads'
+        )
+        return
+      }
       try {
-        await this.deps.host.requestPowerAction(power, { queueId, taskIds })
+        await this.deps.host.requestPowerAction(power, {
+          queueId,
+          taskIds: completed,
+        })
       } catch (err) {
         log.warn({ err, queueId, power }, 'queue power action failed')
       }
