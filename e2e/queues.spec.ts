@@ -1,7 +1,5 @@
 import type { Page } from '@playwright/test'
-import { Queries } from '../src/shared/protocol/queries'
-import type { QueuesSnapshot } from '../src/shared/schemas/download-queue'
-import type { DownloadTask } from '../src/shared/types/task'
+import { TaskStatus } from '@shared/types/task'
 import {
   expect,
   findAddTaskWindow,
@@ -10,23 +8,7 @@ import {
   waitForEngineReady,
 } from './fixtures/electron-app'
 import { startHttpFixture } from './fixtures/http-server'
-
-function invoke<T>(page: Page, channel: string): Promise<T> {
-  return page.evaluate(
-    async (name) =>
-      (
-        window as unknown as {
-          motrix: { invoke: (c: string) => Promise<unknown> }
-        }
-      ).motrix.invoke(name) as T,
-    channel
-  )
-}
-
-const listTasks = (page: Page) =>
-  invoke<DownloadTask[]>(page, Queries.ListTasks)
-const listQueues = (page: Page) =>
-  invoke<QueuesSnapshot>(page, Queries.ListQueues)
+import { createQueue, holdTask, listQueues, listTasks } from './helpers/queues'
 
 /** Task names in queue position order, with their entry state and status. */
 async function membership(page: Page, queueId: string): Promise<string[]> {
@@ -202,6 +184,292 @@ test.describe('download queues', () => {
       await relaunched?.close().catch(() => {})
       await first.close().catch(() => {})
       await second.close().catch(() => {})
+    }
+  })
+
+  test('creates, renames and re-icons a queue; deleting it moves its tasks to Main; Main stays protected', async ({
+    mainWindow,
+    userDataDir,
+  }, testInfo) => {
+    await waitForEngineReady(mainWindow)
+    const fixture = await startHttpFixture({ pathname: '/moved.bin' })
+    try {
+      await mainWindow.getByRole('link', { name: 'Queues' }).click()
+      const queueList = mainWindow.getByRole('navigation', { name: 'Queues' })
+      await expect(queueList.getByText('Main queue')).toBeVisible()
+
+      // Create "Evening" with the Night icon.
+      await mainWindow
+        .getByRole('button', { name: 'New queue' })
+        .first()
+        .click()
+      const newQueue = mainWindow.getByRole('dialog', { name: 'New queue' })
+      await newQueue.getByLabel('Name').fill('Evening')
+      await newQueue
+        .getByRole('radio', { name: 'Night' })
+        .check({ force: true })
+      await newQueue.getByRole('button', { name: 'New queue' }).click()
+      await expect(
+        queueList.getByText('Evening', { exact: true })
+      ).toBeVisible()
+      const evening = (await listQueues(mainWindow)).queues.find(
+        (queue) => queue.config.name === 'Evening'
+      )
+      expect(evening?.config.icon).toBe('night')
+      const queueId = evening?.id as string
+      const taskId = await holdTask(mainWindow, {
+        url: fixture.fileUrl,
+        userDataDir,
+        queueId,
+      })
+
+      // Rename from the context menu.
+      await queueList
+        .getByText('Evening', { exact: true })
+        .click({ button: 'right' })
+      await mainWindow.getByRole('menuitem', { name: 'Rename' }).click()
+      const rename = mainWindow.getByRole('dialog', { name: 'Rename' })
+      await rename.getByLabel('Name').fill('Late evening')
+      await rename.getByRole('button', { name: 'Apply' }).click()
+      await expect(
+        queueList.getByText('Late evening', { exact: true })
+      ).toBeVisible()
+      await mainWindow.screenshot({
+        path: testInfo.outputPath('01-renamed.png'),
+      })
+
+      // Change the icon from the context menu.
+      await queueList
+        .getByText('Late evening', { exact: true })
+        .click({ button: 'right' })
+      await mainWindow.getByRole('menuitem', { name: 'Change icon' }).click()
+      const changeIcon = mainWindow.getByRole('dialog', {
+        name: 'Change icon',
+      })
+      await changeIcon
+        .getByRole('radio', { name: 'Priority' })
+        .check({ force: true })
+      await changeIcon.getByRole('button', { name: 'Apply' }).click()
+      await expect
+        .poll(async () => {
+          const queue = (await listQueues(mainWindow)).queues.find(
+            (candidate) => candidate.id === queueId
+          )
+          return [queue?.config.name, queue?.config.icon]
+        })
+        .toEqual(['Late evening', 'priority'])
+
+      // The Main queue can be neither renamed nor deleted.
+      await queueList
+        .getByText('Main queue', { exact: true })
+        .click({ button: 'right' })
+      await expect(
+        mainWindow.getByRole('menuitem', { name: 'Rename' })
+      ).toBeDisabled()
+      await expect(
+        mainWindow.getByRole('menuitem', { name: 'Delete' })
+      ).toBeDisabled()
+      await mainWindow.keyboard.press('Escape')
+      await queueList.getByText('Main queue', { exact: true }).click()
+      await expect(
+        mainWindow.getByRole('button', { name: 'Delete', exact: true })
+      ).toBeDisabled()
+      await expect(
+        mainWindow
+          .getByRole('tabpanel', { name: 'Schedule' })
+          .getByLabel('Name')
+      ).toBeDisabled()
+
+      // Delete "Late evening": its task falls back to the Main queue.
+      await queueList.getByText('Late evening', { exact: true }).click()
+      await mainWindow
+        .getByRole('button', { name: 'Delete', exact: true })
+        .click()
+      const confirm = mainWindow.getByRole('alertdialog')
+      await expect(confirm).toContainText(
+        'Its downloads move to the Main queue'
+      )
+      await confirm.getByRole('button', { name: 'Delete' }).click()
+      await expect(
+        queueList.getByText('Late evening', { exact: true })
+      ).toHaveCount(0)
+      await expect
+        .poll(async () => {
+          const snapshot = await listQueues(mainWindow)
+          return {
+            queueGone: !snapshot.queues.some((queue) => queue.id === queueId),
+            entry: snapshot.entries.find((entry) => entry.taskId === taskId)
+              ?.queueId,
+          }
+        })
+        .toEqual({ queueGone: true, entry: 'main' })
+      await mainWindow.screenshot({
+        path: testInfo.outputPath('02-deleted.png'),
+      })
+    } finally {
+      await fixture.close().catch(() => {})
+    }
+  })
+
+  test('a daily schedule is saved and restored after a restart', async ({
+    electronApp,
+    mainWindow,
+    userDataDir,
+    rpcPort,
+  }, testInfo) => {
+    await waitForEngineReady(mainWindow)
+    const queueId = await createQueue(mainWindow, { name: 'Weekdays' })
+    let relaunched: Awaited<ReturnType<typeof launchMotrix>> | null = null
+    try {
+      await mainWindow.getByRole('link', { name: 'Queues' }).click()
+      await mainWindow
+        .getByRole('navigation', { name: 'Queues' })
+        .getByText('Weekdays', { exact: true })
+        .click()
+      const schedule = mainWindow.getByRole('tabpanel', { name: 'Schedule' })
+      await schedule.getByRole('radio', { name: 'Daily' }).check()
+      // Every day is selected initially; keep Monday to Friday.
+      for (const day of ['Sunday', 'Saturday']) {
+        await schedule.getByRole('button', { name: day }).click()
+      }
+      await schedule.getByLabel('Start download at').fill('02:30')
+      await schedule.getByRole('switch', { name: 'Stop download at' }).click()
+      await schedule.getByLabel('Stop download at').last().fill('05:45')
+      await mainWindow.screenshot({
+        path: testInfo.outputPath('01-before-apply.png'),
+      })
+      await schedule.getByRole('button', { name: 'Apply' }).click()
+      const expected = {
+        mode: 'daily',
+        days: [1, 2, 3, 4, 5],
+        startTime: '02:30',
+        stopTime: '05:45',
+      }
+      const savedSchedule = async (page: Page) =>
+        (await listQueues(page)).queues.find((queue) => queue.id === queueId)
+          ?.config.schedule
+      await expect.poll(() => savedSchedule(mainWindow)).toEqual(expected)
+
+      await electronApp.close()
+      relaunched = await launchMotrix({ userDataDir, rpcPort })
+      const page = await relaunched.firstWindow()
+      await page.waitForLoadState('domcontentloaded')
+      await waitForEngineReady(page)
+      await expect.poll(() => savedSchedule(page)).toEqual(expected)
+
+      await page.getByRole('link', { name: 'Queues' }).click()
+      await page
+        .getByRole('navigation', { name: 'Queues' })
+        .getByText('Weekdays', { exact: true })
+        .click()
+      const restored = page.getByRole('tabpanel', { name: 'Schedule' })
+      await expect(restored.getByRole('radio', { name: 'Daily' })).toBeChecked()
+      await expect(restored.getByLabel('Start download at')).toHaveValue(
+        '02:30'
+      )
+      await expect(restored.getByLabel('Stop download at').last()).toHaveValue(
+        '05:45'
+      )
+      for (const [day, pressed] of [
+        ['Monday', 'true'],
+        ['Friday', 'true'],
+        ['Saturday', 'false'],
+        ['Sunday', 'false'],
+      ]) {
+        await expect(
+          restored.getByRole('button', { name: day })
+        ).toHaveAttribute('aria-pressed', pressed)
+      }
+      await expect(restored.getByText(/^Next start:/)).toBeVisible()
+      await page.screenshot({
+        path: testInfo.outputPath('02-after-restart.png'),
+      })
+    } finally {
+      await relaunched?.close().catch(() => {})
+    }
+  })
+
+  test('Start now runs a queue one task at a time to completion and announces it', async ({
+    mainWindow,
+    userDataDir,
+  }, testInfo) => {
+    test.setTimeout(120_000)
+    await waitForEngineReady(mainWindow)
+    // 768 KiB at 384 KiB/s keeps each transfer active for ~2 s.
+    const fixtures = await Promise.all(
+      ['one', 'two', 'three'].map((name) =>
+        startHttpFixture({
+          size: 768 * 1024,
+          pathname: `/${name}.bin`,
+          throttleBytesPerSecond: 384 * 1024,
+        })
+      )
+    )
+    try {
+      const queueId = await createQueue(mainWindow, {
+        name: 'Serial',
+        maxConcurrent: 1,
+      })
+      for (const fixture of fixtures) {
+        await holdTask(mainWindow, {
+          url: fixture.fileUrl,
+          userDataDir,
+          queueId,
+        })
+      }
+      await mainWindow.getByRole('link', { name: 'Queues' }).click()
+      await mainWindow
+        .getByRole('navigation', { name: 'Queues' })
+        .getByText('Serial', { exact: true })
+        .click()
+      await mainWindow.getByRole('button', { name: 'Start now' }).click()
+
+      // Sample the task list for the whole run: never more than one active.
+      const active: ReadonlySet<string> = new Set([
+        TaskStatus.Downloading,
+        TaskStatus.Queued,
+        TaskStatus.Finalizing,
+        TaskStatus.FetchingMetadata,
+        TaskStatus.MetadataReady,
+      ])
+      const order: string[] = []
+      let maxActive = 0
+      const deadline = Date.now() + 90_000
+      let allCompleted = false
+      while (Date.now() < deadline && !allCompleted) {
+        const tasks = await listTasks(mainWindow)
+        const running = tasks.filter((task) => active.has(task.status))
+        maxActive = Math.max(maxActive, running.length)
+        for (const task of tasks) {
+          if (
+            task.status === TaskStatus.Downloading &&
+            !order.includes(task.name)
+          )
+            order.push(task.name)
+        }
+        allCompleted =
+          tasks.length === 3 &&
+          tasks.every((task) => task.status === TaskStatus.Completed)
+        await mainWindow.waitForTimeout(250)
+      }
+      expect(allCompleted).toBe(true)
+      expect(maxActive).toBe(1)
+      expect(order).toEqual(['one.bin', 'two.bin', 'three.bin'])
+
+      await expect(mainWindow.getByText('Queue “Serial” finished')).toBeVisible(
+        { timeout: 10_000 }
+      )
+      await mainWindow.screenshot({
+        path: testInfo.outputPath('queue-finished.png'),
+      })
+      const finished = (await listQueues(mainWindow)).queues.find(
+        (queue) => queue.id === queueId
+      )
+      expect(finished?.runtime.running).toBe(false)
+    } finally {
+      await Promise.all(
+        fixtures.map((fixture) => fixture.close().catch(() => {}))
+      )
     }
   })
 })

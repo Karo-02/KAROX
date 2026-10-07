@@ -1,8 +1,5 @@
-import type { ElectronApplication, Page } from '@playwright/test'
-import { Commands } from '../src/shared/protocol/commands'
-import { Queries } from '../src/shared/protocol/queries'
-import type { QueuesSnapshot } from '../src/shared/schemas/download-queue'
-import type { DownloadTask } from '../src/shared/types/task'
+import type { ElectronApplication } from '@playwright/test'
+import { TaskStatus } from '@shared/types/task'
 import {
   expect,
   findAddTaskWindow,
@@ -10,6 +7,7 @@ import {
   waitForEngineReady,
 } from './fixtures/electron-app'
 import { startHttpFixture } from './fixtures/http-server'
+import { createQueue, listQueues, listTasks } from './helpers/queues'
 
 /** Delivers `url` the way the OS hands a clicked link to the running app. */
 async function openLink(app: ElectronApplication, url: string): Promise<void> {
@@ -22,28 +20,6 @@ async function openLink(app: ElectronApplication, url: string): Promise<void> {
   }, url)
 }
 
-function invoke<T>(page: Page, channel: string, payload?: unknown): Promise<T> {
-  return page.evaluate(
-    async ([name, args]) =>
-      (
-        window as unknown as {
-          motrix: { invoke: (c: string, ...a: unknown[]) => Promise<unknown> }
-        }
-      ).motrix.invoke(name as string, ...(args as unknown[])) as T,
-    [channel, payload === undefined ? [] : [payload]] as const
-  )
-}
-
-async function createQueue(page: Page, name: string): Promise<string> {
-  await invoke(page, Commands.CreateQueue, { name, icon: 'night' })
-  const snapshot = await invoke<QueuesSnapshot>(page, Queries.ListQueues)
-  const queue = snapshot.queues.find(
-    (candidate) => candidate.config.name === name
-  )
-  if (!queue) throw new Error(`queue ${name} was not created`)
-  return queue.id
-}
-
 test.describe('download file info capture dialog', () => {
   test('a link shows its probed size and Download later holds it in the chosen queue', async ({
     electronApp,
@@ -51,7 +27,10 @@ test.describe('download file info capture dialog', () => {
     httpFixture,
   }, testInfo) => {
     await waitForEngineReady(mainWindow)
-    const nightId = await createQueue(mainWindow, 'Night')
+    const nightId = await createQueue(mainWindow, {
+      name: 'Night',
+      icon: 'night',
+    })
 
     await openLink(electronApp, httpFixture.fileUrl)
     const capture = await findAddTaskWindow(electronApp)
@@ -80,18 +59,10 @@ test.describe('download file info capture dialog', () => {
     await capture.getByRole('option', { name: 'Night' }).click()
     await capture.getByRole('button', { name: 'Download later' }).click()
 
-    await expect
-      .poll(
-        async () =>
-          (await invoke<DownloadTask[]>(mainWindow, Queries.ListTasks)).length
-      )
-      .toBe(1)
-    const [task] = await invoke<DownloadTask[]>(mainWindow, Queries.ListTasks)
-    expect(task.status).toBe('paused')
-    const snapshot = await invoke<QueuesSnapshot>(
-      mainWindow,
-      Queries.ListQueues
-    )
+    await expect.poll(async () => (await listTasks(mainWindow)).length).toBe(1)
+    const [task] = await listTasks(mainWindow)
+    expect(task.status).toBe(TaskStatus.Paused)
+    const snapshot = await listQueues(mainWindow)
     expect(snapshot.entries).toEqual([
       expect.objectContaining({
         taskId: task.id,
@@ -140,13 +111,8 @@ test.describe('download file info capture dialog', () => {
       )
       .toBe(false)
     await mainWindow.waitForTimeout(500)
-    expect(await invoke<DownloadTask[]>(mainWindow, Queries.ListTasks)).toEqual(
-      []
-    )
-    const snapshot = await invoke<QueuesSnapshot>(
-      mainWindow,
-      Queries.ListQueues
-    )
+    expect(await listTasks(mainWindow)).toEqual([])
+    const snapshot = await listQueues(mainWindow)
     expect(snapshot.entries).toEqual([])
   })
 
@@ -166,17 +132,11 @@ test.describe('download file info capture dialog', () => {
       await capture.getByRole('button', { name: 'Start download' }).click()
 
       await expect
-        .poll(
-          async () =>
-            (await invoke<DownloadTask[]>(mainWindow, Queries.ListTasks))[0]
-              ?.status,
-          { timeout: 15_000 }
-        )
-        .toBe('downloading')
-      const snapshot = await invoke<QueuesSnapshot>(
-        mainWindow,
-        Queries.ListQueues
-      )
+        .poll(async () => (await listTasks(mainWindow))[0]?.status, {
+          timeout: 15_000,
+        })
+        .toBe(TaskStatus.Downloading)
+      const snapshot = await listQueues(mainWindow)
       expect(snapshot.entries).toEqual([
         expect.objectContaining({ queueId: 'main', state: 'manual' }),
       ])
