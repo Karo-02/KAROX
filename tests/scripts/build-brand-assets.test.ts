@@ -21,6 +21,8 @@ import {
 } from '../../scripts/build-brand-assets.mjs'
 import { readBmpHeader } from '../../scripts/render-installer-images.mjs'
 
+const REPOSITORY_ROOT = path.resolve(import.meta.dirname, '../..')
+
 type Asset = (typeof BRAND_ASSETS)[number] & {
   sizes?: number[]
   size?: number
@@ -239,6 +241,13 @@ describe('build-brand-assets', () => {
     'generates %s with the expected structure',
     async (_output, asset) => {
       await expectAssetShape(outDir, asset as Asset)
+    }
+  )
+
+  it.each(BRAND_ASSETS.map((asset) => [asset.output, asset] as const))(
+    'commits %s with the expected structure',
+    async (_output, asset) => {
+      await expectAssetShape(REPOSITORY_ROOT, asset as Asset)
     }
   )
 })

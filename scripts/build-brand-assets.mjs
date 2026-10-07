@@ -8,6 +8,8 @@
 // 24-bit BMP encoder from render-installer-images.mjs, so no ImageMagick or
 // platform icon tool is needed. Outputs are committed; re-run this script
 // after editing a source SVG and review the results before committing.
+// Regenerated build/ artwork is pinned by TRUSTED_INPUT_SHA256 in
+// release-signing-input.mjs; update those digests in the same change.
 //
 // Layout sources may reference another brand SVG with
 // <image href="karox-*.svg">; the reference is inlined as a data URL before
