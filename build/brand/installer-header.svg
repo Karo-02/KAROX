@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 57" width="150" height="57">
+  <title>KAROX installer header</title>
+  <!-- NSIS page header image (Modern UI 2, 150 x 57 px, 24-bit BMP). It sits at
+       the right of the white page header, so the background stays white. -->
+  <rect width="150" height="57" fill="#FFFFFF"/>
+  <image href="karox-icon.svg" x="95" y="3.5" width="50" height="50"/>
+</svg>

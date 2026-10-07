@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 150" width="620" height="300">
+  <title>KAROX Windows Store wide tile</title>
+  <!-- Windows Store wide tile (Wide310x150Logo, rendered at 200% scale). -->
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D2130"/>
+      <stop offset="1" stop-color="#0A0C13"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="155" cy="78" r="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="310" height="150" fill="url(#backdrop)"/>
+  <rect width="310" height="150" fill="url(#halo)"/>
+  <image href="karox-mark.svg" x="56" y="34" width="81" height="81"/>
+  <image href="karox-wordmark.svg" x="138" y="62" width="112" height="25.29"/>
+</svg>
