@@ -9,6 +9,8 @@ describe('BRAND', () => {
     expect(BRAND.scheme).toBe('karox')
     expect(BRAND.legacyProductName).toBe('Motrix')
     expect(BRAND.attribution).toBe('Based on Motrix')
+    expect(BRAND.copyrightHolder).toBe('Karo')
+    expect(BRAND.copyrightHolderUrl).toBe('https://github.com/Karo-02')
   })
 
   it('keeps the primary scheme out of the retired ingress-only schemes', () => {
@@ -17,6 +19,11 @@ describe('BRAND', () => {
     for (const scheme of [BRAND.scheme, ...BRAND.legacySchemes]) {
       expect(scheme).toMatch(/^[a-z][a-z0-9+.-]*$/)
     }
+  })
+
+  it('describes the partial-download suffixes without adopting them', () => {
+    expect(BRAND.partialSuffix).toBe('.karox')
+    expect(BRAND.legacyPartialSuffix).toBe('.motrix')
   })
 
   it('uses distinct environment-variable prefixes', () => {

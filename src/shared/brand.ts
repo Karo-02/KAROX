@@ -10,7 +10,10 @@
  * `app.motrix.bridge`, MBP1/MDXP identifiers, browser-extension IDs,
  * `@motrix/*` packages, the plugin contract (`motrix-plugin.json`,
  * `engines.motrix`, `motrix:plugin-api`), the plugin registry URL, aria2 fork
- * version strings, and `ENGINE_RPC_SECRET`.
+ * version strings, and `ENGINE_RPC_SECRET`. They live next to the code that
+ * speaks each protocol and must not be renamed. A KAROX-specific
+ * native-messaging host or browser extension may later be added alongside
+ * them; nothing defines one yet.
  */
 
 const UPDATE_OWNER = 'Karo-02'
@@ -31,13 +34,25 @@ export const BRAND = {
   legacySchemes: ['motrix', 'mo'],
   /** Prefix of the runtime environment variables owned by the app. */
   envPrefix: 'KAROX_',
-  /** Deprecated environment-variable prefix, read only as an alias when the `envPrefix` name is unset. */
+  /** Deprecated environment-variable prefix; `resolveEnvAlias` reads it only when the `envPrefix` name is unset. */
   legacyEnvPrefix: 'MOTRIX_',
   /** Name of the upstream product this app derives from, for migration and attribution. */
   legacyProductName: LEGACY_PRODUCT_NAME,
   /** Non-localized product credit naming the upstream project. */
   attribution: `Based on ${LEGACY_PRODUCT_NAME}`,
-  /** Where application updates and release downloads are published; the single place to swap the source. */
+  /** Copyright holder of the KAROX product. */
+  copyrightHolder: 'Karo',
+  /** Public profile of the copyright holder. */
+  copyrightHolderUrl: 'https://github.com/Karo-02',
+  /** Suffix intended for new partial downloads; nothing reads it yet (`INCOMPLETE_SUFFIX` is still `.motrix`). */
+  partialSuffix: '.karox',
+  /** Partial-download suffix written by Motrix, to stay recognized once `partialSuffix` is adopted. */
+  legacyPartialSuffix: '.motrix',
+  /**
+   * Update and release source, the single place to swap it. TODO(rebrand):
+   * nothing reads it yet; the updater still uses the electron-builder
+   * `publish` feed until the release package wires it here.
+   */
   updates: {
     provider: 'github',
     owner: UPDATE_OWNER,
