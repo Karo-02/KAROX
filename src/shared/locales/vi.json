@@ -1142,6 +1142,7 @@
       "torrentQueueProgress": "Torrent {{current}}/{{total}}",
       "downloadAndContinue": "Tải xuống và tiếp tục",
       "downloadAllTorrents": "Tải xuống tất cả ({{count}})",
+      "downloadAllTorrentsLater": "Tải xuống tất cả sau ({{count}})",
       "skipTorrent": "Bỏ qua",
       "queueAdvanceFailed": "Không thể mở torrent tiếp theo.",
       "duplicate": {

@@ -1187,6 +1187,7 @@
       "torrentQueueProgress": "Торрент {{current}} из {{total}}",
       "downloadAndContinue": "Скачать и продолжить",
       "downloadAllTorrents": "Скачать все ({{count}})",
+      "downloadAllTorrentsLater": "Загрузить все позже ({{count}})",
       "skipTorrent": "Пропустить",
       "queueAdvanceFailed": "Не удалось открыть следующий торрент.",
       "duplicate": {

@@ -226,5 +226,50 @@ describe('setupEventForwarding', () => {
 
       vi.useRealTimers()
     })
+
+    it('leaves delivery to the presenter while it presents file selections', () => {
+      vi.useFakeTimers()
+      const eventBus = new EventBus()
+      const addTaskWin = createFakeWindow(false, false)
+      const wm = createWindowManager(null, addTaskWin)
+      let presented = true
+
+      setupEventForwarding(eventBus, wm, undefined, () => presented)
+      const payload = { magnetUri: 'magnet:?xt=urn:btih:abc123' }
+      eventBus.emit(
+        Events.MagnetFileSelection as Parameters<typeof eventBus.emit>[0],
+        payload
+      )
+      vi.advanceTimersByTime(100)
+
+      expect(wm.show).not.toHaveBeenCalled()
+      expect(wm.broadcast).not.toHaveBeenCalled()
+      expect(addTaskWin.webContents.send).not.toHaveBeenCalled()
+
+      // Other forwardable events are unaffected, and the event goes straight
+      // to the window again once nothing else presents it.
+      eventBus.emit(Events.MagnetFileSelectionSettled, { taskId: 't' })
+      expect(wm.broadcast).toHaveBeenCalledWith(
+        Events.MagnetFileSelectionSettled,
+        { taskId: 't' }
+      )
+      presented = false
+      eventBus.emit(
+        Events.MagnetFileSelection as Parameters<typeof eventBus.emit>[0],
+        payload
+      )
+      vi.advanceTimersByTime(100)
+      expect(wm.show).toHaveBeenCalledWith('add-task')
+      expect(wm.broadcast).toHaveBeenCalledWith(
+        Events.MagnetFileSelection,
+        payload
+      )
+      expect(addTaskWin.webContents.send).toHaveBeenCalledWith(
+        Events.MagnetFileSelection,
+        payload
+      )
+
+      vi.useRealTimers()
+    })
   })
 })

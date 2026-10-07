@@ -1157,6 +1157,7 @@
       "torrentQueueProgress": "{{current}}/{{total}} torrent",
       "downloadAndContinue": "Letöltés és folytatás",
       "downloadAllTorrents": "Összes letöltése ({{count}})",
+      "downloadAllTorrentsLater": "Összes letöltése később ({{count}})",
       "skipTorrent": "Kihagyás",
       "queueAdvanceFailed": "Nem sikerült megnyitni a következő torrentet.",
       "duplicate": {

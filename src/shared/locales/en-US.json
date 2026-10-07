@@ -1157,6 +1157,7 @@
       "torrentQueueProgress": "Torrent {{current}} of {{total}}",
       "downloadAndContinue": "Download & Continue",
       "downloadAllTorrents": "Download All ({{count}})",
+      "downloadAllTorrentsLater": "Download All Later ({{count}})",
       "skipTorrent": "Skip",
       "queueAdvanceFailed": "Could not open the next torrent.",
       "duplicate": {

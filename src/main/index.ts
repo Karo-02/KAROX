@@ -136,7 +136,10 @@ import {
   resolveTaskRoute,
 } from '@shared/lib/task-navigation'
 import { Events } from '@shared/protocol/events'
-import type { AddTaskUrlParams } from '@shared/schemas/add-task'
+import type {
+  AddTaskUrlParams,
+  MagnetFileSelectionPayload,
+} from '@shared/schemas/add-task'
 import {
   DEFAULT_BYTE_UNIT_PREFERENCE,
   resolveByteUnitSystem,
@@ -147,7 +150,7 @@ import type { AppNotification } from '@shared/types/notification'
 import { getHiddenNotificationKinds } from '@shared/types/notification'
 import type { AppSettings } from '@shared/types/settings'
 import type { DownloadTask } from '@shared/types/task'
-import { TaskType } from '@shared/types/task'
+import { TaskStatus, TaskType } from '@shared/types/task'
 import type { TaskOccurrence } from '@shared/types/task-occurrence'
 import {
   app,
@@ -773,6 +776,18 @@ function openAddTaskWindow(params: AddTaskUrlParams) {
   if (!win || win.isDestroyed()) return
   hookAddTaskCloseReset(win)
   dispatchWhenReady(win, Events.SetAddTaskMode, params)
+}
+
+// Shows the add-task window with a resolved magnet's file selection. Hooking
+// the close listener here matters: this can be the call that creates the
+// window, and the capture presenter learns of a dismissal only through it.
+function openMagnetFileSelectionWindow(selection: MagnetFileSelectionPayload) {
+  if (!windowManager) return
+  windowManager.show('add-task')
+  const win = windowManager.get('add-task')
+  if (!win || win.isDestroyed()) return
+  hookAddTaskCloseReset(win)
+  dispatchWhenReady(win, Events.MagnetFileSelection, selection)
 }
 
 // A non-capture add-task view (a link from a protocol URL or the clipboard).
@@ -1758,8 +1773,13 @@ async function initializeMainProcess(): Promise<void> {
   // interval. Early forwarding guarantees the eventual LocaleChanged reaches
   // either the onboarding window or the newly-opened main window (whose
   // preload buffers it until React subscribes).
-  setupEventForwarding(eventBus, windowManager, () =>
-    getHiddenNotificationKinds(settingsManager.getApp())
+  setupEventForwarding(
+    eventBus,
+    windowManager,
+    () => getHiddenNotificationKinds(settingsManager.getApp()),
+    // The capture presenter queues file selections behind captures once it
+    // exists; before that the event goes straight to the window.
+    () => capturePresenter !== null
   )
 
   // Subscribe before notification-center replay. Resolve task paths on click
@@ -2440,6 +2460,13 @@ async function initializeMainProcess(): Promise<void> {
     present: (params) => {
       if (mainProcessWork.isAccepting()) openAddTaskWindow(params)
     },
+    presentMagnetSelection: (selection) => {
+      if (mainProcessWork.isAccepting())
+        openMagnetFileSelectionWindow(selection)
+    },
+    // A selection is only worth showing while its task still awaits files.
+    isMagnetSelectionPending: (taskId) =>
+      taskManager.getById(taskId)?.status === TaskStatus.MetadataReady,
   })
   capturePresenter = activeCapturePresenter
   const confirmBrowserCapture = createBridgeCaptureGate({

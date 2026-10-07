@@ -2731,6 +2731,7 @@
       "createdPartial": "เพิ่มแล้ว {{ok}} งาน · ล้มเหลว {{failed}} งาน",
       "dlLimit": "จำกัดความเร็วดาวน์โหลด",
       "downloadAllTorrents": "ดาวน์โหลดทั้งหมด ({{count}})",
+      "downloadAllTorrentsLater": "ดาวน์โหลดทั้งหมดภายหลัง ({{count}})",
       "downloadAndContinue": "ดาวน์โหลดและดำเนินการต่อ",
       "dropTorrent": "วางไฟล์ .torrent ที่นี่หรือคลิกเพื่อเลือก",
       "duplicate": {

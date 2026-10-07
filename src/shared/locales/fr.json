@@ -2775,6 +2775,7 @@
       "createdPartial": "Ajouts : {{ok}} · Échecs : {{failed}}",
       "dlLimit": "Limite de réception",
       "downloadAllTorrents": "Tout télécharger ({{count}})",
+      "downloadAllTorrentsLater": "Tout télécharger plus tard ({{count}})",
       "downloadAndContinue": "Télécharger et continuer",
       "dropTorrent": "Déposez un fichier .torrent ici ou cliquez pour le sélectionner",
       "duplicate": {
