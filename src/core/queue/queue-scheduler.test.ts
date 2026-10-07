@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { EventBus } from '@core/events/event-bus'
 import { MotrixDatabase } from '@core/session/motrix-database'
 import { Events } from '@shared/protocol/events'
@@ -207,6 +208,34 @@ describe('QueueScheduler run processing', () => {
 
     expect(service.getQueue(id)?.runtime.running).toBe(true)
     expect(controls.retry).toHaveBeenCalledWith('failed')
+  })
+
+  it('evaluates outside the async context of the task update that signalled it', async () => {
+    const id = makeQueue({ maxConcurrent: 1 })
+    addTask('a')
+    addTask('b')
+    service.assign('a', { queueId: id, state: 'waiting' })
+    service.assign('b', { queueId: id, state: 'waiting' })
+    const mutation = new AsyncLocalStorage<string>()
+    const contexts: Array<string | undefined> = []
+    controls.start.mockImplementation(async (taskId: string) => {
+      contexts.push(mutation.getStore())
+      setStatus(taskId, TaskStatus.Downloading)
+    })
+    const running = makeScheduler()
+    await running.start()
+    service.startQueue(id, 'user')
+    await running.evaluate()
+    setStatus('a', TaskStatus.Completed)
+
+    // A coalesced task publish raised from inside a per-task mutation.
+    await mutation.run('mutation-of-a', async () => {
+      eventBus.emit(Events.TaskUpdated, [])
+      await running.evaluate()
+    })
+
+    expect(controls.start.mock.calls).toEqual([['a'], ['b']])
+    expect(contexts).toEqual([undefined, undefined])
   })
 
   it('resumes a queue persisted as running after a restart', async () => {

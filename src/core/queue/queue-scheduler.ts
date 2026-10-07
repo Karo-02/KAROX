@@ -1,3 +1,4 @@
+import { AsyncResource } from 'node:async_hooks'
 import type { EngineAdapter } from '@core/engine/engine-adapter'
 import type { EventBus } from '@core/events/event-bus'
 import { getLogger } from '@core/logger'
@@ -76,6 +77,15 @@ export class QueueScheduler {
   private lastWall = 0
   private lastMonotonic = 0
   private unsubscribeService: (() => void) | null = null
+  /**
+   * The async context the scheduler was constructed in. Evaluations run in it
+   * rather than in the context of whoever raised the signal: a TaskUpdated
+   * emitted from inside a per-task mutation (a coalesced publish timer keeps
+   * the context it was armed in) would otherwise make the scheduler start
+   * tasks while holding that unrelated task's lock set, and every start
+   * would be rejected as a nested lock extension.
+   */
+  private readonly detachedScope = new AsyncResource('queue-scheduler')
 
   /** taskId → monotonic time the start was issued. */
   private readonly pendingStarts = new Map<string, number>()
@@ -183,7 +193,7 @@ export class QueueScheduler {
         }
       } while (this.dirty && !this.disposed && passes < MAX_PASSES)
     }
-    this.inFlight = run().finally(() => {
+    this.inFlight = this.detachedScope.runInAsyncScope(run).finally(() => {
       this.inFlight = null
       this.arm()
     })
