@@ -1142,6 +1142,7 @@
       "torrentQueueProgress": "토렌트 {{current}}/{{total}}",
       "downloadAndContinue": "다운로드하고 계속",
       "downloadAllTorrents": "모두 다운로드({{count}}개)",
+      "downloadAllTorrentsLater": "모두 나중에 다운로드({{count}}개)",
       "skipTorrent": "건너뛰기",
       "queueAdvanceFailed": "다음 토렌트를 열지 못했습니다.",
       "duplicate": {

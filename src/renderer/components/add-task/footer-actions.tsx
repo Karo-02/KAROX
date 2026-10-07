@@ -10,7 +10,7 @@ interface FooterActionsProps {
   canHold?: boolean
   torrentQueue?: { current: number; total: number }
   onCancel: () => void
-  onDownloadAll: () => void
+  onDownloadAll: (action: SubmitAction) => void
   onSubmit: (action: SubmitAction) => void
 }
 
@@ -49,10 +49,21 @@ export function FooterActions({
             type="button"
             variant="outline"
             size="sm"
-            onClick={onDownloadAll}
+            onClick={() => onDownloadAll('start')}
             disabled={!canSubmit || submitting}
           >
             {t('task.add.downloadAllTorrents', { count: queuedCount })}
+          </Button>
+        )}
+        {hasQueuedTorrents && canHold && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onDownloadAll('later')}
+            disabled={!canSubmit || submitting}
+          >
+            {t('task.add.downloadAllTorrentsLater', { count: queuedCount })}
           </Button>
         )}
         {canHold && (

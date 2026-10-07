@@ -2753,6 +2753,7 @@
       "createdPartial": "Lagt til: {{ok}} · Mislyktes: {{failed}}",
       "dlLimit": "Nedlastingsgrense",
       "downloadAllTorrents": "Last ned alle ({{count}})",
+      "downloadAllTorrentsLater": "Last ned alle senere ({{count}})",
       "downloadAndContinue": "Last ned og fortsett",
       "dropTorrent": "Slipp en .torrent-fil her, eller klikk for å velge",
       "duplicate": {

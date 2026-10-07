@@ -1372,6 +1372,13 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
             ulLimit: options.ulLimit,
             seedRatio: options.seedRatio,
             displayName: torrent.meta.name,
+            start: options.start,
+            ...(options.queueId === undefined
+              ? {}
+              : { queueId: options.queueId }),
+            ...(options.description === undefined
+              ? {}
+              : { description: options.description }),
           })
           if (
             result.outcome === 'conflict' ||

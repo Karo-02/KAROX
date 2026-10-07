@@ -1068,6 +1068,77 @@ describe('buildCommandHandlers', () => {
     }
   )
 
+  it.each([
+    {
+      label: 'places every torrent in the requested queue and holds it',
+      placement: { queueId: 'night', start: false, description: 'Season 1' },
+      expected: { queueId: 'night', state: 'waiting', description: 'Season 1' },
+      paused: 'true',
+    },
+    {
+      label: 'starts the torrents in the requested queue by default',
+      placement: { queueId: 'night' },
+      expected: { queueId: 'night', state: 'manual' },
+      paused: 'false',
+    },
+    {
+      label: 'leaves the queue to the Main default without placement fields',
+      placement: {},
+      expected: { state: 'manual' },
+      paused: 'false',
+    },
+  ])(
+    '$label for App batch downloads',
+    async ({ placement, expected, paused }) => {
+      const ctx = fakeCtx()
+      ctx.protocolManager.downloadAllTorrents.mockResolvedValueOnce(
+        ['first', 'second'].map((name) => ({
+          payload: { name: `${name}.torrent`, dataBase64: `${name}-data` },
+          meta: { name: `${name}.bin`, files: [{ index: 0, path: 'a.bin' }] },
+        })) as never
+      )
+      // @ts-expect-error partial ctx
+      const handlers = buildCommandHandlers(ctx)
+
+      const result = (await handlers[Commands.DownloadAllTorrents]?.({
+        selectedFiles: [0],
+        saveDir: '/tmp',
+        ...placement,
+      })) as { succeeded: number }
+
+      expect(result.succeeded).toBe(2)
+      expect(ctx.queueService.assign).toHaveBeenCalledTimes(2)
+      expect(ctx.queueService.assign).toHaveBeenNthCalledWith(
+        1,
+        expect.any(String),
+        expected
+      )
+      expect(ctx.queueService.assign).toHaveBeenNthCalledWith(
+        2,
+        expect.any(String),
+        expected
+      )
+      for (const call of ctx.rpcClient.addTorrent.mock.calls) {
+        expect(call[2]?.pause).toBe(paused)
+      }
+    }
+  )
+
+  it('rejects invalid queue fields in App batch options', async () => {
+    const ctx = fakeCtx()
+    // @ts-expect-error partial ctx
+    const handlers = buildCommandHandlers(ctx)
+
+    await expect(
+      handlers[Commands.DownloadAllTorrents]?.({
+        selectedFiles: [0],
+        saveDir: '/tmp',
+        start: 'false',
+      })
+    ).rejects.toThrow()
+    expect(ctx.protocolManager.downloadAllTorrents).not.toHaveBeenCalled()
+  })
+
   it('rejects menu-context updates from auxiliary windows', async () => {
     const ctx = fakeCtx()
     ctx.windowManager.getWindowIdBySender.mockReturnValue('add-task')

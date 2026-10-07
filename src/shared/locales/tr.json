@@ -1157,6 +1157,7 @@
       "torrentQueueProgress": "Torrent {{current}} / {{total}}",
       "downloadAndContinue": "İndir ve devam et",
       "downloadAllTorrents": "Tümünü indir ({{count}})",
+      "downloadAllTorrentsLater": "Tümünü sonra indir ({{count}})",
       "skipTorrent": "Atla",
       "queueAdvanceFailed": "Sonraki torrent açılamadı.",
       "duplicate": {

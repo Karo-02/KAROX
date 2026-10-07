@@ -2753,6 +2753,7 @@
       "createdPartial": "Добавени: {{ok}} · Неуспешни: {{failed}}",
       "dlLimit": "Лимит на изтегляне",
       "downloadAllTorrents": "Изтегляне на всички ({{count}})",
+      "downloadAllTorrentsLater": "Изтегляне на всички по-късно ({{count}})",
       "downloadAndContinue": "Изтегляне и продължаване",
       "dropTorrent": "Пуснете .torrent файл тук или щракнете, за да изберете",
       "duplicate": {

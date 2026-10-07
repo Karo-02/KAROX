@@ -2797,6 +2797,7 @@
       "createdPartial": "Додано: {{ok}} · Не вдалося: {{failed}}",
       "dlLimit": "Ліміт швидкості завантаження",
       "downloadAllTorrents": "Завантажити всі ({{count}})",
+      "downloadAllTorrentsLater": "Завантажити всі пізніше ({{count}})",
       "downloadAndContinue": "Завантажити й продовжити",
       "dropTorrent": "Перетягніть сюди файл .torrent або натисніть, щоб вибрати",
       "duplicate": {
