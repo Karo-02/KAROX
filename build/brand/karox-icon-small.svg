@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>KAROX</title>
+  <!-- KAROX application icon, small-size artwork (renders 32 px and smaller).
+       Drawn on a 32-unit grid whose vertical edges fall on even units, so it
+       stays pixel aligned at both 32 px and 16 px. The tile is full bleed and
+       the stem uses two streaks so the mark keeps its shape at 16 px. -->
+  <defs>
+    <linearGradient id="tile-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D2130"/>
+      <stop offset="1" stop-color="#0A0C13"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="16" cy="17" r="13" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/>
+      <stop offset=".25" stop-color="#FFFFFF" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="8" y1="6" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <path id="tile" d="M10.7 0H21.3C24.38 0 25.92 0 27.58 0.52C29.39 1.18 30.82 2.61 31.48 4.42C32 6.08 32 7.62 32 10.7V21.3C32 24.38 32 25.92 31.48 27.58C30.82 29.39 29.39 30.82 27.58 31.48C25.92 32 24.38 32 21.3 32H10.7C7.62 32 6.08 32 4.42 31.48C2.61 30.82 1.18 29.39 0.52 27.58C0 25.92 0 24.38 0 21.3V10.7C0 7.62 0 6.08 0.52 4.42C1.18 2.61 2.61 1.18 4.42 0.52C6.08 0 7.62 0 10.7 0Z"/>
+    <clipPath id="tile-clip">
+      <use href="#tile"/>
+    </clipPath>
+  </defs>
+  <use href="#tile" fill="url(#tile-fill)"/>
+  <g clip-path="url(#tile-clip)">
+    <rect width="32" height="32" fill="url(#halo)"/>
+    <use href="#tile" fill="none" stroke="url(#rim)" stroke-width="1"/>
+  </g>
+  <g fill="url(#accent)">
+    <rect x="8" y="10" width="2" height="16" rx="1"/>
+    <rect x="12" y="6" width="2" height="20" rx="1"/>
+  </g>
+  <path d="M23 8L15 16L23 24" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

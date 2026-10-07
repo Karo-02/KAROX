@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>KAROX</title>
+  <!-- Full-bleed square KAROX icon for surfaces that apply their own mask or
+       plate: the web apple-touch-icon and the Windows Store (AppX) logos. -->
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D2130"/>
+      <stop offset="1" stop-color="#0A0C13"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="512" cy="540" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#backdrop)"/>
+  <rect width="1024" height="1024" fill="url(#halo)"/>
+  <image href="karox-mark.svg" x="160" y="160" width="704" height="704"/>
+</svg>
