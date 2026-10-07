@@ -129,7 +129,7 @@ import {
 } from '@core/tracker'
 import { TaskTrackerRepository } from '@core/tracker/task-tracker-repository'
 import type { NatManager } from '@motrix/nat'
-import { APP_ID } from '@shared/constants'
+import { LEGACY_APP_ID } from '@shared/constants'
 import { DEFAULT_LOCALE, type SupportedLocale } from '@shared/constants/locales'
 import {
   ALL_DOWNLOADS_ROUTE,
@@ -252,7 +252,10 @@ const distributionContext = resolveDistributionContext({
 })
 
 if (process.platform === 'win32' && !distributionContext.isWindowsPackage) {
-  app.setAppUserModelId(APP_ID)
+  // TODO(rebrand WP-A/WP-D): switch to APP_ID together with the installer
+  // appId. The AppUserModelId must match the Start-menu shortcut's id, or
+  // notifications and taskbar grouping break for existing installs.
+  app.setAppUserModelId(LEGACY_APP_ID)
 }
 
 // macOS shows the "Electron wants to use 'Motrix Safe Storage'" keychain
