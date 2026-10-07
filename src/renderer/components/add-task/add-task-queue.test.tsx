@@ -338,6 +338,12 @@ describe('AddTaskForm queue placement', () => {
     expect(served.updateQueue).not.toHaveBeenCalled()
   })
 
+  it('keeps the last used queue under the product storage namespace', () => {
+    // Every other renderer preference lives under `motrix.`; a private
+    // codename in a public browser-storage key leaks and orphans the entry.
+    expect(LAST_QUEUE_STORAGE_KEY).toMatch(/^motrix\./)
+  })
+
   it('preselects the last used queue and remembers a new choice', async () => {
     localStorage.setItem(LAST_QUEUE_STORAGE_KEY, 'weekend')
     const served = serve()

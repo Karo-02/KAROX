@@ -1,5 +1,5 @@
 /** UI-only preference: the queue the user last added a task to. */
-export const LAST_QUEUE_STORAGE_KEY = 'karox.addTask.lastQueue'
+export const LAST_QUEUE_STORAGE_KEY = 'motrix.addTask.lastQueue'
 
 export function readLastQueueId(): string | undefined {
   try {
