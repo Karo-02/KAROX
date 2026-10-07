@@ -322,6 +322,39 @@ describe('AddTaskDialogHost browser captures', () => {
     await waitFor(() => expect(screen.queryByTestId('form')).toBeNull())
   })
 
+  it('cancels a clipboard or link capture without a discard prompt or a decision to resolve', async () => {
+    renderHost()
+    emit(Events.SetAddTaskMode, {
+      mode: 'links',
+      url: 'https://example.com/a.zip',
+      intent: 'capture',
+      source: 'clipboard',
+    })
+    fireEvent.click(screen.getByText('stub-edit'))
+
+    fireEvent.click(screen.getByText('stub-cancel'))
+
+    expect(resolveCalls()).toHaveLength(0)
+    expect(screen.queryByText('Discard this task draft?')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('form')).toBeNull())
+  })
+
+  it('still asks before discarding an edited plain new-task draft', async () => {
+    renderHost()
+    emit(Events.SetAddTaskMode, {
+      mode: 'links',
+      url: 'https://example.com/a.zip',
+    })
+    fireEvent.click(screen.getByText('stub-edit'))
+
+    fireEvent.click(screen.getByText('stub-cancel'))
+
+    expect(
+      await screen.findByText('Discard this task draft?')
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('form')).toBeInTheDocument()
+  })
+
   it('lets the form finish a capture it already resolved', async () => {
     pending = [A]
     renderHost()
