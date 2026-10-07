@@ -25,7 +25,7 @@ test.describe('media settings', () => {
     ).toBeVisible()
     await expect(
       card.getByRole('link', { name: 'FFmpeg manual' })
-    ).toHaveAttribute('href', 'https://motrix.app/manual/ffmpeg/')
+    ).toHaveAttribute('href', 'https://github.com/Karo-02/KAROX/tree/main/docs')
     await card.screenshot({
       path: testInfo.outputPath('ffmpeg-install-consent.png'),
     })
