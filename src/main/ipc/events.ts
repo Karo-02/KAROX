@@ -31,12 +31,25 @@ function sendToWindowWhenReady(
   send()
 }
 
+/**
+ * @param isMagnetFileSelectionPresented Whether another component (the
+ * capture window presenter) delivers `MagnetFileSelection` to the add-task
+ * window in its turn. While it returns `true` the event is not broadcast or
+ * sent to a window here, so it cannot reach the window ahead of a capture
+ * shown there. No renderer except the add-task window consumes it in Electron.
+ */
 export function setupEventForwarding(
   eventBus: EventBus,
   windowManager: WindowManager,
-  getHiddenNotificationKinds: () => readonly string[] = () => []
+  getHiddenNotificationKinds: () => readonly string[] = () => [],
+  isMagnetFileSelectionPresented: () => boolean = () => false
 ): void {
   subscribeForwardableEvents(eventBus, (channel, args) => {
+    if (
+      channel === Events.MagnetFileSelection &&
+      isMagnetFileSelectionPresented()
+    )
+      return
     // Keep the durable event available to the native OS bridge. Only the
     // Electron renderer's transient presentation is filtered here, using
     // current settings synchronously even before the renderer has loaded.
@@ -61,6 +74,7 @@ export function setupEventForwarding(
   eventBus.on(
     Events.MagnetFileSelection as Parameters<typeof eventBus.on>[0],
     (...args) => {
+      if (isMagnetFileSelectionPresented()) return
       sendToWindowWhenReady(
         windowManager,
         'add-task',
