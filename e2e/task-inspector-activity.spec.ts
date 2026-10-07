@@ -150,7 +150,7 @@ async function addLiveDownload(
   await page.getByRole('button', { name: 'New task', exact: true }).click()
   const addTaskPage = await findAddTaskWindow(app)
   await addTaskPage.getByRole('textbox', { name: 'URLs' }).fill(fileUrl)
-  await addTaskPage.getByRole('button', { name: 'Download' }).click()
+  await addTaskPage.getByRole('button', { name: 'Start download' }).click()
   await page.getByRole('link', { name: 'Downloads' }).click()
   await expect.poll(() => page.url()).toContain('#/downloads')
   await expect

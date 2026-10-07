@@ -40,7 +40,7 @@ test.describe('task lifecycle', () => {
       await mainWindow.getByRole('button', { name: 'New task' }).click()
       const addTaskPage = await findAddTaskWindow(electronApp)
       await addTaskPage.getByRole('textbox', { name: 'URLs' }).fill(fx.fileUrl)
-      await addTaskPage.getByRole('button', { name: 'Download' }).click()
+      await addTaskPage.getByRole('button', { name: 'Start download' }).click()
 
       await mainWindow.getByRole('link', { name: 'Downloads' }).click()
       await expect.poll(() => mainWindow.url()).toContain('#/downloads')
