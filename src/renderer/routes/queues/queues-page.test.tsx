@@ -196,6 +196,24 @@ describe('QueuesPage', () => {
     await waitFor(() => expect(main).toHaveAttribute('aria-current', 'true'))
   })
 
+  // jsdom evaluates no container queries, so this pins the class contract
+  // that keeps the page usable on a phone: while the panel is narrower than
+  // the `xl` container width the queue list stacks above the tabs instead of
+  // squeezing them beside a fixed 14rem list (the Schedule form and the Files
+  // tab were clipped at 390px). The panel is the container, so the layout
+  // follows the space left beside the sidebar rather than the viewport.
+  it('stacks the queue list above the tabs while the panel is narrow', async () => {
+    serve()
+    const { container } = renderPage()
+    const nav = await screen.findByRole('navigation', { name: 'Queues' })
+    expect(container.querySelector('.\\@container\\/queues')).toContainElement(
+      nav
+    )
+    expect(nav.parentElement).toHaveClass('flex-col', '@xl/queues:flex-row')
+    expect(nav).toHaveClass('w-full', '@xl/queues:w-56')
+    expect(nav).toHaveClass('max-h-40', '@xl/queues:max-h-none')
+  })
+
   it('shows the Schedule and Files tabs', async () => {
     serve()
     renderPage('/queues?queue=night')

@@ -51,7 +51,7 @@ export function QueueList({
   return (
     <nav
       aria-label={t('queues.title')}
-      className="min-h-0 w-56 shrink-0 overflow-auto rounded-md border border-border p-1"
+      className="max-h-40 w-full shrink-0 overflow-auto rounded-md border border-border p-1 @xl/queues:max-h-none @xl/queues:min-h-0 @xl/queues:w-56"
     >
       <ul className="flex flex-col gap-0.5">
         {queues.map((queue) => {

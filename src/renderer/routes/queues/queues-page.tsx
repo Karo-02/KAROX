@@ -153,10 +153,10 @@ function QueuesPageContent() {
       title={t('queues.title')}
       actions={actions}
       actionsDraggable
-      contentClassName="px-6 pb-4"
+      contentClassName="@container/queues px-6 pb-4"
     >
       {selected ? (
-        <div className="flex min-h-0 flex-1 gap-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 @xl/queues:flex-row">
           <QueueList
             queues={queues}
             entries={snapshot.entries}
