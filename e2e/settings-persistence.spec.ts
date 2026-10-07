@@ -52,7 +52,7 @@ test.describe('settings persistence', () => {
       await addTask
         .getByRole('textbox', { name: 'URLs' })
         .fill(httpFixture.fileUrl)
-      await addTask.getByRole('button', { name: 'Download' }).click()
+      await addTask.getByRole('button', { name: 'Start download' }).click()
       const badge = main.getByTestId('notification-badge')
       await expect(badge).toHaveText('1', { timeout: 20_000 })
       // Task creation also queues navigation to its inspector. Let that

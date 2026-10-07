@@ -88,13 +88,18 @@ export function AddTaskDialogHost() {
   draftRef.current = draft
   const requestClose = useCallback(() => {
     if (draft.busy) return
-    // Dismissing a capture is a decision: cancel it, without asking whether
-    // to discard a draft that was never the user's own.
-    const { captureId } = useAddTaskDialogStore.getState().presentation
+    // Dismissing a capture (browser, clipboard or link) is a decision: cancel
+    // it, without asking whether to discard a draft that was never the
+    // user's own. Only a browser capture has a pending decision to resolve.
+    const { captureId, intent } = useAddTaskDialogStore.getState().presentation
     if (captureId) {
       void resolveDownloadCapture({ captureId, action: 'cancel' }).catch(
         (error) => console.error(error)
       )
+      close()
+      return
+    }
+    if (intent === 'capture') {
       close()
       return
     }

@@ -946,7 +946,9 @@ test('Web star saves the browsed directory and accepted AddTask updates shared r
     menu.getByRole('menuitem', { name: '/downloads', exact: true })
   ).toBeVisible()
   await page.keyboard.press('Escape')
-  await parent.getByRole('button', { name: 'Download', exact: true }).click()
+  await parent
+    .getByRole('button', { name: 'Start download', exact: true })
+    .click()
   await expect(parent).not.toBeVisible()
   await expect
     .poll(() =>

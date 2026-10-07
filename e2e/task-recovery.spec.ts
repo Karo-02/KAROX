@@ -76,7 +76,7 @@ test.describe('task recovery', () => {
       await main.getByRole('button', { name: 'New task' }).click()
       const addTaskPage = await findAddTaskWindow(app)
       await addTaskPage.getByRole('textbox', { name: 'URLs' }).fill(fx.fileUrl)
-      await addTaskPage.getByRole('button', { name: 'Download' }).click()
+      await addTaskPage.getByRole('button', { name: 'Start download' }).click()
 
       await main.getByRole('link', { name: 'Downloads' }).click()
       await expect
