@@ -32,6 +32,18 @@ const MAX_PASSES = 5
 
 type TimerHandle = ReturnType<typeof setTimeout>
 
+/** A start or retry the scheduler issued whose effect is not yet observed. */
+interface PendingStart {
+  /** Monotonic time the start was issued. */
+  issuedAt: number
+  /** The task's status and engine task when the start was issued. A start
+   *  takes effect once either differs: a task that dies between two engine
+   *  polls goes straight from Paused to Error, and a retry replaces the
+   *  engine task while the status stays Error. */
+  status: TaskStatus
+  engineTaskId: string
+}
+
 export interface QueueSchedulerDeps {
   service: DownloadQueueService
   controls: QueueTaskControls
@@ -87,8 +99,7 @@ export class QueueScheduler {
    */
   private readonly detachedScope = new AsyncResource('queue-scheduler')
 
-  /** taskId → monotonic time the start was issued. */
-  private readonly pendingStarts = new Map<string, number>()
+  private readonly pendingStarts = new Map<string, PendingStart>()
   /** taskId → wall time until which starts are skipped. */
   private readonly deferredStarts = new Map<string, number>()
   /** queueId → tasks the scheduler started during the current run. */
@@ -282,14 +293,15 @@ export class QueueScheduler {
     now: number
   ): void {
     const monotonic = this.monotonicNow()
-    for (const [taskId, issuedAt] of this.pendingStarts) {
+    for (const [taskId, pending] of this.pendingStarts) {
       const task = tasks.get(taskId)
       if (
         !task ||
-        (task.status !== TaskStatus.Paused && task.status !== TaskStatus.Error)
+        task.status !== pending.status ||
+        task.engineTaskId !== pending.engineTaskId
       ) {
         this.pendingStarts.delete(taskId)
-      } else if (monotonic - issuedAt >= PENDING_START_TIMEOUT_MS) {
+      } else if (monotonic - pending.issuedAt >= PENDING_START_TIMEOUT_MS) {
         // The start never took effect; hold the task again and back off.
         this.pendingStarts.delete(taskId)
         this.deferredStarts.set(taskId, now + START_FAILURE_BACKOFF_MS)
@@ -335,7 +347,12 @@ export class QueueScheduler {
         if (action.type === 'start')
           service.setEntryStates([taskId], 'released')
         else service.recordRetry(taskId)
-        this.pendingStarts.set(taskId, this.monotonicNow())
+        const task = tasks.get(taskId)
+        this.pendingStarts.set(taskId, {
+          issuedAt: this.monotonicNow(),
+          status: task?.status ?? TaskStatus.Paused,
+          engineTaskId: task?.engineTaskId ?? '',
+        })
         this.participants.get(action.queueId)?.add(taskId)
         try {
           await (action.type === 'start'

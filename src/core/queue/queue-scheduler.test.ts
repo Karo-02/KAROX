@@ -353,6 +353,50 @@ describe('QueueScheduler run processing', () => {
     expect(controls.start).toHaveBeenCalledTimes(2)
   })
 
+  it('frees the slot of a task that fails before it is observed running', async () => {
+    // A dead link fails between two engine polls: the task goes straight from
+    // Paused to Error and is never seen Downloading.
+    controls.start.mockImplementation(async (taskId: string) =>
+      setStatus(
+        taskId,
+        taskId === 'bad' ? TaskStatus.Error : TaskStatus.Downloading
+      )
+    )
+    const id = makeQueue({ maxConcurrent: 1, retries: 0 })
+    addTask('bad')
+    addTask('good')
+    service.assign('bad', { queueId: id, state: 'waiting' })
+    service.assign('good', { queueId: id, state: 'waiting' })
+    await makeScheduler().start()
+    service.startQueue(id, 'user')
+    await scheduler?.evaluate()
+    await vi.advanceTimersByTimeAsync(1_000)
+    await taskUpdated()
+
+    // Well inside PENDING_START_TIMEOUT_MS: the failure is already a final
+    // answer, so the next task must not wait for the pending-start timeout.
+    expect(controls.start.mock.calls).toEqual([['bad'], ['good']])
+    expect(service.getEntry('good')?.state).toBe('released')
+  })
+
+  it('retries a task that failed before it was observed running without backing off', async () => {
+    controls.start.mockImplementation(async (taskId: string) =>
+      setStatus(taskId, TaskStatus.Error)
+    )
+    const id = makeQueue({ maxConcurrent: 1, retries: 1 })
+    addTask('bad')
+    service.assign('bad', { queueId: id, state: 'waiting' })
+    await makeScheduler().start()
+    service.startQueue(id, 'user')
+    await scheduler?.evaluate()
+    expect(controls.start).toHaveBeenCalledOnce()
+
+    await vi.advanceTimersByTimeAsync(1_000)
+    await taskUpdated()
+    expect(controls.retry).toHaveBeenCalledOnce()
+    expect(service.getEntry('bad')?.attempts).toBe(1)
+  })
+
   it('holds a task whose start fails and backs off', async () => {
     controls.start.mockRejectedValueOnce(new Error('engine said no'))
     const id = makeQueue()
