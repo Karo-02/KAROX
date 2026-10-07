@@ -264,7 +264,10 @@ describe('MediaToolsSection', () => {
     mockInstallStatus({ phase: 'idle', percent: null })
     render(<TestForm />)
     const manual = await screen.findByRole('link', { name: 'FFmpeg manual' })
-    expect(manual).toHaveAttribute('href', 'https://motrix.app/manual/ffmpeg/')
+    expect(manual).toHaveAttribute(
+      'href',
+      EXTERNAL_URLS.motrix.manual.ffmpeg.en
+    )
     expect(manual).toHaveAttribute('rel', 'noopener noreferrer')
     expect(manual).toHaveAttribute('target', '_blank')
     expect(
@@ -293,7 +296,7 @@ describe('MediaToolsSection', () => {
         })
         expect(manual).toHaveAttribute(
           'href',
-          'https://motrix.app/zh/manual/ffmpeg/'
+          EXTERNAL_URLS.motrix.manual.ffmpeg.zh
         )
         expect(
           screen.queryByRole('link', { name: 'FFmpeg manual' })
