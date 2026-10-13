@@ -21,7 +21,7 @@ describe('BRAND', () => {
     }
   })
 
-  it('describes the partial-download suffixes without adopting them', () => {
+  it('describes the current and legacy partial-download suffixes', () => {
     expect(BRAND.partialSuffix).toBe('.karox')
     expect(BRAND.legacyPartialSuffix).toBe('.motrix')
   })

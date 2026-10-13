@@ -1,7 +1,7 @@
 import type { Socket } from 'node:net'
 import {
-  INCOMPLETE_SUFFIX,
   MAX_DEDUP_ATTEMPTS,
+  MAX_INCOMPLETE_SUFFIX_BYTES,
 } from '@shared/constants/incomplete'
 import { analyzeDownloadSource } from '@shared/lib/download-source'
 import type { DirectResourceValidator } from '@shared/schemas/direct-replay-recipe'
@@ -22,9 +22,11 @@ const MAX_DEDUP_SUFFIX_BYTES = Buffer.byteLength(
   ` (${MAX_DEDUP_ATTEMPTS})`,
   'utf8'
 )
+// Budget the longest recognized incomplete suffix, not just the one written
+// today, so the final-name limit does not move with the suffix.
 const MAX_FINAL_NAME_BYTES =
   MAX_FILESYSTEM_NAME_BYTES -
-  Buffer.byteLength(INCOMPLETE_SUFFIX, 'utf8') -
+  MAX_INCOMPLETE_SUFFIX_BYTES -
   MAX_DEDUP_SUFFIX_BYTES
 
 type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>

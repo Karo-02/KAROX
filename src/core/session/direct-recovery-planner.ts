@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { EngineAdapter } from '@core/engine/engine-adapter'
-import { INCOMPLETE_SUFFIX } from '@shared/constants/incomplete'
+import {
+  INCOMPLETE_SUFFIX,
+  RECOGNIZED_INCOMPLETE_SUFFIXES,
+} from '@shared/constants/incomplete'
 
 export type DirectRecoveryKind =
   | 'finalization-candidate'
@@ -140,14 +143,16 @@ export class DirectRecoveryPlanner {
   ) {}
 
   async plan(input: DirectRecoveryInput): Promise<DirectRecoveryPlan> {
-    const resolved = this.resolveOutput(input)
-    if ('invalid' in resolved) {
-      return this.invalid(resolved.invalid)
+    const output = this.resolveOutput(input)
+    if ('invalid' in output) {
+      return this.invalid(output.invalid)
     }
+    let resolved = output
 
     const finalPath = input.finalPath || null
 
     try {
+      resolved = await this.pickDerivedOutput(resolved, finalPath)
       const [tempStat, finalStat] = await Promise.all([
         this.fileSystem.stat(resolved.diskPath),
         finalPath ? this.fileSystem.stat(finalPath) : Promise.resolve(null),
@@ -214,11 +219,35 @@ export class DirectRecoveryPlanner {
     }
   }
 
+  /**
+   * Without a persisted diskPath the partial's name is not recorded, so probe
+   * `finalPath` under every recognized suffix and resume the one on disk: a
+   * task started by Motrix (or an earlier build) is still `<final>.motrix`.
+   * When none exists, keep the current suffix, as a fresh download would.
+   * Candidates are probed in `RECOGNIZED_INCOMPLETE_SUFFIXES` order, so the
+   * current suffix wins if both exist.
+   */
+  private async pickDerivedOutput(
+    resolved: ResolvedOutput,
+    finalPath: string | null
+  ): Promise<ResolvedOutput> {
+    if (resolved.diskPathSource !== 'final-path' || !finalPath) return resolved
+    for (const suffix of RECOGNIZED_INCOMPLETE_SUFFIXES) {
+      const candidate = `${finalPath}${suffix}`
+      if (await this.fileSystem.stat(candidate)) {
+        return this.describeOutput(candidate, 'final-path')
+      }
+    }
+    return resolved
+  }
+
   private resolveOutput(
     input: DirectRecoveryInput
   ): ResolvedOutput | { invalid: DirectRecoveryReason } {
     const primaryDiskPath = input.primary?.diskPath || null
     const finalPath = input.finalPath || null
+    // The write suffix is the default; `pickDerivedOutput` swaps in a legacy
+    // partial that exists on disk.
     const diskPath =
       primaryDiskPath ?? (finalPath ? `${finalPath}${INCOMPLETE_SUFFIX}` : null)
 
@@ -234,15 +263,24 @@ export class DirectRecoveryPlanner {
       return { invalid: 'final-path-not-absolute' }
     }
 
-    const filename = this.pathApi.basename(diskPath)
-    if (!filename) return { invalid: 'filename-empty' }
+    if (!this.pathApi.basename(diskPath)) return { invalid: 'filename-empty' }
 
+    return this.describeOutput(
+      diskPath,
+      primaryDiskPath ? 'primary' : 'final-path'
+    )
+  }
+
+  private describeOutput(
+    diskPath: string,
+    diskPathSource: ResolvedOutput['diskPathSource']
+  ): ResolvedOutput {
     return {
       diskPath,
       saveDir: this.pathApi.dirname(diskPath),
-      filename,
+      filename: this.pathApi.basename(diskPath),
       checkpointPath: `${diskPath}.aria2`,
-      diskPathSource: primaryDiskPath ? 'primary' : 'final-path',
+      diskPathSource,
     }
   }
 

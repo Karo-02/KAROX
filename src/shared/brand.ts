@@ -44,9 +44,9 @@ export const BRAND = {
   copyrightHolder: 'Karo',
   /** Public profile of the copyright holder. */
   copyrightHolderUrl: 'https://github.com/Karo-02',
-  /** Suffix intended for new partial downloads; nothing reads it yet (`INCOMPLETE_SUFFIX` is still `.motrix`). */
+  /** Suffix of new partial downloads (`INCOMPLETE_SUFFIX`). */
   partialSuffix: '.karox',
-  /** Partial-download suffix written by Motrix, to stay recognized once `partialSuffix` is adopted. */
+  /** Partial-download suffix written by Motrix; still recognized when resuming, finalizing, and cleaning up. */
   legacyPartialSuffix: '.motrix',
   /**
    * Update and release source, the single place to swap it. TODO(rebrand):

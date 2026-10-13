@@ -19,11 +19,75 @@ describe('FinalNamePicker.pick', () => {
     expect(await picker.pick('/d', 'foo.mp4')).toBe('foo (1).mp4')
   })
 
-  it('considers .motrix variants as collisions', async () => {
+  it.each([
+    '/d/foo.mp4.karox',
+    '/d/foo.mp4.karox.aria2',
+    // A side-by-side Motrix install downloading into the same directory.
+    '/d/foo.mp4.motrix',
+    '/d/foo.mp4.motrix.aria2',
+  ])('considers the partial %s as a collision', async (existing) => {
+    const picker = new FinalNamePickerImpl(makeFs(new Set([existing])))
+    expect(await picker.pick('/d', 'foo.mp4')).toBe('foo (1).mp4')
+  })
+
+  it('skips candidates whose partial under either suffix is on disk', async () => {
+    const picker = new FinalNamePickerImpl(
+      makeFs(
+        new Set([
+          '/d/foo.mp4.motrix',
+          '/d/foo (1).mp4.karox',
+          '/d/foo (2).mp4.motrix.aria2',
+        ])
+      )
+    )
+    expect(await picker.pick('/d', 'foo.mp4')).toBe('foo (3).mp4')
+  })
+
+  it.each([
+    'foo.mp4.karox',
+    'foo.mp4.karox.aria2',
+    'foo.mp4.motrix',
+    'foo.mp4.motrix.aria2',
+  ])(
+    'reserves a name whose partial %s is a registered reservation',
+    async (reservedName) => {
+      const picker = new FinalNamePickerImpl(makeFs(new Set()))
+      expect(await picker.pick('/d', 'foo.mp4', [reservedName])).toBe(
+        'foo (1).mp4'
+      )
+    }
+  )
+
+  it('isTaken reports a legacy .motrix partial', async () => {
     const picker = new FinalNamePickerImpl(
       makeFs(new Set(['/d/foo.mp4.motrix']))
     )
-    expect(await picker.pick('/d', 'foo.mp4')).toBe('foo (1).mp4')
+    await expect(picker.isTaken('/d', 'foo.mp4')).resolves.toBe(true)
+    await expect(picker.isTaken('/d', 'bar.mp4')).resolves.toBe(false)
+  })
+
+  it('keeps a final name that itself ends in a recognized suffix', async () => {
+    // `notes.motrix` / `notes.karox` are real final names; their partials
+    // are `notes.motrix.karox` / `notes.karox.karox`.
+    const picker = new FinalNamePickerImpl(makeFs(new Set()))
+    expect(await picker.pick('/d', 'notes.motrix')).toBe('notes.motrix')
+    expect(await picker.pick('/d', 'notes.karox')).toBe('notes.karox')
+  })
+
+  it('treats a suffix-named final file as taken only by its own name', async () => {
+    const fs = makeFs(new Set(['/d/notes.karox.karox']))
+    const picker = new FinalNamePickerImpl(fs)
+    // Another download of `notes.karox` is in flight.
+    expect(await picker.pick('/d', 'notes.karox')).toBe('notes (1).karox')
+    // `notes` itself is free: `notes.karox.karox` is not one of its partials.
+    expect(await picker.pick('/d', 'notes')).toBe('notes')
+  })
+
+  it("does not hand out a name whose final file is another download's partial", async () => {
+    // A download of `notes` is in flight as `notes.karox`; a second download
+    // literally named `notes.karox` must not publish onto that partial.
+    const picker = new FinalNamePickerImpl(makeFs(new Set(['/d/notes.karox'])))
+    expect(await picker.pick('/d', 'notes.karox')).toBe('notes (1).karox')
   })
 
   it('reserves names owned by tasks whose payload is still staged elsewhere', async () => {

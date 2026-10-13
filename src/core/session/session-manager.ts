@@ -947,7 +947,7 @@ export class SessionManager {
         }
         // Heal rows persisted before finalizeTask synced instance
         // diskPath: their task_instances row still holds the in-flight
-        // `.motrix` placeholder while the tasks row carries the correct
+        // `.karox`/`.motrix` placeholder while the tasks row carries the correct
         // finalPath (finalize's rename target, including plugin renames).
         // Restoring the placeholder verbatim breaks reveal-in-folder and
         // delete-with-files. Instances heal too, so the next save()
