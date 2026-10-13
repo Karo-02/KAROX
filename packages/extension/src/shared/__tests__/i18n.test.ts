@@ -94,16 +94,14 @@ describe('initI18n', () => {
     browser.i18n.getUILanguage = () => 'zh-CN'
     await initI18n()
     expect(i18n.language).toBe('zh-CN')
-    expect(i18n.t('contextMenu.downloadWithMotrix')).toBe('用 Motrix 下载')
+    expect(i18n.t('contextMenu.downloadWithKarox')).toBe('用 KAROX 下载')
   })
   it('honors a stored override over the browser language', async () => {
     browser.i18n.getUILanguage = () => 'zh-CN'
     await browser.storage.local.set({ 'motrix.locale': 'en-US' })
     await initI18n()
     expect(i18n.language).toBe('en-US')
-    expect(i18n.t('contextMenu.downloadWithMotrix')).toBe(
-      'Download with Motrix'
-    )
+    expect(i18n.t('contextMenu.downloadWithKarox')).toBe('Download with KAROX')
   })
 })
 
@@ -115,12 +113,11 @@ describe('registered translations', () => {
       await initI18n()
       expect(i18n.language).toBe(locale)
       expect(i18n.hasResourceBundle(locale, 'translation')).toBe(true)
-      const translated = i18n.t('contextMenu.downloadWithMotrix', {
+      const translated = i18n.t('contextMenu.downloadWithKarox', {
         fallbackLng: false,
       })
-      expect(translated).not.toBe('contextMenu.downloadWithMotrix')
-      if (locale !== 'en-US')
-        expect(translated).not.toBe('Download with Motrix')
+      expect(translated).not.toBe('contextMenu.downloadWithKarox')
+      if (locale !== 'en-US') expect(translated).not.toBe('Download with KAROX')
     }
   )
 })

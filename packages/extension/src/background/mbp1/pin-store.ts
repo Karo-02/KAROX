@@ -52,7 +52,7 @@ const STORAGE_KEY = 'motrix.mbp1.pins'
 
 /**
  * A bound on the persisted `instanceId`, whose only job is to stop a corrupted
- * or oversized value from growing `storage.local` without limit. Motrix's own
+ * or oversized value from growing `storage.local` without limit. KAROX's own
  * value is a UUID.
  */
 const MAX_INSTANCE_ID_LENGTH = 128
@@ -87,7 +87,7 @@ function isAsciiString(s: string): boolean {
  * a corrupted or hand-edited `storage.local` value, not a live bug. Rejecting
  * a pin still costs only a candidate sweep (§4.1 makes it a hint), while
  * inventing a stricter format beyond ASCII would risk discarding a perfectly
- * good hint from a future Motrix.
+ * good hint from a future KAROX.
  */
 function readPin(value: unknown): Pin | null {
   if (!value || typeof value !== 'object') return null
@@ -134,7 +134,7 @@ function readStoredPins(value: unknown): StoredPinsRead {
   }
   // Null-prototype, because the assignment below is a **Set** with a key this
   // side does not choose: §6.7 makes `credentialId` server-chosen, so a paired
-  // Motrix can offer `"__proto__"`. `JSON.parse` stores that as a real own
+  // KAROX can offer `"__proto__"`. `JSON.parse` stores that as a real own
   // property, `Object.entries` yields it, and on a normal object the Set would
   // invoke `Object.prototype`'s setter and replace this map's prototype instead
   // of adding a key — after which `get('port')` would inherit a number typed as
@@ -207,7 +207,7 @@ export class PinStore {
    * Committing early is not a privilege escalation — a pin authenticates
    * nothing (§4.1) — but it would defeat the point: the client would pin
    * whatever answered `/discovery` first, so a local impostor could park
-   * itself in front of the real Motrix on every subsequent reconnect and turn
+   * itself in front of the real KAROX on every subsequent reconnect and turn
    * a one-off failed attempt into a persistent one.
    */
   async commit(credentialId: string, pin: Pin): Promise<void> {
@@ -230,7 +230,7 @@ export class PinStore {
    *   `CredentialStore.prunePrincipalExcept` returns, most of which never had
    *   a pin at all (a credential only gets one once it has authenticated
    *   somewhere).
-   * - §8's "not my Motrix" recovery clears the pin after a `reconnectAccept`
+   * - §8's "not my KAROX" recovery clears the pin after a `reconnectAccept`
    *   whose MAC does not verify, which can happen on a credential whose pin
    *   was already cleared by an earlier attempt.
    *

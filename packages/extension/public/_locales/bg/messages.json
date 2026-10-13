@@ -1,10 +1,10 @@
 {
   "appName": {
-    "message": "Разширение Motrix",
+    "message": "KAROX",
     "description": "Extension name shown in the browser and in store listings."
   },
   "appDescription": {
-    "message": "Официално разширение на Motrix за браузър. Изпращане на изтегляния към Motrix.",
+    "message": "Официално разширение на KAROX за браузър. Изпращане на изтегляния към KAROX.",
     "description": "Short summary shown under the name in the browser and in store listings."
   }
 }

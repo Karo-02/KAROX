@@ -52,7 +52,7 @@ const PRINCIPAL: Principal = {
 
 const DISCOVERY: DiscoveryResult = {
   transport: 'probe',
-  wsPort: 16803,
+  wsPort: 16813,
   nonce: 'test-nonce',
 }
 

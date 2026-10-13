@@ -4,18 +4,24 @@ This file records third-party material copied, adapted, or bundled directly by
 this repository. Packages installed through `package.json` remain governed by
 the license metadata and license files distributed with each package.
 
-## Motrix
+## Motrix Extension
 
-This project includes material from the
-[Motrix](https://github.com/agalwood/Motrix) project:
+This package is a fork of the
+[motrix-extension](https://github.com/motrixapp/motrix-extension) project
+(commit `6f160cd90941f870b4d18dd2100a9cc198c0b286`), which is licensed under
+the MIT License. The upstream license text is kept verbatim in `LICENSE`. See
+`UPSTREAM.md` for the fork point and the file rename map.
 
-- `public/app-icon.png` and `public/icons/*.png`, including grey icon variants;
-- the dashboard tile visual layer adapted in `src/popup/popup-tile.tsx` and
-  `src/popup/speed-tile.tsx`.
+Copyright 2026-present Dr_rOot.
 
-Copyright 2018-present Dr_rOot.
+The dashboard tile visual layer adapted in `src/popup/popup-tile.tsx` and
+`src/popup/speed-tile.tsx` derives from the
+[Motrix](https://github.com/agalwood/Motrix) application, copyright
+2018-present Dr_rOot, licensed under the
+[MIT License](https://github.com/agalwood/Motrix/blob/master/LICENSE).
 
-Licensed under the [MIT License](https://github.com/agalwood/Motrix/blob/master/LICENSE).
+The extension icons under `public/` are rendered from the KAROX brand artwork
+in `build/brand/` and are not Motrix assets.
 
 ## shadcn/ui
 
@@ -40,7 +46,7 @@ The Fontsource packaging is distributed under the
 
 ## Lucide
 
-Interface icons are supplied by `lucide-react` version 1.38.0.
+Interface icons are supplied by `lucide-react` version 1.49.0.
 
 Copyright 2026 Lucide Icons and Contributors. Some icons are derived from
 Feather, copyright 2013-present Cole Bemis.

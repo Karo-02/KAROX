@@ -254,12 +254,12 @@ describe('QuickSettingsPanel', () => {
       })
     ).toBeTruthy()
     expect(i18n.t('options.takeover.consentDialogLabel')).toBe(
-      'Send downloads to Motrix?'
+      'Send downloads to KAROX?'
     )
     expect(i18n.t('options.takeover.consentConfirm')).toBe('Enable')
     expect(
       screen.getByText(
-        "Motrix receives the site's login cookies to download files. Sensitive sites stay in the browser."
+        "KAROX receives the site's login cookies to download files. Sensitive sites stay in the browser."
       )
     ).toBeTruthy()
 

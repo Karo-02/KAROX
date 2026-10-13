@@ -33,10 +33,10 @@ describe('decideTakeover', () => {
   })
 
   it('always routes an explicit context-menu pick to motrix even when disabled', () => {
-    // A right-click "Download with Motrix" is explicit user intent, not a
+    // A right-click "Download with KAROX" is explicit user intent, not a
     // candidate for the auto-interception opt-in. It must hand off regardless
     // of config.enabled — otherwise the right-click silently does nothing
-    // whenever "Send eligible downloads to Motrix" is off.
+    // whenever "Send eligible downloads to KAROX" is off.
     expect(
       decideTakeover(
         cfg({ enabled: false }),
@@ -47,7 +47,7 @@ describe('decideTakeover', () => {
 
   it('routes a context-menu pick to motrix even when a rule would send it to chrome', () => {
     // Auto-interception rules decide which browser-initiated downloads to
-    // grab; they are irrelevant to an explicit pick. The user chose Motrix.
+    // grab; they are irrelevant to an explicit pick. The user chose KAROX.
     const c = cfg({
       rules: [
         { id: 'd', match: { domains: ['example.com'] }, action: 'chrome' },
@@ -141,7 +141,7 @@ describe('decideTakeover', () => {
     }
   )
 
-  it('still leaves known small files in the browser when unknown sizes go to Motrix', () => {
+  it('still leaves known small files in the browser when unknown sizes go to KAROX', () => {
     const c = cfg({
       unknownSizeAction: 'motrix',
       rules: [{ id: 't', match: { minSizeMB: 10 }, action: 'chrome' }],
@@ -165,7 +165,7 @@ describe('decideTakeover', () => {
     ).toBe('chrome')
   })
 
-  it('does not use an unknown size as evidence for a Motrix allow rule', () => {
+  it('does not use an unknown size as evidence for a KAROX allow rule', () => {
     expect(
       decideTakeover(
         cfg({

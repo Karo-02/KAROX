@@ -28,7 +28,7 @@ export interface TakeoverTarget {
   pageUrl: string
   pageTitle: string
   suggestedFilename: string
-  /** URL-derived display name; leave remote filename discovery to Motrix. */
+  /** URL-derived display name; leave remote filename discovery to KAROX. */
   filenameFromUrl?: boolean
   mime: string
   sizeBytes: number | null

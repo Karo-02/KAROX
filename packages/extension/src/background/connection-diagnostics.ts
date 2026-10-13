@@ -32,7 +32,7 @@ interface Dependencies {
 }
 
 type Finding = Pick<DiagnosticCheck, 'status' | 'detail'>
-const NATIVE_HOST = 'app.motrix.bridge'
+const NATIVE_HOST = 'app.karox.bridge'
 
 export function nativeHostFailure(error: unknown): Finding {
   const message =
@@ -47,7 +47,7 @@ export function nativeHostFailure(error: unknown): Finding {
     /not found|no such native application|not-installed/i.test(message)
   ) {
     advice =
-      'The native host was not found for this browser. Open Motrix and repair/re-enable browser integration; verify the host registration and executable path.'
+      'The native host was not found for this browser. Open KAROX and repair/re-enable browser integration; verify the host registration and executable path.'
   } else if (
     error instanceof NativeBootstrapError &&
     error.code === 'host-error:not-running'
@@ -55,11 +55,11 @@ export function nativeHostFailure(error: unknown): Finding {
     return {
       status: 'warn',
       detail:
-        'Native host answered: Motrix is not running. Open Motrix and retry Connect. This diagnostic used allowLaunch=false.',
+        'Native host answered: KAROX is not running. Open KAROX and retry Connect. This diagnostic used allowLaunch=false.',
     }
   } else if (/failed to start|launch-failed/i.test(message)) {
     advice =
-      'Check the registered executable path, executable permissions and Motrix installation.'
+      'Check the registered executable path, executable permissions and KAROX installation.'
   } else if (/timeout|timed out/i.test(message)) {
     advice =
       'The native host did not answer within 4 seconds. Check for a stuck host process or stale browser-integration registration.'
@@ -132,18 +132,18 @@ async function probePort(port: number): Promise<Finding> {
       return {
         status: 'warn',
         detail:
-          'Not a Motrix discovery document; possible port conflict or incompatible App.',
+          'Not a KAROX discovery document; possible port conflict or incompatible App.',
       }
     return {
       status: candidate.compatibility === 'compatible' ? 'pass' : 'fail',
-      detail: `Motrix discovery: appVersion=${JSON.stringify(candidate.appVersion)}, compatibility=${candidate.compatibility}. Unauthenticated hint; pairing has not been tested.`,
+      detail: `KAROX discovery: appVersion=${JSON.stringify(candidate.appVersion)}, compatibility=${candidate.compatibility}. Unauthenticated hint; pairing has not been tested.`,
     }
   } catch {
     return {
       status: 'warn',
       detail: controller.signal.aborted
         ? 'Discovery timed out after 1500 ms.'
-        : 'Discovery unavailable: connection refused, blocked, redirected, or interrupted. This does not prove Motrix is uninstalled.',
+        : 'Discovery unavailable: connection refused, blocked, redirected, or interrupted. This does not prove KAROX is uninstalled.',
     }
   } finally {
     controller.abort()
@@ -227,8 +227,8 @@ export async function runConnectionDiagnostics(
       status: 'warn',
       detail:
         getBuildBrowser() === 'safari'
-          ? `Safari native client: ${SAFARI_EXTENSION_ID}. The signed containing extension and Motrix bootstrap service must share their configured Team and App Group. The native service verifies both peers; a browser-reported UUID or bundle ID alone does not prove identity.`
-          : `Check Motrix Settings > Integration > trusted extensions for this ID: ${browser.runtime.id}\nNative host: ${NATIVE_HOST}\n${browser.runtime.getURL('').startsWith('moz-extension:') ? `allowed_extensions must include ${JSON.stringify(browser.runtime.id)}` : `allowed_origins must include ${JSON.stringify(`chrome-extension://${browser.runtime.id}/`)}`}\nThe App trust registry and browser native-host manifest are separate checks. Their contents cannot be read by this extension.`,
+          ? `Safari native client: ${SAFARI_EXTENSION_ID}. The signed containing extension and KAROX bootstrap service must share their configured Team and App Group. The native service verifies both peers; a browser-reported UUID or bundle ID alone does not prove identity.`
+          : `Check KAROX Settings > Integration > trusted extensions for this ID: ${browser.runtime.id}\nNative host: ${NATIVE_HOST}\n${browser.runtime.getURL('').startsWith('moz-extension:') ? `allowed_extensions must include ${JSON.stringify(browser.runtime.id)}` : `allowed_origins must include ${JSON.stringify(`chrome-extension://${browser.runtime.id}/`)}`}\nThe App trust registry and browser native-host manifest are separate checks. Their contents cannot be read by this extension.`,
     }))
     await check('loopback-permission', async () => {
       const granted = await diagnosticDeadline(hasLoopbackPermission(), 1000)
@@ -266,11 +266,11 @@ export async function runConnectionDiagnostics(
     })
     const ports = [
       ...new Set([
-        16802,
-        16803,
-        16804,
-        16805,
-        16806,
+        16812,
+        16813,
+        16814,
+        16815,
+        16816,
         ...(nativePort ? [nativePort] : []),
       ]),
     ]
@@ -289,7 +289,7 @@ export async function runConnectionDiagnostics(
         : {
             status: 'fail',
             detail:
-              'No compatible bridge responded. Open Motrix, enable browser integration, check the discovery results for port conflicts or upgrade requirements, then retry Connect.',
+              'No compatible bridge responded. Open KAROX, enable browser integration, check the discovery results for port conflicts or upgrade requirements, then retry Connect.',
           }
     })
   } else {

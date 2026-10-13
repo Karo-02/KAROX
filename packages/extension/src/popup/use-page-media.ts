@@ -352,7 +352,7 @@ export function usePageMedia(
         idempotencyKeys.current.get(mediaKey) ?? newDownloadOperationId()
       idempotencyKeys.current.set(mediaKey, idempotencyKey)
       // Commit the logical operation before crossing the Popup → background
-      // boundary. If the Popup closes after Motrix accepts the task but before
+      // boundary. If the Popup closes after KAROX accepts the task but before
       // the acknowledgement arrives, the next Popup reuses this exact key.
       await rememberResourceSubmission(scope, mediaKey, idempotencyKey)
       const r = await send('bg.submitMedia', {

@@ -45,7 +45,7 @@ export function TakeoverSection({
   const { t } = useTranslation()
   const unknownSizeItems = {
     chrome: t('options.takeover.unknownSizeBrowser'),
-    motrix: t('options.takeover.unknownSizeMotrix'),
+    motrix: t('options.takeover.unknownSizeKarox'),
   }
   const availability = useTakeoverAvailability()
   const pairing = useTakeoverPairing()

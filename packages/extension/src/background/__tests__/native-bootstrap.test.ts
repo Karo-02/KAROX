@@ -361,7 +361,7 @@ describe('NativeBootstrap §9.1 attestation bootstrap', () => {
         port.__fireMessage({
           action: 'requestPair',
           protocolVersion: 1,
-          port: 16803,
+          port: 16813,
           nonce: 'n',
           nmTicket: { v: 1 },
         }),
@@ -376,7 +376,7 @@ describe('NativeBootstrap §9.1 attestation bootstrap', () => {
     })
 
     await expect(promise).resolves.toMatchObject({
-      wsPort: 16803,
+      wsPort: 16813,
       nonce: 'n',
       nmTicket: { v: 1 },
       protocolVersion: 1,
@@ -394,7 +394,7 @@ describe('NativeBootstrap §9.1 attestation bootstrap', () => {
         port.__fireMessage({
           action: 'requestPair',
           protocolVersion: 1,
-          port: 16803,
+          port: 16813,
           nonce: 'n',
         }),
       5
@@ -421,7 +421,7 @@ describe('NativeBootstrap §9.1 attestation bootstrap', () => {
         port.__fireMessage({
           action: 'requestPair',
           protocolVersion: 1,
-          port: 16803,
+          port: 16813,
           nonce: 'n',
         }),
       5

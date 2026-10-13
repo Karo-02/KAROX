@@ -149,14 +149,14 @@ const previewRuntime = {
               status: 'fail',
               durationMs: 12,
               detail:
-                'Access to the specified native messaging host is forbidden.\nCheck this extension ID in the native-host allowlist and browser/enterprise policy.\nNative host: app.motrix.bridge\nallowed_origins must include "chrome-extension://motrix-popup-preview/"',
+                'Access to the specified native messaging host is forbidden.\nCheck this extension ID in the native-host allowlist and browser/enterprise policy.\nNative host: app.karox.bridge\nallowed_origins must include "chrome-extension://motrix-popup-preview/"',
             },
             {
-              id: 'discovery:16802',
+              id: 'discovery:16812',
               status: 'pass',
               durationMs: 8,
               detail:
-                'Motrix discovery: appVersion="2.0.0", compatibility=compatible. Unauthenticated hint; pairing has not been tested.',
+                'KAROX discovery: appVersion="2.0.0", compatibility=compatible. Unauthenticated hint; pairing has not been tested.',
             },
           ],
         }
@@ -226,7 +226,7 @@ const previewRuntime = {
           phase: previewConnection === 'connected' ? 'ready' : 'idle',
           attemptIntent: 'background-probe',
           server: {
-            name: 'Motrix',
+            name: 'KAROX',
             version: '2.0.0',
             runtime:
               previewEndpoint.activeEndpointId === 'local'

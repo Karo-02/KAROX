@@ -69,7 +69,7 @@ describe('ConnectionStatusPanel error copy', () => {
   it('renders generic copy for an untyped error', () => {
     render(
       <ConnectionStatusPanel
-        state={baseState({ lastError: 'ECONNREFUSED 127.0.0.1:16802' })}
+        state={baseState({ lastError: 'ECONNREFUSED 127.0.0.1:16812' })}
         onReconnect={vi.fn()}
       />
     )
@@ -176,7 +176,7 @@ describe('ConnectionStatusPanel diagnostic copy', () => {
     vi.mocked(send).mockResolvedValue(result)
     browser.runtime.getManifest = vi.fn(() => ({
       manifest_version: 3,
-      name: 'Motrix',
+      name: 'KAROX',
       version: '0.1.7',
     }))
   })
@@ -188,7 +188,7 @@ describe('ConnectionStatusPanel diagnostic copy', () => {
     render(
       <ConnectionStatusPanel
         state={baseState({
-          lastError: 'ECONNREFUSED 127.0.0.1:16802',
+          lastError: 'ECONNREFUSED 127.0.0.1:16812',
           lastErrorReason: 'channelUnavailable',
         })}
         onReconnect={onReconnect}
@@ -203,7 +203,7 @@ describe('ConnectionStatusPanel diagnostic copy', () => {
     )
 
     const text = writeText.mock.calls[0]?.[0] ?? ''
-    expect(text).toContain('ECONNREFUSED 127.0.0.1:16802')
+    expect(text).toContain('ECONNREFUSED 127.0.0.1:16812')
     expect(text).toContain('channelUnavailable')
     expect(text).toContain('0.1.7')
     expect(text).toContain(navigator.userAgent)
@@ -311,7 +311,7 @@ describe('ConnectionStatusPanel diagnostic copy', () => {
           name: i18n.t('popup.diagnostics.appReleases'),
         })
         .getAttribute('href')
-    ).toBe('https://github.com/agalwood/Motrix/releases')
+    ).toBe('https://github.com/Karo-02/KAROX/releases')
     expect(send).not.toHaveBeenCalled()
     expect(
       screen.queryByRole('button', {

@@ -54,7 +54,7 @@ export const BASE_LOCKOUT_MS = 30_000
 
 /**
  * The base actually used: the spec constant, unless a local-debug build
- * shrank the window via `MOTRIX_DEV_PAIR_BACKOFF_MS` (dev builds only —
+ * shrank the window via `KAROX_DEV_PAIR_BACKOFF_MS` (dev builds only —
  * `build-flags.ts` documents the double fence keeping it out of Web Store
  * artifacts). Only the base changes; the doubling and the 1 h ceiling stay.
  */

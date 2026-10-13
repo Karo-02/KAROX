@@ -15,7 +15,7 @@ export const MENU_ID = 'motrix.takeover.download'
 
 export function contextMenuTitle(paired: boolean, t: TFunction): string {
   return t(
-    paired ? 'contextMenu.downloadWithMotrix' : 'contextMenu.pairThenDownload'
+    paired ? 'contextMenu.downloadWithKarox' : 'contextMenu.pairThenDownload'
   )
 }
 

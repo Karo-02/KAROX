@@ -31,7 +31,7 @@ export class NativeBootstrapError extends Error {
   }
 }
 
-export const NATIVE_HOST_NAME = 'app.motrix.bridge'
+export const NATIVE_HOST_NAME = 'app.karox.bridge'
 export const BOOTSTRAP_TIMEOUT_MS = 20_000
 export const BINDING_PUB_BYTES = 32
 const MAX_NONCE_LENGTH = 512

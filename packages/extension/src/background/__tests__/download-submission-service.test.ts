@@ -163,7 +163,7 @@ describe('DownloadSubmissionService', () => {
     expect(f.manager.submitDownload).toHaveBeenCalledOnce()
   })
 
-  it('restores an accepted result after a service-worker restart without contacting Motrix', async () => {
+  it('restores an accepted result after a service-worker restart without contacting KAROX', async () => {
     const f = fixture()
     await f.service.run(f.input, async () => params)
     f.manager.ensureReady.mockClear()

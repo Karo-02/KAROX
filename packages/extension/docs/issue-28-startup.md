@@ -44,25 +44,25 @@ node node_modules/vitest/vitest.mjs run \
 
 ## 截图能说明什么
 
-[Issue #28](https://github.com/motrixapp/motrix-extension/issues/28) 没有日志或版本信息，只有扩展 ID 和两张截图。第一张已经显示绿色连接状态及“正在加载任务”；第二张明确显示“Motrix 响应超时，正在检查连接”。这说明至少有一次已经通过连接初始化，等待发生在任务 RPC 阶段，不能把这两张图全部归因于启动屏障。
+[Issue #28](https://github.com/Karo-02/KAROX/issues/28) 没有日志或版本信息，只有扩展 ID 和两张截图。第一张已经显示绿色连接状态及“正在加载任务”；第二张明确显示“KAROX 响应超时，正在检查连接”。这说明至少有一次已经通过连接初始化，等待发生在任务 RPC 阶段，不能把这两张图全部归因于启动屏障。
 
 `usePopupState` 的首次后台快照决定 loading；之后每秒刷新。`useControlPanel` 在 connected 后并行读取任务、统计和引擎状态，任务结果可独立显示。引擎的 30 秒轮询间隔不是首次读取延迟。`RpcRecovery` 的默认上限才是另一条约 30 秒路径：15s + 2s + 8s + 5s。自动连接的 initialize 另有 90 秒上限，本次保持不变。
 
-content 入口立即 attach 监听器，没有等待 `bootstrap()` 的 announce 回复；sniffer 上报经过 MessageBus，会受旧屏障影响。扫描在已有连接时还会刷新后端 capabilities，这一步仍需要 Motrix 响应；不应把后端真实不可用显示成可下载。
+content 入口立即 attach 监听器，没有等待 `bootstrap()` 的 announce 回复；sniffer 上报经过 MessageBus，会受旧屏障影响。扫描在已有连接时还会刷新后端 capabilities，这一步仍需要 KAROX 响应；不应把后端真实不可用显示成可下载。
 
 新建标签页本身不会固定等待 30 秒。Chrome 的 30 秒是 worker 的空闲回收阈值，事件可以唤醒它；若已有 worker 活着，也不会重新执行模块启动。[Chrome 官方生命周期文档](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)
 
 ## 环境因素的优先排查
 
-该报告者在 [Issue #23](https://github.com/motrixapp/motrix-extension/issues/23) 提到 Microsoft Edge、Motrix 2.0.0、手改扩展 v0.1.10，以及 v0.1.11 再次打开连接失败。这些是历史信息，不能视为 #28 的当前版本。多次报错本身也不能证明系统配置有问题。
+该报告者在 [Issue #23](https://github.com/Karo-02/KAROX/issues/23) 提到 Microsoft Edge、KAROX 2.0.0、手改扩展 v0.1.10，以及 v0.1.11 再次打开连接失败。这些是历史信息，不能视为 #28 的当前版本。多次报错本身也不能证明系统配置有问题。
 
 | 假设 | 区分证据与对照方式 |
 | --- | --- |
-| Motrix bridge / 下载引擎 RPC 卡住，或睡眠唤醒后留下失效连接 | 优先检查：截图已连上但 RPC 超时。记录超时方法、请求时长、连接 generation；比较 Motrix 自身任务列表是否同时卡住，以及重新连接/重启 Motrix 后是否消失。 |
-| 旧版或手改扩展、重复安装导致实际运行代码/身份不同 | 记录当前扩展版本、ID、安装渠道、Motrix 与 Edge 版本。在新建的独立 Edge 配置中只装官方同版本扩展并正常配对，对照原配置；不要先清空原配置和配对记录。 |
+| KAROX bridge / 下载引擎 RPC 卡住，或睡眠唤醒后留下失效连接 | 优先检查：截图已连上但 RPC 超时。记录超时方法、请求时长、连接 generation；比较 KAROX 自身任务列表是否同时卡住，以及重新连接/重启 KAROX 后是否消失。 |
+| 旧版或手改扩展、重复安装导致实际运行代码/身份不同 | 记录当前扩展版本、ID、安装渠道、KAROX 与 Edge 版本。在新建的独立 Edge 配置中只装官方同版本扩展并正常配对，对照原配置；不要先清空原配置和配对记录。 |
 | 代理/PAC/VPN、本机安全软件影响 loopback HTTP 或 WebSocket | 运行现有连接诊断，区分 discovery 是否可达与认证后 RPC 是否响应。仅在允许的范围做单变量对照，检查 127.0.0.1 的代理排除和阻断日志；普通网页可访问不能证明 loopback 通道正常。 |
 | 扩展站点访问权限或企业策略 | 查看 loopback 权限、受限站点、`edge://policy`。页面嗅探受限与已连接后的 task/list 超时不是同一层问题。 |
-| Native Messaging 注册或扩展 allowlist 不一致 | 现有诊断区分 host 不存在、权限拒绝、4 秒超时。普通 autostart 使用已存凭据并且 `allowLaunch:false`，本地重连路径不依赖启动 Motrix 的 native host；其默认 20 秒超时不能直接解释截图中已连接后的 RPC 等待。 |
+| Native Messaging 注册或扩展 allowlist 不一致 | 现有诊断区分 host 不存在、权限拒绝、4 秒超时。普通 autostart 使用已存凭据并且 `allowLaunch:false`，本地重连路径不依赖启动 KAROX 的 native host；其默认 20 秒超时不能直接解释截图中已连接后的 RPC 等待。 |
 | 节能、休眠、内存压力改变复现频率 | 比较浏览器冷启动、系统睡眠恢复、空闲后打开与连续打开标签页。Edge sleeping tabs 针对闲置后台标签页，不能据此推断它会强制扩展等待 30 秒；DevTools 也可能影响 worker 存活，计时对照应先关闭后台检查窗口。 |
 | 浏览器存储异常 | 如果后台直接返回 startup unavailable，查存储删除/清理失败，而不是调整网络超时。持久化恢复未完成时必须继续阻止凭据相关操作。 |
 

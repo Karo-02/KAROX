@@ -1,9 +1,18 @@
 # Store submission
 
-The extension is already listed in Chrome Web Store, Microsoft Edge Add-ons,
-and Firefox AMO. The **Submit browser extension to stores** workflow updates
-these existing listings using `publish-browser-extension`, the same publishing
-tool used by `wxt submit`. CRXJS remains the build system.
+> [!NOTE]
+> Inherited from the upstream Motrix Extension and kept as the reference for
+> the KAROX store pipeline. KAROX is not listed in any store yet, the GitHub
+> workflows referenced below (`release.yml`, `submit-stores.yml`,
+> `check-firefox-version.yml`) and the `.github/security/` rulesets were not
+> imported into this monorepo, and the approver handle and repository names
+> still need to be settled when the store accounts exist. The packaging
+> scripts under `scripts/` (`store-release.mjs`, `verify-store-provenance.mjs`,
+> `submit-store.mjs`) are present and tested.
+
+The upstream workflow updated existing listings in Chrome Web Store, Microsoft
+Edge Add-ons, and Firefox AMO using `publish-browser-extension`, the same
+publishing tool used by `wxt submit`. CRXJS remains the build system.
 
 ## One-time repository configuration
 
@@ -35,7 +44,7 @@ Configure these **environment secrets** in the matching store environment:
 
 The submission script supplies the existing Chrome extension ID
 `lggbokfckofcgjndaboioakcmincinpo` and Firefox ID
-`motrix-extension@motrix.app`; those are not additional settings.
+`karox-extension@karo-02.github.io`; those are not additional settings.
 Each job binds to `store-${store}` and receives only its own store credentials.
 Do not also store these credentials at repository or organization scope:
 that would leave them accessible outside the environment gate. Creating an
@@ -57,23 +66,23 @@ Setup references:
 - [Firefox API authentication](https://mozilla.github.io/addons-server/topics/api/auth.html)
 
 With `gh`, set nonsecret values using
-`gh variable set NAME --repo motrixapp/motrix-extension --env store-chrome --body VALUE`.
+`gh variable set NAME --repo Karo-02/KAROX --env store-chrome --body VALUE`.
 Use `--env store-edge` for Edge variables. For the Chrome private key, read its
 field from the downloaded service-account JSON directly into the secret,
 preserving the multiline PEM value:
 
 ```bash
 jq -r '.private_key' service-account.json | \
-  gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY --repo motrixapp/motrix-extension --env store-chrome
+  gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY --repo Karo-02/KAROX --env store-chrome
 ```
 
 For the remaining secrets, run these commands and enter each value at the
 hidden prompt:
 
 ```bash
-gh secret set EDGE_API_KEY --repo motrixapp/motrix-extension --env store-edge
-gh secret set FIREFOX_JWT_ISSUER --repo motrixapp/motrix-extension --env store-firefox
-gh secret set FIREFOX_JWT_SECRET --repo motrixapp/motrix-extension --env store-firefox
+gh secret set EDGE_API_KEY --repo Karo-02/KAROX --env store-edge
+gh secret set FIREFOX_JWT_ISSUER --repo Karo-02/KAROX --env store-firefox
+gh secret set FIREFOX_JWT_SECRET --repo Karo-02/KAROX --env store-firefox
 ```
 
 Do not paste secrets into workflow YAML, release notes, or committed files.
@@ -103,11 +112,11 @@ Android compatibility.
 The same operation through `gh` (replace the example with the release tag):
 
 ```bash
-gh workflow run submit-stores.yml --repo motrixapp/motrix-extension \
+gh workflow run submit-stores.yml --repo Karo-02/KAROX \
   --ref main -f tag=v0.1.12 -f store=all -f dry_run=false
 
-gh run list --repo motrixapp/motrix-extension --workflow submit-stores.yml --limit 5
-gh run watch RUN_ID --repo motrixapp/motrix-extension --exit-status
+gh run list --repo Karo-02/KAROX --workflow submit-stores.yml --limit 5
+gh run watch RUN_ID --repo Karo-02/KAROX --exit-status
 ```
 
 The workflow is deliberately separate from building a release, so a failed
@@ -120,9 +129,9 @@ branch before GitHub exposes manual dispatch.
 
 The preparation job downloads exactly these assets for the requested version:
 
-- `motrix-extension-X.Y.Z-chrome-edge.zip`
-- `motrix-extension-X.Y.Z-firefox.zip`
-- `motrix-extension-X.Y.Z-source.zip`
+- `karox-extension-X.Y.Z-chrome-edge.zip`
+- `karox-extension-X.Y.Z-firefox.zip`
+- `karox-extension-X.Y.Z-source.zip`
 - `SHA256SUMS.txt`
 
 It rejects draft/prerelease releases, mismatched tags, absent or duplicate
@@ -143,7 +152,7 @@ updated main branch; do not rewrite an old protected tag to bypass this check.
 To check initial setup without uploading:
 
 ```bash
-gh workflow run submit-stores.yml --repo motrixapp/motrix-extension \
+gh workflow run submit-stores.yml --repo Karo-02/KAROX \
   --ref main -f tag=v0.1.12 -f store=all -f dry_run=true
 ```
 
@@ -176,7 +185,7 @@ cross-store rollback and the tool does not guarantee idempotent retries.
 After checking the store's state, select only the failed store, for example:
 
 ```bash
-gh workflow run submit-stores.yml --repo motrixapp/motrix-extension \
+gh workflow run submit-stores.yml --repo Karo-02/KAROX \
   --ref main -f tag=v0.1.12 -f store=edge -f dry_run=false
 ```
 
@@ -192,7 +201,7 @@ the old publisher configuration attempted an unnecessary Android compatibility
 override. Compatibility now comes only from the package manifest.
 
 ```bash
-gh workflow run check-firefox-version.yml --repo motrixapp/motrix-extension \
+gh workflow run check-firefox-version.yml --repo Karo-02/KAROX \
   --ref main -f tag=v0.1.12
 ```
 

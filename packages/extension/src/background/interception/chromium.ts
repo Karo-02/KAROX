@@ -123,7 +123,7 @@ async function handleHeld(
       typeof item.totalBytes === 'number' && item.totalBytes > 0
         ? item.totalBytes
         : null
-    // The probe rehearses Motrix's own GET. Its Content-Type is the only
+    // The probe rehearses KAROX's own GET. Its Content-Type is the only
     // evidence we get that the browser's download was not a plain GET (see
     // replayFidelity), and its length feeds minSizeMB rules. Run it at most
     // once; apply unknownSizeAction only if the probe also cannot find a size.

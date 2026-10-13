@@ -536,9 +536,9 @@ describe('ControlPanel task views', () => {
       )
 
       const taskAction = screen.getByRole('link', {
-        name: `View task details in Motrix App: ${view}.iso`,
+        name: `View task details in KAROX App: ${view}.iso`,
       })
-      expect(taskAction.getAttribute('href')).toBe(`motrix://tasks/${view}-1`)
+      expect(taskAction.getAttribute('href')).toBe(`karox://tasks/${view}-1`)
       // Observe the browser handoff without navigating jsdom to a custom URL.
       const navigate = vi.fn((event: Event) => event.preventDefault())
       taskAction.addEventListener('click', navigate)
@@ -596,10 +596,10 @@ describe('ControlPanel task views', () => {
     expect(
       screen
         .getByRole('link', {
-          name: 'View task details in Motrix App: active.iso',
+          name: 'View task details in KAROX App: active.iso',
         })
         .getAttribute('href')
-    ).toBe('motrix://tasks/active-1')
+    ).toBe('karox://tasks/active-1')
     expect(
       screen.getByTestId('task-reveal-active-1').getAttribute('aria-disabled')
     ).toBe('true')
@@ -622,10 +622,10 @@ describe('ControlPanel task views', () => {
     expect(
       screen
         .getByRole('link', {
-          name: 'View task details in Motrix App: special.iso',
+          name: 'View task details in KAROX App: special.iso',
         })
         .getAttribute('href')
-    ).toBe(`motrix://tasks/${encodeURIComponent('任务/一?#&%')}`)
+    ).toBe(`karox://tasks/${encodeURIComponent('任务/一?#&%')}`)
   })
 
   it('keeps unsupported rows non-actionable and exposes the disabled reason', async () => {
@@ -645,12 +645,12 @@ describe('ControlPanel task views', () => {
       })
     ).toBeNull()
     const unsupported = screen.getByRole('button', {
-      name: 'Update Motrix to open folders',
+      name: 'Update KAROX to open folders',
     }) as HTMLButtonElement
     expect(unsupported.disabled).toBe(false)
     expect(unsupported.getAttribute('aria-disabled')).toBe('true')
     expect(unsupported.getAttribute('title')).toBe(
-      'Update Motrix to open folders'
+      'Update KAROX to open folders'
     )
     unsupported.focus()
     expect(document.activeElement).toBe(unsupported)
@@ -679,7 +679,7 @@ describe('ControlPanel task views', () => {
     )
 
     const mainAction = screen.getByTestId('task-main-metadata')
-    expect(mainAction.getAttribute('href')).toBe('motrix://tasks/metadata')
+    expect(mainAction.getAttribute('href')).toBe('karox://tasks/metadata')
     expect(mainAction.getAttribute('tabindex')).toBe('0')
     const folder = screen.getByTestId(
       'task-reveal-metadata'
@@ -771,7 +771,7 @@ describe('ControlPanel task views', () => {
     expect(
       screen
         .getByRole('link', {
-          name: 'View task details in Motrix App: active.iso',
+          name: 'View task details in KAROX App: active.iso',
         })
         .getAttribute('aria-disabled')
     ).toBeNull()

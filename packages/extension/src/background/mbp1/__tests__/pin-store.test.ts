@@ -55,8 +55,8 @@ function persisted(): { version: unknown; pins: Record<string, unknown> } {
   return backing[STORAGE_KEY] as never
 }
 
-const P1: Pin = { port: 16803, instanceId: 'inst-x' }
-const P2: Pin = { port: 16805, instanceId: 'inst-y' }
+const P1: Pin = { port: 16813, instanceId: 'inst-x' }
+const P2: Pin = { port: 16815, instanceId: 'inst-y' }
 
 describe('PinStore', () => {
   it('is explicitly local-authority-only', async () => {
@@ -80,8 +80,8 @@ describe('PinStore', () => {
   it('round-trips a pin keyed by credentialId', async () => {
     const s = new PinStore()
     expect(await s.get('c1')).toBeNull()
-    await s.commit('c1', { port: 16803, instanceId: 'inst-x' })
-    expect(await s.get('c1')).toEqual({ port: 16803, instanceId: 'inst-x' })
+    await s.commit('c1', { port: 16813, instanceId: 'inst-x' })
+    expect(await s.get('c1')).toEqual({ port: 16813, instanceId: 'inst-x' })
     await s.clear('c1')
     expect(await s.get('c1')).toBeNull()
   })
@@ -106,8 +106,8 @@ describe('PinStore', () => {
   it('replaces an existing pin on re-commit (the instance moved ports)', async () => {
     const s = new PinStore()
     await s.commit('c1', P1)
-    await s.commit('c1', { port: 16802, instanceId: 'inst-x' })
-    expect(await s.get('c1')).toEqual({ port: 16802, instanceId: 'inst-x' })
+    await s.commit('c1', { port: 16812, instanceId: 'inst-x' })
+    expect(await s.get('c1')).toEqual({ port: 16812, instanceId: 'inst-x' })
     expect(Object.keys(persisted().pins)).toEqual(['c1'])
   })
 
@@ -242,14 +242,14 @@ describe('PinStore', () => {
     })
 
     it('treats a __proto__ credentialId as data, not as a prototype', async () => {
-      // §6.7 makes `credentialId` server-chosen, so a paired Motrix can offer
+      // §6.7 makes `credentialId` server-chosen, so a paired KAROX can offer
       // `"__proto__"`. On a normal accumulator the read path's assignment would
       // be a Set that invokes `Object.prototype`'s setter and replaces the
       // map's prototype, after which `get('port')` inherits a *number* typed as
       // `Pin` and the discovery fast path dials `undefined`.
       backing[STORAGE_KEY] = {
         version: 1,
-        pins: JSON.parse('{"__proto__": {"port": 16803, "instanceId": "x"}}'),
+        pins: JSON.parse('{"__proto__": {"port": 16813, "instanceId": "x"}}'),
       }
       const s = new PinStore()
       // Nothing leaks through a prototype chain...
@@ -257,7 +257,7 @@ describe('PinStore', () => {
       expect(await s.get('instanceId')).toBeNull()
       // ...and the odd key is still stored and retrievable as itself.
       expect(await s.get('__proto__')).toEqual({
-        port: 16803,
+        port: 16813,
         instanceId: 'x',
       })
     })
@@ -268,7 +268,7 @@ describe('PinStore', () => {
       ['port 0 (below the range)', { port: 0, instanceId: 'inst-x' }],
       ['port 65536 (above the range)', { port: 65_536, instanceId: 'inst-x' }],
       ['a fractional port', { port: 16_803.5, instanceId: 'inst-x' }],
-      ['a stringified port', { port: '16803', instanceId: 'inst-x' }],
+      ['a stringified port', { port: '16813', instanceId: 'inst-x' }],
       ['a NaN port', { port: Number.NaN, instanceId: 'inst-x' }],
       ['a missing port', { instanceId: 'inst-x' }],
       ['an empty instanceId', { port: 16_803, instanceId: '' }],
@@ -286,7 +286,7 @@ describe('PinStore', () => {
       ],
       ['a missing instanceId', { port: 16_803 }],
       ['a null pin', null],
-      ['a string pin', 'inst-x:16803'],
+      ['a string pin', 'inst-x:16813'],
     ]
 
     for (const [label, bad] of badPins) {

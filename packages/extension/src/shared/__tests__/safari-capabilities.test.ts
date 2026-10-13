@@ -21,7 +21,7 @@ import { supportsAutomaticTakeover } from '@/shared/takeover-availability'
 beforeEach(() => {
   vi.spyOn(extensionBrowser.runtime, 'getManifest').mockReturnValue({
     manifest_version: 3,
-    name: 'Motrix Extension',
+    name: 'KAROX Extension',
     version: '0.1.14',
     permissions: [],
   })
@@ -46,7 +46,7 @@ describe('Safari preview capability boundaries', () => {
     vi.stubGlobal('__BROWSER__', 'safari')
     vi.spyOn(extensionBrowser.runtime, 'getManifest').mockReturnValue({
       manifest_version: 3,
-      name: 'Motrix Extension',
+      name: 'KAROX Extension',
       version: '0.1.14',
       permissions: ['nativeMessaging'],
     })
@@ -56,7 +56,7 @@ describe('Safari preview capability boundaries', () => {
       .mockResolvedValue({
         action: 'requestPair',
         protocolVersion: 1,
-        port: 16803,
+        port: 16813,
         nonce: 'test-nonce',
       })
     expect(supportsBackendConnections()).toBe(true)
@@ -69,7 +69,7 @@ describe('Safari preview capability boundaries', () => {
     const manager = new ConnectionManager({
       clientInfo: {
         kind: 'extension',
-        name: 'motrix-extension',
+        name: 'karox-extension',
         version: '0.1.14',
         extensionId: 'app.motrix.safari.extension',
         browser: 'safari',
@@ -79,8 +79,8 @@ describe('Safari preview capability boundaries', () => {
     })
     await expect(
       manager.listPairCandidates({ allowLaunch: false })
-    ).resolves.toEqual([{ port: 16803, instanceId: null, appVersion: null }])
-    expect(message).toHaveBeenCalledExactlyOnceWith('app.motrix.bridge', {
+    ).resolves.toEqual([{ port: 16813, instanceId: null, appVersion: null }])
+    expect(message).toHaveBeenCalledExactlyOnceWith('app.karox.bridge', {
       action: 'bootstrap',
       protocolVersion: 1,
       allowLaunch: false,
@@ -117,7 +117,7 @@ describe('Safari preview capability boundaries', () => {
       bootstrap: { discover },
       clientInfo: {
         kind: 'extension',
-        name: 'motrix-extension',
+        name: 'karox-extension',
         version: '0.1.14',
         extensionId: 'safari-test',
         browser: 'safari',

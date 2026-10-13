@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 // Start the Vite preview first, then run:
 // node scripts/check-task-removal-ui.mjs http://127.0.0.1:5174
-// Uses the Playwright CLI; no live Motrix backend or downloads are involved.
+// Uses the Playwright CLI; no live KAROX backend or downloads are involved.
 const baseUrl = new URL(process.argv[2] ?? 'http://127.0.0.1:5174').origin
 const outputDir = resolve('output/playwright/issue-2334')
 mkdirSync(outputDir, { recursive: true })

@@ -436,21 +436,21 @@ describe('parseNmTicket', () => {
 
 describe('URLs (§4)', () => {
   it('builds /pair with only ?nonce=', () => {
-    const url = pairUrl(16803, 'abc-123')
-    expect(url).toBe('ws://127.0.0.1:16803/pair?nonce=abc-123')
+    const url = pairUrl(16813, 'abc-123')
+    expect(url).toBe('ws://127.0.0.1:16813/pair?nonce=abc-123')
     // Identity moved into `pairHello`; there is no `?token=` mode on `/pair`.
     expect(url).not.toMatch(/token=/)
     expect(url).not.toMatch(/extensionId=/)
   })
 
   it('percent-encodes a nonce with URL-significant characters', () => {
-    expect(pairUrl(16803, 'a&b=c d')).toBe(
-      'ws://127.0.0.1:16803/pair?nonce=a%26b%3Dc%20d'
+    expect(pairUrl(16813, 'a&b=c d')).toBe(
+      'ws://127.0.0.1:16813/pair?nonce=a%26b%3Dc%20d'
     )
   })
 
   it('builds /v1 with no query credentials at all', () => {
-    expect(reconnectUrl(16805)).toBe('ws://127.0.0.1:16805/v1')
+    expect(reconnectUrl(16815)).toBe('ws://127.0.0.1:16815/v1')
   })
 })
 

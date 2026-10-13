@@ -17,7 +17,7 @@ export async function requestTaskReveal(
   params: TaskRevealParams
 ): Promise<TaskRevealResult> {
   if (manager.getServerCapabilities()?.taskReveal !== true) {
-    throw new Error('connected Motrix does not support task/reveal')
+    throw new Error('connected KAROX does not support task/reveal')
   }
   return manager.request(Methods.TaskReveal, params)
 }

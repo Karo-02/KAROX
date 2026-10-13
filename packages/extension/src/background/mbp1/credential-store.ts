@@ -3,7 +3,7 @@ import { extensionBrowser as browser } from '@/shared/browser'
  * Durable MBP1 client credentials (bridge-pairing-protocol.md §6.7, §12).
  *
  * The wire principal identifies the browser profile. `BackendAuthority` is a
- * separate, client-local namespace which prevents two Motrix backends from
+ * separate, client-local namespace which prevents two KAROX backends from
  * sharing credentials for that principal. Authentication stays below MDXP;
  * neither the authority nor its storage key is added to the MBP1 transcript.
  *

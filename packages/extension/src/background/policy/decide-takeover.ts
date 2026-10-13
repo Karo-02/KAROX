@@ -38,11 +38,11 @@ export function decideTakeover(
   config: TakeoverConfig,
   target: TakeoverTarget
 ): 'motrix' | 'chrome' {
-  // An explicit right-click "Download with Motrix" is direct user intent, not
-  // a candidate for the auto-interception policy. Hand it to Motrix regardless
+  // An explicit right-click "Download with KAROX" is direct user intent, not
+  // a candidate for the auto-interception policy. Hand it to KAROX regardless
   // of config.enabled / rules / defaultAction (those gate automatic capture
   // only). Without this, the right-click silently no-ops whenever "Send
-  // eligible downloads to Motrix" is off.
+  // eligible downloads to KAROX" is off.
   if (target.origin === 'context-menu') return 'motrix'
   if (!config.enabled) return 'chrome'
   for (const rule of config.rules) {

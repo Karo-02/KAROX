@@ -19,9 +19,9 @@ import { fileURLToPath } from 'node:url'
 if (process.platform !== 'darwin')
   throw new Error('This link check requires macOS')
 const root = fileURLToPath(new URL('../', import.meta.url))
-const source = process.env.MOTRIX_NATIVE_HOST_SOURCE
+const source = process.env.KAROX_NATIVE_HOST_SOURCE
 if (!source)
-  throw new Error('Set MOTRIX_NATIVE_HOST_SOURCE to the native-host package')
+  throw new Error('Set KAROX_NATIVE_HOST_SOURCE to the native-host package')
 const output = join(root, '.cache/safari-native/bootstrap')
 const archive = join(output, 'rust/release/libmotrix_native_host.a')
 if (!existsSync(archive))
@@ -94,7 +94,7 @@ const server = createServer((req, res) => {
 
 async function invoke(message = request) {
   const child = spawn(executable, [], {
-    env: { ...environment, MOTRIX_BRIDGE_DATA_DIR: directory },
+    env: { ...environment, KAROX_BRIDGE_DATA_DIR: directory },
     stdio: ['pipe', 'pipe', 'pipe'],
   })
   const chunks = []

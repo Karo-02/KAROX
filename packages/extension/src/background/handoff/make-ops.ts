@@ -136,7 +136,7 @@ export function makeOps(deps: OpsDeps): HandoffOps {
       await deps.cancelNative()
     },
     fallbackToBrowser: async () => {
-      log.warn('[takeover] fallbackToBrowser (Motrix handoff unavailable)')
+      log.warn('[takeover] fallbackToBrowser (KAROX handoff unavailable)')
       await deps.fallbackToBrowser()
     },
     captureCookies: async (url): Promise<Cookie[]> => {

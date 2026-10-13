@@ -355,7 +355,7 @@ describe('registerChromiumInterception', () => {
 
   it('declines a form-POST download whose GET replay serves HTML', async () => {
     // uupdump.net: the browser saved the POST response (a zip); a GET to the
-    // same URL returns the configuration page. Motrix can only replay GET, so
+    // same URL returns the configuration page. KAROX can only replay GET, so
     // the download must stay native rather than land as a renamed HTML file.
     const { probeTarget } = await import('@/background/capture/probe-size')
     vi.mocked(probeTarget).mockResolvedValueOnce({

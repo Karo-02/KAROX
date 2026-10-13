@@ -4,7 +4,7 @@ import { extensionBrowser as browser } from '@/shared/browser'
  *
  * A Chrome MV3 service worker is routinely restarted. The durable gate keeps a
  * pending pairing from being duplicated after a restart and remembers an
- * operator denial until the user explicitly retries. Remote Motrix Servers
+ * operator denial until the user explicitly retries. Remote KAROX Servers
  * must not share either state with the local App or with another Server, so v2
  * stores one row per opaque `BackendAuthority`.
  *

@@ -49,6 +49,7 @@ function discoveryDocument(
 ): Record<string, unknown> {
   return {
     app: 'motrix-bridge',
+    product: 'karox',
     apiVersion: 1,
     instanceId: INSTANCE_ID,
     appVersion: '2.0.0-beta.1',
@@ -857,7 +858,7 @@ describe('RemoteDiscoveryService nonce timeout and bounds', () => {
     for (const { url } of requests) {
       expect(url).not.toContain('127.0.0.1')
       expect(url).not.toContain('localhost')
-      expect(url).not.toContain('motrix://')
+      expect(url).not.toContain('karox://')
     }
   })
 

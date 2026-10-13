@@ -6,7 +6,7 @@ import { unzipSync } from 'fflate'
 
 export const STORE_IDS = ['chrome', 'edge', 'firefox']
 export const CHROME_EXTENSION_ID = 'lggbokfckofcgjndaboioakcmincinpo'
-export const FIREFOX_EXTENSION_ID = 'motrix-extension@motrix.app'
+export const FIREFOX_EXTENSION_ID = 'karox-extension@karo-02.github.io'
 
 export function releaseFiles(tag) {
   if (
@@ -17,7 +17,7 @@ export function releaseFiles(tag) {
     throw new Error('Release tag must use vX.Y.Z format')
   }
   const version = tag.slice(1)
-  const prefix = `motrix-extension-${version}`
+  const prefix = `karox-extension-${version}`
   return {
     version,
     chromium: `${prefix}-chrome-edge.zip`,
@@ -120,7 +120,7 @@ export function verifyRelease(directory, tag) {
       if (
         manifest.browser_specific_settings?.gecko?.id !== FIREFOX_EXTENSION_ID
       ) {
-        throw new Error('Firefox extension identity does not match Motrix')
+        throw new Error('Firefox extension identity does not match KAROX')
       }
       if (!manifest.background?.scripts?.length) {
         throw new Error('Firefox package is missing its background script')

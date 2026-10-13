@@ -10,7 +10,7 @@ function apiWithReply(reply) {
   return {
     runtime: {
       sendNativeMessage: async (host, request) => {
-        assert.equal(host, 'app.motrix.bridge')
+        assert.equal(host, 'app.karox.bridge')
         assert.deepEqual(Object.keys(request).sort(), [
           'action',
           'protocolVersion',

@@ -26,16 +26,16 @@ describe('InstancePicker', () => {
   })
 
   it('lists a single candidate without claiming multiple instances were found', () => {
-    renderPicker([candidate(16802)])
+    renderPicker([candidate(16812)])
     expect(
-      screen.getByText(i18n.t('popup.pairing.candidatePort', { port: 16802 }))
+      screen.getByText(i18n.t('popup.pairing.candidatePort', { port: 16812 }))
     ).toBeTruthy()
     expect(screen.queryByText(i18n.t('popup.pairing.pickerHelp'))).toBeNull()
     expect(screen.queryByText(i18n.t('popup.pairing.noCandidates'))).toBeNull()
   })
 
   it('shows the multiple-instances help once several candidates are live', () => {
-    renderPicker([candidate(16802), candidate(16803)])
+    renderPicker([candidate(16812), candidate(16813)])
     expect(screen.getByText(i18n.t('popup.pairing.pickerHelp'))).toBeTruthy()
   })
 

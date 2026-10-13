@@ -25,7 +25,7 @@ if (
         'motrix.downloadConfirmation.v1',
       ]),
       featureAPI.runtime
-        .sendNativeMessage('app.motrix.bridge', {
+        .sendNativeMessage('app.karox.bridge', {
           action: 'notifications.status',
           protocolVersion: 1,
           notificationVersion: 1,
@@ -80,7 +80,7 @@ if (
     const requestId = crypto.randomUUID()
     try {
       const response = await featureAPI.runtime.sendNativeMessage(
-        'app.motrix.bridge',
+        'app.karox.bridge',
         {
           action: 'notifications.test',
           protocolVersion: 1,

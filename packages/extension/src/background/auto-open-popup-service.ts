@@ -50,7 +50,7 @@ export class AutoOpenPopupService {
   }
 
   /** Capture the originating window and preference before connection/pairing.
-   * Call the returned presenter only after Motrix accepts a task. */
+   * Call the returned presenter only after KAROX accepts a task. */
   captureSubmission(): (
     result: { taskId: string; operationId: string },
     guard: HandoffGuard

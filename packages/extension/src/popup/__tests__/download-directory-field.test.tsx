@@ -44,7 +44,7 @@ const connectedState: PopupState = {
     cleanupTombstones: [],
   },
   server: {
-    name: 'Motrix',
+    name: 'KAROX',
     version: '2',
     runtime: 'electron',
     instanceId: binding.instanceId,

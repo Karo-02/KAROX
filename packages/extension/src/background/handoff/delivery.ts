@@ -65,7 +65,7 @@ async function submitOrFallback(
   }
 
   notifySafely(ops, {
-    title: i18n.t('notify.handedToMotrix'),
+    title: i18n.t('notify.handedToKarox'),
     message: params.meta.suggestedFilename,
     severity: 'confirm',
   })

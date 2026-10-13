@@ -55,10 +55,10 @@ if (args.has('--help')) {
   console.log(
     'Generate a macOS Safari native messaging development harness from dist/safari.\n' +
       'Use --build for an ad-hoc app, or --build --signed to use the signing configured in Xcode.\n' +
-      'Add --bootstrap with MOTRIX_NATIVE_HOST_SOURCE to embed the signed Rust-backed XPC service.\n' +
+      'Add --bootstrap with KAROX_NATIVE_HOST_SOURCE to embed the signed Rust-backed XPC service.\n' +
       'Use --bootstrap-client-only when the Motrix desktop app owns the service; the Safari app retains its sandbox.\n' +
-      'Add --archive with MOTRIX_SAFARI_RELEASE=1 for a universal Release archive without development probes; this does not export or upload.\n' +
-      'CI: use --archive --unsigned-archive --build --bootstrap-client-only with MOTRIX_SAFARI_TEAM_ID and MOTRIX_SAFARI_BUILD_NUMBER; no signing credentials are required.\n' +
+      'Add --archive with KAROX_SAFARI_RELEASE=1 for a universal Release archive without development probes; this does not export or upload.\n' +
+      'CI: use --archive --unsigned-archive --build --bootstrap-client-only with KAROX_SAFARI_TEAM_ID and KAROX_SAFARI_BUILD_NUMBER; no signing credentials are required.\n' +
       'For local testing, --bootstrap-development-host removes only the container app sandbox so it can register this service.\n' +
       'Existing Xcode projects are preserved; extension resources and native handler sources are refreshed.\n' +
       'Set DEVELOPER_DIR for a custom Xcode installation. Projects and products are under .cache/safari-native.'
@@ -134,7 +134,7 @@ if (
   throw new Error('Invalid Safari development build number')
 }
 const buildRevision = unsignedArchive
-  ? safariCIBuildNumber(process.env.MOTRIX_SAFARI_BUILD_NUMBER)
+  ? safariCIBuildNumber(process.env.KAROX_SAFARI_BUILD_NUMBER)
   : args.has('--build')
     ? previousRevision + 1
     : previousRevision
@@ -153,7 +153,7 @@ manifest.version = [
   buildRevision,
 ].join('.')
 const backgroundScripts = manifest.background.scripts
-const verificationPort = process.env.MOTRIX_SAFARI_VERIFY_PORT
+const verificationPort = process.env.KAROX_SAFARI_VERIFY_PORT
 if (verificationPort !== undefined) {
   safariVerificationProbe(verificationPort)
   console.log(
@@ -182,7 +182,7 @@ if (archive) {
     join(root, 'native/safari/probe.js'),
     join(resources, 'native-probe.js')
   )
-if (process.env.MOTRIX_SAFARI_FEATURE_PROBE === '1') {
+if (process.env.KAROX_SAFARI_FEATURE_PROBE === '1') {
   const probePath = join(resources, 'native-probe.js')
   writeFileSync(
     probePath,
@@ -278,7 +278,7 @@ if (unsignedArchive) {
       const settings = data.objects[id].buildSettings
       Object.assign(settings, {
         PRODUCT_BUNDLE_IDENTIFIER: identifier,
-        DEVELOPMENT_TEAM: process.env.MOTRIX_SAFARI_TEAM_ID,
+        DEVELOPMENT_TEAM: process.env.KAROX_SAFARI_TEAM_ID,
         CODE_SIGNING_ALLOWED: 'NO',
         ENABLE_APP_SANDBOX: 'YES',
         ENABLE_HARDENED_RUNTIME: 'YES',
@@ -389,9 +389,7 @@ let embedBootstrap
 let signedSettings
 let signedConfiguration
 if (unsignedArchive)
-  signedConfiguration = bootstrapConfiguration(
-    process.env.MOTRIX_SAFARI_TEAM_ID
-  )
+  signedConfiguration = bootstrapConfiguration(process.env.KAROX_SAFARI_TEAM_ID)
 if (args.has('--signed')) {
   signedSettings = JSON.parse(
     run(

@@ -68,7 +68,7 @@ declare const browser: {
 }
 
 const CLIENT_INFO: ConnectionManagerOptions['clientInfo'] = {
-  name: 'motrix-extension',
+  name: 'karox-extension',
   version: '0.1.0',
   extensionId: 'abc',
   browser: 'chromium',
@@ -77,7 +77,7 @@ const CLIENT_INFO: ConnectionManagerOptions['clientInfo'] = {
 }
 
 /**
- * Stand up a minimal mock Motrix bridge: accepts a WS connection on any
+ * Stand up a minimal mock KAROX bridge: accepts a WS connection on any
  * route and replies to motrix/initialize with a fake server descriptor. We
  * bypass createMdxpConnection on the server side and just
  * parse/serialize JSON-RPC frames directly — keeps the test self-contained.
@@ -245,7 +245,7 @@ describe('transport e2e — ConnectionManager ↔ in-process ws server', () => {
 // project wrote is a system-level mirror test. If this mock and the real
 // `ConnectionManager`/`PairingFlow`/`ReconnectFlow` share a misunderstanding
 // of the protocol, they agree with each other here and the test goes green
-// while a real Motrix would reject every frame. This suite reduces that risk
+// while a real KAROX would reject every frame. This suite reduces that risk
 // two ways, and each has a limit:
 //
 // 1. Inbound client frames are validated with the real, shipped
@@ -283,7 +283,7 @@ describe('transport e2e — ConnectionManager ↔ in-process ws server', () => {
 //    shared misreading of the *spec itself* (as opposed to the *code*)
 //    would not be caught here.
 //
-// What this suite does NOT prove: interop with the real Motrix desktop
+// What this suite does NOT prove: interop with the real KAROX desktop
 // build. That is Line A's own test suite and the shared §13 normative
 // vectors' job.
 
@@ -542,7 +542,7 @@ async function sealedReceive(
 
 /**
  * A `ws` server (+ sibling `http.Server`) that speaks the **server** side of
- * MBP1 for exactly one simulated Motrix instance: `GET /discovery` and
+ * MBP1 for exactly one simulated KAROX instance: `GET /discovery` and
  * `POST /nonce` over plain HTTP, `/pair` and `/v1` as real WebSocket
  * handshakes running the actual §6/§8/§10 crypto against the real
  * `ConnectionManager`/`PairingFlow`/`ReconnectFlow` on the other end.
@@ -767,6 +767,7 @@ async function startMbp1MockBridge(opts: {
       res.end(
         JSON.stringify({
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: 1,
           instanceId,
           appVersion,

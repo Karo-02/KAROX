@@ -57,7 +57,7 @@ describe('DownloadTab', () => {
     expect(control.textContent).toContain('Download with browser')
     await user.click(control)
     await user.click(
-      await screen.findByRole('option', { name: 'Download with Motrix' })
+      await screen.findByRole('option', { name: 'Download with KAROX' })
     )
     await user.click(screen.getByRole('button', { name: /apply/i }))
     await waitFor(() => expect(savedTakeover?.unknownSizeAction).toBe('motrix'))
@@ -68,7 +68,7 @@ describe('DownloadTab', () => {
       expect(
         screen.getByRole('combobox', { name: /when file size is unknown/i })
           .textContent
-      ).toContain('Download with Motrix')
+      ).toContain('Download with KAROX')
     )
     await user.click(
       screen.getByRole('combobox', { name: /when file size is unknown/i })
@@ -84,11 +84,11 @@ describe('DownloadTab', () => {
     const user = userEvent.setup()
     render(<DownloadTab />)
     await screen.findByRole('switch', {
-      name: /send eligible downloads|将符合条件的下载发送到 Motrix/i,
+      name: /send eligible downloads|将符合条件的下载发送到 KAROX/i,
     })
     await user.click(
       screen.getByRole('switch', {
-        name: /send eligible downloads|将符合条件的下载发送到 Motrix/i,
+        name: /send eligible downloads|将符合条件的下载发送到 KAROX/i,
       })
     )
     await user.click(
@@ -150,7 +150,7 @@ describe('DownloadTab', () => {
       name: /send eligible downloads/i,
     })
     await screen.findByText(
-      /Automatic takeover currently requires the local Motrix App/
+      /Automatic takeover currently requires the local KAROX App/
     )
     expect(control.hasAttribute('data-disabled')).toBe(true)
     expect(control.getAttribute('aria-checked')).toBe('false')
@@ -220,7 +220,7 @@ describe('DownloadTab', () => {
     ).toBe('alert')
     expect(
       screen.queryByRole('switch', {
-        name: /send eligible downloads|将符合条件的下载发送到 Motrix/i,
+        name: /send eligible downloads|将符合条件的下载发送到 KAROX/i,
       })
     ).toBeNull()
   })

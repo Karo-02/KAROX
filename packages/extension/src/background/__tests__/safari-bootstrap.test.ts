@@ -11,7 +11,7 @@ const bindingPub = new Uint8Array(32).fill(7)
 const reply = {
   action: 'requestPair',
   protocolVersion: 1,
-  port: 16803,
+  port: 16813,
   nonce: 'pair-nonce',
   nmTicket: { v: 1 },
 }
@@ -35,13 +35,13 @@ describe('SafariBootstrap', () => {
     await expect(
       new SafariBootstrap({ runtime }).discover({ bindingPub })
     ).resolves.toEqual({
-      wsPort: 16803,
+      wsPort: 16813,
       nonce: 'pair-nonce',
       nmTicket: { v: 1 },
       protocolVersion: 1,
     })
     expect(runtime.sendNativeMessage).toHaveBeenCalledExactlyOnceWith(
-      'app.motrix.bridge',
+      'app.karox.bridge',
       {
         action: 'bootstrap',
         protocolVersion: 1,
@@ -60,7 +60,7 @@ describe('SafariBootstrap', () => {
         allowLaunch,
       })
       expect(runtime.sendNativeMessage).toHaveBeenCalledWith(
-        'app.motrix.bridge',
+        'app.karox.bridge',
         expect.objectContaining({ allowLaunch })
       )
     }
@@ -74,7 +74,7 @@ describe('SafariBootstrap', () => {
       const first = await bootstrap.discover({ allowLaunch })
       const second = await bootstrap.discover({ allowLaunch })
       expect(first).toEqual({
-        wsPort: 16803,
+        wsPort: 16813,
         nonce: 'pair-nonce',
         nmTicket: null,
         protocolVersion: 1,

@@ -779,7 +779,7 @@ describe('EndpointCatalogService', () => {
     )
     await expect(
       service.removeServer('local', {
-        name: 'Motrix App',
+        name: 'KAROX App',
         url: '',
         revision: 0,
       })

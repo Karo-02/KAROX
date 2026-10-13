@@ -2,7 +2,7 @@
  * One-way background event used to wake an open popup when the paired MDXP
  * session sees its active task set change. The popup still reconciles through
  * `task/list`: WS task pushes are session-scoped and therefore cannot be the
- * authoritative list of tasks created directly in Motrix.
+ * authoritative list of tasks created directly in KAROX.
  */
 export const CONTROL_PANEL_ACTIVITY_EVENT =
   'event.controlPanelActivity' as const

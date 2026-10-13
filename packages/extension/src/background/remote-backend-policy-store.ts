@@ -1,6 +1,6 @@
 import { extensionBrowser as browser } from '@/shared/browser'
 /**
- * Durable, authority-scoped consent for a remote Motrix Server.
+ * Durable, authority-scoped consent for a remote KAROX Server.
  *
  * Pairing authenticates a Server; it does not authorize browser data to leave
  * this device. This store keeps that second decision separately and binds it

@@ -2,7 +2,7 @@
  * MBP1 first-pair state machine (bridge-pairing-protocol.md §6.1, §6.5-§6.7,
  * §7.2, §7.3).
  *
- * The code path a user actually walks through when pairing a browser to Motrix
+ * The code path a user actually walks through when pairing a browser to KAROX
  * for the first time, and the one an online guessing attack targets.
  *
  * ```
@@ -750,7 +750,7 @@ export class PairingFlow {
       if (!timingSafeEqualBytes(b64uDecode(confirmB.cB), result.cB)) {
         // Not a retry. The peer accepted our `cA`, so it had the code — but
         // then failed to prove it holds the matching confirmation key, which no
-        // honest Motrix can do. A wrong *code* never reaches this branch; it
+        // honest KAROX can do. A wrong *code* never reaches this branch; it
         // comes back as `codeMismatch` above.
         throw new PairingFlowError(
           'peerNotAuthentic',

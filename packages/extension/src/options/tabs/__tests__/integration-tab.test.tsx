@@ -191,13 +191,13 @@ beforeEach(() => {
               server:
                 activeServer === undefined
                   ? {
-                      name: 'Motrix',
+                      name: 'KAROX',
                       version: '2.0.0-beta',
                       runtime: 'electron',
                       instanceId: 'local-instance',
                     }
                   : {
-                      name: 'Motrix Server',
+                      name: 'KAROX Server',
                       version: '2.0.0-beta',
                       runtime: 'server',
                       instanceId: `${activeServer.id}-instance`,
@@ -215,7 +215,7 @@ beforeEach(() => {
     }
     if (env.kind === 'bg.listPairCandidates') {
       return {
-        candidates: [{ port: 16802, instanceId: 'i-1', appVersion: '2.0.0' }],
+        candidates: [{ port: 16812, instanceId: 'i-1', appVersion: '2.0.0' }],
       }
     }
     if (env.kind === 'bg.chooseCandidate') return { ok: true }
@@ -257,18 +257,18 @@ describe('IntegrationTab', () => {
     try {
       render(<IntegrationTab />)
       const backendList = await screen.findByRole('list', {
-        name: 'Available Motrix backends',
+        name: 'Available KAROX backends',
       })
 
-      expect(within(backendList).queryByText('Motrix App')).toBeNull()
+      expect(within(backendList).queryByText('KAROX App')).toBeNull()
       expect(within(backendList).getAllByRole('listitem')).toHaveLength(2)
       expect(
         await screen.findByRole('heading', {
           level: 2,
-          name: 'Pairing Motrix Server',
+          name: 'Pairing KAROX Server',
         })
       ).toBeTruthy()
-      expect(screen.getByText('Motrix Server required')).toBeTruthy()
+      expect(screen.getByText('KAROX Server required')).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Pair' })).toBeNull()
       expect(screen.getByRole('button', { name: 'Add server' })).toBeTruthy()
     } finally {
@@ -278,19 +278,19 @@ describe('IntegrationTab', () => {
 
   it('renders backends and pairing as peers without a duplicate tab heading', async () => {
     render(<IntegrationTab />)
-    await screen.findByRole('list', { name: 'Available Motrix backends' })
+    await screen.findByRole('list', { name: 'Available KAROX backends' })
 
     expect(screen.queryByRole('heading', { name: 'Integration' })).toBeNull()
     const backendHeading = screen.getByRole('heading', {
       level: 2,
-      name: 'Motrix backends',
+      name: 'KAROX backends',
     })
     expect(backendHeading).toBeTruthy()
     expect(backendHeading.parentElement?.className).toContain('gap-1')
     expect(
       await screen.findByRole('heading', {
         level: 2,
-        name: 'Pairing Motrix App',
+        name: 'Pairing KAROX App',
       })
     ).toBeTruthy()
   })
@@ -343,27 +343,27 @@ describe('IntegrationTab', () => {
     render(<IntegrationTab />)
 
     const backendList = await screen.findByRole('list', {
-      name: 'Available Motrix backends',
+      name: 'Available KAROX backends',
     })
     expect(within(backendList).getAllByRole('listitem')).toHaveLength(3)
     expect(screen.getAllByRole('list')).toHaveLength(1)
-    expect(within(backendList).getByText('Motrix App')).toBeTruthy()
+    expect(within(backendList).getByText('KAROX App')).toBeTruthy()
     expect(within(backendList).getByText('Studio')).toBeTruthy()
     expect(within(backendList).getByText('Home')).toBeTruthy()
     expect(screen.queryByRole('combobox')).toBeNull()
     expect(
       within(backendList)
-        .getByText('Motrix App')
+        .getByText('KAROX App')
         .closest('[role="listitem"]')
         ?.getAttribute('aria-current')
     ).toBe('true')
     expect(
-      within(backendList).queryByRole('button', { name: 'Edit Motrix App' })
+      within(backendList).queryByRole('button', { name: 'Edit KAROX App' })
     ).toBeNull()
     expect(
-      within(backendList).queryByRole('button', { name: 'Delete Motrix App' })
+      within(backendList).queryByRole('button', { name: 'Delete KAROX App' })
     ).toBeNull()
-    expect(await screen.findByText('Paired with Motrix')).toBeTruthy()
+    expect(await screen.findByText('Paired with KAROX')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Forget pairing' }))
     await waitFor(() =>
       expect(messagesOfKind('bg.unpair').at(-1)?.payload).toEqual({
@@ -421,7 +421,7 @@ describe('IntegrationTab', () => {
     expect(securityStatus.innerHTML).toContain('lucide-shield-check')
     expect(identityStatus.textContent).not.toContain('Server ID:')
     expect(identityStatus.textContent).toContain(
-      'Motrix version: Motrix Server 2.0.0-beta'
+      'KAROX version: KAROX Server 2.0.0-beta'
     )
     await user.click(screen.getByRole('button', { name: 'Forget pairing' }))
     await waitFor(() =>
@@ -453,7 +453,7 @@ describe('IntegrationTab', () => {
     render(<IntegrationTab />)
 
     const backendList = await screen.findByRole('list', {
-      name: 'Available Motrix backends',
+      name: 'Available KAROX backends',
     })
     const homeRow = within(backendList)
       .getByText('Home')
@@ -484,7 +484,7 @@ describe('IntegrationTab', () => {
       name: 'Server information',
     })
     expect(serverInformation.textContent).not.toContain('Server ID:')
-    expect(serverInformation.textContent).not.toContain('Motrix version:')
+    expect(serverInformation.textContent).not.toContain('KAROX version:')
 
     await user.click(await screen.findByRole('button', { name: 'Pair' }))
     await waitFor(() => expect(messagesOfKind('bg.reconnect')).toHaveLength(1))
@@ -502,7 +502,7 @@ describe('IntegrationTab', () => {
       name: 'Server information',
     })
     expect(serverInformation.textContent).toContain(
-      'Motrix version: Motrix Server 2.0.0-beta'
+      'KAROX version: KAROX Server 2.0.0-beta'
     )
     expect(serverInformation.textContent).toContain(
       'Remote downloads send the target URL'
@@ -630,11 +630,11 @@ describe('IntegrationTab', () => {
   it('allows a WS server while showing a non-blocking transport warning', async () => {
     const user = userEvent.setup()
     render(<IntegrationTab />)
-    await screen.findByRole('list', { name: 'Available Motrix backends' })
+    await screen.findByRole('list', { name: 'Available KAROX backends' })
 
     await user.click(screen.getByRole('button', { name: 'Add server' }))
     const dialog = await screen.findByRole('dialog', {
-      name: 'Add Motrix Server',
+      name: 'Add KAROX Server',
     })
     await user.type(within(dialog).getByLabelText('Server name'), 'Office')
     await user.type(
@@ -645,7 +645,7 @@ describe('IntegrationTab', () => {
       within(dialog).getByRole('alert', {
         name: 'This connection does not use WSS',
       }).textContent
-    ).toContain('Content exchanged with Motrix is still encrypted')
+    ).toContain('Content exchanged with KAROX is still encrypted')
     await user.click(
       within(dialog).getByRole('button', { name: 'Save server' })
     )
@@ -672,13 +672,13 @@ describe('IntegrationTab', () => {
     config = { ...config, activeEndpointId: serverA.id }
     pairing[serverA.id] = true
     render(<IntegrationTab />)
-    await screen.findByRole('list', { name: 'Available Motrix backends' })
+    await screen.findByRole('list', { name: 'Available KAROX backends' })
 
     await user.click(
       screen.getByRole('button', { name: `Edit ${serverA.name}` })
     )
     const dialog = await screen.findByRole('dialog', {
-      name: 'Edit Motrix Server',
+      name: 'Edit KAROX Server',
     })
     const urlInput = within(dialog).getByLabelText('WebSocket URL')
     await user.clear(urlInput)
@@ -715,13 +715,13 @@ describe('IntegrationTab', () => {
   it('sends the expected revision and preserves it for a name-only edit', async () => {
     const user = userEvent.setup()
     render(<IntegrationTab />)
-    await screen.findByRole('list', { name: 'Available Motrix backends' })
+    await screen.findByRole('list', { name: 'Available KAROX backends' })
 
     await user.click(
       screen.getByRole('button', { name: `Edit ${serverA.name}` })
     )
     const dialog = await screen.findByRole('dialog', {
-      name: 'Edit Motrix Server',
+      name: 'Edit KAROX Server',
     })
     const nameInput = within(dialog).getByLabelText('Server name')
     await user.clear(nameInput)
@@ -759,17 +759,17 @@ describe('IntegrationTab', () => {
     pairing[serverA.id] = true
     render(<IntegrationTab />)
     const backendList = await screen.findByRole('list', {
-      name: 'Available Motrix backends',
+      name: 'Available KAROX backends',
     })
 
     await user.click(
       screen.getByRole('button', { name: `Delete ${serverA.name}` })
     )
     const alert = await screen.findByRole('alertdialog', {
-      name: 'Delete Motrix Server?',
+      name: 'Delete KAROX Server?',
     })
     expect(
-      within(alert).getByText(/fall back to Motrix App without connecting/i)
+      within(alert).getByText(/fall back to KAROX App without connecting/i)
     ).toBeTruthy()
     await user.click(
       within(alert).getByRole('button', { name: 'Delete server' })
@@ -798,15 +798,15 @@ describe('IntegrationTab', () => {
     await waitFor(() =>
       expect(within(backendList).getAllByRole('listitem')).toHaveLength(1)
     )
-    expect(within(backendList).getByText('Motrix App')).toBeTruthy()
-    expect(screen.getByText('No Motrix Servers yet')).toBeTruthy()
+    expect(within(backendList).getByText('KAROX App')).toBeTruthy()
+    expect(screen.getByText('No KAROX Servers yet')).toBeTruthy()
   })
 
   it('deletes an inactive server without changing current connection or pairing state', async () => {
     const user = userEvent.setup()
     render(<IntegrationTab />)
     const backendList = await screen.findByRole('list', {
-      name: 'Available Motrix backends',
+      name: 'Available KAROX backends',
     })
     expect(await screen.findByText('Connected')).toBeTruthy()
 
@@ -814,7 +814,7 @@ describe('IntegrationTab', () => {
       screen.getByRole('button', { name: `Delete ${serverA.name}` })
     )
     const alert = await screen.findByRole('alertdialog', {
-      name: 'Delete Motrix Server?',
+      name: 'Delete KAROX Server?',
     })
     expect(
       within(alert).getByText(/does not revoke anything on the server/i)
@@ -831,7 +831,7 @@ describe('IntegrationTab', () => {
     expect(connectionState).toBe('connected')
     expect(messagesOfKind('bg.getState')).toHaveLength(1)
     expect(messagesOfKind('bg.getPairingStatus')).toHaveLength(1)
-    expect(within(backendList).getByText('Motrix App')).toBeTruthy()
+    expect(within(backendList).getByText('KAROX App')).toBeTruthy()
     expect(within(backendList).queryByText('Studio')).toBeNull()
     expect(await screen.findByText('Connected')).toBeTruthy()
   })
@@ -839,13 +839,13 @@ describe('IntegrationTab', () => {
   it('reloads the latest catalogue after an update CAS conflict', async () => {
     const user = userEvent.setup()
     render(<IntegrationTab />)
-    await screen.findByRole('list', { name: 'Available Motrix backends' })
+    await screen.findByRole('list', { name: 'Available KAROX backends' })
 
     await user.click(
       screen.getByRole('button', { name: `Edit ${serverA.name}` })
     )
     const dialog = await screen.findByRole('dialog', {
-      name: 'Edit Motrix Server',
+      name: 'Edit KAROX Server',
     })
     const nameInput = within(dialog).getByLabelText('Server name')
     await user.clear(nameInput)
@@ -914,15 +914,15 @@ describe('IntegrationTab', () => {
   it.each([
     [
       'backendUpgradeRequired',
-      'This Motrix version is too old for secure pairing. Update Motrix, then try again.',
+      'This KAROX version is too old for secure pairing. Update KAROX, then try again.',
     ],
     [
       'extensionUpgradeRequired',
-      'This extension version is too old for this Motrix. Update the Motrix extension, then try again.',
+      'This extension version is too old for this KAROX. Update the KAROX extension, then try again.',
     ],
     [
       'unsupportedRemote',
-      'The authenticated Motrix is not the App or Server selected for this connection. Check the endpoint and try again.',
+      'The authenticated KAROX is not the App or Server selected for this connection. Check the endpoint and try again.',
     ],
   ])(
     'shows the %s compatibility action in the pairing dialog',
@@ -976,7 +976,7 @@ describe('IntegrationTab', () => {
       deadlineMs: Date.now() + 120_000,
     }
     const dialog = await screen.findByRole('dialog', {
-      name: 'Pair with Motrix',
+      name: 'Pair with KAROX',
     })
     await within(dialog).findByRole('textbox', undefined, { timeout: 4000 })
     await waitFor(() =>
@@ -1006,7 +1006,7 @@ describe('IntegrationTab', () => {
       deadlineMs: Date.now() + 120_000,
     }
     const dialog = await screen.findByRole('dialog', {
-      name: 'Pair with Motrix',
+      name: 'Pair with KAROX',
     })
     const codeInput = (await within(dialog).findByRole('textbox', undefined, {
       timeout: 4000,

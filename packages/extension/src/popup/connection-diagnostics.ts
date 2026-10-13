@@ -76,5 +76,5 @@ export function buildConnectionDiagnostics(
       },
     },
   }
-  return `Motrix Extension connection diagnostics\n${JSON.stringify(report, null, 2)}`
+  return `KAROX Extension connection diagnostics\n${JSON.stringify(report, null, 2)}`
 }

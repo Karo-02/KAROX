@@ -373,7 +373,7 @@ const TaskRow = memo(function TaskRow({
     >
       {canOpenApp && (
         <a
-          href={`motrix://tasks/${encodeURIComponent(task.id)}`}
+          href={`karox://tasks/${encodeURIComponent(task.id)}`}
           data-testid={`task-main-${task.id}`}
           data-task-id={task.id}
           data-task-action="main"

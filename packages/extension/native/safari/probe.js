@@ -7,7 +7,7 @@ export async function probeNativeMessaging(api, timeoutMs = 5_000) {
   try {
     const response = await Promise.race([
       Promise.resolve().then(() =>
-        api.runtime.sendNativeMessage('app.motrix.bridge', {
+        api.runtime.sendNativeMessage('app.karox.bridge', {
           action: 'ping',
           protocolVersion: 1,
           requestId,

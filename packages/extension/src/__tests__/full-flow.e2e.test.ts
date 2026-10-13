@@ -24,7 +24,7 @@ declare const browser: {
 }
 
 const CLIENT_INFO: ConnectionManagerOptions['clientInfo'] = {
-  name: 'motrix-extension',
+  name: 'karox-extension',
   version: '0.1.0',
   extensionId: 'abc',
   browser: 'chromium',
@@ -33,7 +33,7 @@ const CLIENT_INFO: ConnectionManagerOptions['clientInfo'] = {
 }
 
 /**
- * Mock Motrix bridge that:
+ * Mock KAROX bridge that:
  *   - Responds to `motrix/initialize` with a fake server descriptor.
  *   - After we observe `motrix/initialized`, fires url/probe and then
  *     url/resolve requests AT the ext and collects the replies.

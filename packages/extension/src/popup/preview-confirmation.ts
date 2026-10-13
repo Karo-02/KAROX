@@ -2,7 +2,7 @@ import type { DownloadConfirmation } from '@/shared/download-confirmation'
 import { DOWNLOAD_ERROR } from '@/shared/integration'
 import { defaultTaskOptions } from '@/shared/task-options'
 
-/** Local preview only; no browser download or Motrix request is made. */
+/** Local preview only; no browser download or KAROX request is made. */
 export function createPreviewConfirmationPort(scenario: string | null) {
   let receive: (message: { draft: DownloadConfirmation | null }) => void =
     () => {}

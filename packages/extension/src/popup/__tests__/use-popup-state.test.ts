@@ -60,7 +60,7 @@ describe('usePopupState', () => {
           ...SNAPSHOT,
           state: 'connected',
           server: {
-            name: 'Motrix',
+            name: 'KAROX',
             version: '2.0.0',
             runtime: 'electron',
           },
@@ -86,7 +86,7 @@ describe('usePopupState', () => {
     await waitFor(() => expect(result.current.state.loading).toBe(false))
     expect(result.current.state.endpoint).toEqual(LOCAL_ENDPOINT)
     expect(result.current.state.server).toEqual({
-      name: 'Motrix',
+      name: 'KAROX',
       version: '2.0.0',
       runtime: 'electron',
     })
@@ -134,7 +134,7 @@ describe('usePopupState', () => {
         ...SNAPSHOT,
         state: 'connected',
         server: {
-          name: 'Motrix',
+          name: 'KAROX',
           version: '2',
           runtime: 'electron',
           instanceId: 'instance-a',
@@ -431,7 +431,7 @@ describe('usePopupState', () => {
 
     await act(async () => {
       await expect(result.current.switchEndpoint('missing')).rejects.toThrow(
-        'Motrix Server is not configured'
+        'KAROX Server is not configured'
       )
     })
 

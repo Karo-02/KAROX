@@ -48,7 +48,7 @@ export function App(): React.ReactElement {
                 </div>
               </div>
               <nav
-                aria-label="Motrix"
+                aria-label="KAROX"
                 className="ms-auto flex shrink-0 items-center gap-1"
               >
                 <a

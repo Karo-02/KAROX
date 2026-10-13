@@ -72,7 +72,7 @@ describe('SpeedTile', () => {
     expect(unit.className).toContain('text-[8px]')
   })
 
-  it('uses the compact Motrix download and upload graph bands', () => {
+  it('uses the compact KAROX download and upload graph bands', () => {
     render(
       <>
         <SpeedTile kind="upload" label="Upload" bytesPerSecond={256} />

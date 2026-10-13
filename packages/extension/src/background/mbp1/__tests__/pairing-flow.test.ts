@@ -62,7 +62,7 @@ const CODE = VIN.codeNormalized as string
 const PAIR_NONCE = VIN.pairNonce as string
 const INSTANCE_ID = VIN.instanceId as string
 const CLAIMED_EXTENSION_ID = VIN.claimedExtensionId as string
-const PORT = 16803
+const PORT = 16813
 
 const PRINCIPAL: Principal = {
   browser: VIN.browser as string,
@@ -666,7 +666,7 @@ describe('§6.7 two-phase commit ordering', () => {
       mutualKey: b64uEncode(new Uint8Array(32).fill(4)),
     })
     await h.creds.commitAndActivate('old-cred', PRINCIPAL)
-    await h.pins.commit('old-cred', { port: 16802, instanceId: 'other' })
+    await h.pins.commit('old-cred', { port: 16812, instanceId: 'other' })
     expect(await h.pins.get('old-cred')).not.toBeNull()
 
     const { credentialId } = await h.flow.run(runArgs())
@@ -698,7 +698,7 @@ describe('§6.7 two-phase commit ordering', () => {
       mutualKey: b64uEncode(new Uint8Array(32).fill(4)),
     })
     await h.creds.commitAndActivate('old-cred', PRINCIPAL)
-    await h.pins.commit('old-cred', { port: 16802, instanceId: 'other' })
+    await h.pins.commit('old-cred', { port: 16812, instanceId: 'other' })
 
     const presentWhenCleared: string[] = []
     const realClear = h.pins.clear.bind(h.pins)
@@ -733,7 +733,7 @@ describe('an unclassified error is still wrapped as a typed failure', () => {
       mutualKey: b64uEncode(new Uint8Array(32).fill(4)),
     })
     await h.creds.commitAndActivate('old-cred', PRINCIPAL)
-    await h.pins.commit('old-cred', { port: 16802, instanceId: 'other' })
+    await h.pins.commit('old-cred', { port: 16812, instanceId: 'other' })
 
     vi.spyOn(h.lifecycle, 'finalizeAndPrune').mockRejectedValue(
       new Error('finalizeAndPrune: unknown credential')
@@ -744,7 +744,7 @@ describe('an unclassified error is still wrapped as a typed failure', () => {
 
     // The pre-existing credential and its pin are untouched.
     expect(await h.pins.get('old-cred')).toEqual({
-      port: 16802,
+      port: 16812,
       instanceId: 'other',
     })
     expect(storedCredentials().map((c) => c.credentialId)).toContain('old-cred')
@@ -954,7 +954,7 @@ describe('peer authenticity (§6.5)', () => {
     const h = makeHarness({ cB: b64uEncode(new Uint8Array(32).fill(7)) })
     await expectFlowError(h.flow.run(runArgs()), 'peerNotAuthentic')
     // Not a retry: the peer accepted `cA`, so the code was right — a peer that
-    // then cannot produce `cB` is not the Motrix holding that code.
+    // then cannot produce `cB` is not the KAROX holding that code.
     expect(h.channel.pakeARunCount).toBe(1)
     expect(backing[CREDENTIALS_KEY]).toBeUndefined()
     expect(backing[PINS_KEY]).toBeUndefined()
@@ -1027,7 +1027,7 @@ describe('local validation before any network traffic', () => {
 
   it('normalizes a display-formatted code rather than rejecting it', async () => {
     const h = makeHarness()
-    // `MTX7-K2Q9` is how Motrix displays the vector's code.
+    // `MTX7-K2Q9` is how KAROX displays the vector's code.
     const { credentialId } = await h.flow.run(runArgs({ code: 'mtx7-k2q9' }))
     expect(credentialId).toBe('cred-vector-1')
   })

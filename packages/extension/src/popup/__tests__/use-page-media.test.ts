@@ -508,12 +508,12 @@ describe('usePageMedia', () => {
   })
 
   it('resolvePageDownload throws on error response from bg', async () => {
-    send.mockResolvedValueOnce({ error: 'Motrix not connected' })
+    send.mockResolvedValueOnce({ error: 'KAROX not connected' })
     const { result } = renderHook(() => usePageMedia())
     await expect(
       act(async () => {
         await result.current.resolvePageDownload()
       })
-    ).rejects.toThrow('Motrix not connected')
+    ).rejects.toThrow('KAROX not connected')
   })
 })

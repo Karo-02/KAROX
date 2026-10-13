@@ -35,7 +35,7 @@ declare const browser: {
 }
 
 const CLIENT_INFO: ConnectionManagerOptions['clientInfo'] = {
-  name: 'motrix-extension',
+  name: 'karox-extension',
   version: '0.1.0',
   extensionId: 'abc',
   browser: 'chromium',
@@ -442,7 +442,7 @@ describe('ConnectionManager — happy path', () => {
     })
   })
 
-  it('does not connect or launch Motrix to refresh an offline session', async () => {
+  it('does not connect or launch KAROX to refresh an offline session', async () => {
     const mgr = makeManager()
     await expect(mgr.refreshServerCapabilities()).resolves.toBeNull()
     expect(mgr.getState()).toBe('disconnected')
@@ -935,14 +935,14 @@ describe('ConnectionManager — pair revoked notification', () => {
     await mgr.connect({ allowLaunch: true, userInitiated: true })
     expect(mgr.getState()).toBe('connected')
 
-    // Motrix revokes → notification arrives
+    // KAROX revokes → notification arrives
     fireRevoked('user-revoked')
     await new Promise((r) => setTimeout(r, 10))
 
     expect(mgr.getState()).toBe('denied')
     expect(mgr.getLastError()).toMatch(/revoked/i)
 
-    // The ws-close Motrix sends ~50ms later must NOT reconnect
+    // The ws-close KAROX sends ~50ms later must NOT reconnect
     sockets[0]?.fireClose()
     await new Promise((r) => setTimeout(r, 30))
     expect(states).not.toContain('reconnecting')
@@ -1051,7 +1051,7 @@ describe('ConnectionManager — pair revoked notification', () => {
 
     // `denied` is observable before asynchronous storage cleanup finishes.
     // The popup may react immediately, but must not reconnect with the
-    // credential that Motrix has just revoked.
+    // credential that KAROX has just revoked.
     expect(mgr.getState()).toBe('denied')
     expect(retry).not.toBeNull()
     expect(recoverOrder).not.toHaveBeenCalled()
@@ -1231,7 +1231,7 @@ describe('ConnectionManager — user-intent connect + single probe-reconnect', (
         return [
           {
             transport: 'probe' as const,
-            wsPort: 16802,
+            wsPort: 16812,
             compatibility:
               attempt === 1
                 ? ('backendUpgradeRequired' as const)
@@ -1626,7 +1626,7 @@ describe('ConnectionManager — local MBP1 async ownership', () => {
         discoverForFirstPair: vi.fn(async () => [
           {
             transport: 'probe',
-            wsPort: 16802,
+            wsPort: 16812,
             nonce: 'n',
             compatibility: 'compatible',
           },
@@ -2085,7 +2085,7 @@ describe('ConnectionManager — submitDownload + cancelDownload', () => {
       meta: { suggestedFilename: 'a.mp4', qualityLabel: '1080p' },
     }
     const res = await manager.submitDownload(params)
-    // Every submit carries an idempotency key so Motrix can collapse
+    // Every submit carries an idempotency key so KAROX can collapse
     // retransmits of the same logical submission.
     expect(fakeConn.sendRequest).toHaveBeenCalledWith('download/submit', {
       ...params,

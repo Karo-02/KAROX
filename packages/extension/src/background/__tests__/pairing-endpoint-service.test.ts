@@ -266,7 +266,7 @@ describe('endpoint-safe pairing message operations', () => {
   it('unpairing the local endpoint revokes its credential and routing pin', async () => {
     const { service, credentialStore, pinStore } = await setup()
     await pairLocal(credentialStore)
-    await pinStore.commit('local-cred-1', { port: 16802, instanceId: 'a' })
+    await pinStore.commit('local-cred-1', { port: 16812, instanceId: 'a' })
 
     expect(await service.unpair('local')).toEqual({ active: true })
     expect(await service.getStatus('local')).toEqual({ paired: false })

@@ -291,7 +291,7 @@ export function useQuickAddTask({
     let taskId: string
     try {
       // Commit the logical submission before crossing the message boundary.
-      // If the popup disappears after Motrix accepts the task but before the
+      // If the popup disappears after KAROX accepts the task but before the
       // response arrives, reopening it can retry with this exact same key.
       await persistDraft({
         normalizedInput,

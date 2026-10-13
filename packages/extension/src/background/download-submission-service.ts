@@ -51,7 +51,7 @@ interface SubmissionDeps {
 
 /** Owns a logical submission independently of its popup. Session records contain
  * only opaque keys, a request digest and status. Recovery never replays a request
- * that might already have reached a previous Motrix process. */
+ * that might already have reached a previous KAROX process. */
 export class DownloadSubmissionService {
   private readonly records = new Map<string, OperationRecord>()
   private readonly flights = new Map<string, Promise<DownloadSubmitResult>>()

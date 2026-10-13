@@ -678,7 +678,7 @@ describe('MediaPanel resource rows', () => {
       }
       if (kind === 'bg.submitMedia') {
         attempts += 1
-        return attempts === 1 ? { error: 'Motrix not connected' } : { ok: true }
+        return attempts === 1 ? { error: 'KAROX not connected' } : { ok: true }
       }
       return {}
     })

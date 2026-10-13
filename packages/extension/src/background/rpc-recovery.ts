@@ -163,7 +163,7 @@ export class RpcRecovery {
       if (release) this.idleWaiters.delete(release)
     }
     if (epoch !== this.epoch || this.blocked)
-      throw new Error('Motrix connection needs retry')
+      throw new Error('KAROX connection needs retry')
   }
 
   private notifyIdle(): void {
@@ -285,10 +285,9 @@ export class RpcRecovery {
     const epoch = this.epoch
     const startedAt = Date.now()
     const deadlineAt = startedAt + (this.deps.totalTimeoutMs ?? 30_000)
-    if (this.blocked)
-      throw new RpcNotReadyError('Motrix connection needs retry')
+    if (this.blocked) throw new RpcNotReadyError('KAROX connection needs retry')
     if (this.isRecovering() && !READ_METHODS.has(method))
-      throw new RpcNotReadyError('Motrix connection is recovering')
+      throw new RpcNotReadyError('KAROX connection is recovering')
     if (this.flight) {
       await rpcDeadline(
         this.flight,

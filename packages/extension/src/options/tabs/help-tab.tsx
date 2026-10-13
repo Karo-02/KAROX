@@ -43,7 +43,7 @@ import { SettingPanel } from '@/options/setting-panel'
 import { type HelpFormValues, helpFormSchema } from '@/options/tabs/schemas'
 import { zodFormResolver } from '@/options/zod-form-resolver'
 import { extensionBrowser as browser } from '@/shared/browser'
-import { LINKS } from '@/shared/links'
+import { ATTRIBUTION, LINKS } from '@/shared/links'
 import { getLogLevel, setLogLevel } from '@/shared/log-level'
 
 export function HelpTab(): React.ReactElement {
@@ -252,6 +252,17 @@ export function HelpTab(): React.ReactElement {
           </div>
         </SettingsTabForm>
       </SettingSection>
+
+      <p className="mt-5 text-xs text-muted-foreground">
+        <a
+          href={ATTRIBUTION.url}
+          target="_blank"
+          rel="noreferrer"
+          className="underline-offset-4 hover:underline"
+        >
+          {ATTRIBUTION.text}
+        </a>
+      </p>
     </SettingPanel>
   )
 }

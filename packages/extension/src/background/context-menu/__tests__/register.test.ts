@@ -135,17 +135,17 @@ describe('downloadHttpInBrowser', () => {
 })
 
 describe('contextMenuTitle', () => {
-  it('paired → "Download with Motrix" (en) / "用 Motrix 下载" (zh)', async () => {
+  it('paired → "Download with KAROX" (en) / "用 KAROX 下载" (zh)', async () => {
     await i18n.changeLanguage('en-US')
-    expect(contextMenuTitle(true, i18n.t)).toBe('Download with Motrix')
+    expect(contextMenuTitle(true, i18n.t)).toBe('Download with KAROX')
     await i18n.changeLanguage('zh-CN')
-    expect(contextMenuTitle(true, i18n.t)).toBe('用 Motrix 下载')
+    expect(contextMenuTitle(true, i18n.t)).toBe('用 KAROX 下载')
   })
-  it('unpaired → "Pair Motrix, then download" (en) / localized (zh)', async () => {
+  it('unpaired → "Pair KAROX, then download" (en) / localized (zh)', async () => {
     await i18n.changeLanguage('en-US')
-    expect(contextMenuTitle(false, i18n.t)).toBe('Pair Motrix, then download')
+    expect(contextMenuTitle(false, i18n.t)).toBe('Pair KAROX, then download')
     await i18n.changeLanguage('zh-CN')
-    expect(contextMenuTitle(false, i18n.t)).toBe('先配对 Motrix，再下载')
+    expect(contextMenuTitle(false, i18n.t)).toBe('先配对 KAROX，再下载')
   })
 })
 
@@ -218,7 +218,7 @@ describe('updateContextMenuTitle', () => {
     })
     updateContextMenuTitle(true)
     expect(update).toHaveBeenCalledWith(MENU_ID, {
-      title: 'Download with Motrix',
+      title: 'Download with KAROX',
     })
   })
 })

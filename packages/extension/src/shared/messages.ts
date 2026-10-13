@@ -116,7 +116,7 @@ export interface MessageMap {
        */
       degraded?: boolean
       /** Desktop-shell capabilities from the authenticated initialize
-       *  handshake. Older Motrix builds omit taskReveal, which the
+       *  handshake. Older KAROX builds omit taskReveal, which the
        *  background normalizes to false. */
       capabilities?: {
         taskReveal: boolean
@@ -248,7 +248,7 @@ export interface MessageMap {
   // worker teardown would otherwise hit. The response body carries no
   // information — the inbound message itself is what resets the idle timer.
   'bg.pairHeartbeat': { request: undefined; response: { ok: true } }
-  /** Sweeps for live local Motrix instances to pair with. Read-only — does
+  /** Sweeps for live local KAROX instances to pair with. Read-only — does
    *  not start pairing. Safe to call repeatedly (a picker's "rescan"). */
   'bg.listPairCandidates': {
     request: undefined
@@ -357,7 +357,7 @@ export interface MessageMap {
 
   // popup → background → motrix: resolve and submit the current tab's watch-page URL.
   // Used for bilibili/youtube watch pages that the generic sniffer cannot detect;
-  // Motrix's resolveToMux seam handles the actual resolution server-side.
+  // KAROX's resolveToMux seam handles the actual resolution server-side.
   'bg.resolvePageDownload': {
     request: CallerIdempotencyRequest
     response: import('@motrix/mdxp').DownloadSubmitResult

@@ -2,7 +2,7 @@
 export function safariVerificationProbe(portText) {
   if (!/^[1-9][0-9]{0,4}$/.test(portText ?? '') || Number(portText) > 65535) {
     throw new Error(
-      'MOTRIX_SAFARI_VERIFY_PORT must be a loopback port from 1 to 65535'
+      'KAROX_SAFARI_VERIFY_PORT must be a loopback port from 1 to 65535'
     )
   }
   return `void (async () => {
@@ -21,7 +21,7 @@ try {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const bindingPub = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
   const response = await Promise.race([
-    browser.runtime.sendNativeMessage('app.motrix.bridge', { action: 'bootstrap', protocolVersion: 1, bindingPub, allowLaunch: false }),
+    browser.runtime.sendNativeMessage('app.karox.bridge', { action: 'bootstrap', protocolVersion: 1, bindingPub, allowLaunch: false }),
     new Promise((_, reject) => { nativeTimer = setTimeout(() => reject(new Error('timeout')), 20000); })
   ]);
   const errors = ['bootstrap-unavailable', 'invalid-request', 'bootstrap-timeout', 'bootstrap-cancelled', 'invalid-response', 'launch-denied'];

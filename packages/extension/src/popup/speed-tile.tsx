@@ -50,7 +50,7 @@ function formatSpeed(bytesPerSecond: number): SpeedParts {
   return { number, unit: SPEED_UNITS[unitIndex] ?? 'B/s' }
 }
 
-// Adapted from Motrix's MIT-licensed dashboard tile visual layer.
+// Adapted from KAROX's MIT-licensed dashboard tile visual layer.
 export function SpeedTile({
   kind,
   label,

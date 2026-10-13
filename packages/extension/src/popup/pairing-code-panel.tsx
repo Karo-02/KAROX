@@ -141,7 +141,7 @@ export function PairingCodePanel({
             maxLength={CODE_LENGTH}
             pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
             // The display form is XXXX-XXXX, so a code copied from the
-            // Motrix dialog carries a hyphen; the §7.1 module owns what
+            // KAROX dialog carries a hyphen; the §7.1 module owns what
             // counts as noise, and `onChange` below owns the casing.
             pasteTransformer={sanitizePairingCodeInput}
             autoFocus

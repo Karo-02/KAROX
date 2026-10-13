@@ -110,7 +110,7 @@ const PopupHeaderSection = memo(function PopupHeaderSection({
             onConfigureServer={onOpenSettings}
           />
         ) : (
-          <span className="text-sm font-semibold">Motrix Extension</span>
+          <span className="text-sm font-semibold">KAROX Extension</span>
         )
       }
       takeoverChecked={takeoverChecked}

@@ -1,6 +1,6 @@
 import { extensionBrowser as browser } from '@/shared/browser'
 /**
- * Persists the Motrix backend catalogue in browser.storage.local.
+ * Persists the KAROX backend catalogue in browser.storage.local.
  *
  * The local App has a stable, reserved id (`local`). Every Server entry has
  * its own id for selection and a canonical WS/WSS URL for authority construction.
@@ -57,7 +57,7 @@ const DEFAULT: EndpointConfig = {
   cleanupTombstones: [],
 }
 
-const DEFAULT_SERVER_NAME = 'Motrix Server'
+const DEFAULT_SERVER_NAME = 'KAROX Server'
 
 function cloneDefault(): EndpointConfig {
   return { ...DEFAULT, servers: [], cleanupTombstones: [] }

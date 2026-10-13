@@ -334,7 +334,7 @@ export class DownloadConfirmationService {
         )
           continue
         if (draft.phase === 'submitting') {
-          // A worker restart cannot prove whether the previous send reached Motrix.
+          // A worker restart cannot prove whether the previous send reached KAROX.
           draft.phase = 'unknown'
           draft.error = DOWNLOAD_ERROR.resultUnknown
         }

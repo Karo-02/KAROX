@@ -4,7 +4,7 @@ import { ConnectionManager } from '@/background/connection-manager'
 const options = {
   clientInfo: {
     kind: 'extension' as const,
-    name: 'motrix-extension',
+    name: 'karox-extension',
     version: '0.1.14',
     extensionId: 'test-extension-id',
     browser: 'chromium' as const,

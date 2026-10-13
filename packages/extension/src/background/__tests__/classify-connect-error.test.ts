@@ -19,7 +19,7 @@ describe('classifyConnectError', () => {
     )
     expect(classifyConnectError(e)).toEqual({
       level: 'info',
-      reason: 'Motrix is not running',
+      reason: 'KAROX is not running',
     })
   })
 

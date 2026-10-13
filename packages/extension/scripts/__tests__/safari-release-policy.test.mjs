@@ -15,14 +15,14 @@ const flags = new Set([
   '--signed',
   '--bootstrap-client-only',
 ])
-const env = { MOTRIX_SAFARI_RELEASE: '1' }
+const env = { KAROX_SAFARI_RELEASE: '1' }
 test('unsigned CI archives need explicit team and bounded build number', () => {
   const unsigned = new Set([...flags].filter((x) => x !== '--signed'))
   unsigned.add('--unsigned-archive')
   const ci = {
     ...env,
-    MOTRIX_SAFARI_TEAM_ID: '7VMB56CA56',
-    MOTRIX_SAFARI_BUILD_NUMBER: '22',
+    KAROX_SAFARI_TEAM_ID: '7VMB56CA56',
+    KAROX_SAFARI_BUILD_NUMBER: '22',
   }
   assert.doesNotThrow(() => validateSafariReleaseOptions(unsigned, ci))
   assert.throws(() =>
@@ -32,7 +32,7 @@ test('unsigned CI archives need explicit team and bounded build number', () => {
     assert.throws(() =>
       validateSafariReleaseOptions(unsigned, {
         ...ci,
-        MOTRIX_SAFARI_TEAM_ID: team,
+        KAROX_SAFARI_TEAM_ID: team,
       })
     )
   for (const build of ['', '0', '-1', '01', '65536', '1.0', '1\n', '$(id)'])
@@ -58,9 +58,9 @@ test('requires signed client-only release archives', () => {
   )
 })
 for (const name of [
-  'MOTRIX_SAFARI_FEATURE_PROBE',
-  'MOTRIX_SAFARI_VERIFY_PORT',
-  'MOTRIX_DEV_PAIR_BACKOFF_MS',
+  'KAROX_SAFARI_FEATURE_PROBE',
+  'KAROX_SAFARI_VERIFY_PORT',
+  'KAROX_DEV_PAIR_BACKOFF_MS',
 ]) {
   test(`rejects inherited ${name}`, () => {
     assert.throws(() =>

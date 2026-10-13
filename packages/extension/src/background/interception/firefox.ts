@@ -26,7 +26,7 @@ export async function cancelFirefoxDownload(id: number): Promise<void> {
     await browser.downloads.erase({ id })
   } catch (error) {
     // The native item is already cancelled at this point. History cleanup is
-    // cosmetic and must not abort the Motrix submit, which would otherwise
+    // cosmetic and must not abort the KAROX submit, which would otherwise
     // leave the user with a cancelled download and no replacement.
     log.debug('[takeover] Firefox download history cleanup failed', error)
   }

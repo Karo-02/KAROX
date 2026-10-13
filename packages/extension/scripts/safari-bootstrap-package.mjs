@@ -48,13 +48,13 @@ export function createBootstrapPackager({
   identity,
   developmentHost = false,
 }) {
-  const source = process.env.MOTRIX_NATIVE_HOST_SOURCE
+  const source = process.env.KAROX_NATIVE_HOST_SOURCE
   if (
     !source ||
     !existsSync(join(source, 'include/motrix_safari_bootstrap.h'))
   ) {
     throw new Error(
-      'Set MOTRIX_NATIVE_HOST_SOURCE to the native-host package with Safari bootstrap support'
+      'Set KAROX_NATIVE_HOST_SOURCE to the native-host package with Safari bootstrap support'
     )
   }
   if (!identity || identity === '-')

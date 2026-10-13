@@ -21,6 +21,7 @@ const local: EndpointConfig = {
 }
 const document = {
   app: 'motrix-bridge',
+  product: 'karox',
   apiVersion: 1,
   instanceId: 'private-instance',
   appVersion: '2.0.0',
@@ -162,25 +163,25 @@ describe('connection diagnostics', () => {
 
   it('distinguishes incompatible discovery and port conflicts without copying response bodies', async () => {
     vi.mocked(fetch).mockImplementation(async (url) => {
-      if (String(url).includes(':16802/'))
+      if (String(url).includes(':16812/'))
         return Response.json({
           ...document,
           extensionPairing: { protocol: 'mbp1', versions: [2] },
         })
-      if (String(url).includes(':16803/'))
+      if (String(url).includes(':16813/'))
         return new Response('private unrelated server body')
-      if (String(url).includes(':16804/'))
+      if (String(url).includes(':16814/'))
         return new Response('private error body', { status: 403 })
       throw new TypeError('Failed to fetch')
     })
     const result = await runConnectionDiagnostics(deps(), 'local')
-    expect(find(result, 'discovery:16802').detail).toContain(
+    expect(find(result, 'discovery:16812').detail).toContain(
       'extensionUpgradeRequired'
     )
-    expect(find(result, 'discovery:16803').detail).toContain(
+    expect(find(result, 'discovery:16813').detail).toContain(
       'Invalid discovery JSON'
     )
-    expect(find(result, 'discovery:16804').detail).toContain('HTTP 403')
+    expect(find(result, 'discovery:16814').detail).toContain('HTTP 403')
     expect(find(result, 'local-summary').status).toBe('fail')
     expect(JSON.stringify(result)).not.toContain('private')
   })
@@ -190,7 +191,7 @@ describe('connection diagnostics', () => {
       async () => new Response('x'.repeat(65537))
     )
     expect(
-      find(await runConnectionDiagnostics(deps(), 'local'), 'discovery:16802')
+      find(await runConnectionDiagnostics(deps(), 'local'), 'discovery:16812')
         .detail
     ).toContain('exceeds 64 KiB')
   })
@@ -207,7 +208,7 @@ describe('connection diagnostics', () => {
     )
     const task = runConnectionDiagnostics(deps(), 'local')
     await vi.advanceTimersByTimeAsync(1501)
-    expect(find(await task, 'discovery:16802').detail).toContain('timed out')
+    expect(find(await task, 'discovery:16812').detail).toContain('timed out')
   })
 
   it('checks only the selected remote route and excludes its private profile data', async () => {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import manifestConfig from '#manifest-config'
 
-// Cross-repo contract: the Motrix desktop app allowlists this exact ID in
-// Motrix/src/shared/config/native-messaging-extensions.json (mirrored by a
+// Cross-repo contract: the KAROX desktop app allowlists this exact ID in
+// KAROX/src/shared/config/native-messaging-extensions.json (mirrored by a
 // test there). Native messaging on Firefox only works while both sides agree,
 // so changing the ID here requires changing the desktop allowlist in the same
 // release — and vice versa.
-const STORE_SIGNED_GECKO_ID = 'motrix-extension@motrix.app'
+const STORE_SIGNED_GECKO_ID = 'karox-extension@karo-02.github.io'
 
 describe('manifest identity', () => {
   it('declares the store-signed Gecko ID for Firefox builds', async () => {

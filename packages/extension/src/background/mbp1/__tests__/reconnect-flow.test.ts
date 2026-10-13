@@ -43,7 +43,7 @@ const fromHex = (s: string) => Uint8Array.from(Buffer.from(s, 'hex'))
 // ---------------------------------------------------------------------------
 const { inputs: VIN, expected: VOUT } = MBP1_VECTORS.reconnect
 
-const PORT = 16803
+const PORT = 16813
 const INSTANCE_ID = VIN.instanceId ?? ''
 const CREDENTIAL_ID = VIN.credentialId ?? ''
 
@@ -425,7 +425,7 @@ describe('§6.7/§12 post-auth transaction actually runs (not just reads back th
   })
 })
 
-describe('§8 "not my Motrix" (reconnectAccept.mac fails to verify)', () => {
+describe('§8 "not my KAROX" (reconnectAccept.mac fails to verify)', () => {
   it('clears the pin but keeps the credential, and verifies before sending anything else', async () => {
     seedCredential()
     const h = makeHarness({

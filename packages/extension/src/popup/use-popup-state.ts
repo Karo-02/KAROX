@@ -46,9 +46,9 @@ export interface PopupState {
    *  `ConnectionStatusPanel` instead of the raw `lastError` sentence. */
   recoveryExhaustedUnattended: boolean
   /** `true` exactly when this session's pairing completed with no
-   *  native-host attestation ticket. Not a warning about Motrix's
+   *  native-host attestation ticket. Not a warning about KAROX's
    *  authenticity — the pairing was still mutually authenticated by the
-   *  code; what's missing is corroboration of *which* Motrix answered. */
+   *  code; what's missing is corroboration of *which* KAROX answered. */
   degraded: boolean
   capabilities: {
     taskReveal: boolean
@@ -231,7 +231,7 @@ export function usePopupState(): {
         endpointId !== LOCAL_ENDPOINT_ID &&
         !currentEndpoint.servers.some((server) => server.id === endpointId)
       ) {
-        throw new Error('Motrix Server is not configured')
+        throw new Error('KAROX Server is not configured')
       }
 
       switchingRef.current = true

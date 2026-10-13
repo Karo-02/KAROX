@@ -94,7 +94,7 @@ const manifest = browser.runtime.getManifest()
 const extensionId = browser.runtime.id
 
 // Register passive discovery before constructing any Backend connection
-// machinery. Resource collection is useful while Motrix is offline and must
+// machinery. Resource collection is useful while KAROX is offline and must
 // survive an unrelated connection startup failure.
 const mediaStore = new MediaStore()
 const mediaCredentialStore = new MediaCredentialStore()
@@ -207,7 +207,7 @@ manager = new ConnectionManager({
   pinStore,
   clientInfo: {
     kind: 'extension',
-    name: 'motrix-extension',
+    name: 'karox-extension',
     version: manifest.version,
     // Keep runtime.id for local message-sender checks; the wire claim must
     // match the bundle ID independently attested by the native service.
@@ -252,7 +252,7 @@ const endpointLifecycleReady = recoverStorageBeforeEndpointAutostart({
   log.warn('pre-autostart storage recovery failed; autostart suppressed')
   throw new Error('background startup unavailable')
 })
-// A recovered catalogue is ready for dispatch even while Motrix is offline or
+// A recovered catalogue is ready for dispatch even while KAROX is offline or
 // its handshake is pending. Awaiting autostart in the shared barrier held ALL
 // popup/content messages until the network attempt completed (#28).
 // Observe recovery rejection without starting a connection; the original
@@ -684,7 +684,7 @@ bus.on('bg.scanActiveTab', async (_request, sender) => {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
   const tabId = tab?.id
   // Scanning is also the explicit capability refresh action. A live session
-  // can discover FFmpeg configured after Motrix started, without reconnecting.
+  // can discover FFmpeg configured after KAROX started, without reconnecting.
   const selectionKinds = (await manager.refreshServerCapabilities())
     ?.selectionKinds ?? ['direct']
   if (typeof tabId !== 'number') return { media: [], selectionKinds }

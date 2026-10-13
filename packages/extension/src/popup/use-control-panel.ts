@@ -90,7 +90,7 @@ function hasActiveTasks(tasks: readonly MdxpTask[]): boolean {
  * Task + stats refresh quickly only while work can change on screen, then
  * back off when idle. Engine status has its own slow loop. Activity pushes
  * from the paired session wake the task loop immediately, while an idle poll
- * remains as the source of truth for tasks added directly in Motrix.
+ * remains as the source of truth for tasks added directly in KAROX.
  */
 export function useControlPanel(
   active: boolean,
@@ -368,7 +368,7 @@ export function useControlPanel(
       deleteFiles?: boolean
     ): Promise<void> => {
       if (!activeRef.current || pausedRef.current)
-        throw new Error('Motrix connection needs retry')
+        throw new Error('KAROX connection needs retry')
       const payload =
         kind === 'bg.taskRemove' ? { taskId, deleteFiles } : { taskId }
       const res = await send(kind, payload as never)
@@ -388,7 +388,7 @@ export function useControlPanel(
   )
   const reveal = useCallback(async (taskId: string): Promise<void> => {
     if (!activeRef.current || pausedRef.current)
-      throw new Error('Motrix connection needs retry')
+      throw new Error('KAROX connection needs retry')
     const response = await send('bg.taskReveal', { taskId })
     if (isErrorResponse(response)) throw new Error(response.error)
   }, [])

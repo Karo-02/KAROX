@@ -5,7 +5,7 @@ export default defineManifest((env) => {
   const firefox = env.mode === 'firefox'
   const safari = env.mode === 'safari'
   const webStore =
-    env.mode === 'webstore' || process.env.MOTRIX_BUILD === 'webstore'
+    env.mode === 'webstore' || process.env.KAROX_BUILD === 'webstore'
   const includeYouTube = !webStore && !firefox && !safari
   const genericSnifferScripts = [
     {
@@ -60,7 +60,7 @@ export default defineManifest((env) => {
     host_permissions: ['<all_urls>'],
     action: {
       default_popup: 'popup.html',
-      default_title: 'Motrix',
+      default_title: 'KAROX',
       default_icon: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png' },
     },
     options_ui: { page: 'options.html', open_in_tab: true },
@@ -106,7 +106,7 @@ export default defineManifest((env) => {
       ? {
           // Firefox's default Manifest V3 CSP includes
           // `upgrade-insecure-requests`, which rewrites the loopback MBP1
-          // transport from ws:// to wss://. Motrix deliberately serves the
+          // transport from ws:// to wss://. KAROX deliberately serves the
           // local bridge over plain WebSocket because MBP1 authenticates and
           // encrypts the session itself, so keep the extension policy strict
           // while explicitly opting out of that scheme rewrite.
@@ -115,7 +115,7 @@ export default defineManifest((env) => {
           },
           browser_specific_settings: {
             gecko: {
-              id: 'motrix-extension@motrix.app',
+              id: 'karox-extension@karo-02.github.io',
               // Firefox 140 introduced the built-in data-transmission consent
               // experience on desktop, while Firefox for Android gained the
               // same manifest support in 142. Use the shared floor so AMO does
@@ -132,7 +132,7 @@ export default defineManifest((env) => {
                 ],
               },
             },
-            // Firefox for Android has no Native Messaging, but remote Motrix
+            // Firefox for Android has no Native Messaging, but remote KAROX
             // Server pairing uses the network transport and remains useful.
             // Android 142 is the first release with the built-in data consent
             // manifest support declared above.

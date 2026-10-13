@@ -89,7 +89,7 @@ function installConnectedBus(): ReturnType<typeof vi.fn> {
         state: 'connected',
         capabilities: { taskReveal: true },
         server: {
-          name: 'Motrix',
+          name: 'KAROX',
           version: '2.0.0',
           runtime: 'electron',
         },
@@ -191,16 +191,16 @@ describe('Popup App', () => {
 
     render(<App />)
 
-    expect(await screen.findByText('Motrix App')).toBeTruthy()
+    expect(await screen.findByText('KAROX App')).toBeTruthy()
     expect(await screen.findByText('ubuntu.iso')).toBeTruthy()
     expect(screen.getByTestId('task-reveal-task-1')).toBeTruthy()
     expect(
       screen
         .getByRole('link', {
-          name: 'View task details in Motrix App: ubuntu.iso',
+          name: 'View task details in KAROX App: ubuntu.iso',
         })
         .getAttribute('href')
-    ).toBe('motrix://tasks/task-1')
+    ).toBe('karox://tasks/task-1')
 
     const popup = screen.getByTestId('compact-popup')
     expect(popup.className).toContain('h-[600px]')
@@ -405,25 +405,25 @@ describe('Popup App', () => {
     const user = userEvent.setup()
 
     render(<App />)
-    await screen.findByText('Motrix App')
+    await screen.findByText('KAROX App')
     const trigger = screen.getByRole('button', {
-      name: /^Choose Motrix backend:/,
+      name: /^Choose KAROX backend:/,
     })
     await user.click(trigger)
 
     expect(
-      await screen.findByRole('menuitemradio', { name: /Motrix App/ })
+      await screen.findByRole('menuitemradio', { name: /KAROX App/ })
     ).toBeTruthy()
     expect(
       screen.getByRole('menuitemradio', { name: /Studio Server/ })
     ).toBeTruthy()
     expect(screen.getByRole('menuitemradio', { name: /Home NAS/ })).toBeTruthy()
     expect(screen.getAllByRole('menuitemradio')).toHaveLength(3)
-    expect(screen.queryByText(/Motrix · electron/i)).toBeNull()
-    expect(screen.getByRole('menuitem', { name: /Motrix Server/ })).toBeTruthy()
+    expect(screen.queryByText(/KAROX · electron/i)).toBeNull()
+    expect(screen.getByRole('menuitem', { name: /KAROX Server/ })).toBeTruthy()
   })
 
-  it('offers only Motrix Server setup when Native Messaging is unavailable', async () => {
+  it('offers only KAROX Server setup when Native Messaging is unavailable', async () => {
     const connectNative = browser.runtime.connectNative
     browser.runtime.connectNative = undefined
     browser.runtime.sendMessage = vi.fn(async (msg: unknown) => {
@@ -443,11 +443,11 @@ describe('Popup App', () => {
       render(<App />)
 
       const trigger = await screen.findByRole('button', {
-        name: /^Choose Motrix backend: Motrix Server/,
+        name: /^Choose KAROX backend: KAROX Server/,
       })
       await user.click(trigger)
       expect(
-        screen.queryByRole('menuitemradio', { name: /Motrix App/ })
+        screen.queryByRole('menuitemradio', { name: /KAROX App/ })
       ).toBeNull()
       expect(
         await screen.findByRole('menuitemradio', { name: /Studio Server/ })
@@ -455,7 +455,7 @@ describe('Popup App', () => {
       expect(screen.getAllByRole('menuitemradio')).toHaveLength(2)
 
       await user.click(
-        screen.getByRole('menuitem', { name: /Manage Motrix Servers/ })
+        screen.getByRole('menuitem', { name: /Manage KAROX Servers/ })
       )
       expect(browser.runtime.openOptionsPage).toHaveBeenCalledOnce()
     } finally {
@@ -468,13 +468,13 @@ describe('Popup App', () => {
     const user = userEvent.setup()
 
     render(<App />)
-    await screen.findByText('Motrix App')
+    await screen.findByText('KAROX App')
     const trigger = screen.getByRole('button', {
-      name: /^Choose Motrix backend:/,
+      name: /^Choose KAROX backend:/,
     })
     await user.click(trigger)
     const localChoice = await screen.findByRole('menuitemradio', {
-      name: /Motrix App/,
+      name: /KAROX App/,
     })
     expect(localChoice.getAttribute('aria-checked')).toBe('true')
     await user.click(
@@ -570,7 +570,7 @@ describe('Popup App', () => {
     })
   })
 
-  it('keeps page resources discoverable and selectable while Motrix is offline', async () => {
+  it('keeps page resources discoverable and selectable while KAROX is offline', async () => {
     const sendMessage = vi.fn(async (msg: unknown) => {
       const env = msg as Envelope
       if (env.kind === 'bg.getState') {
@@ -648,7 +648,7 @@ describe('Popup App', () => {
           state: 'connected',
           endpoint: { ...LOCAL_ENDPOINT, activeEndpointId },
           server: {
-            name: activeEndpointId === 'local' ? 'Motrix' : 'Studio Server',
+            name: activeEndpointId === 'local' ? 'KAROX' : 'Studio Server',
             version: '2.0.0',
             runtime: activeEndpointId === 'local' ? 'electron' : 'server',
           },
@@ -704,7 +704,7 @@ describe('Popup App', () => {
     const user = userEvent.setup()
 
     render(<App />)
-    await screen.findByText('Motrix App')
+    await screen.findByText('KAROX App')
     await user.click(screen.getByRole('tab', { name: 'Sniffer' }))
 
     let resource = await screen.findByRole('button', {
@@ -714,7 +714,7 @@ describe('Popup App', () => {
     await screen.findByRole('button', { name: 'Sent video.mp4' })
 
     await user.click(
-      screen.getByRole('button', { name: /^Choose Motrix backend:/ })
+      screen.getByRole('button', { name: /^Choose KAROX backend:/ })
     )
     await user.click(
       await screen.findByRole('menuitemradio', { name: /Studio Server/ })

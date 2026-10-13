@@ -1,22 +1,22 @@
-# Motrix Extension
+# KAROX Extension
 
 English | [简体中文](./README.zh-CN.md)
 
-The official browser extension for [Motrix](https://motrix.app). Send downloads from your browser to Motrix, then check their progress and manage the tasks from the same small window. The extension can also find video, audio, and images loaded by the current page so you can choose what to save.
+The official browser extension for [KAROX](https://github.com/Karo-02/KAROX). Send downloads from your browser to KAROX, then check their progress and manage the tasks from the same small window. The extension can also find video, audio, and images loaded by the current page so you can choose what to save.
 
-I think of it as a bridge between the browser and Motrix. The browser is good at finding resources; Motrix is good at downloading them reliably. That division of labor is simple, and it feels right in daily use.
+I think of it as a bridge between the browser and KAROX. The browser is good at finding resources; KAROX is good at downloading them reliably. That division of labor is simple, and it feels right in daily use.
 
 > [!IMPORTANT]
-> Motrix Extension is available from the Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons. Safari is available as the packaged `Motrix Extension for Safari.app`, released alongside Motrix. YouTube downloads are not supported; store-facing Chrome/Edge and Firefox builds remove the placeholder YouTube adapter entirely.
+> This package is the KAROX fork of the Motrix Extension (see [UPSTREAM.md](./UPSTREAM.md)). Store listings for Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons are not published yet, and Safari is deferred and not released. It only pairs with a KAROX build whose `/discovery` document carries `product: "karox"`. YouTube downloads are not supported; store-facing Chrome/Edge and Firefox builds remove the placeholder YouTube adapter entirely.
 
 ## What you can do
 
-- Right-click a link and choose **Download with Motrix**.
+- Right-click a link and choose **Download with KAROX**.
 - Paste an HTTP, HTTPS, or magnet link to create a task.
-- Let Motrix take over eligible browser downloads, with a size threshold and a list of sites to leave alone.
+- Let KAROX take over eligible browser downloads, with a size threshold and a list of sites to leave alone.
 - Scan resources already loaded by the current page, filter them by video, audio, or image, and submit a selection in one batch.
-- Check speeds and task status in the extension. You can pause, resume, or remove tasks and, when supported, ask Motrix to reveal the downloaded file.
-- Connect to the Motrix App on this computer or save and switch between several remote Motrix Servers.
+- Check speeds and task status in the extension. You can pause, resume, or remove tasks and, when supported, ask KAROX to reveal the downloaded file.
+- Connect to the KAROX App on this computer or save and switch between several remote KAROX Servers.
 
 This is useful, but websites are messy. Login state, expiring URLs, hotlink protection, DRM, and each site's player design can all change the result. The extension keeps the request details a download may need, but it does not bypass DRM and cannot promise that every resource visible on a page can be downloaded on its own.
 
@@ -25,26 +25,19 @@ This is useful, but websites are messy. Login state, expiring URLs, hotlink prot
 You will need:
 
 - Chrome 120 or later, a current Microsoft Edge release, Firefox 142 or later, or Safari on macOS 13 or later;
-- a Motrix App or Motrix Server compatible with the current MDXP / MBP1 protocol;
-- for initial local pairing, start the Motrix App and make sure its browser integration component is installed correctly.
+- a KAROX App or KAROX Server compatible with the current MDXP / MBP1 protocol;
+- for initial local pairing, start the KAROX App and make sure its browser integration component is installed correctly.
 
-Firefox for Android connects through Motrix Server. Native Messaging is not
-available there, so the local Motrix App backend is shown only on desktop.
+Firefox for Android connects through KAROX Server. Native Messaging is not
+available there, so the local KAROX App backend is shown only on desktop.
 
 ## Install
 
-Install [Motrix 2](https://motrix.app/download?channel=beta), then install the extension for your browser:
+Install [KAROX](https://github.com/Karo-02/KAROX/releases), then install the extension for your browser. Store listings do not exist yet, so for now use a build from the [releases page](https://github.com/Karo-02/KAROX/releases) or [build it from source](#manual-browser-workflow-development).
 
-- [Chrome Web Store](https://chromewebstore.google.com/detail/motrix-extension/lggbokfckofcgjndaboioakcmincinpo)
-- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/motrix-extension/efcflljngohddnmfmebiamigoikmdfbf)
-- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/motrix-extension/)
-- [Safari for macOS](https://github.com/motrixapp/motrix-extension/releases?q=safari&expanded=true)
+Once the stores list the extension, store installations will not require Developer mode or a manually added trusted extension ID. Follow [Connect for the first time](#connect-for-the-first-time) below to pair with KAROX, or read the [documentation](https://github.com/Karo-02/KAROX/tree/main/docs).
 
-Store installations do not require Developer mode or a manually added trusted extension ID. Follow [Connect for the first time](#connect-for-the-first-time) below to pair with Motrix, or read the [browser extension guide](https://motrix.app/manual/browser-extension/).
-
-For Safari, download and extract the macOS ZIP, move `Motrix Extension for Safari.app` to Applications, then open it and enable **Motrix Extension** in **Safari Settings → Extensions**. Grant website access as needed and pair with Motrix. The signed and notarized app is ready to use with the accompanying Motrix release; no developer mode or unsigned-extension setting is needed. Safari supports App/Server connections, pairing, reconnect, and download submission. Automatic download interception is unavailable in Safari.
-
-Local browser integration is not currently available in the Motrix AppImage package. On Linux, use the DEB or RPM package for local pairing.
+Local browser integration is not currently available in the KAROX AppImage package. On Linux, use the DEB or RPM package for local pairing.
 
 ## Manual browser workflow (development)
 
@@ -56,47 +49,49 @@ You need Node.js 22.13+ (22.x), 24.x, or 26+, and pnpm 12
 
 ```bash
 pnpm install
-pnpm build:chromium
-pnpm build:firefox
+pnpm --filter @karox/extension build:chromium
+pnpm --filter @karox/extension build:firefox
 ```
+
+(Inside `packages/extension/` the filter can be dropped: `pnpm build:chromium`.)
 
 Chrome or Edge: open `chrome://extensions` or `edge://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `dist/chromium/`.
 
-An unpacked Chrome or Edge development build may receive an ID outside Motrix's built-in trust list. If its ID is not already trusted, add it before pairing; otherwise Motrix rejects the connection before it shows a pairing code.
+An unpacked Chrome or Edge development build may receive an ID outside KAROX's built-in trust list. If its ID is not already trusted, add it before pairing; otherwise KAROX rejects the connection before it shows a pairing code.
 
-1. Stay on `chrome://extensions` or `edge://extensions`, find Motrix Extension, and copy the ID shown on its card.
-2. In Motrix, open **Settings → Integration → Browser extensions** and make sure **Send downloads from browser extensions** is enabled.
+1. Stay on `chrome://extensions` or `edge://extensions`, find KAROX Extension, and copy the ID shown on its card.
+2. In KAROX, open **Settings → Integration → Browser extensions** and make sure **Send downloads from browser extensions** is enabled.
 3. Expand **Trusted extensions**, choose **Add extension**, paste the ID, select **Chrome / Edge**, and choose **Add**. The label is optional.
-4. Return to the extension, connect to Motrix again, and complete pairing when prompted.
+4. Return to the extension, connect to KAROX again, and complete pairing when prompted.
 
-Only add the ID you copied from your browser's extension-management page. Chrome or Edge may assign a different ID if you move the unpacked build to another directory or install it on another computer. If that happens, remove the old entry from Motrix and add the new one.
+Only add the ID you copied from your browser's extension-management page. Chrome or Edge may assign a different ID if you move the unpacked build to another directory or install it on another computer. If that happens, remove the old entry from KAROX and add the new one.
 
 Firefox: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `dist/firefox/manifest.json`. Firefox removes temporary extensions when it restarts.
 
 Safari 18.4+ on macOS: run `pnpm build:safari`, then choose **Settings → Developer → Add Temporary Extension** and select `dist/safari/`. Enable web developer features and allow unsigned extensions when Safari prompts. Safari removes temporary extensions when it quits or after 24 hours.
 
-Loading `dist/safari/` directly is only for testing the web UI: it lacks the native messaging component needed to connect to Motrix. Use the [packaged Safari app](#install) for normal use, including App/Server connections.
+Loading `dist/safari/` directly is only for testing the web UI: it lacks the native messaging component needed to connect to KAROX. A packaged Safari app is not released yet (Safari is deferred), so Safari is a compile-only target for now.
 
-To develop the native integration, install full Xcode and follow the [Safari build and distribution instructions](./native/safari/README.md). Desktop integration requires a compatible same-Team Motrix bootstrap service. The dedicated GitHub Actions workflow handles Developer ID signing and notarization for Safari releases.
+To develop the native integration, install full Xcode and follow the [Safari build and distribution instructions](./native/safari/README.md). Desktop integration requires a compatible same-Team KAROX bootstrap service.
 
 </details>
 
 ## Connect for the first time
 
-### Motrix on this computer
+### KAROX on this computer
 
-1. Start the Motrix App.
-2. Select the Motrix icon in the browser toolbar, then choose **Pair**.
-3. If the extension finds more than one Motrix instance, select the one you want.
-4. Enter the eight-character pairing code shown by Motrix.
+1. Start the KAROX App.
+2. Select the KAROX icon in the browser toolbar, then choose **Pair**.
+3. If the extension finds more than one KAROX instance, select the one you want.
+4. Enter the eight-character pairing code shown by KAROX.
 
-After pairing, the extension retains the credential when you quit Motrix. You can send a download while the App is closed: the extension starts it when needed and reconnects with the saved pairing. Opening the extension alone does not start the App. Choose **View tasks** to connect and see progress. Remote Servers must already be running and reachable.
+After pairing, the extension retains the credential when you quit KAROX. You can send a download while the App is closed: the extension starts it when needed and reconnects with the saved pairing. Opening the extension alone does not start the App. Choose **View tasks** to connect and see progress. Remote Servers must already be running and reachable.
 
 The backend indicator is blue when paired and waiting, green when connected, orange while connecting, gray when unpaired, and red when an error needs attention. Hover over the selector for its status. Unavailable live statistics appear as `—`.
 
-If a send loses its response, check the task list before trying again. The extension keeps the result uncertain instead of automatically creating another download. A connection failure does not erase your pairing; pair again only after explicitly forgetting it or revoking it in Motrix.
+If a send loses its response, check the task list before trying again. The extension keeps the result uncertain instead of automatically creating another download. A connection failure does not erase your pairing; pair again only after explicitly forgetting it or revoking it in KAROX.
 
-### A remote Motrix Server
+### A remote KAROX Server
 
 Open **Settings → Integration**, add a name and a `ws://` or `wss://` address, then complete pairing.
 
@@ -108,27 +103,27 @@ Pairing credentials and data permissions are isolated per Server. Pairing proves
 
 ### Right-click a link
 
-Right-click a download link on a page and choose **Download with Motrix**. This is the most direct route, and automatic takeover does not need to be enabled.
+Right-click a download link on a page and choose **Download with KAROX**. This is the most direct route, and automatic takeover does not need to be enabled.
 
 Right-click handoff also supports a selected remote Server after pairing and enabling **Remote downloads**. Cookies and request headers remain subject to that Server's separate data permissions.
 
-Enable **Settings → Downloads → Ask before downloading** to automatically open the same confirmation form for right-click submissions and eligible intercepted downloads. The switch is also available in popup quick settings. Turning it off sends directly to Motrix. Automatic takeover remains a separate preference, and its size and site-exclusion rules still apply. No source probe is made before confirmation; unknown sizes use the configured unknown-size policy. This works independently of **Open task panel after adding a download**. The form offers a filename override, the current browser User-Agent, Referer, Cookie, Authorization, and additional headers. Leave Save to unchanged to use Motrix's default directory, or choose an available directory on a supported host.
+Enable **Settings → Downloads → Ask before downloading** to automatically open the same confirmation form for right-click submissions and eligible intercepted downloads. The switch is also available in popup quick settings. Turning it off sends directly to KAROX. Automatic takeover remains a separate preference, and its size and site-exclusion rules still apply. No source probe is made before confirmation; unknown sizes use the configured unknown-size policy. This works independently of **Open task panel after adding a download**. The form offers a filename override, the current browser User-Agent, Referer, Cookie, Authorization, and additional headers. Leave Save to unchanged to use KAROX's default directory, or choose an available directory on a supported host.
 
 Closing the popup preserves the draft and edits for the remainder of its two-minute lifetime. Reopen the extension in the same browser window to resume. Session storage allows recovery after background-worker suspension, including incomplete form fields. Explicit cancellation, expiry, closing the originating browser window, or switching the selected backend discards the draft. Browser restart and extension reload/update clear session storage. Temporary download links may expire sooner than the draft. Browsers without automatic popup support disable enabling this preference and recommend upgrading; an already enabled preference can still be turned off.
 
 Connection or submission failures keep the form and its edits without automatically falling back to the browser. An unknown submission result, including recovery of an interrupted submission, blocks resubmission. The confirmation popup stays bound to its original window and selected backend.
 
-For right-click submissions, the source request starts only after confirmation. For intercepted downloads, the browser has already requested the resource. The extension releases its short filename hold before opening the form and keeps the original download running, including if the popup closes or Motrix submission fails. **Keep browser download** dismisses the form without another request. Choosing Motrix starts a separate request and may fail for one-use links or create a duplicate; the form explains this before submission. The extension cannot transfer the browser's existing response stream or guarantee interception before every cloud provider's first request.
+For right-click submissions, the source request starts only after confirmation. For intercepted downloads, the browser has already requested the resource. The extension releases its short filename hold before opening the form and keeps the original download running, including if the popup closes or KAROX submission fails. **Keep browser download** dismisses the form without another request. Choosing KAROX starts a separate request and may fail for one-use links or create a duplicate; the form explains this before submission. The extension cannot transfer the browser's existing response stream or guarantee interception before every cloud provider's first request.
 
 ### Create a task manually
 
-Once Motrix is connected, open the **Tasks** tab and select the plus button in the upper-right corner. Paste one HTTP, HTTPS, or `magnet:?` address. The current version accepts one address at a time. HTTP(S) tasks use the same filename and request-options fields as the confirmation form, with the current browser User-Agent filled in. Retrying an unchanged submission preserves its identity; editing its address or options starts a new submission.
+Once KAROX is connected, open the **Tasks** tab and select the plus button in the upper-right corner. Paste one HTTP, HTTPS, or `magnet:?` address. The current version accepts one address at a time. HTTP(S) tasks use the same filename and request-options fields as the confirmation form, with the current browser User-Agent filled in. Retrying an unchanged submission preserves its identity; editing its address or options starts a new submission.
 
 ### Choose a download directory
 
-The confirmation and quick-add forms can select the connected Motrix host's
+The confirmation and quick-add forms can select the connected KAROX host's
 available default, favorite, and recent directories (requires MDXP 0.7.0 support
-in Motrix). Manage these directories in Motrix. This picker does not browse the
+in KAROX). Manage these directories in KAROX. This picker does not browse the
 filesystem or create folders. Older/disconnected hosts keep default-directory
 submission available; an existing explicit choice is preserved and rejected if
 unsupported or stale until you select a valid directory or explicitly return to
@@ -138,22 +133,22 @@ the default. Directory drafts are bound to the backend and paired instance.
 
 Open the **Sniffer** tab. It lists video, audio, and images loaded by the current page; images can be narrowed further by format, dimensions, and file size. On a page that uses lazy loading, scroll through it or start playback before selecting **Scan again**. The results are usually more complete.
 
-One distinction matters here: finding a resource does not guarantee a successful download. Some URLs expire quickly. Some video needs separate audio and video tracks that Motrix must merge with ffmpeg, while other media is protected by DRM. The extension marks selections the current backend cannot handle instead of pretending that the task was accepted.
+One distinction matters here: finding a resource does not guarantee a successful download. Some URLs expire quickly. Some video needs separate audio and video tracks that KAROX must merge with ffmpeg, while other media is protected by DRM. The extension marks selections the current backend cannot handle instead of pretending that the task was accepted.
 
 ## Browser download takeover
 
-When **Takeover** is on, eligible browser downloads are sent automatically to the local Motrix App. A remote Server accepts manual tasks, selected page resources, and right-click submissions when its remote-download permission is enabled. Automatic takeover remains limited to the local App.
+When **Takeover** is on, eligible browser downloads are sent automatically to the local KAROX App. A remote Server accepts manual tasks, selected page resources, and right-click submissions when its remote-download permission is enabled. Automatic takeover remains limited to the local App.
 
 The settings let you define:
 
 - a minimum file size, below which the browser keeps the download;
 - a denylist with one host per line, which the browser always handles itself.
 
-Takeover is off by default and asks for confirmation the first time it is enabled. There is a concrete reason: to keep authenticated downloads working, the extension may read cookies for the target domain and send them with the task to Motrix. A built-in sensitive-host list excludes some banking, government, and medical sites. If Motrix cannot accept an ordinary HTTP(S) download, the extension tries to return it to the browser. Magnet links have no equivalent browser download to fall back to.
+Takeover is off by default and asks for confirmation the first time it is enabled. There is a concrete reason: to keep authenticated downloads working, the extension may read cookies for the target domain and send them with the task to KAROX. A built-in sensitive-host list excludes some banking, government, and medical sites. If KAROX cannot accept an ordinary HTTP(S) download, the extension tries to return it to the browser. Magnet links have no equivalent browser download to fall back to.
 
-**Open task panel after takeover** is an optional switch under Settings → Downloads, off by default. On Chrome/Edge 127+ and Firefox 149+, it opens the extension popup only after Motrix confirms an automatic download. A run of downloads less than 10 seconds apart opens it once; an existing popup refreshes without changing its tab or filter. Switching windows or closing the panel does not cause that batch to reopen it. Apply saves the preference.
+**Open task panel after takeover** is an optional switch under Settings → Downloads, off by default. On Chrome/Edge 127+ and Firefox 149+, it opens the extension popup only after KAROX confirms an automatic download. A run of downloads less than 10 seconds apart opens it once; an existing popup refreshes without changing its tab or filter. Switching windows or closing the panel does not cause that batch to reopen it. Apply saves the preference.
 
-If an RPC request times out, the panel checks the connection, preserving its last task data while controls and polling pause. Recovery probes the existing session, then makes at most one reconnect with stored credentials. Only task/status reads may be retried once. Download submissions and task actions are never automatically replayed; an uncertain submission still needs checking in Motrix before retrying.
+If an RPC request times out, the panel checks the connection, preserving its last task data while controls and polling pause. Recovery probes the existing session, then makes at most one reconnect with stored credentials. Only task/status reads may be retried once. Download submissions and task actions are never automatically replayed; an uncertain submission still needs checking in KAROX before retrying.
 
 ## Data and permissions
 
@@ -164,11 +159,11 @@ Your browser will say that this extension can access every website, downloads, a
 | Pages and network requests | Find links, media manifests, images, and other resources the page has loaded |
 | Downloads | Take over a download and restore it to the browser if handoff fails |
 | Cookies | Preserve an authenticated download when you submit a page resource or consent to takeover; remote Servers require another explicit grant |
-| Native Messaging | Discover and connect to the Motrix App on this computer |
+| Native Messaging | Discover and connect to the KAROX App on this computer |
 | Local storage | Keep settings, the Server list, pairing credentials, and per-Server permissions |
-| Notifications and context menus | Report handoff results and add the **Download with Motrix** action |
+| Notifications and context menus | Report handoff results and add the **Download with KAROX** action |
 
-Page-resource scanning happens locally in the browser. Opening a page does not send its full contents to Motrix. When you actually submit a task, the selected backend receives what it needs for the download: this can include the target URL, source page URL and title, and a suggested filename. Whether cookies and request headers are included depends on the download path, backend type, and the permissions you granted.
+Page-resource scanning happens locally in the browser. Opening a page does not send its full contents to KAROX. When you actually submit a task, the selected backend receives what it needs for the download: this can include the target URL, source page URL and title, and a suggested filename. Whether cookies and request headers are included depends on the download path, backend type, and the permissions you granted.
 
 Remote Server permissions start at the narrowest scope. Unless you explicitly enable them, the extension does not send cookies or authentication headers to a remote Server. Grant those permissions only to a Server you control.
 
@@ -178,17 +173,17 @@ Remote Server permissions start at the narrowest scope. Unless you explicitly en
 
 Click **Diagnose** in the error panel. The extension enables debug logging and checks installation type, permissions, stored pairing, Native Host access, and bridge discovery ports. For a remote Server it checks the selected discovery endpoint. Results, timings, and developer guidance appear inside the error panel; the small button at the report's top right copies the full report. Background failures and timeouts still leave copyable error and environment information.
 
-`management.getSelf().installType` identifies unpacked development installations without an extra `management` permission; it cannot detect whether DevTools is open. The extension cannot read local allowlists directly, so findings distinguish denied Native Host access, missing host registration, and a stopped App. Diagnostics do not launch Motrix, re-pair, or clear credentials. The existing Native Host probe protocol may issue one unused nonce, which is discarded. Reports exclude pairing keys, nonces, tickets, and complete backend profiles.
+`management.getSelf().installType` identifies unpacked development installations without an extra `management` permission; it cannot detect whether DevTools is open. The extension cannot read local allowlists directly, so findings distinguish denied Native Host access, missing host registration, and a stopped App. Diagnostics do not launch KAROX, re-pair, or clear credentials. The existing Native Host probe protocol may issue one unused nonce, which is discarded. Reports exclude pairing keys, nonces, tickets, and complete backend profiles.
 
 After diagnosis, use **Connect** to reproduce the failure and inspect subsequent debug logs in the extension background console. Restore the log level under the extension's **Settings → Help** when finished.
 
-### Why can't the Chrome or Edge development build connect to Motrix?
+### Why can't the Chrome or Edge development build connect to KAROX?
 
-Check that its extension ID appears under **Settings → Integration → Browser extensions → Trusted extensions** in Motrix. You can copy the ID from the Motrix Extension card on `chrome://extensions` or `edge://extensions`. If you loaded the build from a different directory, the browser may have assigned a new ID, so update the Motrix entry as well.
+Check that its extension ID appears under **Settings → Integration → Browser extensions → Trusted extensions** in KAROX. You can copy the ID from the KAROX Extension card on `chrome://extensions` or `edge://extensions`. If you loaded the build from a different directory, the browser may have assigned a new ID, so update the KAROX entry as well.
 
-### Why can't the extension find Motrix on this computer?
+### Why can't the extension find KAROX on this computer?
 
-Make sure Motrix is running, then scan again. If it is still missing, check whether the browser lets the extension reach local addresses and whether Motrix's browser integration component is installed. An older Motrix build may also be incompatible with the current pairing protocol.
+Make sure KAROX is running, then scan again. If it is still missing, check whether the browser lets the extension reach local addresses and whether KAROX's browser integration component is installed. An older KAROX build may also be incompatible with the current pairing protocol.
 
 ### Why is a video on the page missing from the resource list?
 
@@ -203,6 +198,8 @@ Pairing answers “which Server is this?” It does not answer “what may I sen
 Not yet.
 
 ## For developers
+
+Run these inside `packages/extension/`. From the repository root, `pnpm run build:extension`, `pnpm run test:extension` and `pnpm run typecheck:extension` wrap the same package scripts.
 
 ```bash
 pnpm dev                 # Chromium development build
@@ -292,7 +289,7 @@ version in `package.json`, commit the change, then create and push the matching
 tag:
 
 ```bash
-git tag -a v0.1.2 -m "Motrix Extension 0.1.2"
+git tag -a v0.1.2 -m "KAROX Extension 0.1.2"
 git push origin v0.1.2
 ```
 
@@ -328,10 +325,10 @@ The main areas of the codebase are:
 
 ## Related projects
 
-- [Motrix](https://github.com/agalwood/Motrix) — desktop app and server
-- [motrix-extension](https://github.com/motrixapp/motrix-extension) — public extension repository
+- [KAROX](https://github.com/Karo-02/KAROX) — desktop app and server
+- [motrix-extension](https://github.com/motrixapp/motrix-extension) — the upstream project this package is forked from
 - [MDXP](https://github.com/motrixapp/mdxp) — protocol schemas and connection helpers
 
 ## License
 
-[MIT](./LICENSE) © 2026-present Dr_rOot
+[MIT](./LICENSE) © 2026-present Dr_rOot, KAROX modifications © 2026 Karo

@@ -19,7 +19,7 @@ export type HandoffResult =
 export interface HandoffOps {
   assertCurrent(): void
   getState(): ConnectionState
-  /** Explicit user-intent (re)connect that launches Motrix (clearGateAndStart). */
+  /** Explicit user-intent (re)connect that launches KAROX (clearGateAndStart). */
   connectWithLaunch(): Promise<void>
   /** Poll until state==='connected' or the deadline elapses. */
   waitForConnected(deadlineMs: number): Promise<boolean>

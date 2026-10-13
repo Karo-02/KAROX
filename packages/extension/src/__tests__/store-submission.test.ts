@@ -223,9 +223,9 @@ describe('store release provenance', () => {
     for (const [, args] of checks) {
       expect(args.slice(3)).toEqual([
         '--repo',
-        'motrixapp/motrix-extension',
+        'Karo-02/KAROX',
         '--signer-workflow',
-        'motrixapp/motrix-extension/.github/workflows/release.yml',
+        'Karo-02/KAROX/.github/workflows/release.yml',
         '--source-ref',
         `refs/tags/${tag}`,
         '--source-digest',

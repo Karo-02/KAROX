@@ -64,7 +64,7 @@ type NativeMessage = (message: Record<string, unknown>) => Promise<unknown>
 export class SafariNotificationTransport {
   constructor(
     private readonly nativeMessage: NativeMessage = (message) =>
-      browser.runtime.sendNativeMessage('app.motrix.bridge', message),
+      browser.runtime.sendNativeMessage('app.karox.bridge', message),
     private readonly packaged = hasPackagedSafariNativeMessaging
   ) {}
 

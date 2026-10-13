@@ -293,7 +293,7 @@ export function verifySafariManifest(manifest) {
 export function verifyBuild(variant) {
   const release =
     variant === 'webstore' ||
-    (variant === 'safari' && process.env.MOTRIX_SAFARI_RELEASE === '1')
+    (variant === 'safari' && process.env.KAROX_SAFARI_RELEASE === '1')
   if (!SUPPORTED_VARIANTS.has(variant)) {
     throw new Error(
       `Expected a build variant (${[...SUPPORTED_VARIANTS].join(', ')}), received: ${variant ?? '<none>'}`

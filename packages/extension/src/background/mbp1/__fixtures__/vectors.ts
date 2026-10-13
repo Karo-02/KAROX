@@ -1,11 +1,11 @@
-// Source: Motrix docs/bridge-pairing-protocol-vectors.json
+// Source: KAROX docs/bridge-pairing-protocol-vectors.json
 // @ feat/mbp1_phase_a_bridge_20260820 (c14b4b6, "docs(bridge): address
 // crypto-review round 3 findings in MBP1 spec") — the last commit to touch
 // that file at the time this copy was made. Copied verbatim; do not hand-edit
 // mbp1-vectors.json — regenerate the source repo's file and re-copy instead.
 //
 // rfc9382-p256-vectors.json is transcribed from the checked-in generator at
-// Motrix scripts/generate-bridge-pairing-vectors.mjs (same revision), whose
+// KAROX scripts/generate-bridge-pairing-vectors.mjs (same revision), whose
 // header documents that it reproduced these four RFC 9382 Appendix B P-256
 // vectors exactly before generating the MBP1 edwards25519 vectors above.
 import mbp1 from '@/background/mbp1/__fixtures__/mbp1-vectors.json'
@@ -95,7 +95,7 @@ export interface Rfc9382Vector {
 export const MBP1_VECTORS = mbp1 as Mbp1Vectors
 export const RFC9382_P256_VECTORS = rfc as Rfc9382Vector[]
 
-// sha256 of the raw bytes of mbp1-vectors.json, as copied from the Motrix
+// sha256 of the raw bytes of mbp1-vectors.json, as copied from the KAROX
 // source above. This is the frozen rev-2 digest recorded in the Line C
 // ledger — authoritative because Line A's checked-in generator reproduces
 // that file byte-identically. The drift test in __tests__/vectors-drift.test.ts

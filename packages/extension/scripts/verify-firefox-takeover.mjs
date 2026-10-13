@@ -162,7 +162,7 @@ try {
     join(extension, 'manifest.json'),
     JSON.stringify({
       manifest_version: 3,
-      name: 'Motrix Firefox takeover regression fixture',
+      name: 'KAROX Firefox takeover regression fixture',
       version: '1.0',
       permissions: [
         'downloads',
@@ -175,7 +175,7 @@ try {
       host_permissions: ['http://127.0.0.1/*'],
       browser_specific_settings: {
         gecko: {
-          id: 'motrix-takeover-fixture@motrix.app',
+          id: 'karox-takeover-fixture@karo-02.github.io',
           data_collection_permissions: { required: ['none'] },
         },
       },
@@ -197,7 +197,7 @@ try {
   await writeFile(
     join(profile, 'user.js'),
     [
-      `user_pref("extensions.webextensions.uuids", ${JSON.stringify(JSON.stringify({ 'motrix-takeover-fixture@motrix.app': uuid }))});`,
+      `user_pref("extensions.webextensions.uuids", ${JSON.stringify(JSON.stringify({ 'karox-takeover-fixture@karo-02.github.io': uuid }))});`,
       'user_pref("browser.download.useDownloadDir", true);',
       'user_pref("browser.download.folderList", 2);',
       'user_pref("extensions.logging.enabled", true);',

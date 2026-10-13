@@ -27,7 +27,7 @@ describe('extension page locale', () => {
       await i18n.changeLanguage(locale)
       render(
         <LocaleProvider>
-          <span>Motrix</span>
+          <span>KAROX</span>
         </LocaleProvider>
       )
       expect(document.documentElement.lang).toBe(locale)
@@ -41,7 +41,7 @@ describe('extension page locale', () => {
   it('syncs changes from another extension page and removes its listener', async () => {
     const { unmount } = render(
       <LocaleProvider>
-        <span>Motrix</span>
+        <span>KAROX</span>
       </LocaleProvider>
     )
     const listener = vi

@@ -61,7 +61,7 @@ async function makeOpenChannel(): Promise<{
   const channel = new WebSocketFrameChannel({
     WebSocketCtor: FakeWebSocket as unknown as typeof WebSocket,
   })
-  const openPromise = channel.open('ws://127.0.0.1:16803/pair?nonce=n')
+  const openPromise = channel.open('ws://127.0.0.1:16813/pair?nonce=n')
   const ws = FakeWebSocket.lastInstance
   if (ws === null) throw new Error('WebSocket not constructed')
   ws.fireOpen()
@@ -78,7 +78,7 @@ describe('WebSocketFrameChannel.open', () => {
     const channel = new WebSocketFrameChannel({
       WebSocketCtor: FakeWebSocket as unknown as typeof WebSocket,
     })
-    const p = channel.open('ws://127.0.0.1:16803/pair?nonce=n')
+    const p = channel.open('ws://127.0.0.1:16813/pair?nonce=n')
     FakeWebSocket.lastInstance?.fireOpen()
     await p
     expect(FakeWebSocket.lastInstance?.protocols).toBe(MBP1_SUBPROTOCOL)
@@ -88,7 +88,7 @@ describe('WebSocketFrameChannel.open', () => {
     const channel = new WebSocketFrameChannel({
       WebSocketCtor: FakeWebSocket as unknown as typeof WebSocket,
     })
-    const p = channel.open('ws://127.0.0.1:16803/pair?nonce=n')
+    const p = channel.open('ws://127.0.0.1:16813/pair?nonce=n')
     FakeWebSocket.lastInstance?.fireOpen()
     await p
     expect(FakeWebSocket.lastInstance?.binaryType).toBe('arraybuffer')
@@ -96,14 +96,14 @@ describe('WebSocketFrameChannel.open', () => {
 
   it('records the opened URL', async () => {
     const { channel } = await makeOpenChannel()
-    expect(channel.openedUrl).toBe('ws://127.0.0.1:16803/pair?nonce=n')
+    expect(channel.openedUrl).toBe('ws://127.0.0.1:16813/pair?nonce=n')
   })
 
   it('rejects when the socket errors before opening', async () => {
     const channel = new WebSocketFrameChannel({
       WebSocketCtor: FakeWebSocket as unknown as typeof WebSocket,
     })
-    const p = channel.open('ws://127.0.0.1:16803/pair?nonce=n')
+    const p = channel.open('ws://127.0.0.1:16813/pair?nonce=n')
     FakeWebSocket.lastInstance?.fireError()
     await expect(p).rejects.toThrow(/failed to open/i)
   })
@@ -112,7 +112,7 @@ describe('WebSocketFrameChannel.open', () => {
     const channel = new WebSocketFrameChannel({
       WebSocketCtor: FakeWebSocket as unknown as typeof WebSocket,
     })
-    const p = channel.open('ws://127.0.0.1:16803/pair?nonce=n')
+    const p = channel.open('ws://127.0.0.1:16813/pair?nonce=n')
     FakeWebSocket.lastInstance?.close()
     await expect(p).rejects.toThrow(/closed before opening/i)
   })
@@ -123,7 +123,7 @@ describe('WebSocketFrameChannel.open', () => {
       openTimeoutMs: 5,
     })
     await expect(
-      channel.open('ws://127.0.0.1:16803/pair?nonce=n')
+      channel.open('ws://127.0.0.1:16813/pair?nonce=n')
     ).rejects.toThrow(/timed out/i)
   })
 })
@@ -235,7 +235,7 @@ describe('WebSocketFrameChannel.close', () => {
       openTimeoutMs: 60_000,
     })
     const opening = channel.open(
-      'ws://127.0.0.1:16803/pair?nonce=must-not-appear-in-errors'
+      'ws://127.0.0.1:16813/pair?nonce=must-not-appear-in-errors'
     )
     const ws = FakeWebSocket.lastInstance
     if (ws === null) throw new Error('WebSocket not constructed')

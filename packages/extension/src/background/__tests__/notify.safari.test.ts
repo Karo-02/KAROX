@@ -56,7 +56,7 @@ it('keeps default and migrated Safari settings silent until an explicit opt-in',
   expect(browser.runtime.sendNativeMessage).toHaveBeenCalledTimes(2)
   expect(browser.notifications.create).not.toHaveBeenCalled()
   expect(browser.runtime.sendNativeMessage).toHaveBeenLastCalledWith(
-    'app.motrix.bridge',
+    'app.karox.bridge',
     expect.objectContaining({
       action: 'notifications.send',
       kind: 'task.failed',

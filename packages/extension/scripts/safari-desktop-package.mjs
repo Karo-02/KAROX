@@ -19,7 +19,7 @@ const { values } = parseArgs({
 if (values.help) {
   console.log(
     'Prepare a signed Motrix desktop copy with Safari bootstrap service and registration tool.\n' +
-      'MOTRIX_NATIVE_HOST_SOURCE=/path/to/native-host node scripts/safari-desktop-package.mjs --source-app /path/to/Motrix.app --team TEAMID --identity SIGNING_IDENTITY\n' +
+      'KAROX_NATIVE_HOST_SOURCE=/path/to/native-host node scripts/safari-desktop-package.mjs --source-app /path/to/Motrix.app --team TEAMID --identity SIGNING_IDENTITY\n' +
       'The source app is preserved. Output is .cache/safari-native/desktop/Motrix.app; nothing is installed, launched, or registered.'
   )
   process.exit(0)

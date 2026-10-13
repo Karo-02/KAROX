@@ -18,7 +18,7 @@ export interface PopupTileProps
   children: ReactNode
 }
 
-// Adapted from Motrix's MIT-licensed dashboard tile visual layer.
+// Adapted from KAROX's MIT-licensed dashboard tile visual layer.
 export function PopupTile({
   label,
   action,

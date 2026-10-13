@@ -1,6 +1,6 @@
 import type { UrlResolveParams, UrlResolveResult } from '@motrix/mdxp'
 
-/** Adapter metadata reported to Motrix during motrix/initialize. */
+/** Adapter metadata reported to KAROX during motrix/initialize. */
 export interface AdapterDecl {
   id: string
   version: string

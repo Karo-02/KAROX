@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/shared/i18n'
 import { HelpTab } from '@/options/tabs/help-tab'
-import { LINKS } from '@/shared/links'
+import { ATTRIBUTION, LINKS } from '@/shared/links'
 import { getLogLevel } from '@/shared/log-level'
 
 declare const browser: {
@@ -46,15 +46,16 @@ describe('HelpTab', () => {
     expect(await screen.findByText('test-ext-id')).toBeTruthy()
     expect(screen.getByText('9.9.9')).toBeTruthy()
     const links = screen.getAllByRole('link') as HTMLAnchorElement[]
-    expect(links).toHaveLength(2)
+    expect(links).toHaveLength(3)
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      expect.arrayContaining([LINKS.issues, LINKS.docs])
+      expect.arrayContaining([LINKS.issues, LINKS.docs, ATTRIBUTION.url])
     )
-    expect(LINKS.docs).toBe('https://motrix.app/manual/browser-extension/')
+    expect(screen.getByText('Based on Motrix Extension')).toBeTruthy()
+    expect(LINKS.docs).toBe('https://github.com/Karo-02/KAROX/tree/main/docs')
     expect(links.every((link) => link.getAttribute('role') === null)).toBe(true)
     expect(container.querySelector('.lucide-external-link')).toBeNull()
     expect(container.querySelectorAll('.lucide-chevron-right')).toHaveLength(2)
-    expect(screen.queryByText(/about Motrix|关于 Motrix/i)).toBeNull()
+    expect(screen.queryByText(/about KAROX|关于 KAROX/i)).toBeNull()
   })
 
   it('Apply persists the chosen log level', async () => {

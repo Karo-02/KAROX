@@ -304,7 +304,7 @@ const BILIBILI_SUFFIXES = ['bilibili.com', 'b23.tv']
 const YOUTUBE_SUFFIXES = ['youtube.com', 'youtu.be', 'youtube-nocookie.com']
 
 /**
- * Returns whether the given URL is a video page that Motrix can resolve
+ * Returns whether the given URL is a video page that KAROX can resolve
  * server-side via its url-resolver plugin (resolveToMux seam).
  *
  * Host-match is the criteria (no path inspection): the turbo resolver decides

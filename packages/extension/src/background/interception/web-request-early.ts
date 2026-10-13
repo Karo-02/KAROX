@@ -199,8 +199,8 @@ async function submitCancelled(
 }
 
 /** Short, read-only preflight, then cancel and deliver in a separate task.
- * No user interaction or Motrix submission is awaited by the blocking event.
- * As with the native adapter, an accepted Motrix task must replay the URL;
+ * No user interaction or KAROX submission is awaited by the blocking event.
+ * As with the native adapter, an accepted KAROX task must replay the URL;
  * strictly one-use URLs cannot be made replayable by this API.
  */
 export function registerWebRequestEarlyTakeover(
