@@ -2,7 +2,7 @@ import type { EventBus } from '@core/events/event-bus'
 import { AppError, ErrorCode } from '@shared/errors'
 import type { AppUpdateState } from '@shared/types/app-update'
 import type { AppUpdateChannel } from '@shared/types/settings'
-import { UpdateManager, type Updater } from './update-manager'
+import { type UpdateFeed, UpdateManager, type Updater } from './update-manager'
 
 export interface AppUpdateService {
   getState(): AppUpdateState
@@ -19,6 +19,8 @@ interface CreateAppUpdateServiceOptions {
   channel: AppUpdateChannel
   isWindowsPackage: boolean
   supported: boolean
+  /** Release feed for the self-updater; ignored by managed Windows packages. */
+  feed: UpdateFeed
   loadUpdater: () => Promise<Updater>
   getManagedMessage: () => string
 }
@@ -39,6 +41,7 @@ export async function createAppUpdateService(
     eventBus: options.eventBus,
     currentVersion: options.currentVersion,
     channel: options.channel,
+    feed: options.feed,
     updater: await options.loadUpdater(),
     supported: options.supported,
   })

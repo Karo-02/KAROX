@@ -9,6 +9,7 @@ import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-p
 import type { QueueTaskControls } from '@core/queue/queue-host-actions'
 import { noQueueHostCapabilities } from '@core/queue/queue-host-actions'
 import { SettingsManager } from '@core/settings/settings-manager'
+import { BRAND } from '@shared/brand'
 import { ErrorCode } from '@shared/errors'
 import { EXTERNAL_URLS } from '@shared/external-urls'
 import { Commands } from '@shared/protocol/commands'
@@ -959,6 +960,7 @@ describe('buildCommandHandlers', () => {
       channel: 'stable',
       isWindowsPackage: true,
       supported: true,
+      feed: BRAND.updates,
       loadUpdater,
       getManagedMessage: () => 'Updates come from the installation source',
     })
