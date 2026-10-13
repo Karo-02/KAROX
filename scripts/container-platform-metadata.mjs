@@ -12,7 +12,7 @@ import {
 const DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/
 const REVISION_PATTERN = /^[0-9a-f]{40}$/
 const BUILDER_RUN_PATTERN =
-  /^https:\/\/github\.com\/agalwood\/Motrix\/actions\/runs\/[1-9][0-9]*$/
+  /^https:\/\/github\.com\/Karo-02\/KAROX\/actions\/runs\/[1-9][0-9]*$/
 const MEDIA_TYPE =
   'application/vnd.motrix.container-platform-build-metadata.v1+json'
 
@@ -272,8 +272,6 @@ function inspectPlatformConfig(
 
 export function inspectContainerPlatformPublication({
   digest: sourceDigest,
-  dockerHubIndex,
-  dockerHubInspect,
   ghcrIndex,
   ghcrInspect,
   platform,
@@ -285,28 +283,17 @@ export function inspectContainerPlatformPublication({
   }
   requireDigest(sourceDigest, 'platform source digest')
   const labels = resolveContainerLabels({ revision, version })
-  const artifacts = [
-    [CONTAINER_REPOSITORIES.dockerHub, dockerHubIndex, dockerHubInspect],
-    [CONTAINER_REPOSITORIES.ghcr, ghcrIndex, ghcrInspect],
-  ].map(([repository, index, inspect]) => {
-    const manifests = inspectPlatformIndex(
-      index,
-      repository,
-      platform,
-      sourceDigest
-    )
-    inspectPlatformConfig(inspect, repository, platform, sourceDigest, labels)
-    return { repository, ...manifests }
-  })
-  if (
-    artifacts[0].imageDigest !== artifacts[1].imageDigest ||
-    artifacts[0].attestationDigest !== artifacts[1].attestationDigest
-  ) {
-    throw new Error('platform manifests disagree across registries')
-  }
+  const repository = CONTAINER_REPOSITORIES.ghcr
+  const manifests = inspectPlatformIndex(
+    ghcrIndex,
+    repository,
+    platform,
+    sourceDigest
+  )
+  inspectPlatformConfig(ghcrInspect, repository, platform, sourceDigest, labels)
   return {
-    imageDigest: artifacts[0].imageDigest,
-    attestationDigest: artifacts[0].attestationDigest,
+    imageDigest: manifests.imageDigest,
+    attestationDigest: manifests.attestationDigest,
   }
 }
 
@@ -598,8 +585,6 @@ function parseArgs(argv) {
     '--builder-attempt',
     '--builder-run-id',
     '--digest',
-    '--docker-hub-index',
-    '--docker-hub-inspect',
     '--github-output',
     '--ghcr-index',
     '--ghcr-inspect',
@@ -646,8 +631,6 @@ async function main() {
       'builderAttempt',
       'builderRunId',
       'digest',
-      'dockerHubIndex',
-      'dockerHubInspect',
       'ghcrIndex',
       'ghcrInspect',
       'output',
@@ -660,10 +643,6 @@ async function main() {
     ])
     const publication = inspectContainerPlatformPublication({
       digest: options.digest,
-      dockerHubIndex: await readFile(options.dockerHubIndex),
-      dockerHubInspect: JSON.parse(
-        await readFile(options.dockerHubInspect, 'utf8')
-      ),
       ghcrIndex: await readFile(options.ghcrIndex),
       ghcrInspect: JSON.parse(await readFile(options.ghcrInspect, 'utf8')),
       platform: options.platform,
