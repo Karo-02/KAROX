@@ -17,7 +17,7 @@ export async function resolvePluginsDir(
   // electron-builder time, copied to <resourcesDir>/builtin-plugins (sibling
   // of <resourcesDir>/extra).
   // Derive the base from extraResourceDir — the single source of truth
-  // services.ts already computed (and which respects MOTRIX_USER_DATA):
+  // services.ts already computed (and which respects KAROX_USER_DATA):
   //   dev : dirname(<projectRoot>/extra)  = <projectRoot>  → dist/builtin-plugins
   //   prod: dirname(<resourcesDir>/extra) = <resourcesDir> → builtin-plugins
   const builtinBase = path.dirname(platform.extraResourceDir)

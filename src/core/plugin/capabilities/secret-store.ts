@@ -3,7 +3,7 @@
 // Two implementations exist:
 //   - LibsodiumSecretStore (src/core/plugin/secret-store-libsodium.ts):
 //     used by BOTH shells. libsodium symmetric encryption with a seed from
-//     MOTRIX_SECRETS_SEED env var or <userDataDir>/secrets.lockbox file.
+//     KAROX_SECRETS_SEED env var or <userDataDir>/secrets.lockbox file.
 //     Tokens prefixed "box:". (The Electron shell formerly used a
 //     keychain-backed SafeStorageSecretStore; it was deprecated pre-launch to
 //     stop the macOS "Safe Storage" keychain prompt.)

@@ -26,8 +26,8 @@ export const BRAND = {
   productName: 'KAROX',
   /** Reverse-DNS application identifier for the rebranded app. */
   appId: 'com.karox.app',
-  /** Application identifier used by Motrix installs; kept for migration and OS registrations. */
-  legacyAppId: 'app.motrix.native',
+  /** Flatpak application id, the single source for Flatpak file names and runtime detection. */
+  flatpakId: 'io.github.Karo_02.KAROX',
   /** Primary deep-link URL scheme, without the trailing colon. */
   scheme: 'karox',
   /** Retired deep-link schemes, accepted on ingress only for compatibility; never registered or emitted. */

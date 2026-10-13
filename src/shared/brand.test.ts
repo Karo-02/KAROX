@@ -5,7 +5,7 @@ describe('BRAND', () => {
   it('describes the KAROX product identity', () => {
     expect(BRAND.productName).toBe('KAROX')
     expect(BRAND.appId).toBe('com.karox.app')
-    expect(BRAND.legacyAppId).toBe('app.motrix.native')
+    expect(BRAND.flatpakId).toBe('io.github.Karo_02.KAROX')
     expect(BRAND.scheme).toBe('karox')
     expect(BRAND.legacyProductName).toBe('Motrix')
     expect(BRAND.attribution).toBe('Based on Motrix')

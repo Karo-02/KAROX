@@ -129,8 +129,10 @@ import {
 } from '@core/tracker'
 import { TaskTrackerRepository } from '@core/tracker/task-tracker-repository'
 import type { NatManager } from '@motrix/nat'
-import { LEGACY_APP_ID } from '@shared/constants'
+import { APP_ID } from '@shared/constants'
 import { DEFAULT_LOCALE, type SupportedLocale } from '@shared/constants/locales'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import {
   ALL_DOWNLOADS_ROUTE,
   resolveTaskRoute,
@@ -216,6 +218,7 @@ import { setupNativeThemeSync } from './platform/native-theme-sync'
 import { setupPowerManager } from './platform/power-manager'
 import { createProtocolManager } from './platform/protocol-manager'
 import { createDesktopQueueHostActions } from './platform/queue-host-actions'
+import { logRuntimeEnvAliasUsage } from './platform/runtime-env-log'
 import { isElectronSelfUpdateSupported } from './platform/self-update-policy'
 import { createElectronPlatformServices } from './platform/services'
 import { setupSystemAccentColorSync } from './platform/system-accent-color'
@@ -255,10 +258,9 @@ const distributionContext = resolveDistributionContext({
 })
 
 if (process.platform === 'win32' && !distributionContext.isWindowsPackage) {
-  // TODO(rebrand WP-A/WP-D): switch to APP_ID together with the installer
-  // appId. The AppUserModelId must match the Start-menu shortcut's id, or
-  // notifications and taskbar grouping break for existing installs.
-  app.setAppUserModelId(LEGACY_APP_ID)
+  // The AppUserModelId must match the Start-menu shortcut's id (the installer
+  // appId), or notifications and taskbar grouping break.
+  app.setAppUserModelId(APP_ID)
 }
 
 // macOS shows the "Electron wants to use 'Motrix Safe Storage'" keychain
@@ -290,6 +292,7 @@ const rendererUrlPolicy = initializeRendererUrlPolicy({
 const logDir = path.join(platform.userDataDir, 'logs')
 setupLogger({ level: 'info', logDir, isDev: platform.isDev })
 const log = getLogger('main')
+logRuntimeEnvAliasUsage(log)
 
 // ─── Core Services ──────────────────────────────────────
 
@@ -1702,21 +1705,24 @@ async function initializeMainProcess(): Promise<void> {
 
   // Apply env-driven settings overrides for e2e harnesses.
   //
-  // - MOTRIX_RPC_PORT lets each test pick a free random port so it
+  // - KAROX_RPC_PORT lets each test pick a free random port so it
   //   doesn't clash with a developer's running aria2 instance.
-  // - MOTRIX_DEFAULT_SAVE_DIR redirects aria2's output away from the user's
+  // - KAROX_DEFAULT_SAVE_DIR redirects aria2's output away from the user's
   //   platform Downloads directory (SettingsManager.seedSentinels uses that
   //   when defaultSaveDir is empty), preventing test files from leaking into
   //   the developer's real download directory.
   //
   // Both are persisted into the (tmp) settings file under
-  // MOTRIX_USER_DATA, which is itself per-test. They are merged into
+  // KAROX_USER_DATA, which is itself per-test. They are merged into
   // a single update() call so the settings file is written once
   // rather than twice on startup.
   const enginePatch: Partial<{ rpcPort: number }> = {}
   const appPatch: Partial<{ defaultSaveDir: string }> = {}
 
-  const rpcPortOverride = process.env.MOTRIX_RPC_PORT
+  const rpcPortOverride = resolveEnvAlias(
+    process.env,
+    RuntimeEnv.RPC_PORT
+  ).value
   if (rpcPortOverride) {
     const port = Number.parseInt(rpcPortOverride, 10)
     if (Number.isFinite(port) && port > 0 && port < 65536) {
@@ -1724,7 +1730,10 @@ async function initializeMainProcess(): Promise<void> {
     }
   }
 
-  const defaultSaveDirOverride = process.env.MOTRIX_DEFAULT_SAVE_DIR
+  const defaultSaveDirOverride = resolveEnvAlias(
+    process.env,
+    RuntimeEnv.DEFAULT_SAVE_DIR
+  ).value
   if (defaultSaveDirOverride) {
     appPatch.defaultSaveDir = defaultSaveDirOverride
   }
@@ -1976,7 +1985,7 @@ async function initializeMainProcess(): Promise<void> {
   // down) because PluginRegistry needs it immediately for overlay-aware
   // manifest resolution.
   const overlayDir = path.join(platform.userDataDir, 'builtin-updates')
-  const devPath = process.env.MOTRIX_PLUGIN_DEV_PATH
+  const devPath = resolveEnvAlias(process.env, RuntimeEnv.PLUGIN_DEV_PATH).value
   const pluginRegistry = new PluginRegistry({
     pluginsDir,
     builtinDir,
@@ -2039,7 +2048,7 @@ async function initializeMainProcess(): Promise<void> {
     pluginGrants,
     ffmpegDetect: detectPluginFfmpeg,
     idleDisposeMs: parsePluginIdleDisposeMs(
-      process.env.MOTRIX_PLUGIN_IDLE_DISPOSE_MS
+      resolveEnvAlias(process.env, RuntimeEnv.PLUGIN_IDLE_DISPOSE_MS).value
     ),
   })
   pluginHost = activePluginHost
@@ -2271,7 +2280,7 @@ async function initializeMainProcess(): Promise<void> {
     (await pathExists(path.join(process.resourcesPath, 'app-update.yml')))
   const updateSimulatorEnabled = shouldUseDevelopmentUpdateSimulator({
     isPackaged: app.isPackaged,
-    value: process.env.MOTRIX_UPDATE_SIMULATOR,
+    value: resolveEnvAlias(process.env, RuntimeEnv.UPDATE_SIMULATOR).value,
   })
   const developmentUpdateSimulator = updateSimulatorEnabled
     ? new DevelopmentUpdateSimulator({

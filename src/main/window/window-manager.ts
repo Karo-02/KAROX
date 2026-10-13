@@ -1,6 +1,8 @@
 import { getLogger } from '@core/logger'
 import type { SettingsManager } from '@core/settings/settings-manager'
 import { RunMode } from '@shared/constants'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import {
   Events,
   type WindowMaximizedChangedPayload,
@@ -318,7 +320,8 @@ export class WindowManager {
       (this.deps.platform ?? process.platform) === 'darwin' &&
       (this.deps.previewMacMenu ??
         (process.env.VITE_DEV_SERVER_URL !== undefined &&
-          process.env.MOTRIX_PREVIEW_MAC_MENU === '1'))
+          resolveEnvAlias(process.env, RuntimeEnv.PREVIEW_MAC_MENU).value ===
+            '1'))
 
     this.windows.set(id, win)
     if (config.liquidGlass) {
