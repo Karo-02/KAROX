@@ -16,7 +16,7 @@ export function expectedPacmanName(version, arch) {
   if (!Object.hasOwn(ARCH_NAMES, arch)) {
     throw new Error(`Unsupported pacman architecture: ${arch}`)
   }
-  return `Motrix-${version}-${arch === 'arm64' ? 'aarch64' : 'x64'}.pacman`
+  return `KAROX-${version}-${arch === 'arm64' ? 'aarch64' : 'x64'}.pacman`
 }
 
 export function assertPacmanMetadata(source, { version, arch, depends }) {
@@ -30,10 +30,10 @@ export function assertPacmanMetadata(source, { version, arch, depends }) {
     fields.set(key, [...(fields.get(key) ?? []), value])
   }
   for (const [key, expected] of Object.entries({
-    pkgname: 'motrix',
+    pkgname: 'karox',
     pkgver: `${version.replaceAll('-', '_')}-1`,
     arch: ARCH_NAMES[arch],
-    url: 'https://motrix.app',
+    url: 'https://github.com/Karo-02/KAROX',
     license: 'MIT',
   })) {
     const values = fields.get(key)
@@ -47,9 +47,19 @@ export function assertPacmanMetadata(source, { version, arch, depends }) {
       throw new Error(`.PKGINFO missing dependency: ${dependency}`)
     }
   }
-  for (const conflict of ['motrix-bin', 'motrix-git', 'motrix-beta-bin']) {
-    if (!fields.get('conflict')?.includes(conflict)) {
-      throw new Error(`.PKGINFO missing conflict: ${conflict}`)
+  if (!fields.get('provides')?.includes('karox')) {
+    throw new Error('.PKGINFO must provide karox')
+  }
+  // KAROX installs side by side with Motrix, so it must never declare a
+  // pacman conflict with (or claim to provide) any Motrix package.
+  for (const conflict of fields.get('conflict') ?? []) {
+    if (/^motrix/u.test(conflict)) {
+      throw new Error(`.PKGINFO must not conflict with ${conflict}`)
+    }
+  }
+  for (const provided of fields.get('provides') ?? []) {
+    if (/^motrix/u.test(provided)) {
+      throw new Error(`.PKGINFO must not provide ${provided}`)
     }
   }
 }
@@ -86,7 +96,7 @@ export async function verifyPacmanArtifact({
 
   // Inspect the final archive, including native binaries and ASAR contents,
   // rather than assuming the unpacked electron-builder input was preserved.
-  const temporary = await mkdtemp(path.join(tmpdir(), 'motrix-pacman-'))
+  const temporary = await mkdtemp(path.join(tmpdir(), 'karox-pacman-'))
   try {
     await extractArchive(artifact, temporary)
     const config = JSON.parse(
@@ -99,7 +109,7 @@ export async function verifyPacmanArtifact({
     if (!(await lstat(path.join(temporary, '.MTREE'))).isFile()) {
       throw new Error('Pacman artifact is missing .MTREE')
     }
-    const appDir = path.join(temporary, 'opt/Motrix')
+    const appDir = path.join(temporary, 'opt/KAROX')
     const packageType = await readFile(
       path.join(appDir, 'resources/package-type'),
       'utf8'
@@ -108,27 +118,27 @@ export async function verifyPacmanArtifact({
       throw new Error('Pacman package must select the pacman updater')
     }
     const desktop = await readFile(
-      path.join(temporary, 'usr/share/applications/motrix.desktop'),
+      path.join(temporary, 'usr/share/applications/karox.desktop'),
       'utf8'
     )
     const mime = /^MimeType=(.*)$/m.exec(desktop)?.[1].split(';') ?? []
     for (const type of [
       'application/x-bittorrent',
       'x-scheme-handler/magnet',
-      'x-scheme-handler/motrix',
+      'x-scheme-handler/karox',
     ]) {
       if (!mime.includes(type)) {
         throw new Error(`Pacman desktop entry is missing ${type}`)
       }
     }
-    if (!/^Exec="?\/opt\/Motrix\/motrix"? .*%U.*$/m.test(desktop)) {
+    if (!/^Exec="?\/opt\/KAROX\/karox"? .*%U.*$/m.test(desktop)) {
       throw new Error(
-        'Pacman desktop entry must launch Motrix with URL arguments'
+        'Pacman desktop entry must launch KAROX with URL arguments'
       )
     }
-    const binary = await lstat(path.join(appDir, 'motrix'))
+    const binary = await lstat(path.join(appDir, 'karox'))
     if (!binary.isFile() || (binary.mode & 0o111) === 0) {
-      throw new Error('Packaged Motrix must be executable')
+      throw new Error('Packaged KAROX must be executable')
     }
     const report = await verifyPayload({
       appDir,

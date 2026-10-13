@@ -15,89 +15,103 @@ import { dump, load } from 'js-yaml'
 import { flatpakCompanionArchiveName } from '../packages/native-host/package-flatpak-companion.mjs'
 import { parseStrictSemVer } from './release-metadata.mjs'
 
+// electron-builder `${productName}` in every artifactName; brand-parity.test.ts
+// keeps it equal to electron-builder.json productName and BRAND.productName.
+export const RELEASE_PRODUCT_NAME = 'KAROX'
+
 export const RELEASE_TARGETS = [
   {
     name: 'darwin-arm64',
     manifestName: 'latest-mac.yml',
     betaManifestName: 'beta-mac.yml',
     assetNames: (version) => [
-      `Motrix-${version}-arm64.dmg`,
-      `Motrix-${version}-arm64.zip`,
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.dmg`,
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.zip`,
     ],
     sourceManifestAssetNames: (version) => [
-      `Motrix-${version}-arm64.zip`,
-      `Motrix-${version}-arm64.dmg`,
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.zip`,
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.dmg`,
     ],
-    manifestAssetNames: (version) => [`Motrix-${version}-arm64.zip`],
-    legacyAssetName: (version) => `Motrix-${version}-arm64.zip`,
+    manifestAssetNames: (version) => [
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.zip`,
+    ],
+    legacyAssetName: (version) =>
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.zip`,
   },
   {
     name: 'darwin-x64',
     manifestName: 'latest-mac.yml',
     betaManifestName: 'beta-mac.yml',
     assetNames: (version) => [
-      `Motrix-${version}-x64.dmg`,
-      `Motrix-${version}-x64.zip`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x64.dmg`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x64.zip`,
     ],
     sourceManifestAssetNames: (version) => [
-      `Motrix-${version}-x64.zip`,
-      `Motrix-${version}-x64.dmg`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x64.zip`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x64.dmg`,
     ],
-    manifestAssetNames: (version) => [`Motrix-${version}-x64.zip`],
-    legacyAssetName: (version) => `Motrix-${version}-x64.zip`,
+    manifestAssetNames: (version) => [
+      `${RELEASE_PRODUCT_NAME}-${version}-x64.zip`,
+    ],
+    legacyAssetName: (version) => `${RELEASE_PRODUCT_NAME}-${version}-x64.zip`,
   },
   {
     name: 'linux-x64',
     manifestName: 'latest-linux.yml',
     betaManifestName: 'beta-linux.yml',
     assetNames: (version) => [
-      `Motrix_${version}_amd64.deb`,
-      `Motrix-${version}.x86_64.rpm`,
-      `Motrix-${version}-x64.pacman`,
-      `Motrix-${version}-x86_64.AppImage`,
-      `Motrix-${version}-x86_64.AppImage.zsync`,
-      `Motrix-${version}-x86_64.flatpak`,
+      `${RELEASE_PRODUCT_NAME}_${version}_amd64.deb`,
+      `${RELEASE_PRODUCT_NAME}-${version}.x86_64.rpm`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x64.pacman`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x86_64.AppImage`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x86_64.AppImage.zsync`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x86_64.flatpak`,
       flatpakCompanionArchiveName(version, 'x64'),
     ],
     manifestAssetNames: (version) => [
-      `Motrix_${version}_amd64.deb`,
-      `Motrix-${version}.x86_64.rpm`,
-      `Motrix-${version}-x64.pacman`,
-      `Motrix-${version}-x86_64.AppImage`,
+      `${RELEASE_PRODUCT_NAME}_${version}_amd64.deb`,
+      `${RELEASE_PRODUCT_NAME}-${version}.x86_64.rpm`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x64.pacman`,
+      `${RELEASE_PRODUCT_NAME}-${version}-x86_64.AppImage`,
     ],
-    legacyAssetName: (version) => `Motrix_${version}_amd64.deb`,
+    legacyAssetName: (version) =>
+      `${RELEASE_PRODUCT_NAME}_${version}_amd64.deb`,
   },
   {
     name: 'linux-arm64',
     manifestName: 'latest-linux-arm64.yml',
     betaManifestName: 'beta-linux-arm64.yml',
     assetNames: (version) => [
-      `Motrix_${version}_arm64.deb`,
-      `Motrix-${version}.aarch64.rpm`,
-      `Motrix-${version}-aarch64.pacman`,
-      `Motrix-${version}-arm64.AppImage`,
-      `Motrix-${version}-arm64.AppImage.zsync`,
-      `Motrix-${version}-aarch64.flatpak`,
+      `${RELEASE_PRODUCT_NAME}_${version}_arm64.deb`,
+      `${RELEASE_PRODUCT_NAME}-${version}.aarch64.rpm`,
+      `${RELEASE_PRODUCT_NAME}-${version}-aarch64.pacman`,
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.AppImage`,
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.AppImage.zsync`,
+      `${RELEASE_PRODUCT_NAME}-${version}-aarch64.flatpak`,
       flatpakCompanionArchiveName(version, 'arm64'),
     ],
     manifestAssetNames: (version) => [
-      `Motrix_${version}_arm64.deb`,
-      `Motrix-${version}.aarch64.rpm`,
-      `Motrix-${version}-aarch64.pacman`,
-      `Motrix-${version}-arm64.AppImage`,
+      `${RELEASE_PRODUCT_NAME}_${version}_arm64.deb`,
+      `${RELEASE_PRODUCT_NAME}-${version}.aarch64.rpm`,
+      `${RELEASE_PRODUCT_NAME}-${version}-aarch64.pacman`,
+      `${RELEASE_PRODUCT_NAME}-${version}-arm64.AppImage`,
     ],
-    legacyAssetName: (version) => `Motrix_${version}_arm64.deb`,
+    legacyAssetName: (version) =>
+      `${RELEASE_PRODUCT_NAME}_${version}_arm64.deb`,
   },
   {
     name: 'win32-x64',
     manifestName: 'latest.yml',
     betaManifestName: 'beta.yml',
     assetNames: (version) => [
-      `Motrix-Setup-${version}.exe`,
-      `Motrix-${version}-win.zip`,
+      `${RELEASE_PRODUCT_NAME}-Setup-${version}.exe`,
+      `${RELEASE_PRODUCT_NAME}-${version}-win.zip`,
     ],
-    manifestAssetNames: (version) => [`Motrix-Setup-${version}.exe`],
-    legacyAssetName: (version) => `Motrix-Setup-${version}.exe`,
+    manifestAssetNames: (version) => [
+      `${RELEASE_PRODUCT_NAME}-Setup-${version}.exe`,
+    ],
+    legacyAssetName: (version) =>
+      `${RELEASE_PRODUCT_NAME}-Setup-${version}.exe`,
   },
 ]
 

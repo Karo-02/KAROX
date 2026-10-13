@@ -79,20 +79,20 @@ export function resolvePackagedLayout(appDir, platform) {
   if (platform === 'darwin') {
     return {
       appDir: absoluteAppDir,
-      executable: path.join(absoluteAppDir, 'Contents/MacOS/Motrix'),
+      executable: path.join(absoluteAppDir, 'Contents/MacOS/KAROX'),
       resources: path.join(absoluteAppDir, 'Contents/Resources'),
     }
   }
   if (platform === 'win32') {
     return {
       appDir: absoluteAppDir,
-      executable: path.join(absoluteAppDir, 'Motrix.exe'),
+      executable: path.join(absoluteAppDir, 'KAROX.exe'),
       resources: path.join(absoluteAppDir, 'resources'),
     }
   }
   return {
     appDir: absoluteAppDir,
-    executable: path.join(absoluteAppDir, 'motrix'),
+    executable: path.join(absoluteAppDir, 'karox'),
     resources: path.join(absoluteAppDir, 'resources'),
   }
 }
@@ -230,9 +230,9 @@ async function runPackagedApplication(layout, tempDir) {
       env: {
         ...process.env,
         NODE_ENV: 'test',
-        MOTRIX_DEFAULT_SAVE_DIR: path.join(tempDir, 'downloads'),
-        MOTRIX_RPC_PORT: String(rpcPort),
-        MOTRIX_USER_DATA: tempDir,
+        KAROX_DEFAULT_SAVE_DIR: path.join(tempDir, 'downloads'),
+        KAROX_RPC_PORT: String(rpcPort),
+        KAROX_USER_DATA: tempDir,
       },
       stdio: ['ignore', 'ignore', 'pipe'],
     }
@@ -321,7 +321,7 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   const tempDir = await mkdtemp(
-    path.join(os.tmpdir(), `motrix-package-${options.key}-`)
+    path.join(os.tmpdir(), `karox-package-${options.key}-`)
   )
   try {
     const application = await runPackagedApplication(layout, tempDir)
