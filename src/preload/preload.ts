@@ -75,7 +75,7 @@ const BUFFERED_CHANNELS = new Set<string>([
   Events.ProtocolTorrentFile,
   Events.MagnetFileSelection,
   Events.TorrentQueueSizeChanged,
-  // Cold-start deeplinks (motrix://plugins/<id>) dispatch NavigateTo before
+  // Cold-start deeplinks (karox://plugins/<id>) dispatch NavigateTo before
   // AppLayout's listener mounts — buffer so the navigation replays.
   Events.NavigateTo,
   // Window URLs carry the initial locale, but a change can still land between

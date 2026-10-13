@@ -27,7 +27,7 @@ interface Props {
 
 /**
  * Detail view for a registry plugin that is not installed — the landing
- * surface of the motrix://plugins/<id> deeplink. Both hosts install through
+ * surface of the karox://plugins/<id> deeplink. Both hosts install through
  * PluginInstallDialog's fixed-source mode and their shell-owned verified
  * registry flow; incompatible entries remain viewable but not installable.
  */

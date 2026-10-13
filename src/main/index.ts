@@ -840,7 +840,7 @@ const protocolManager = createProtocolManager({
   // Electron's setAsDefaultProtocolClient race it (see ProtocolManagerDeps).
   isAppImage: process.platform === 'linux' && Boolean(process.env.APPIMAGE),
   // External URL clicks (magnet/http(s)/ftp and
-  // motrix://new-task?uri=...) open add-task with Links prefilled.
+  // karox://new-task?uri=...) open add-task with Links prefilled.
   onOpenAddTask: openAddTask,
   // .torrent file association (and queue increments) ship a parsed
   // TorrentMeta to the add-task window — too rich for AddTaskUrlParams,
@@ -855,7 +855,7 @@ const protocolManager = createProtocolManager({
     hookAddTaskCloseReset(win)
     dispatchWhenReady(win, channel, payload)
   },
-  // motrix://plugins/<id> — navigation-only by contract
+  // karox://plugins/<id> — navigation-only by contract
   // (.claude/rules/plugin-registry.md): open the marketplace detail route in
   // the main window. Dispatching directly (not via eventBus) keeps cold-start
   // deeplinks independent of setupEventForwarding registration order, and
@@ -2962,7 +2962,7 @@ async function initializeMainProcess(): Promise<void> {
     adapter,
     taskManager,
     updateManager,
-    // Startup barrier for UI-initiated creates (AddTask window, motrix://
+    // Startup barrier for UI-initiated creates (AddTask window, karox://
     // protocol, .torrent file-open) — same restore race as bridge submits.
     waitForTasksReady: () => mainProcessWork.waitForStartup(),
     trackAsyncWork: (operation) => mainProcessWork.run(operation),

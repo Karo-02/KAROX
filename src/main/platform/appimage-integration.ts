@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
+import { BRAND } from '@shared/brand'
 import type {
   AppImageIntegrationDecision,
   AppImageIntegrationHealth,
@@ -165,11 +166,10 @@ export function isSafeInstallId(id: string | null): id is string {
   )
 }
 
-const SCHEME_MIME = 'x-scheme-handler/motrix'
+const SCHEME_MIME = `x-scheme-handler/${BRAND.scheme}`
 const TORRENT_MIME = 'application/x-bittorrent'
 const MAGNET_MIME = 'x-scheme-handler/magnet'
-const MIME_TYPES =
-  'application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/motrix;'
+const MIME_TYPES = `application/x-bittorrent;x-scheme-handler/magnet;${SCHEME_MIME};`
 
 export function resolveXdgDataHome(
   env: NodeJS.ProcessEnv,
@@ -410,7 +410,7 @@ export interface ClassifyDefaultHandlerOptions {
   installId: string | null
 }
 
-// Decide who owns the current `x-scheme-handler/motrix` default. `external` is
+// Decide who owns the current `x-scheme-handler/karox` default. `external` is
 // only reported when the resolved desktop file is a launchable application
 // whose program (argv[0]) actually IS this AppImage — so a stale entry, a deb
 // Motrix (which points elsewhere), a disabled entry, or a handler that merely
