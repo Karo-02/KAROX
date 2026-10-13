@@ -201,7 +201,7 @@ describe.skipIf(!bundledAria2Exists() || !canBindLoopbackTcp())(
             : `fixture:/filename-${origin}`
         )
         await expect(
-          access(path.join(dir, `${filename}.motrix`))
+          access(path.join(dir, `${filename}.karox`))
         ).rejects.toThrow()
         if (origin === 'right-click-redirect') {
           // Both the metadata GET and the engine download reach the mirror
@@ -277,7 +277,7 @@ describe.skipIf(!bundledAria2Exists() || !canBindLoopbackTcp())(
         expect(task.saveDir).toBe(dir)
         expect(task.finalPath).toBe(path.join(dir, filename))
         // This fixture runs the engine, not the application poll/finalize loop.
-        expect(task.diskPath).toBe(path.join(dir, `${filename}.motrix`))
+        expect(task.diskPath).toBe(path.join(dir, `${filename}.karox`))
         expect(await readFile(task.diskPath, 'utf8')).toBe(`fixture:/${key}`)
         return task
       }

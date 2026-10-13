@@ -2966,14 +2966,15 @@ describe('MagnetTracker', () => {
     expect(db.getTask('m-quarantined')).toBeNull()
   })
 
-  it.each([false, true])(
-    'recovers a failed swap after restart with directOutput=%s',
-    async (directOutput) => {
+  it.each([
+    [false, '.motrix'],
+    [false, '.karox'],
+    [true, ''],
+  ])(
+    'recovers a failed swap after restart with directOutput=%s container suffix=%j',
+    async (directOutput, suffix) => {
       const root = await makeTempDir()
-      const diskPath = path.join(
-        root,
-        directOutput ? 'resolved' : 'resolved.motrix'
-      )
+      const diskPath = path.join(root, `resolved${suffix}`)
       const torrentMetaPath = path.join(root, 'm-swap-restart.torrent')
       await mkdir(diskPath)
       await writeFile(path.join(diskPath, 'partial.bin'), 'partial')
@@ -3201,6 +3202,51 @@ describe('MagnetTracker', () => {
         await expect(
           access(path.join(diskPath, 'partial.bin'))
         ).resolves.toBeUndefined()
+    }
+  )
+
+  it.each([
+    ['empty name', '.karox'],
+    ['empty name', '.motrix'],
+    ['unrecognized suffix', 'resolved.partial'],
+  ])(
+    'refuses a save-dir swap container with an %s (%s)',
+    async (_label, name) => {
+      const root = await makeTempDir()
+      const containerPath = path.join(root, name)
+      await mkdir(containerPath)
+      await writeFile(path.join(containerPath, 'keep.bin'), 'keep')
+
+      const tracker = createMagnetTracker(
+        rpc as never,
+        eventBus as never,
+        settings as never,
+        db,
+        taskManager,
+        torrentParser,
+        NOOP_TASK_ACTIVITY_RECORDER,
+        { torrentMetaDir: path.join(root, 'trusted-torrents') }
+      )
+      tracker.registerFailedSwapCleanup({
+        taskId: 'm-name-guard',
+        instanceId: 'meta:m-name-guard',
+        gid: 'g-name-guard',
+        magnetUri:
+          'magnet:?xt=urn:btih:c53c83bd551481cfdd8eb8597f0694bbcf88650c',
+        saveDir: root,
+        metadataDir: containerPath,
+        torrentMetaPath: null,
+        artifactPaths: [containerPath],
+        deleteParentOnSuccess: false,
+      })
+
+      await vi.advanceTimersByTimeAsync(5_000)
+
+      await expect(
+        access(path.join(containerPath, 'keep.bin'))
+      ).resolves.toBeUndefined()
+      expect(tracker.hasPendingSwapCleanup('m-name-guard')).toBe(true)
+      await tracker.stopAndDrain()
     }
   )
 
