@@ -122,7 +122,9 @@ describe('runOperatorAdmin', () => {
     await expect(runOperatorAdmin(['--help'], h.options)).resolves.toBe(
       OperatorAdminExitCode.Success
     )
-    expect(h.stdout.join('\n')).toContain('motrix-admin pairing pending')
+    expect(h.stdout.join('\n')).toMatch(
+      /(?:karox|motrix)-admin pairing pending/
+    )
     expect(h.stderr).toEqual([])
     expect(fetchMock).not.toHaveBeenCalled()
     expect(lstatMock).not.toHaveBeenCalled()

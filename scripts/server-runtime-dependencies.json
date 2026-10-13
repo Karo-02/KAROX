@@ -56,7 +56,7 @@
       "source": "dist/server",
       "destination": "dist/server",
       "type": "directory",
-      "entry": ["index.mjs", "motrix-admin.mjs"],
+      "entry": ["index.mjs", "karox-admin.mjs", "motrix-admin.mjs"],
       "scanExternals": true
     }
   ],
