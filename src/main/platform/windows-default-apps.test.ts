@@ -11,12 +11,12 @@ import {
 
 describe('Windows Default Apps settings', () => {
   it('builds scope-correct registered-app URLs', () => {
-    expect(WINDOWS_REGISTERED_APP_NAME).toBe('Motrix')
+    expect(WINDOWS_REGISTERED_APP_NAME).toBe('KAROX')
     expect(buildWindowsDefaultAppsSettingsUrl('user')).toBe(
-      'ms-settings:defaultapps?registeredAppUser=Motrix'
+      'ms-settings:defaultapps?registeredAppUser=KAROX'
     )
     expect(buildWindowsDefaultAppsSettingsUrl('machine')).toBe(
-      'ms-settings:defaultapps?registeredAppMachine=Motrix'
+      'ms-settings:defaultapps?registeredAppMachine=KAROX'
     )
     expect(buildWindowsDefaultAppsSettingsUrl(null)).toBe(
       WINDOWS_DEFAULT_APPS_SETTINGS_URL
@@ -44,7 +44,7 @@ describe('Windows Default Apps settings', () => {
         osRelease: '10.0.22631.0',
         hasRegistration,
       })
-    ).resolves.toBe('ms-settings:defaultapps?registeredAppUser=Motrix')
+    ).resolves.toBe('ms-settings:defaultapps?registeredAppUser=KAROX')
     expect(hasRegistration).toHaveBeenCalledOnce()
     expect(hasRegistration).toHaveBeenCalledWith('user')
   })
@@ -60,7 +60,7 @@ describe('Windows Default Apps settings', () => {
         osRelease: '10.0.22631.0',
         hasRegistration,
       })
-    ).resolves.toBe('ms-settings:defaultapps?registeredAppMachine=Motrix')
+    ).resolves.toBe('ms-settings:defaultapps?registeredAppMachine=KAROX')
     expect(hasRegistration.mock.calls).toEqual([['user'], ['machine']])
   })
 
@@ -113,8 +113,8 @@ describe('Windows Default Apps settings', () => {
     const queryProgId = vi.fn(async (key: string) => {
       if (key.endsWith('UserChoiceLatest\\ProgId')) {
         return key.includes('FileExts')
-          ? 'Motrix.File.Torrent'
-          : 'Motrix.Url.Magnet'
+          ? 'KAROX.File.Torrent'
+          : 'KAROX.Url.Magnet'
       }
       return 'Other.Stale.Handler'
     })
@@ -146,7 +146,7 @@ describe('Windows Default Apps settings', () => {
     const readUserChoice = vi.fn(async (association: string) => ({
       ok: true,
       progId:
-        association === 'torrent' ? 'motrix.file.torrent' : 'Other.Url.Handler',
+        association === 'torrent' ? 'karox.file.torrent' : 'Other.Url.Handler',
     }))
 
     await expect(
@@ -166,11 +166,27 @@ describe('Windows Default Apps settings', () => {
     expect(readUserChoice.mock.calls).toEqual([['torrent'], ['magnet']])
   })
 
+  it('does not treat a side-by-side Motrix default as KAROX', async () => {
+    const readUserChoice = vi.fn(async (association: string) => ({
+      ok: true,
+      progId:
+        association === 'torrent' ? 'Motrix.File.Torrent' : 'Motrix.Url.Magnet',
+    }))
+
+    await expect(
+      getWindowsDefaultAssociations({
+        platform: 'win32',
+        hasRegistration: vi.fn().mockResolvedValue(true),
+        readUserChoice,
+      })
+    ).resolves.toMatchObject({ torrent: false, magnet: false })
+  })
+
   it('does not probe the machine scope when HKCU owns registration', async () => {
     const hasRegistration = vi.fn().mockResolvedValue(true)
     const readUserChoice = vi.fn().mockResolvedValue({
       ok: true,
-      progId: 'Motrix.Url.Magnet',
+      progId: 'KAROX.Url.Magnet',
     })
 
     await expect(

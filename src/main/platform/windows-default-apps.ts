@@ -2,15 +2,19 @@ import { execFile } from 'node:child_process'
 import { release } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
+import { BRAND } from '@shared/brand'
 import type { WindowsDefaultAssociations } from '@shared/types/windows-default-apps'
 
 const execFileAsync = promisify(execFile)
 
-export const WINDOWS_REGISTERED_APP_NAME = 'Motrix'
+// These names must match the defines in build/installer.nsh; the
+// windows-default-apps-registration script test keeps them in sync. They are
+// KAROX-specific so registration never collides with an installed Motrix.
+export const WINDOWS_REGISTERED_APP_NAME = BRAND.productName
 export const WINDOWS_DEFAULT_APPS_SETTINGS_URL = 'ms-settings:defaultapps'
-const WINDOWS_CAPABILITIES_REGISTRY_PATH = 'Software\\Motrix\\Capabilities'
-const WINDOWS_TORRENT_PROGID = 'Motrix.File.Torrent'
-const WINDOWS_MAGNET_PROGID = 'Motrix.Url.Magnet'
+export const WINDOWS_CAPABILITIES_REGISTRY_PATH = `Software\\${BRAND.productName}\\Capabilities`
+export const WINDOWS_TORRENT_PROGID = `${BRAND.productName}.File.Torrent`
+export const WINDOWS_MAGNET_PROGID = `${BRAND.productName}.Url.Magnet`
 const WINDOWS_ASSOCIATION_KEYS = {
   torrent:
     'Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.torrent',
