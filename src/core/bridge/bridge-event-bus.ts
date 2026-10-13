@@ -1,5 +1,9 @@
 import { EventEmitter } from 'node:events'
 import type {
+  KaroxCapabilities,
+  KaroxLinksSettledParams,
+} from '@karox/bridge-protocol'
+import type {
   TaskCompletedParams,
   TaskErrorParams,
   TaskProgressParams,
@@ -46,6 +50,12 @@ export interface TaskErrorEvent {
   params: TaskErrorParams
 }
 
+/** `karox/links/settled` for the extension session that made the offer. */
+export interface KaroxLinksSettledEvent {
+  sessionKey: string
+  params: KaroxLinksSettledParams
+}
+
 type BridgeEventMap = {
   PairRequested: [PairRequestedPayload]
   Paired: [PairedPayload]
@@ -58,6 +68,9 @@ type BridgeEventMap = {
   TaskProgress: [TaskProgressEvent]
   TaskCompleted: [TaskCompletedEvent]
   TaskError: [TaskErrorEvent]
+  /** `karox/capabilitiesChanged` for every ready extension session. */
+  KaroxCapabilitiesChanged: [KaroxCapabilities]
+  KaroxLinksSettled: [KaroxLinksSettledEvent]
 }
 
 export class BridgeEventBus extends EventEmitter<BridgeEventMap> {
@@ -95,5 +108,13 @@ export class BridgeEventBus extends EventEmitter<BridgeEventMap> {
 
   emitTaskError(e: TaskErrorEvent): void {
     this.emit('TaskError', e)
+  }
+
+  emitKaroxCapabilitiesChanged(c: KaroxCapabilities): void {
+    this.emit('KaroxCapabilitiesChanged', c)
+  }
+
+  emitKaroxLinksSettled(e: KaroxLinksSettledEvent): void {
+    this.emit('KaroxLinksSettled', e)
   }
 }

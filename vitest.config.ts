@@ -18,7 +18,11 @@ export default defineConfig({
     globals: true,
     setupFiles: [],
     globalSetup: ['tests/setup/build-worker.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      'tests/**/*.test.{ts,tsx}',
+      'packages/bridge-protocol/src/**/*.test.ts',
+    ],
     exclude: ['e2e/**', 'node_modules/**', 'dist/**', 'dist-test/**'],
   },
   resolve: {

@@ -26,6 +26,12 @@ import {
 import { FilePairingStore } from '@core/bridge/file-pairing-store'
 import type { ReadHandlerDeps } from '@core/bridge/handlers/read-handlers'
 import type { WriteHandlerDeps } from '@core/bridge/handlers/write-handlers'
+import {
+  attachKaroxNotifications,
+  createKaroxSettingsSource,
+  KAROX_UNCONFIGURED_SETTINGS,
+  type KaroxShellOptions,
+} from '@core/bridge/karox-handlers'
 import { PairingService } from '@core/bridge/pairing-service'
 import { FileRegistryStoreAdapter } from '@core/bridge/registry-store-adapter'
 import { resolveCliPair } from '@core/bridge/resolve-cli-pair'
@@ -475,6 +481,10 @@ export async function bootstrapBridge(args: {
   bridgeSettings: BridgeSettings
   /** Electron single-instance ownership, acquired before bridge bootstrap. */
   bridgeDataDirLockRecoveryAuthority: BridgeDataDirLockRecoveryAuthority
+  /** KAROX `karox/*` extension surface: the clipboard settings mirrored by
+   *  `karox/capabilities`, plus the link handlers once a link-batch
+   *  coordinator is composed. Omitted only by isolated tests. */
+  karox?: KaroxShellOptions
   /** Test-only override for `sweepExpiredProvisionals()`'s cadence —
    *  production always relies on {@link CREDENTIAL_SWEEP_INTERVAL_MS}. */
   credentialSweepIntervalMs?: number
@@ -795,6 +805,31 @@ export async function bootstrapBridge(args: {
       trackAsyncWork: args.trackAsyncWork,
     })
 
+    // KAROX extension methods (karox/*), extension WebSocket only. The
+    // Electron shell runs its own clipboard monitor, so the capabilities
+    // report it as active/off from the live setting.
+    const karoxSettings = createKaroxSettingsSource({
+      eventBus: args.eventBus,
+      getAppSettings:
+        args.karox?.getAppSettings ?? (() => KAROX_UNCONFIGURED_SETTINGS),
+    })
+    const karoxLinks = args.karox?.linkHandlers
+    const linkOffer = karoxLinks?.linkOffer
+    const linksAdd = karoxLinks?.linksAdd
+    server.registerKaroxMethods({
+      settings: karoxSettings,
+      clipboardMonitorAvailable: true,
+      bus,
+      ...(linkOffer && {
+        linkOffer: (params, ctx) =>
+          args.trackAsyncWork(() => linkOffer(params, ctx)),
+      }),
+      ...(linksAdd && {
+        linksAdd: (params, ctx) =>
+          args.trackAsyncWork(() => linksAdd(params, ctx)),
+      }),
+    })
+
     const urlResolution = new UrlResolutionService(() =>
       Array.from(server.iterSessions())
         .filter((s) => s.conn.isReady())
@@ -826,6 +861,12 @@ export async function bootstrapBridge(args: {
       const session = server.getSession(sessionKey)
       session?.conn.sendNotification(Notifications.TaskError, params)
     })
+    // karox/capabilitiesChanged + karox/links/settled. Owned because the
+    // settings subscription lives on the process-lifetime core EventBus.
+    ownership.own(
+      'karox-notifications',
+      attachKaroxNotifications({ server, bus, settings: karoxSettings })
+    )
 
     // Spec 5 — global SSE firehose. BridgeStreamSource subscribes the core
     // EventBus (ALL tasks, no session scope) and derives the MDXP $/task/* +

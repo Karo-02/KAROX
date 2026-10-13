@@ -2034,6 +2034,8 @@ async function main() {
         bridgeDataDirLock: dataDirLock,
         remoteExtensionConfig,
         trustedExtensionRegistry,
+        // karox/capabilities mirrors the live paste-capture file types.
+        karox: { getAppSettings: () => settingsManager.getApp() },
         createExtensionReceiver: ({ bridgeBus }) =>
           new BridgeReceiver({
             mediaMetaStore,

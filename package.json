@@ -92,6 +92,7 @@
     "@biomejs/biome": "^2.5.14",
     "@electron/notarize": "^3.1.1",
     "@electron/rebuild": "^4.2.0",
+    "@karox/bridge-protocol": "workspace:*",
     "@motrix/cli": "^0.5.0",
     "@motrix/plugin-api": "2.1.0",
     "@motrix/plugin-api-2-0": "npm:@motrix/plugin-api@2.1.0",

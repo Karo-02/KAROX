@@ -270,6 +270,57 @@ describe('bootstrapBridgeForServer', () => {
     expect(res.status).toBe(401)
   })
 
+  it('registers the karox surface with an unavailable clipboard monitor, never on unary', async () => {
+    const eventBus = { on: vi.fn(), off: vi.fn(), emit: vi.fn() }
+    const linksAdd = vi.fn(async () => ({ created: [], failed: 0 }))
+    runtime = await bootstrapBridgeForServer({
+      userDataDir,
+      host: '127.0.0.1',
+      port: 0,
+      motrixVersion: '2.0',
+      eventBus,
+      readHandlerDeps: readDeps(),
+      writeHandlerDeps: writeDeps(),
+      karox: {
+        getAppSettings: () => ({
+          clipboardMonitoring: true,
+          clipboardFileTypes: ['iso'],
+        }),
+        linkHandlers: { linksAdd },
+      },
+    })
+    expect(runtime.server.getKaroxCapabilities()).toMatchObject({
+      runtime: 'server',
+      clipboardMonitor: 'unavailable',
+      captureFileTypes: ['iso'],
+      features: { linkOffer: false, linksAdd: true },
+    })
+    const res = await post(
+      runtime.port,
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'karox/links/add',
+        params: {
+          addId: 'add-00001',
+          items: [{ url: 'https://example.com/a.zip' }],
+          action: 'start',
+        },
+      },
+      runtime.localToken
+    )
+    expect(res.status).toBe(404)
+    expect(linksAdd).not.toHaveBeenCalled()
+
+    const listener = eventBus.on.mock.calls.find(
+      ([event]) => event === Events.SettingsChanged
+    )?.[1]
+    expect(listener).toBeTypeOf('function')
+    await runtime.shutdown()
+    runtime = null
+    expect(eventBus.off).toHaveBeenCalledWith(Events.SettingsChanged, listener)
+  })
+
   it('reports the persisted fixed-port policy separately from the bound port', async () => {
     runtime = await bootstrapBridgeForServer({
       userDataDir,

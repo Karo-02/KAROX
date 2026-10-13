@@ -25,6 +25,7 @@ import {
   BridgeQueries,
   type BridgeStatusInfo,
 } from '@shared/protocol/bridge'
+import { Events } from '@shared/protocol/events'
 import { EngineState } from '@shared/types/engine'
 import { TaskStatus } from '@shared/types/task'
 import {
@@ -344,6 +345,76 @@ describe('desktop bridge bootstrap ownership', () => {
     } finally {
       await runtime.shutdown()
     }
+  })
+
+  it('registers the karox surface with live clipboard state and tracked link handlers', async () => {
+    const coordinator = new MainProcessWorkCoordinator()
+    const karoxRegistration = vi.spyOn(
+      WebSocketBridgeServer.prototype,
+      'registerKaroxMethods'
+    )
+    const linkOffer = vi.fn(async () => ({
+      batchId: '6f1c1c52-8a7e-4d6b-9a55-4c2f0e3b7a11',
+      presented: 'window' as const,
+    }))
+    const eventBus = { on: vi.fn(), off: vi.fn() }
+    let monitoring = true
+    const runtime = await bootstrapBridge({
+      ...args(),
+      eventBus,
+      trackAsyncWork: (operation) => coordinator.run(operation),
+      karox: {
+        getAppSettings: () => ({
+          clipboardMonitoring: monitoring,
+          clipboardFileTypes: ['zip'],
+        }),
+        linkHandlers: { linkOffer },
+      },
+    })
+    if (!runtime) throw new Error('bridge did not start')
+    try {
+      const deps = karoxRegistration.mock.calls[0]?.[0]
+      if (!deps) throw new Error('karox methods were not registered')
+      expect(deps.clipboardMonitorAvailable).toBe(true)
+      expect(deps.linksAdd).toBeUndefined()
+      expect(runtime.server.getKaroxCapabilities()).toMatchObject({
+        runtime: 'electron',
+        clipboardMonitor: 'active',
+        captureFileTypes: ['zip'],
+        features: { linkOffer: true, linksAdd: false },
+      })
+      monitoring = false
+      expect(runtime.server.getKaroxCapabilities()?.clipboardMonitor).toBe(
+        'off'
+      )
+
+      // The shell wraps the composed handler in main-process work tracking.
+      const lease = coordinator.prepareForPowerAction()
+      const pending = deps.linkOffer?.(
+        {
+          offerId: 'offer-0001',
+          origin: 'page',
+          items: [{ url: 'https://example.com/a.zip', kind: 'link' }],
+        },
+        {} as never
+      )
+      expect(lease.hasIncomingWork()).toBe(true)
+      lease.release()
+      await pending
+      expect(linkOffer).toHaveBeenCalledOnce()
+
+      expect(eventBus.on).toHaveBeenCalledWith(
+        Events.SettingsChanged,
+        expect.any(Function)
+      )
+    } finally {
+      await runtime.shutdown()
+    }
+    // The settings subscription lives on the process-lifetime bus.
+    const listener = eventBus.on.mock.calls.find(
+      ([event]) => event === Events.SettingsChanged
+    )?.[1]
+    expect(eventBus.off).toHaveBeenCalledWith(Events.SettingsChanged, listener)
   })
 
   it('acquires the data-root lock before the first bridge store load', async () => {
