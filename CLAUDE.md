@@ -58,3 +58,4 @@ their patterns match the files under inspection or modification.
 | `plugins.md` | Plugin sandbox, capabilities, and builtins |
 | `plugin-registry.md` | Registry compatibility and install integrity |
 | `bridge.md` | MDXP pairing, dispatch, and transports |
+| `extension.md` | Browser extension package (`packages/extension`) |

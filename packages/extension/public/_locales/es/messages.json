@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "KAROX",
+    "description": "Extension name shown in the browser and in store listings."
+  },
+  "appDescription": {
+    "message": "Extensión oficial de KAROX para el navegador. Envía descargas a KAROX.",
+    "description": "Short summary shown under the name in the browser and in store listings."
+  }
+}
