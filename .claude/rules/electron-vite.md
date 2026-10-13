@@ -13,7 +13,7 @@ paths: ["electron-builder.json", "pnpm-workspace.yaml", "package.json", "Dockerf
 | preload | `dist/preload/preload.cjs` |
 | QuickJS worker | `dist/core/plugin/host/quick-js-worker.cjs` |
 | Electron renderer | `dist/renderer/` |
-| Node server and CLI | `dist/server/index.mjs`, `dist/server/motrix-admin.mjs` |
+| Node server and CLI | `dist/server/index.mjs`, `dist/server/karox-admin.mjs`, `dist/server/motrix-admin.mjs` (compatibility wrapper) |
 | browser renderer | `dist/renderer-web/` |
 
 Because `package.json` declares `"type": "module"`, main, preload, and worker
@@ -58,6 +58,15 @@ and packaged-file checks.
   and exercise the corresponding Node and Electron paths.
 
 ## Server Docker Boundary
+
+`karox-admin.mjs` is the real operator CLI entry. `motrix-admin.mjs` is emitted
+by a small plugin in `vite.server.config.ts` that only re-imports it, and the
+image installs both `karox-admin` and `motrix-admin` shell wrappers, so scripts
+written for the pre-KAROX name keep working. The runtime image presets
+`KAROX_*` paths; because `KAROX_*` wins over deprecated `MOTRIX_*` aliases, the
+server logs a shadow warning when an operator's `MOTRIX_*` value is ignored.
+Compose files interpolate `KAROX_*` only. Images publish to
+`ghcr.io/karo-02/karox-server` only (no Docker Hub).
 
 The server image uses system aria2 and skips both Electron rebuild and engine
 fetch. `stage-server-app.mjs` selects one target-platform `better-sqlite3`
