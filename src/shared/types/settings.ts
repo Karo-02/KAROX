@@ -1,5 +1,6 @@
 import type {
   FileDeletionMode,
+  LinkPickerSettings,
   NotificationBadgeStyle,
 } from '@shared/schemas/app-settings'
 import type { ByteUnitPreference } from '@shared/schemas/byte-unit-system'
@@ -253,6 +254,8 @@ export interface MotrixAppSettings {
    *  confirmation before they are created. Default false. The bridge does
    *  not read this yet. */
   confirmBrowserDownloads: boolean
+  /** Link picker filters and folder choice (`linkPickerSettingsSchema`). */
+  linkPicker: LinkPickerSettings
   protocols: {
     magnet: boolean
   }

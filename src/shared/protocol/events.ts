@@ -137,6 +137,10 @@ export const Events = {
   DownloadCaptureRequested: 'event:downloadCaptureRequested',
   // Payload: DownloadCaptureSettled ({captureId, outcome}).
   DownloadCaptureSettled: 'event:downloadCaptureSettled',
+  // Link picker. Payload: LinkBatchRequest (no cookies or headers).
+  LinkBatchRequested: 'event:linkBatchRequested',
+  // Payload: LinkBatchSettled ({batchId, outcome, created, failed}).
+  LinkBatchSettled: 'event:linkBatchSettled',
 } as const
 
 export type EventChannel = (typeof Events)[keyof typeof Events]
