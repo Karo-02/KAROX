@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
+import { RuntimeEnv, runtimeEnvName } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 
 export function resolveFinalizeSidecarPath(input: {
   extraResourceDir: string
@@ -11,10 +13,12 @@ export function resolveFinalizeSidecarPath(input: {
   fileExists?: (candidate: string) => boolean
 }): string {
   const env = input.env ?? process.env
-  const override = env.MOTRIX_FINALIZE_FS_BIN
+  const override = resolveEnvAlias(env, RuntimeEnv.FINALIZE_FS_BIN).value
   if (override) {
     if (!path.isAbsolute(override)) {
-      throw new Error('MOTRIX_FINALIZE_FS_BIN must be an absolute path')
+      throw new Error(
+        `${runtimeEnvName(RuntimeEnv.FINALIZE_FS_BIN)} must be an absolute path`
+      )
     }
     return override
   }

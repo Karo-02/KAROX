@@ -14,7 +14,7 @@ const originalWindowsStore = Object.getOwnPropertyDescriptor(
 const mocks = vi.hoisted(() => {
   const state = {
     isPackaged: false,
-    paths: { userData: '/fake/Motrix' } as Record<string, string>,
+    paths: { appData: '/fake/appData' } as Record<string, string>,
     operations: [] as string[],
   }
 
@@ -52,7 +52,7 @@ describe('createElectronPlatformServices', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.state.isPackaged = false
-    mocks.state.paths = { userData: '/fake/Motrix' }
+    mocks.state.paths = { appData: '/fake/appData' }
     mocks.state.operations = []
     Object.defineProperty(process, 'resourcesPath', {
       configurable: true,
@@ -62,12 +62,17 @@ describe('createElectronPlatformServices', () => {
       configurable: true,
       value: false,
     })
-    delete process.env.MOTRIX_USER_DATA
-    vi.stubEnv('MOTRIX_BRIDGE_DATA_DIR', undefined)
+    for (const name of [
+      'KAROX_USER_DATA',
+      'MOTRIX_USER_DATA',
+      'KAROX_BRIDGE_DATA_DIR',
+      'MOTRIX_BRIDGE_DATA_DIR',
+    ]) {
+      vi.stubEnv(name, undefined)
+    }
   })
 
   afterEach(() => {
-    delete process.env.MOTRIX_USER_DATA
     vi.unstubAllEnvs()
     if (originalResourcesPath) {
       Object.defineProperty(process, 'resourcesPath', originalResourcesPath)
@@ -86,7 +91,7 @@ describe('createElectronPlatformServices', () => {
     const svc = createElectronPlatformServices()
 
     expect(svc.host).toBe(RunHost.Electron)
-    expect(svc.userDataDir).toBe('/fake/Motrix-dev')
+    expect(svc.userDataDir).toBe('/fake/appData/KAROX-dev')
     expect(svc.isDev).toBe(true)
     expect(
       svc.aria2BinaryPath.endsWith(
@@ -96,36 +101,45 @@ describe('createElectronPlatformServices', () => {
     expect(svc.extraResourceDir).toMatch(/extra$/)
   })
 
-  it('gives MOTRIX_USER_DATA priority in development', () => {
-    process.env.MOTRIX_USER_DATA = '/tmp/motrix-custom'
+  it('gives KAROX_USER_DATA priority in development', () => {
+    vi.stubEnv('KAROX_USER_DATA', '/tmp/motrix-custom')
 
     const svc = createElectronPlatformServices()
 
     expect(svc.userDataDir).toBe('/tmp/motrix-custom')
   })
 
-  it('ignores an empty MOTRIX_USER_DATA value', () => {
-    process.env.MOTRIX_USER_DATA = ''
+  it('ignores an empty KAROX_USER_DATA value', () => {
+    vi.stubEnv('KAROX_USER_DATA', '')
 
     const svc = createElectronPlatformServices()
 
-    expect(svc.userDataDir).toBe('/fake/Motrix-dev')
+    expect(svc.userDataDir).toBe('/fake/appData/KAROX-dev')
   })
 
-  it('keeps the Electron user data directory unchanged when packaged', () => {
+  it('pins the packaged profile to <appData>/KAROX', () => {
     mocks.state.isPackaged = true
 
     const svc = createElectronPlatformServices()
 
-    expect(svc.userDataDir).toBe('/fake/Motrix')
+    expect(svc.userDataDir).toBe('/fake/appData/KAROX')
     expect(svc.isDev).toBe(false)
-    expect(mocks.mkdirSync).not.toHaveBeenCalled()
-    expect(mocks.setPath).not.toHaveBeenCalled()
+    expect(mocks.mkdirSync).toHaveBeenCalledWith('/fake/appData/KAROX', {
+      recursive: true,
+    })
+    expect(mocks.setPath).toHaveBeenCalledWith(
+      'userData',
+      '/fake/appData/KAROX'
+    )
+    expect(mocks.setPath).toHaveBeenCalledWith(
+      'sessionData',
+      '/fake/appData/KAROX'
+    )
   })
 
-  it('honors MOTRIX_USER_DATA when packaged', () => {
+  it('honors KAROX_USER_DATA when packaged', () => {
     mocks.state.isPackaged = true
-    process.env.MOTRIX_USER_DATA = '/tmp/motrix-packaged'
+    vi.stubEnv('KAROX_USER_DATA', '/tmp/motrix-packaged')
 
     const svc = createElectronPlatformServices()
 
@@ -157,18 +171,18 @@ describe('createElectronPlatformServices', () => {
         configurable: true,
         value: !isPackaged,
       })
-      process.env.MOTRIX_BRIDGE_DATA_DIR = '/tmp/shared-bridge'
+      vi.stubEnv('KAROX_BRIDGE_DATA_DIR', '/tmp/shared-bridge')
 
       expect(() => createElectronPlatformServices()).not.toThrow()
-      expect(process.env.MOTRIX_BRIDGE_DATA_DIR).toBe('/tmp/shared-bridge')
+      expect(process.env.KAROX_BRIDGE_DATA_DIR).toBe('/tmp/shared-bridge')
     }
   )
 
-  it('rejects a relative MOTRIX_USER_DATA before creating it', () => {
-    process.env.MOTRIX_USER_DATA = 'relative/profile'
+  it('rejects a relative KAROX_USER_DATA before creating it', () => {
+    vi.stubEnv('KAROX_USER_DATA', 'relative/profile')
 
     expect(() => createElectronPlatformServices()).toThrow(
-      'MOTRIX_USER_DATA must be an absolute path'
+      'KAROX_USER_DATA must be an absolute path'
     )
     expect(mocks.mkdirSync).not.toHaveBeenCalled()
     expect(mocks.setPath).not.toHaveBeenCalled()
@@ -177,29 +191,138 @@ describe('createElectronPlatformServices', () => {
   it('creates the selected directory before setting both Electron paths', () => {
     createElectronPlatformServices()
 
-    expect(mocks.mkdirSync).toHaveBeenCalledWith('/fake/Motrix-dev', {
+    expect(mocks.mkdirSync).toHaveBeenCalledWith('/fake/appData/KAROX-dev', {
       recursive: true,
     })
     expect(mocks.setPath).toHaveBeenNthCalledWith(
       1,
       'userData',
-      '/fake/Motrix-dev'
+      '/fake/appData/KAROX-dev'
     )
     expect(mocks.setPath).toHaveBeenNthCalledWith(
       2,
       'sessionData',
-      '/fake/Motrix-dev'
+      '/fake/appData/KAROX-dev'
     )
     expect(mocks.state.operations).toEqual([
-      'mkdir:/fake/Motrix-dev',
-      'setPath:userData:/fake/Motrix-dev',
-      'setPath:sessionData:/fake/Motrix-dev',
+      'mkdir:/fake/appData/KAROX-dev',
+      'setPath:userData:/fake/appData/KAROX-dev',
+      'setPath:sessionData:/fake/appData/KAROX-dev',
     ])
+  })
+
+  it.each([
+    ['darwin', '/Users/test/Library/Application Support', 'KAROX'],
+    ['linux', '/home/test/.config', 'KAROX'],
+    ['win32', 'C:\\Users\\Test\\AppData\\Roaming', 'KAROX'],
+  ] as const)(
+    'resolves the packaged profile to <appData>/KAROX on %s',
+    (platform, appData, name) => {
+      mocks.state.isPackaged = true
+      mocks.state.paths = { appData }
+      Object.defineProperty(process, 'platform', {
+        configurable: true,
+        value: platform,
+      })
+      const separator = platform === 'win32' ? '\\' : '/'
+
+      const svc = createElectronPlatformServices()
+
+      expect(svc.userDataDir).toBe(`${appData}${separator}${name}`)
+      expect(mocks.getPath.mock.calls).toEqual([['appData']])
+      expect(mocks.setPath).toHaveBeenCalledWith('userData', svc.userDataDir)
+      expect(mocks.setPath).toHaveBeenCalledWith('sessionData', svc.userDataDir)
+    }
+  )
+
+  it.each([
+    ['darwin', '/Users/test/Library/Application Support', '/'],
+    ['linux', '/home/test/.config', '/'],
+    ['win32', 'C:\\Users\\Test\\AppData\\Roaming', '\\'],
+  ] as const)(
+    'resolves the development profile to <appData>/KAROX-dev on %s',
+    (platform, appData, separator) => {
+      mocks.state.paths = { appData }
+      Object.defineProperty(process, 'platform', {
+        configurable: true,
+        value: platform,
+      })
+
+      expect(createElectronPlatformServices().userDataDir).toBe(
+        `${appData}${separator}KAROX-dev`
+      )
+    }
+  )
+
+  it('does not derive the profile from the Electron userData default', () => {
+    mocks.state.isPackaged = true
+    mocks.state.paths = {
+      appData: '/fake/appData',
+      userData: '/fake/appData/Motrix',
+    }
+
+    expect(createElectronPlatformServices().userDataDir).toBe(
+      '/fake/appData/KAROX'
+    )
+    expect(mocks.getPath).not.toHaveBeenCalledWith('userData')
+  })
+
+  describe('user data override aliases', () => {
+    it('honors the deprecated MOTRIX_USER_DATA alias', () => {
+      vi.stubEnv('MOTRIX_USER_DATA', '/tmp/legacy-profile')
+
+      expect(createElectronPlatformServices().userDataDir).toBe(
+        '/tmp/legacy-profile'
+      )
+    })
+
+    it('prefers KAROX_USER_DATA over MOTRIX_USER_DATA', () => {
+      vi.stubEnv('KAROX_USER_DATA', '/tmp/new-profile')
+      vi.stubEnv('MOTRIX_USER_DATA', '/tmp/legacy-profile')
+
+      expect(createElectronPlatformServices().userDataDir).toBe(
+        '/tmp/new-profile'
+      )
+    })
+
+    it('falls back to MOTRIX_USER_DATA when KAROX_USER_DATA is empty', () => {
+      vi.stubEnv('KAROX_USER_DATA', '')
+      vi.stubEnv('MOTRIX_USER_DATA', '/tmp/legacy-profile')
+
+      expect(createElectronPlatformServices().userDataDir).toBe(
+        '/tmp/legacy-profile'
+      )
+    })
+
+    it('names the KAROX variable when rejecting a relative legacy alias', () => {
+      vi.stubEnv('MOTRIX_USER_DATA', 'relative/profile')
+
+      expect(() => createElectronPlatformServices()).toThrow(
+        'KAROX_USER_DATA must be an absolute path'
+      )
+    })
+
+    it('rejects the deprecated bridge alias for Windows packages', () => {
+      mocks.state.isPackaged = true
+      Object.defineProperty(process, 'platform', {
+        configurable: true,
+        value: 'win32',
+      })
+      Object.defineProperty(process, 'windowsStore', {
+        configurable: true,
+        value: true,
+      })
+      vi.stubEnv('MOTRIX_BRIDGE_DATA_DIR', 'C:\\bridge')
+
+      expect(() => createElectronPlatformServices()).toThrow(
+        'KAROX_BRIDGE_DATA_DIR is unsupported for Windows packages'
+      )
+    })
   })
 
   describe('Windows package profile', () => {
     const appData = 'C:\\Users\\Test User\\AppData\\Roaming'
-    const storeProfile = `${appData}\\Motrix-Store`
+    const storeProfile = `${appData}\\KAROX-Store`
 
     beforeEach(() => {
       mocks.state.isPackaged = true
@@ -246,10 +369,10 @@ describe('createElectronPlatformServices', () => {
       'relative/profile',
       ' ',
     ])('rejects nonempty overrides before any path access: %s', (override) => {
-      process.env.MOTRIX_USER_DATA = override
+      vi.stubEnv('KAROX_USER_DATA', override)
 
       expect(() => createElectronPlatformServices()).toThrow(
-        'MOTRIX_USER_DATA is unsupported for Windows packages'
+        'KAROX_USER_DATA is unsupported for Windows packages'
       )
       expect(mocks.getPath).not.toHaveBeenCalled()
       expect(mocks.mkdirSync).not.toHaveBeenCalled()
@@ -257,7 +380,7 @@ describe('createElectronPlatformServices', () => {
     })
 
     it('treats an empty override as absent and still isolates the profile', () => {
-      process.env.MOTRIX_USER_DATA = ''
+      vi.stubEnv('KAROX_USER_DATA', '')
 
       expect(createElectronPlatformServices().userDataDir).toBe(storeProfile)
     })
@@ -270,10 +393,10 @@ describe('createElectronPlatformServices', () => {
     ])(
       'rejects nonempty bridge overrides before path access: %s',
       (override) => {
-        process.env.MOTRIX_BRIDGE_DATA_DIR = override
+        vi.stubEnv('KAROX_BRIDGE_DATA_DIR', override)
 
         expect(() => createElectronPlatformServices()).toThrow(
-          'MOTRIX_BRIDGE_DATA_DIR is unsupported for Windows packages'
+          'KAROX_BRIDGE_DATA_DIR is unsupported for Windows packages'
         )
         expect(mocks.getPath).not.toHaveBeenCalled()
         expect(mocks.mkdirSync).not.toHaveBeenCalled()
@@ -282,7 +405,7 @@ describe('createElectronPlatformServices', () => {
     )
 
     it('ignores an empty bridge override and keeps the isolated profile', () => {
-      process.env.MOTRIX_BRIDGE_DATA_DIR = ''
+      vi.stubEnv('KAROX_BRIDGE_DATA_DIR', '')
 
       expect(createElectronPlatformServices().userDataDir).toBe(storeProfile)
     })
@@ -290,11 +413,11 @@ describe('createElectronPlatformServices', () => {
     it.each([
       [
         'C:\\Users\\测试 用户\\AppData\\Roaming',
-        'C:\\Users\\测试 用户\\AppData\\Roaming\\Motrix-Store',
+        'C:\\Users\\测试 用户\\AppData\\Roaming\\KAROX-Store',
       ],
       [
         '\\\\server\\profiles\\tester',
-        '\\\\server\\profiles\\tester\\Motrix-Store',
+        '\\\\server\\profiles\\tester\\KAROX-Store',
       ],
     ])(
       'preserves the AppData root selected by Electron: %s',
@@ -339,17 +462,20 @@ describe('createElectronPlatformServices', () => {
       ).toBe(storeProfile)
     })
 
-    it('preserves the direct Windows profile when the package flag is absent', () => {
+    it('pins the direct Windows profile to <appData>\\KAROX when the package flag is absent', () => {
       Object.defineProperty(process, 'windowsStore', {
         configurable: true,
         value: undefined,
       })
 
       expect(createElectronPlatformServices().userDataDir).toBe(
-        `${appData}\\Motrix`
+        `${appData}\\KAROX`
       )
-      expect(mocks.getPath.mock.calls).toEqual([['userData']])
-      expect(mocks.setPath).not.toHaveBeenCalled()
+      expect(mocks.getPath.mock.calls).toEqual([['appData']])
+      expect(mocks.setPath).toHaveBeenCalledWith(
+        'userData',
+        `${appData}\\KAROX`
+      )
     })
 
     it('honors direct Windows absolute overrides without package isolation', () => {
@@ -357,7 +483,7 @@ describe('createElectronPlatformServices', () => {
         configurable: true,
         value: false,
       })
-      process.env.MOTRIX_USER_DATA = 'D:\\test-profile'
+      vi.stubEnv('KAROX_USER_DATA', 'D:\\test-profile')
 
       expect(createElectronPlatformServices().userDataDir).toBe(
         'D:\\test-profile'
@@ -370,13 +496,13 @@ describe('createElectronPlatformServices', () => {
 
     it('uses the existing development override even if windowsStore is true', () => {
       mocks.state.isPackaged = false
-      process.env.MOTRIX_USER_DATA = 'D:\\development-profile'
+      vi.stubEnv('KAROX_USER_DATA', 'D:\\development-profile')
 
       const svc = createElectronPlatformServices()
 
       expect(svc.isDev).toBe(true)
       expect(svc.userDataDir).toBe('D:\\development-profile')
-      expect(mocks.getPath.mock.calls).toEqual([['userData']])
+      expect(mocks.getPath).not.toHaveBeenCalled()
     })
   })
 })

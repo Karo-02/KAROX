@@ -15,7 +15,7 @@ export type PluginSourceType =
   | 'local'
   | 'volume'
   | 'env'
-  // Spec §7 L2418-2431 — plugin loaded from MOTRIX_PLUGIN_DEV_PATH. Bypasses
+  // Spec §7 L2418-2431 — plugin loaded from KAROX_PLUGIN_DEV_PATH. Bypasses
   // the installer/consent path; never written to _install.json.
   | 'dev'
   | 'builtin'

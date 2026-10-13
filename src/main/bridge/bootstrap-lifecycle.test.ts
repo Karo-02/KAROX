@@ -382,13 +382,13 @@ describe('desktop bridge bootstrap ownership', () => {
 
   it('starts on Windows after cleaning default desktop crash residue', async () => {
     const originalPlatform = process.platform
-    const originalOverride = process.env.MOTRIX_BRIDGE_DATA_DIR
+    const originalOverride = process.env.KAROX_BRIDGE_DATA_DIR
     const bridgeDirectory = join(userDataDir, 'bridge')
     const localToken = 'L'.repeat(43)
     let runtime: Awaited<ReturnType<typeof bootstrapBridge>> = null
 
     Object.defineProperty(process, 'platform', { value: 'win32' })
-    delete process.env.MOTRIX_BRIDGE_DATA_DIR
+    delete process.env.KAROX_BRIDGE_DATA_DIR
     try {
       await mkdir(bridgeDirectory, { recursive: true })
       await writeFile(
@@ -416,9 +416,9 @@ describe('desktop bridge bootstrap ownership', () => {
       await runtime?.shutdown()
       Object.defineProperty(process, 'platform', { value: originalPlatform })
       if (originalOverride === undefined) {
-        delete process.env.MOTRIX_BRIDGE_DATA_DIR
+        delete process.env.KAROX_BRIDGE_DATA_DIR
       } else {
-        process.env.MOTRIX_BRIDGE_DATA_DIR = originalOverride
+        process.env.KAROX_BRIDGE_DATA_DIR = originalOverride
       }
     }
   })
@@ -563,16 +563,17 @@ describe('desktop bridge bootstrap ownership', () => {
   })
 
   it.each([
-    [false, 'test', true],
-    [true, 'test', false],
-    [false, 'production', false],
+    [false, 'test', true, 'KAROX_DEV_TRUSTED_EXTENSIONS'],
+    [false, 'test', true, 'MOTRIX_DEV_TRUSTED_EXTENSIONS'],
+    [true, 'test', false, 'KAROX_DEV_TRUSTED_EXTENSIONS'],
+    [false, 'production', false, 'KAROX_DEV_TRUSTED_EXTENSIONS'],
   ] as const)(
-    'gates an env development id for isPackaged=%s NODE_ENV=%s',
-    async (isPackaged, nodeEnv, expectedOfficial) => {
+    'gates an env development id for isPackaged=%s NODE_ENV=%s via %s',
+    async (isPackaged, nodeEnv, expectedOfficial, variable) => {
       const devId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-      const previous = process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS
+      const previous = process.env[variable]
       const previousNodeEnv = process.env.NODE_ENV
-      process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS = `chromium:${devId}`
+      process.env[variable] = `chromium:${devId}`
       process.env.NODE_ENV = nodeEnv
       electron.isPackaged = isPackaged
       snapRuntime.enabled = isPackaged
@@ -598,9 +599,9 @@ describe('desktop bridge bootstrap ownership', () => {
       } finally {
         await runtime?.shutdown()
         if (previous === undefined) {
-          delete process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS
+          delete process.env[variable]
         } else {
-          process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS = previous
+          process.env[variable] = previous
         }
         if (previousNodeEnv === undefined) {
           delete process.env.NODE_ENV

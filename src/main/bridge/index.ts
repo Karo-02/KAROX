@@ -48,6 +48,8 @@ import type { PluginHost } from '@core/plugin/host/plugin-host'
 import type { PluginRegistry } from '@core/plugin/plugin-registry'
 import { handleCreateTask } from '@core/task/create-task-handler'
 import { Notifications } from '@motrix/mdxp'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import {
   BridgeCommands,
   BridgeEvents,
@@ -308,14 +310,14 @@ function createNativeMessagingInstallation(): NativeMessagingInstallation {
     isPackaged: app.isPackaged,
     resourcesPath: process.resourcesPath,
     cwd: process.cwd(),
-    devOverride: process.env.MOTRIX_BRIDGE_HOST_BIN,
+    devOverride: resolveEnvAlias(process.env, RuntimeEnv.BRIDGE_HOST_BIN).value,
     ...(snap ? { snapInstanceName: snap.instanceName } : {}),
   })
   const developmentBridgeDataDir = app.isPackaged
     ? undefined
     : resolveBridgeDataDir(
         app.getPath('userData'),
-        process.env.MOTRIX_BRIDGE_DATA_DIR
+        resolveEnvAlias(process.env, RuntimeEnv.BRIDGE_DATA_DIR).value
       )
 
   return {
@@ -482,13 +484,16 @@ export async function bootstrapBridge(args: {
   }
   const dataDir = resolveBridgeDataDir(
     app.getPath('userData'),
-    process.env.MOTRIX_BRIDGE_DATA_DIR
+    resolveEnvAlias(process.env, RuntimeEnv.BRIDGE_DATA_DIR).value
   )
   await mkdir(dataDir, { recursive: true })
   await recoverDefaultWindowsDesktopBridgeResidue({
     platform: process.platform,
     dataDirectory: dataDir,
-    bridgeDataDirectoryOverride: process.env.MOTRIX_BRIDGE_DATA_DIR,
+    bridgeDataDirectoryOverride: resolveEnvAlias(
+      process.env,
+      RuntimeEnv.BRIDGE_DATA_DIR
+    ).value,
     authority: args.bridgeDataDirLockRecoveryAuthority,
   })
   const ownership = new BridgeOwnership()
@@ -517,7 +522,7 @@ export async function bootstrapBridge(args: {
     await pairing.load()
 
     const devTrusted = parseDevTrustedExtensions(
-      process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS
+      resolveEnvAlias(process.env, RuntimeEnv.DEV_TRUSTED_EXTENSIONS).value
     )
     const identityResolver = createExtensionIdentityResolver({
       // `app.isPackaged` is authoritative for shipped builds. The NODE_ENV

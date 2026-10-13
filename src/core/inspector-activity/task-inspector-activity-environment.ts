@@ -1,3 +1,5 @@
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import type { TaskInspectorActivityQueryOptions } from './task-inspector-activity-query'
 import type { TaskInspectorActivityRuntimeOptions } from './task-inspector-activity-runtime'
 
@@ -29,15 +31,22 @@ export function taskInspectorActivityEnvironment(
 ): TaskInspectorActivityEnvironmentOptions {
   if (env.NODE_ENV !== 'test') return { runtime: {}, query: {} }
 
-  const wallNow = fixedClock(env.MOTRIX_E2E_ACTIVITY_WALL_NOW, false)
-  const monotonicNow = fixedClock(env.MOTRIX_E2E_ACTIVITY_MONOTONIC_NOW, true)
+  const wallNow = fixedClock(
+    resolveEnvAlias(env, RuntimeEnv.E2E_ACTIVITY_WALL_NOW).value,
+    false
+  )
+  const monotonicNow = fixedClock(
+    resolveEnvAlias(env, RuntimeEnv.E2E_ACTIVITY_MONOTONIC_NOW).value,
+    true
+  )
   return {
     runtime: {
       ...(wallNow ? { wallNow } : {}),
       ...(monotonicNow ? { monotonicNow } : {}),
     },
     query: {
-      ...(env.MOTRIX_E2E_ACTIVITY_FAIL_AFTER_FIRST_QUERY === '1'
+      ...(resolveEnvAlias(env, RuntimeEnv.E2E_ACTIVITY_FAIL_AFTER_FIRST_QUERY)
+        .value === '1'
         ? { failAfterFirstQuery: true }
         : {}),
     },
