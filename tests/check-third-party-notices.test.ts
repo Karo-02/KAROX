@@ -671,7 +671,7 @@ describe('third-party graph dependency notices', () => {
 
   it('gates the canonical Flatpak build before rebuild and packaging', async () => {
     const [manifestSource, packageSource] = await Promise.all([
-      readFile(path.join(ROOT, 'flatpak/app.motrix.native.yml'), 'utf8'),
+      readFile(path.join(ROOT, 'flatpak/io.github.Karo_02.KAROX.yml'), 'utf8'),
       readFile(path.join(ROOT, 'package.json'), 'utf8'),
     ])
     const manifest = parseYaml(manifestSource) as FlatpakManifest

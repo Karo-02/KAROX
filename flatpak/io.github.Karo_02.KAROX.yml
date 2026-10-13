@@ -1,4 +1,4 @@
-# Flathub manifest for Motrix Turbo.
+# Flathub manifest for KAROX.
 #
 # PR CI and release builds derive a manifest from this template, replacing the
 # application source with a checksum-pinned archive of the checked-out commit.
@@ -6,7 +6,7 @@
 # Every dependency used during the offline build is declared below or in the
 # two committed generated source manifests.
 
-app-id: app.motrix.native
+app-id: io.github.Karo_02.KAROX
 runtime: org.freedesktop.Platform
 runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
@@ -14,7 +14,7 @@ base: org.electronjs.Electron2.BaseApp
 base-version: '25.08'
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.node24
-command: start-motrix
+command: start-karox
 
 # The default destination is the user's XDG Downloads directory. Other
 # directories are granted explicitly through the file chooser portal.
@@ -297,7 +297,7 @@ modules:
         rm "$unpacked/resources/bin/motrix-native-host"
         test ! -e "$unpacked/resources/bin/motrix-native-host"
         rm "$unpacked/chrome-sandbox"
-        cp -a "$unpacked" "$FLATPAK_DEST/motrix"
+        cp -a "$unpacked" "$FLATPAK_DEST/karox"
 
       # The public command is a fixed wrapper around the private broker. The
       # host-side companion translates Browser Native Messaging frames into
@@ -308,21 +308,21 @@ modules:
       - install -Dm755 native-host-broker-flatpak.sh
         $FLATPAK_DEST/bin/motrix-native-host-broker
 
-      - patch-desktop-filename $FLATPAK_DEST/motrix/resources/app.asar
+      - patch-desktop-filename $FLATPAK_DEST/karox/resources/app.asar
       - install -Dm644 build/256x256.png
         /app/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png
-      - install -Dm644 app.motrix.native.metainfo.xml
+      - install -Dm644 io.github.Karo_02.KAROX.metainfo.xml
         $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml
-      - install -Dm644 app.motrix.native.desktop
+      - install -Dm644 io.github.Karo_02.KAROX.desktop
         $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop
-      - install -Dm755 start-motrix.sh $FLATPAK_DEST/bin/start-motrix
+      - install -Dm755 start-karox.sh $FLATPAK_DEST/bin/start-karox
 
     sources:
       # TODO(maintainer): replace this source with the public release URL,
       # tag, and peeled commit before Flathub submission. CI structurally
       # replaces only this item with the checked-out commit's git archive.
       - type: git
-        url: https://github.com/TODO-ORG/motrix-turbo.git
+        url: https://github.com/Karo-02/KAROX.git
         tag: TODO-RELEASE-TAG
         commit: TODO-RELEASE-COMMIT-SHA
         x-checker-data:
@@ -382,14 +382,14 @@ modules:
         dest: flatpak-builtins
 
       - type: script
-        dest-filename: start-motrix.sh
+        dest-filename: start-karox.sh
         commands:
           - unset SNAP SNAP_NAME SNAP_INSTANCE_NAME SNAP_REAL_HOME
           - export GTK_USE_PORTAL=1
-          - export MOTRIX_BRIDGE_DATA_DIR="${XDG_CONFIG_HOME:?}/motrix/bridge"
+          - export KAROX_BRIDGE_DATA_DIR="${XDG_CONFIG_HOME:?}/KAROX/bridge"
           - export TMPDIR="${XDG_RUNTIME_DIR:?}/app/${FLATPAK_ID:?}"
           - mkdir -p "$TMPDIR"
-          - exec zypak-wrapper /app/motrix/motrix
+          - exec zypak-wrapper /app/karox/karox
             --ozone-platform-hint=auto
             "$@"
 
@@ -400,6 +400,6 @@ modules:
           - exec /app/libexec/motrix-native-host-broker "$@"
 
       - type: file
-        path: app.motrix.native.metainfo.xml
+        path: io.github.Karo_02.KAROX.metainfo.xml
       - type: file
-        path: app.motrix.native.desktop
+        path: io.github.Karo_02.KAROX.desktop

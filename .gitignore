@@ -106,8 +106,8 @@ release/
 /build/snap/*.snap
 
 # Flatpak CI project (derived from the canonical manifest and current commit)
-/flatpak/app.motrix.native.ci.yml
-/flatpak/motrix-source.tar.gz
+/flatpak/io.github.Karo_02.KAROX.ci.yml
+/flatpak/karox-source.tar.gz
 
 # Fetched aria2 binaries — downloaded from a pinned release at postinstall by
 # scripts/fetch-engine.mjs (pinned in scripts/engine.lock.json). Never committed.

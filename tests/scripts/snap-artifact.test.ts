@@ -28,23 +28,23 @@ async function writeElf(filePath: string, arch: 'amd64' | 'arm64') {
 
 function metadata(arch: 'amd64' | 'arm64', version = '2.0.0') {
   return {
-    name: 'motrix',
+    name: 'karox',
     version,
     base: 'core24',
     grade: 'stable',
     confinement: 'strict',
     assumes: ['snapd2.43', 'snapd2.46'],
     links: {
-      website: ['https://motrix.app'],
-      'source-code': ['https://github.com/agalwood/Motrix'],
-      issues: ['https://github.com/agalwood/Motrix/issues'],
+      website: ['https://github.com/Karo-02/KAROX'],
+      'source-code': ['https://github.com/Karo-02/KAROX'],
+      issues: ['https://github.com/Karo-02/KAROX/issues'],
     },
     architectures: [arch],
     apps: {
-      motrix: {
-        command: 'app/motrix --no-sandbox',
+      karox: {
+        command: 'app/karox --no-sandbox',
         environment: {
-          MOTRIX_BRIDGE_DATA_DIR: '$SNAP_USER_COMMON/bridge',
+          KAROX_BRIDGE_DATA_DIR: '$SNAP_USER_COMMON/bridge',
           TMPDIR: '$XDG_RUNTIME_DIR',
         },
         'command-chain': [
@@ -130,18 +130,18 @@ async function writeFixture(
   await mkdir(path.join(root, 'meta', 'gui'), { recursive: true })
   await writeFile(path.join(root, 'meta', 'snap.yaml'), dump(document))
   await writeFile(
-    path.join(root, 'meta', 'gui', 'motrix.desktop'),
+    path.join(root, 'meta', 'gui', 'karox.desktop'),
     [
       '[Desktop Entry]',
-      'Exec=motrix %U',
+      'Exec=karox %U',
       `Icon=\${SNAP}/meta/gui/icon.png`,
       'Terminal=false',
       'Type=Application',
-      'MimeType=application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/motrix;',
+      'MimeType=application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/karox;',
     ].join('\n')
   )
   await writeFile(path.join(root, 'meta', 'gui', 'icon.png'), 'png')
-  await writeElf(path.join(root, 'app', 'motrix'), arch)
+  await writeElf(path.join(root, 'app', 'karox'), arch)
   await writeElf(
     path.join(root, 'app', 'resources', 'bin', 'motrix-native-host'),
     arch
@@ -177,7 +177,7 @@ describe('verify-snap-artifact', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(path.join(tmpdir(), 'motrix-snap-artifact-'))
+    root = await mkdtemp(path.join(tmpdir(), 'karox-snap-artifact-'))
   })
 
   afterEach(async () => {
@@ -214,12 +214,33 @@ describe('verify-snap-artifact', () => {
 
   it('rejects a sandboxed Electron command without --no-sandbox', async () => {
     const document = metadata('amd64')
-    document.apps.motrix.command = 'app/motrix'
+    document.apps.karox.command = 'app/karox'
     await writeFixture(root, 'amd64', document)
 
     await expect(
       verifyExtractedSnap({ root, arch: 'amd64', version: '2.0.0' })
-    ).rejects.toThrow(/apps\.motrix\.command/)
+    ).rejects.toThrow(/apps\.karox\.command/)
+  })
+
+  it('rejects a Snap published under the Motrix identity', async () => {
+    const document = metadata('amd64')
+    document.name = 'motrix'
+    await writeFixture(root, 'amd64', document)
+
+    await expect(
+      verifyExtractedSnap({ root, arch: 'amd64', version: '2.0.0' })
+    ).rejects.toThrow(/snap name/)
+  })
+
+  it('rejects the legacy bridge data variable on the main app', async () => {
+    const document = metadata('amd64')
+    document.apps.karox.environment.MOTRIX_BRIDGE_DATA_DIR =
+      '$SNAP_USER_COMMON/bridge'
+    await writeFixture(root, 'amd64', document)
+
+    await expect(
+      verifyExtractedSnap({ root, arch: 'amd64', version: '2.0.0' })
+    ).rejects.toThrow(/KAROX_BRIDGE_DATA_DIR/)
   })
 
   it('requires the snapd version that provides SNAP_REAL_HOME', async () => {
@@ -244,24 +265,22 @@ describe('verify-snap-artifact', () => {
 
   it('requires the GNOME and GPU launch wrappers', async () => {
     const document = metadata('amd64')
-    document.apps.motrix['command-chain'] = [
-      'snap/command-chain/desktop-launch',
-    ]
+    document.apps.karox['command-chain'] = ['snap/command-chain/desktop-launch']
     await writeFixture(root, 'amd64', document)
 
     await expect(
       verifyExtractedSnap({ root, arch: 'amd64', version: '2.0.0' })
-    ).rejects.toThrow(/apps\.motrix\.command-chain/)
+    ).rejects.toThrow(/apps\.karox\.command-chain/)
   })
 
   it('requires the reviewed launch-wrapper order', async () => {
     const document = metadata('amd64')
-    document.apps.motrix['command-chain'].reverse()
+    document.apps.karox['command-chain'].reverse()
     await writeFixture(root, 'amd64', document)
 
     await expect(
       verifyExtractedSnap({ root, arch: 'amd64', version: '2.0.0' })
-    ).rejects.toThrow(/apps\.motrix\.command-chain.*approved order/)
+    ).rejects.toThrow(/apps\.karox\.command-chain.*approved order/)
   })
 
   it('requires the reviewed content provider mount targets', async () => {
@@ -331,12 +350,12 @@ describe('verify-snap-artifact', () => {
 
   it('rejects unknown GUI privileges', async () => {
     const document = metadata('amd64')
-    document.apps.motrix.plugs.push('snapd-control')
+    document.apps.karox.plugs.push('snapd-control')
     await writeFixture(root, 'amd64', document)
 
     await expect(
       verifyExtractedSnap({ root, arch: 'amd64', version: '2.0.0' })
-    ).rejects.toThrow(/apps\.motrix\.plugs/)
+    ).rejects.toThrow(/apps\.karox\.plugs/)
   })
 
   it('rejects unknown root-level plugs', async () => {
@@ -352,7 +371,7 @@ describe('verify-snap-artifact', () => {
   })
 
   it('reports a missing absolute unsquashfs executable clearly', async () => {
-    const snapPath = path.join(root, 'motrix.snap')
+    const snapPath = path.join(root, 'karox.snap')
     await writeFile(snapPath, 'not-reached')
 
     await expect(
