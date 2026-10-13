@@ -3,11 +3,11 @@ import { normalizeTarget } from '@/background/capture/normalize-target'
 import { requestConfirmedDownload } from '@/background/confirmed-download'
 import { createContextMenuDownloadRunner } from '@/background/context-menu/download'
 import { DownloadConfirmationService } from '@/background/download-confirmation-service'
-import { DownloadSubmissionService } from '@/background/download-submission-service'
 import {
   DownloadOutcomeUnknownError,
   DownloadPreparationError,
 } from '@/background/download-errors'
+import { DownloadSubmissionService } from '@/background/download-submission-service'
 import { extensionBrowser } from '@/shared/browser'
 import { DOWNLOAD_ERROR } from '@/shared/integration'
 import { TAKEOVER_DEFAULT } from '@/shared/takeover'

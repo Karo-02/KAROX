@@ -1,12 +1,15 @@
 import type { AutoOpenPopupService } from '@/background/auto-open-popup-service'
-import type { ConnectionGate } from '@/background/connection-gate'
-import type { ConnectionManager } from '@/background/connection-manager'
 import { normalizeTarget } from '@/background/capture/normalize-target'
 import { type ProbeResult, probeTarget } from '@/background/capture/probe-size'
 import { isFaithfulReplay } from '@/background/capture/replay-fidelity'
+import type { ConnectionGate } from '@/background/connection-gate'
+import type { ConnectionManager } from '@/background/connection-manager'
 import type { HandoffGuard } from '@/background/handoff/guard'
 import { makeOps } from '@/background/handoff/make-ops'
-import { type HandoffResult, runHandoff } from '@/background/handoff/run-handoff'
+import {
+  type HandoffResult,
+  runHandoff,
+} from '@/background/handoff/run-handoff'
 import { confirmInterceptedDownload } from '@/background/interception/confirm-download'
 import {
   isEligibleDownload,

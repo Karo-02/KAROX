@@ -1,11 +1,11 @@
 import { webcrypto } from 'node:crypto'
 import type { DownloadSubmitParams } from '@motrix/mdxp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DownloadSubmissionService } from '@/background/download-submission-service'
 import {
   DownloadOutcomeUnknownError,
   DownloadPreparationError,
 } from '@/background/download-errors'
+import { DownloadSubmissionService } from '@/background/download-submission-service'
 import { HandoffEndpointChangedError } from '@/background/handoff/guard'
 import {
   DOWNLOAD_ERROR,

@@ -4,7 +4,10 @@ import {
   DownloadPreparationError,
 } from '@/background/download-errors'
 import { HandoffEndpointChangedError } from '@/background/handoff/guard'
-import type { HandoffOps, HandoffResult } from '@/background/handoff/run-handoff'
+import type {
+  HandoffOps,
+  HandoffResult,
+} from '@/background/handoff/run-handoff'
 import {
   RemoteAutomaticTakeoverConsentRequiredError,
   RemoteDataBoundaryConsentRequiredError,

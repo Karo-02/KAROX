@@ -40,8 +40,8 @@ import {
   CompactContentCard,
   CompactSectionToolbar,
 } from '@/popup/compact-popup-layout'
-import { ImageQuickFilterPopover } from '@/popup/image-quick-filter-popover'
 import { loadImagePreview } from '@/popup/image-preview'
+import { ImageQuickFilterPopover } from '@/popup/image-quick-filter-popover'
 import {
   availableImageFormats,
   countActiveImageQuickFilters,

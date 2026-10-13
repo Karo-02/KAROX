@@ -1,6 +1,6 @@
 import type { Cookie, DownloadSubmitParams } from '@motrix/mdxp'
-import type { ConnectionState } from '@/background/connection-manager'
 import { buildSubmitParams } from '@/background/capture/build-submit-params'
+import type { ConnectionState } from '@/background/connection-manager'
 import {
   CONNECT_DEADLINE_MS,
   commitHandoff,

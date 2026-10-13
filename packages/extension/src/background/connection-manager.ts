@@ -97,15 +97,15 @@ import {
   type RemoteBackendPolicyV1,
 } from '@/background/remote-backend-policy-store'
 import {
+  applyRemoteSubmitPolicy,
+  RemoteAutomaticTakeoverConsentRequiredError,
+} from '@/background/remote-submit-policy'
+import {
   RpcNotReadyError,
   RpcRecovery,
   type RpcSession,
   rpcDeadline,
 } from '@/background/rpc-recovery'
-import {
-  applyRemoteSubmitPolicy,
-  RemoteAutomaticTakeoverConsentRequiredError,
-} from '@/background/remote-submit-policy'
 import { notificationText } from '@/background/safari-notification-transport'
 import { TaskEventStore } from '@/background/task-event-store'
 import type { UrlResolutionDispatcher } from '@/background/url-resolution-dispatcher'

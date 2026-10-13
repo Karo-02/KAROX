@@ -1,4 +1,7 @@
-import { computeBadge, type IconVariant } from '@/background/badge/compute-badge'
+import {
+  computeBadge,
+  type IconVariant,
+} from '@/background/badge/compute-badge'
 import type { ConnectionState } from '@/background/connection-manager'
 import { extensionBrowser as browser } from '@/shared/browser'
 import { i18n } from '@/shared/i18n'

@@ -1,10 +1,9 @@
 {
-  "name": "@motrix/extension",
-  "version": "0.1.19",
+  "name": "@karox/extension",
+  "version": "0.1.0",
   "private": true,
-  "description": "Official Motrix browser extension for Chrome, Microsoft Edge, and Firefox (Manifest V3)",
+  "description": "KAROX browser extension for Chrome, Microsoft Edge, and Firefox (Manifest V3)",
   "type": "module",
-  "packageManager": "pnpm@12.4.2",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
@@ -30,6 +29,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm run check:browser-api && pnpm run check:browser-fixtures",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:scripts": "node --test scripts/__tests__/*.test.mjs && python3 -I scripts/__tests__/safari_release_test.py",
     "lint": "biome check . && pnpm check:imports",
     "lint:fix": "biome check --fix .",
     "format": "biome format --write .",
@@ -44,7 +44,7 @@
     "@motrix/mdxp": "^0.8.1",
     "@noble/curves": "2.4.0",
     "@noble/hashes": "2.4.0",
-    "@wxt-dev/browser": "^0.3.0",
+    "@wxt-dev/browser": "0.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "i18next": "^26.4.2",

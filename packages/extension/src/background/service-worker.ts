@@ -15,23 +15,23 @@ import {
   makeBadgeNotify,
 } from '@/background/badge/badge-controller'
 import { BadgeErrorStore } from '@/background/badge/badge-error-store'
-import { createConnectionDiagnosticsHandler } from '@/background/connection-diagnostics'
-import { ConnectionGate } from '@/background/connection-gate'
-import type { ConnectionState } from '@/background/connection-manager'
-import { ConnectionManager } from '@/background/connection-manager'
 import { MediaCredentialStore } from '@/background/capture/media-credential-store'
 import {
   createConfirmedDownloadActions,
   requestConfirmedDownload,
 } from '@/background/confirmed-download'
+import { createConnectionDiagnosticsHandler } from '@/background/connection-diagnostics'
+import { ConnectionGate } from '@/background/connection-gate'
+import type { ConnectionState } from '@/background/connection-manager'
+import { ConnectionManager } from '@/background/connection-manager'
 import { createContextMenuDownloadRunner } from '@/background/context-menu/download'
 import {
   registerContextMenu,
   updateContextMenuTitle,
 } from '@/background/context-menu/register'
-import { DownloadSubmissionService } from '@/background/download-submission-service'
 import { createDownloadConfirmation } from '@/background/download-confirmation'
 import { createDownloadDirectoriesHandler } from '@/background/download-directories'
+import { DownloadSubmissionService } from '@/background/download-submission-service'
 import { EndpointCatalogService } from '@/background/endpoint-catalog-service'
 import { EndpointConfigStore } from '@/background/endpoint-config-store'
 import { HandoffEndpointTracker } from '@/background/handoff/guard'
@@ -41,10 +41,6 @@ import { registerWebRequestEarlyTakeover } from '@/background/interception/web-r
 import { makeLocaleChangeHandler } from '@/background/locale-sync'
 import { initLogLevel, log } from '@/background/log'
 import { makeLogLevelChangeHandler } from '@/background/log-level-sync'
-import { MediaReportLimiter } from '@/background/media-report-limiter'
-import { MediaStore } from '@/background/media-store'
-import { MediaThumbnailBroker } from '@/background/media-thumbnail-broker'
-import { MessageBus } from '@/background/message-bus'
 import {
   createManualTaskHandler,
   isExtensionPageSender,
@@ -52,14 +48,18 @@ import {
 import { CredentialStore } from '@/background/mbp1/credential-store'
 import { MAX_RUNS_PER_SESSION } from '@/background/mbp1/pairing-flow'
 import { PinStore } from '@/background/mbp1/pin-store'
+import { MediaReportLimiter } from '@/background/media-report-limiter'
+import { MediaStore } from '@/background/media-store'
+import { MediaThumbnailBroker } from '@/background/media-thumbnail-broker'
 import { normalizeMediaReport } from '@/background/media-trust'
-import { NotificationsConfigStore } from '@/background/notifications-config-store'
+import { MessageBus } from '@/background/message-bus'
 import { registerNetworkMediaCapture } from '@/background/network-media-capture'
 import { createNotificationSettingsHandlers } from '@/background/notification-settings'
+import { NotificationsConfigStore } from '@/background/notifications-config-store'
 import { createNotify } from '@/background/notify'
-import { PairingEndpointService } from '@/background/pairing-endpoint-service'
-import { createPairingCodeSource } from '@/background/pairing-code-source'
 import { PairNudge } from '@/background/pair-nudge'
+import { createPairingCodeSource } from '@/background/pairing-code-source'
+import { PairingEndpointService } from '@/background/pairing-endpoint-service'
 import { createPopupDownloadHandlers } from '@/background/popup-downloads'
 import { clearRemoteBackendPoliciesForAuthority } from '@/background/remote-backend-policy-store'
 import { SafariNotificationTransport } from '@/background/safari-notification-transport'

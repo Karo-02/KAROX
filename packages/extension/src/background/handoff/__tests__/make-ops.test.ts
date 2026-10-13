@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ConnectionGate } from '@/background/connection-gate'
 import { buildSubmitParams } from '@/background/capture/build-submit-params'
+import { ConnectionGate } from '@/background/connection-gate'
 import {
   HandoffEndpointChangedError,
   type HandoffGuard,

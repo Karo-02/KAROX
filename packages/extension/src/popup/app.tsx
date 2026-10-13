@@ -29,7 +29,10 @@ import { QuickSettingsPanel } from '@/popup/quick-settings-panel'
 import { RpcNotice } from '@/popup/rpc-notice'
 import { SpeedTile } from '@/popup/speed-tile'
 import { useAutoPopupReceipt } from '@/popup/use-auto-popup-receipt'
-import { type TaskControlPanel, useControlPanel } from '@/popup/use-control-panel'
+import {
+  type TaskControlPanel,
+  useControlPanel,
+} from '@/popup/use-control-panel'
 import {
   type PopupEndpoint,
   type PopupState,

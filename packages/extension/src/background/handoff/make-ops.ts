@@ -1,11 +1,11 @@
 import type { Cookie } from '@motrix/mdxp'
-import type { ConnectionGate } from '@/background/connection-gate'
-import type { ConnectionManager } from '@/background/connection-manager'
 import {
   type BrowserCookieLike,
   mapCookies,
 } from '@/background/capture/cookies'
 import { isSensitiveDomain } from '@/background/capture/sensitive-domains'
+import type { ConnectionGate } from '@/background/connection-gate'
+import type { ConnectionManager } from '@/background/connection-manager'
 import {
   beforeDeadline,
   DownloadPreparationError,

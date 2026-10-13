@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-spec = importlib.util.spec_from_file_location('safari_release', Path(__file__).resolve().parents[1] / 'safari-release.py')
+spec = importlib.util.spec_from_file_location('safari_release', Path(__file__).resolve().parents[1] / 'safari_release.py')
 s = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(s)
 META = s.metadata('a' * 40, '0.1.14', '22', '7VMB56CA56')

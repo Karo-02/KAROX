@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { CopyConnectionDiagnostics } from '@/popup/copy-connection-diagnostics'
 import { buildConnectionDiagnostics } from '@/popup/connection-diagnostics'
+import { CopyConnectionDiagnostics } from '@/popup/copy-connection-diagnostics'
 import type { PopupState } from '@/popup/use-popup-state'
 import { extensionBrowser } from '@/shared/browser'
 import { BUILD_VARIANT } from '@/shared/build-flags'

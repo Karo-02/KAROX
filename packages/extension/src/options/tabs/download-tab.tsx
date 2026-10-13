@@ -4,8 +4,8 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { send } from '@/background/message-bus'
 import { SettingsTabForm } from '@/options/components/settings-tab-form'
-import { SettingPanel } from '@/options/setting-panel'
 import { TakeoverSection } from '@/options/sections/takeover-section'
+import { SettingPanel } from '@/options/setting-panel'
 import {
   type TakeoverFormValues,
   takeoverFormSchema,

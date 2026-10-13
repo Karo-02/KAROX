@@ -6,10 +6,10 @@ import { send } from '@/background/message-bus'
 import { Separator } from '@/components/ui/separator'
 import { useNotificationCapability } from '@/components/use-notification-capability'
 import { SettingsTabForm } from '@/options/components/settings-tab-form'
-import { SettingPanel } from '@/options/setting-panel'
 import { AppearanceSection } from '@/options/sections/appearance-section'
 import { NotificationsSection } from '@/options/sections/notifications-section'
 import { TaskPanelSection } from '@/options/sections/task-panel-section'
+import { SettingPanel } from '@/options/setting-panel'
 import {
   type GeneralFormValues,
   generalFormSchema,

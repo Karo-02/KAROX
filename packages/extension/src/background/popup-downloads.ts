@@ -1,18 +1,18 @@
-import type { ConnectionManager } from '@/background/connection-manager'
 import { buildMediaSubmitParams } from '@/background/capture/build-media-submit-params'
 import type { MediaCredentialStore } from '@/background/capture/media-credential-store'
 import { buildResourceCredentials } from '@/background/capture/media-credentials'
 import { capturePageCookies } from '@/background/capture/page-cookies'
-import type { DownloadSubmissionService } from '@/background/download-submission-service'
+import type { ConnectionManager } from '@/background/connection-manager'
 import { DownloadPreparationError } from '@/background/download-errors'
-import type { MediaStore } from '@/background/media-store'
-import type { MessageBusHandler } from '@/background/message-bus'
+import type { DownloadSubmissionService } from '@/background/download-submission-service'
 import { isExtensionPageSender } from '@/background/manual-task'
+import type { MediaStore } from '@/background/media-store'
 import {
   applyCallerIdempotencyKey,
   toSafeMediaSubmitError,
 } from '@/background/media-submission'
 import { resolveStoredMedia } from '@/background/media-trust'
+import type { MessageBusHandler } from '@/background/message-bus'
 import type { Browser } from '@/shared/browser'
 import type { BrowserKind } from '@/shared/browser-kind'
 import { DOWNLOAD_ERROR } from '@/shared/integration'
