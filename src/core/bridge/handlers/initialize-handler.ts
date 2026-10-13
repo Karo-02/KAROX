@@ -1,3 +1,4 @@
+import { KAROX_PRODUCT } from '@karox/bridge-protocol'
 import {
   ErrorCodes,
   type InitializeParams,
@@ -85,7 +86,9 @@ async function buildResult(
   return {
     protocolVersion: '1.0',
     server: {
-      name: 'motrix',
+      // The product name, not a protocol id: MDXP only requires a non-empty
+      // string here. Protocol ids (`motrix-bridge`, `motrix/*`) stay as-is.
+      name: KAROX_PRODUCT,
       version: deps.motrixVersion,
       runtime: deps.runtime,
     },

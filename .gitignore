@@ -168,3 +168,20 @@ graphify-out/*
 
 .agents/
 skills-lock.json
+
+# Browser extension (packages/extension) build output and local artifacts
+/packages/extension/dist/
+/packages/extension/dist-ssr/
+/packages/extension/artifacts/
+/packages/extension/web-ext-artifacts/
+/packages/extension/web-ext-profile/
+/packages/extension/chrome-profile/
+/packages/extension/firefox-profile/
+/packages/extension/.web-extension-id
+/packages/extension/*.crx
+/packages/extension/*.xpi
+/packages/extension/*.pem
+/packages/extension/*.key
+/packages/extension/karox-extension-*.zip
+/packages/extension/SHA256SUMS.txt
+/packages/extension/**/__pycache__/

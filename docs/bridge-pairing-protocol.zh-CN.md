@@ -149,7 +149,7 @@ pre-authentication 表中；它们绝不进入 live-session map，也不能驱�
 （`Cache-Control: no-store`）：
 
 ```json
-{ "app": "motrix-bridge", "apiVersion": 1,
+{ "app": "motrix-bridge", "product": "karox", "apiVersion": 1,
   "instanceId": "<persisted per-install UUID>", "appVersion": "2.0.0-beta.20",
   "runtime": "electron",
   "extensionPairing": { "protocol": "mbp1", "versions": [1] },
@@ -160,6 +160,10 @@ pre-authentication 表中；它们绝不进入 live-session map，也不能驱�
 配对前停止并解释升级要求，但仍只是未认证 hint：MUST NOT 据此选择 legacy
 降级、授予信任或代替认证后的 capability 确认。扩展 MUST 只在该端口上完成
 双向认证的 MBP1 会话之后才提交端口 pin。
+
+`product` 表示 bridge 背后的应用（`"karox"`；见 §15）。扩展 MAY 在发现阶段
+据此跳过其他产品的实例，但它与这里的其他字段一样未经认证。`app` 保持
+`"motrix-bridge"`：它是绑定进 transcript（§6.4）的协议标识，而不是产品名。
 
 ### 4.2 `POST /nonce`
 
@@ -936,6 +940,40 @@ aad       = "MBP1/env/v1"（ASCII，11 字节）
 3. 附录 B 中的事实在 Phase-A 发布前 MUST 对照实际最低版本浏览器构建矩阵
    （Chrome 120、Firefox 121）重新验证；它们引自厂商文档，而非本仓库自身
    的证据。
+
+---
+
+## 15. KAROX 产品 profile
+
+KAROX 原样运行 MBP1 与 MDXP。它的产品专属补充只是 hint 和一个额外的方法
+命名空间，不改变上文定义的任何 transcript、密钥、帧或错误词汇。
+
+- **发现。** `GET /discovery` 增加 `"product": "karox"`（§4.1）。协议标识
+  保留 MBP1 名称：`app: "motrix-bridge"`、`X-Motrix-Bridge` 头、`MBP1/...`
+  标签以及 `motrix-bridge.v1` 子协议。
+- **初始化。** `motrix/initialize` 返回 `server.name: "karox"`。方法名与
+  MDXP 结果的其余部分不变。
+- **`karox/*` 方法。** 支持 KAROX 的扩展在 `motrix/initialized` 之后调用
+  `karox/capabilities`；收到 `MethodNotFound` 即表示服务端不是 KAROX。这些
+  方法只在已认证扩展 WebSocket 的 §10 envelope 内传输，从不面向 agent，因此
+  一元 `POST /mdxp` 会拒绝它们。其 schema 发布在 `packages/bridge-protocol`
+  （`@karox/bridge-protocol`）。
+
+| 方法 | 类型 | 摘要 |
+|---|---|---|
+| `karox/capabilities` | 请求，无参数 | `{ kxp, product, appVersion, runtime, features: { linkOffer, linksAdd }, clipboardMonitor, captureFileTypes, limits }` |
+| `karox/capabilitiesChanged` | 通知，应用 → 扩展 | 相同负载，在剪贴板设置变化时发送 |
+| `karox/links/offer` | 请求 | 最多 2000 个链接交给应用的链接选择器；立即返回 `{ batchId, presented }` |
+| `karox/links/settled` | 通知，应用 → 扩展 | 尽力送达的 offer 结果：`added`、`cancelled` 或 `expired` |
+| `karox/links/add` | 请求 | 不经选择器直接添加最多 50 个链接；返回 `{ created, failed }` |
+
+`kxp` 是只做增量扩展的整数协议版本；破坏性变更使用新的方法名，并与旧方法
+同时提供一个版本周期。`features` 只报告本服务端实际注册的方法；
+`clipboardMonitor` 在桌面应用上为 `active` 或 `off`，在服务端版本上为
+`unavailable`。`offerId` 与 `addId` 是重传键：同一扩展的重复请求返回第一次
+的结果，而不会执行两次。超出已发布限制（URL 长度、条目数、cookie 主机数）
+的负载以 `InvalidParams` 失败。应用饱和时以 MDXP `RateLimited` 和
+`data.appCode: "karox.busy"` 拒绝 offer；扩展可以用同一个 id 重试。
 
 ---
 

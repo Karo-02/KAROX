@@ -21,16 +21,25 @@ describe('FileCleanupService.cleanup', () => {
       ['/d/movie.iso.aria2'],
     ])
   })
-  it('HTTP: removes diskPath and .aria2 sidecar', async () => {
-    const fs = makeFs()
-    const svc = new FileCleanupServiceImpl(fs)
-    await svc.cleanup('/d/foo.mp4.motrix', TaskType.Http)
+  it.each([
+    [TaskType.Http, '/d/foo.mp4.karox'],
+    [TaskType.Ftp, '/d/foo.mp4.karox'],
+    // Legacy partial from Motrix (or an earlier build).
+    [TaskType.Http, '/d/foo.mp4.motrix'],
+    [TaskType.Ftp, '/d/foo.mp4.motrix'],
+  ])(
+    '%s: removes the partial %s and its .aria2 sidecar',
+    async (type, diskPath) => {
+      const fs = makeFs()
+      const svc = new FileCleanupServiceImpl(fs)
+      await svc.cleanup(diskPath, type)
 
-    expect(fs.removePathRecursive).toHaveBeenCalledWith('/d/foo.mp4.motrix')
-    expect(fs.removePathRecursive).toHaveBeenCalledWith(
-      '/d/foo.mp4.motrix.aria2'
-    )
-  })
+      expect(fs.removePathRecursive.mock.calls).toEqual([
+        [diskPath],
+        [`${diskPath}.aria2`],
+      ])
+    }
+  )
 
   it('BT: removes container directory (no sidecar path passed)', async () => {
     const fs = makeFs()
@@ -43,11 +52,24 @@ describe('FileCleanupService.cleanup', () => {
     )
   })
 
-  it('completed HTTP task (no .motrix suffix): removes file + no sidecar', async () => {
+  it('completed HTTP task (no incomplete suffix): removes file + no sidecar', async () => {
     const fs = makeFs()
     const svc = new FileCleanupServiceImpl(fs)
     await svc.cleanup('/d/foo.mp4', TaskType.Http)
 
-    expect(fs.removePathRecursive).toHaveBeenCalledWith('/d/foo.mp4')
+    expect(fs.removePathRecursive.mock.calls).toEqual([['/d/foo.mp4']])
   })
+
+  it.each(['/d/notes.motrix.karox', '/d/notes.karox.karox'])(
+    'removes only the partial %s, never the final file it would become',
+    async (diskPath) => {
+      const fs = makeFs()
+      await new FileCleanupServiceImpl(fs).cleanup(diskPath, TaskType.Http)
+
+      expect(fs.removePathRecursive.mock.calls).toEqual([
+        [diskPath],
+        [`${diskPath}.aria2`],
+      ])
+    }
+  )
 })

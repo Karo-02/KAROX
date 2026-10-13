@@ -2778,6 +2778,8 @@ async function initializeMainProcess(): Promise<void> {
       // BridgeManager.restart()), so a `bridge.fixedPort`/`instanceId` change
       // takes effect without a full app restart.
       bridgeSettings: settingsManager.get().bridge,
+      // karox/capabilities mirrors the live clipboard settings.
+      karox: { getAppSettings: () => settingsManager.get().app },
       bridgeDataDirLockRecoveryAuthority,
       eventBus,
       createTaskDeps,

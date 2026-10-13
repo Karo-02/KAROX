@@ -7,6 +7,7 @@
 import '@motrix/mdxp/node'
 import { createMdxpConnection, type MdxpConnection } from '@motrix/mdxp'
 import type { Browser } from '@shared/protocol/bridge'
+import type { RequestType, RequestType0 } from 'vscode-jsonrpc'
 import {
   type WebSocketLike,
   WebSocketMessageReader,
@@ -114,8 +115,47 @@ export class BridgeConnection {
     return this.mdxp.sendRequest(method, params, token)
   }
 
+  /**
+   * Register a request handler for a method OUTSIDE the MDXP request map —
+   * the KAROX `karox/*` namespace. The vscode-jsonrpc `type` carries the
+   * parameter contract: a `RequestType` declared `byName` makes the library
+   * itself reject positional or missing params with `InvalidParams`, while a
+   * `RequestType0` tolerates absent params. The handler receives whatever the
+   * library passes (params when present, then the cancellation token).
+   */
+  onExtensionRequest(
+    type:
+      | RequestType<unknown, unknown, unknown>
+      | RequestType0<unknown, unknown>,
+    handler: (...args: unknown[]) => Promise<unknown>
+  ): void {
+    // Two calls only because vscode-jsonrpc types each arity as its own
+    // overload; the runtime registration is identical.
+    if (type.numberOfParams === 0) {
+      this.mdxp.raw.onRequest(
+        type as RequestType0<unknown, unknown>,
+        handler as never
+      )
+    } else {
+      this.mdxp.raw.onRequest(
+        type as RequestType<unknown, unknown, unknown>,
+        handler as never
+      )
+    }
+  }
+
   /** Send a typed notification to the peer. */
   sendNotification: MdxpConnection['sendNotification'] = (name, params) => {
+    this.sendRawNotification(name as string, params)
+  }
+
+  /** Send a notification outside the MDXP map (the `karox/*` namespace).
+   *  Same best-effort semantics as {@link sendNotification}. */
+  sendExtensionNotification(name: string, params: unknown): void {
+    this.sendRawNotification(name, params)
+  }
+
+  private sendRawNotification(name: string, params: unknown): void {
     // Notifications are best-effort by JSON-RPC definition. The typed MDXP
     // wrapper intentionally exposes a void return, while vscode-jsonrpc's raw
     // writer returns a Promise that rejects if the socket closes between
@@ -124,8 +164,8 @@ export class BridgeConnection {
     try {
       const pending =
         params === undefined
-          ? this.mdxp.raw.sendNotification(name as string)
-          : this.mdxp.raw.sendNotification(name as string, params)
+          ? this.mdxp.raw.sendNotification(name)
+          : this.mdxp.raw.sendNotification(name, params)
       void pending.catch(() => {})
     } catch {
       // The connection may already be disposed. There is no request id to
