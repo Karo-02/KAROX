@@ -393,9 +393,9 @@ describe('bootstrapBridgeForServer', () => {
       readHandlerDeps: readDeps(),
       writeHandlerDeps: writeDeps(),
       remoteExtensionConfig: parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://motrix.example/bridge',
-        MOTRIX_PUBLIC_URL: 'https://motrix.example',
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://motrix.example/bridge',
+        KAROX_PUBLIC_URL: 'https://motrix.example',
       }),
       createExtensionReceiver,
     })
@@ -445,9 +445,9 @@ describe('bootstrapBridgeForServer', () => {
 
   it('serves the direct-LAN Extension routes across a persistent restart', async () => {
     const remoteExtensionConfig = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://motrix.example/bridge',
-      MOTRIX_PUBLIC_URL: 'https://motrix.example',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://motrix.example/bridge',
+      KAROX_PUBLIC_URL: 'https://motrix.example',
     })
     const firstReceiver = extensionReceiver()
     runtime = await bootstrapBridgeForServer({
@@ -612,9 +612,9 @@ describe('bootstrapBridgeForServer', () => {
 
   it('quarantines a committed Extension when projection persistence fails and repairs it on restart', async () => {
     const remoteExtensionConfig = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
-      MOTRIX_PUBLIC_URL: 'https://motrix.example',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
+      KAROX_PUBLIC_URL: 'https://motrix.example',
     })
     const emit = vi.fn()
     runtime = await bootstrapBridgeForServer({
@@ -743,9 +743,9 @@ describe('bootstrapBridgeForServer', () => {
 
   it('fails closed before listening when remote Extension has no download receiver', async () => {
     const remoteExtensionConfig = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
-      MOTRIX_PUBLIC_URL: 'https://motrix.example',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
+      KAROX_PUBLIC_URL: 'https://motrix.example',
     })
     const start = vi.spyOn(WebSocketBridgeServer.prototype, 'start')
 
@@ -770,9 +770,9 @@ describe('bootstrapBridgeForServer', () => {
 
   it('routes Extension task lifecycle events only to their authenticated session', async () => {
     const remoteExtensionConfig = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
-      MOTRIX_PUBLIC_URL: 'https://motrix.example',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
+      KAROX_PUBLIC_URL: 'https://motrix.example',
     })
     const captured: { bridgeBus?: BridgeEventBus } = {}
     const sendNotification = vi.fn()

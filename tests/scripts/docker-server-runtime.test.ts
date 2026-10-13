@@ -72,27 +72,33 @@ describe('Docker Server runtime staging contract', () => {
     expect(runtime).toContain(
       'COPY --from=build --chown=node:node /app/dist/server-app/ ./'
     )
-    expect(runtime).toContain(
-      'exec node /app/dist/server/motrix-admin.mjs "$@"'
-    )
+    expect(runtime).toContain('exec node /app/dist/server/karox-admin.mjs "$@"')
+    expect(runtime).toContain('chmod 0755 /usr/local/bin/karox-admin')
+    // Compatibility wrapper for the pre-KAROX operator CLI name.
+    expect(runtime).toContain('> /usr/local/bin/motrix-admin')
     expect(runtime).toContain('chmod 0755 /usr/local/bin/motrix-admin')
+    expect(runtime).not.toMatch(/^\s+MOTRIX_[A-Z_]+=/m)
+    expect(runtime).toContain('org.opencontainers.image.title="KAROX Server"')
+    expect(runtime).toContain(
+      'org.opencontainers.image.source="https://github.com/Karo-02/KAROX"'
+    )
     expect(runtime.match(/^COPY /gm)).toHaveLength(1)
     expect(runtime).toContain('apk add --no-cache ca-certificates')
     expect(runtime).not.toContain('apk add --no-cache aria2')
     expect(runtime).toContain(`PATH=/app/bin:${PATH_REFERENCE}`)
-    expect(runtime).toContain('MOTRIX_ARIA2_BIN=/app/bin/aria2c')
+    expect(runtime).toContain('KAROX_ARIA2_BIN=/app/bin/aria2c')
     expect(runtime).toContain('motrix-finalize-fs')
     expect(runtime).toContain(
       'SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt'
     )
-    expect(runtime).toContain('MOTRIX_DATA_DIR=/data')
-    expect(runtime).toContain('MOTRIX_PLUGIN_DIR=/data/plugins')
-    expect(runtime).toContain('MOTRIX_DEFAULT_SAVE_DIR=/downloads')
-    expect(runtime).toContain('MOTRIX_ALLOWED_SAVE_DIRS=/downloads')
+    expect(runtime).toContain('KAROX_DATA_DIR=/data')
+    expect(runtime).toContain('KAROX_PLUGIN_DIR=/data/plugins')
+    expect(runtime).toContain('KAROX_DEFAULT_SAVE_DIR=/downloads')
+    expect(runtime).toContain('KAROX_ALLOWED_SAVE_DIRS=/downloads')
     expect(runtime).toContain('mkdir -p /data/home /data/tmp /downloads')
     expect(runtime).toContain('chown -R node:node /data /downloads')
     expect(runtime).toContain('VOLUME ["/data", "/downloads"]')
-    expect(runtime).toContain('MOTRIX_TEMP_DIR=/data/tmp')
+    expect(runtime).toContain('KAROX_TEMP_DIR=/data/tmp')
     expect(runtime).toContain('TMPDIR=/data/tmp')
     expect(runtime).toContain('HOME=/data/home')
     expect(runtime).toContain('USER node')
@@ -197,8 +203,8 @@ describe('Docker Server runtime staging contract', () => {
     expect(imageSmoke).toContain('totalBytes: lastTask.totalBytes')
     expect(imageSmoke).toContain('Fixture tracker: announces=')
     expect(imageSmoke).toContain('identity.user')
-    expect(imageSmoke).toContain("'MOTRIX_MDXP_HOST=0.0.0.0'")
-    expect(imageSmoke).toContain("'MOTRIX_REMOTE_EXTENSION_ENABLED=true'")
+    expect(imageSmoke).toContain("'KAROX_MDXP_HOST=0.0.0.0'")
+    expect(imageSmoke).toContain("'KAROX_REMOTE_EXTENSION_ENABLED=true'")
     expect(imageSmoke).toContain("'127.0.0.1::16801'")
     expect(imageSmoke).toContain("metadata.Config.ExposedPorts?.['16801/tcp']")
     expect(
@@ -211,6 +217,7 @@ describe('Docker Server runtime staging contract', () => {
     expect(imageSmoke).toContain("'command:setTaskBtTracker'")
     expect(imageSmoke).toContain("'command:installPlugin'")
     expect(imageSmoke).toContain("'command:uninstallPlugin'")
+    expect(imageSmoke).toContain("'karox-admin'")
     expect(imageSmoke).toContain("'motrix-admin'")
     expect(imageSmoke).toContain("'pairing'")
     expect(imageSmoke).toContain("'pending'")

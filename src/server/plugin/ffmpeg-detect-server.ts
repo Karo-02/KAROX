@@ -13,6 +13,8 @@ import {
   type FfmpegDetectionResult,
 } from '@core/plugin/capabilities/ffmpeg-detect'
 import type { SettingsManager } from '@core/settings/settings-manager'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 
 export interface ServerFfmpegDetectOptions {
   settingsManager: SettingsManager
@@ -29,6 +31,7 @@ export function makeServerFfmpegDetect(
       manualPath: opts.settingsManager.get().media.ffmpegBinaryPath,
       userDataBinariesDir,
       platform: process.platform,
-      envPath: process.env.MOTRIX_FFMPEG_PATH ?? null,
+      envPath:
+        resolveEnvAlias(process.env, RuntimeEnv.FFMPEG_PATH).value ?? null,
     })
 }

@@ -37,22 +37,49 @@ afterEach(async () => {
 })
 
 describe('resolveServerDefaultSaveDir', () => {
-  it('uses and normalizes MOTRIX_DEFAULT_SAVE_DIR', () => {
+  it('uses and normalizes KAROX_DEFAULT_SAVE_DIR', () => {
     expect(
       resolveServerDefaultSaveDir(
-        { MOTRIX_DEFAULT_SAVE_DIR: '/downloads/../downloads' },
+        { KAROX_DEFAULT_SAVE_DIR: '/downloads/../downloads' },
         '/fallback'
       )
     ).toBe('/downloads')
   })
 
-  it('rejects a relative MOTRIX_DEFAULT_SAVE_DIR', () => {
+  it('rejects a relative KAROX_DEFAULT_SAVE_DIR', () => {
     expect(() =>
       resolveServerDefaultSaveDir(
-        { MOTRIX_DEFAULT_SAVE_DIR: 'downloads' },
+        { KAROX_DEFAULT_SAVE_DIR: 'downloads' },
         '/fallback'
       )
-    ).toThrow('MOTRIX_DEFAULT_SAVE_DIR must be an absolute path')
+    ).toThrow('KAROX_DEFAULT_SAVE_DIR must be an absolute path')
+  })
+
+  it('falls back to the deprecated MOTRIX_DEFAULT_SAVE_DIR alias', () => {
+    expect(
+      resolveServerDefaultSaveDir(
+        { MOTRIX_DEFAULT_SAVE_DIR: '/legacy-downloads' },
+        '/fallback'
+      )
+    ).toBe('/legacy-downloads')
+  })
+
+  it('lets KAROX_DEFAULT_SAVE_DIR win and ignores an empty value', () => {
+    expect(
+      resolveServerDefaultSaveDir(
+        {
+          KAROX_DEFAULT_SAVE_DIR: '/new',
+          MOTRIX_DEFAULT_SAVE_DIR: '/old',
+        },
+        '/fallback'
+      )
+    ).toBe('/new')
+    expect(
+      resolveServerDefaultSaveDir(
+        { KAROX_DEFAULT_SAVE_DIR: '', MOTRIX_DEFAULT_SAVE_DIR: '/old' },
+        '/fallback'
+      )
+    ).toBe('/old')
   })
 })
 
@@ -180,7 +207,7 @@ describe('ServerDownloadPathPolicy', () => {
         allowedSaveDirsValue: path.join(root, 'media'),
       })
     ).rejects.toThrow(
-      'MOTRIX_DEFAULT_SAVE_DIR must be inside MOTRIX_ALLOWED_SAVE_DIRS'
+      'KAROX_DEFAULT_SAVE_DIR must be inside KAROX_ALLOWED_SAVE_DIRS'
     )
   })
 
@@ -197,7 +224,7 @@ describe('ServerDownloadPathPolicy', () => {
       'Save directory must be an absolute path'
     )
     await expect(policy.prepareSaveDir(escaped)).rejects.toThrow(
-      'Save directory is outside MOTRIX_ALLOWED_SAVE_DIRS'
+      'Save directory is outside KAROX_ALLOWED_SAVE_DIRS'
     )
     await expect(realpath(escaped)).rejects.toMatchObject({ code: 'ENOENT' })
   })

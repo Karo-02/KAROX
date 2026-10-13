@@ -5,7 +5,7 @@
 //   1. The plugin directory already contains `_install.json` — meaning the
 //      operator (or a prior server boot) consented at some earlier time.
 //   2. The normalized source URL matches an entry in
-//      `MOTRIX_PLUGIN_ALLOWLIST` (scheme + host + path prefix).
+//      `KAROX_PLUGIN_INSTALL_URLS` (scheme + host + path prefix).
 //   3. The operator set `--allow-unsigned-plugins` (blanketBypass).
 //
 // If none of these hold, the server rejects the plugin with
@@ -14,7 +14,7 @@
 import type { InstallRecord } from '@shared/types/plugin-install'
 
 export interface ServerAckCtx {
-  /** Patterns from `MOTRIX_PLUGIN_ALLOWLIST` (URLs with scheme + host + path) */
+  /** Patterns from `KAROX_PLUGIN_INSTALL_URLS` (URLs with scheme + host + path) */
   allowlist: ReadonlyArray<string>
   /** Came from `--allow-unsigned-plugins` */
   blanketBypass: boolean

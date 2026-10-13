@@ -132,6 +132,12 @@ import {
 } from '@core/tracker'
 import { TaskTrackerRepository } from '@core/tracker/task-tracker-repository'
 import { resolveSupportedLocale } from '@shared/constants/locales'
+import {
+  RuntimeEnv,
+  type RuntimeEnvSuffix,
+  runtimeEnvName,
+} from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import { Commands } from '@shared/protocol/commands'
 import { Events } from '@shared/protocol/events'
 import type { TaskCreateCommandResult } from '@shared/schemas/add-task'
@@ -188,6 +194,7 @@ import { registerServerDiagnosticsRoute } from './routes/diagnostics'
 import { registerPluginUploadRoute } from './routes/plugin-uploads'
 import { registerTasksBulkRoutes } from './routes/tasks-bulk'
 import { prepareServerRuntimeDirectories } from './runtime-directories'
+import { logRuntimeEnvAliasUsage } from './runtime-env-log'
 import { serverHealthSnapshot } from './runtime-health'
 import { ServerDirectoryService } from './server-directory-service'
 import {
@@ -199,22 +206,35 @@ import {
 import { startServerEngine } from './start-engine'
 import { createServerPersistTask } from './task-persistence'
 
+/** Read an app-owned variable: `KAROX_<suffix>` first, then deprecated `MOTRIX_<suffix>`. */
+function readServerEnv(suffix: RuntimeEnvSuffix): string | undefined {
+  return resolveEnvAlias(process.env, suffix).value
+}
+
 let requestActiveServerExit: ((code: number) => Promise<void>) | null = null
 
 async function main() {
   // ─── Logger ───────────────────────────────────────────────────
   initLogger(pino({ level: process.env.LOG_LEVEL ?? 'info' }))
   const log = getLogger('server')
+  logRuntimeEnvAliasUsage(log)
   const torrentBodyLimitBytes = parseTorrentBodyLimit(
-    process.env.MOTRIX_TORRENT_BODY_LIMIT_MIB
+    readServerEnv(RuntimeEnv.TORRENT_BODY_LIMIT_MIB)
   )
 
   // ─── Platform ─────────────────────────────────────────────────
-  const platform = createNodePlatformServices()
-  const appVersion = process.env.MOTRIX_APP_VERSION ?? packageJson.version
+  const platform = createNodePlatformServices({
+    onLegacyDefault: ({ kind, legacyPath, preferredPath, envName }) =>
+      log.warn(
+        { legacyPath, preferredPath },
+        `using the legacy Motrix Server ${kind} ${legacyPath} because ${preferredPath} does not exist; move it to ${preferredPath} or set ${envName} to keep using it explicitly`
+      ),
+  })
+  const appVersion =
+    readServerEnv(RuntimeEnv.APP_VERSION) ?? packageJson.version
   const runtimeDirectories = await prepareServerRuntimeDirectories({
     dataDir: platform.userDataDir,
-    tempDirValue: process.env.MOTRIX_TEMP_DIR,
+    tempDirValue: readServerEnv(RuntimeEnv.TEMP_DIR),
   })
   process.env.TMPDIR = runtimeDirectories.tempDir
   log.info(
@@ -394,14 +414,14 @@ async function main() {
   geoipManager = activeGeoipManager
   shutdownActions.stopGeoIP = () => activeGeoipManager.stop()
   const hasDefaultSaveDirOverride = Boolean(
-    process.env.MOTRIX_DEFAULT_SAVE_DIR?.trim()
+    readServerEnv(RuntimeEnv.DEFAULT_SAVE_DIR)?.trim()
   )
   const effectiveDefaultSaveDir = hasDefaultSaveDirOverride
     ? configuredDefaultSaveDir
     : settingsManager.getApp().defaultSaveDir
   const downloadPathPolicy = await createServerDownloadPathPolicy({
     defaultSaveDir: effectiveDefaultSaveDir,
-    allowedSaveDirsValue: process.env.MOTRIX_ALLOWED_SAVE_DIRS,
+    allowedSaveDirsValue: readServerEnv(RuntimeEnv.ALLOWED_SAVE_DIRS),
   })
   if (
     hasDefaultSaveDirOverride &&
@@ -422,7 +442,7 @@ async function main() {
   const resolveServerLocale = (settingsLanguage: string) =>
     resolveSupportedLocale(
       settingsLanguage,
-      process.env.MOTRIX_HOST_LANGUAGE,
+      readServerEnv(RuntimeEnv.HOST_LANGUAGE),
       process.env.LANG
     )
   let hostLanguage = resolveServerLocale(settingsManager.getApp().language)
@@ -477,8 +497,8 @@ async function main() {
     platform.userDataDir,
     {
       rpcListenAll: parseServerBoolean(
-        process.env.MOTRIX_ARIA2_RPC_LISTEN_ALL,
-        'MOTRIX_ARIA2_RPC_LISTEN_ALL'
+        readServerEnv(RuntimeEnv.ARIA2_RPC_LISTEN_ALL),
+        runtimeEnvName(RuntimeEnv.ARIA2_RPC_LISTEN_ALL)
       ),
       rpcMaxRequestSizeBytes: torrentBodyLimitBytes,
     }
@@ -543,7 +563,7 @@ async function main() {
     await resolveServerPluginsDir(platform.userDataDir)
   if (!shellAsyncWork.isAccepting()) return
   const pluginStateStore = new PluginStateStore(db.database)
-  const devPath = process.env.MOTRIX_PLUGIN_DEV_PATH
+  const devPath = readServerEnv(RuntimeEnv.PLUGIN_DEV_PATH)
   const pluginRegistry = new PluginRegistry({
     pluginsDir,
     builtinDir,
@@ -553,7 +573,7 @@ async function main() {
     devPath,
     communityDirectoryPolicy: createServerCommunityPluginPolicy({
       allowUnmanagedPlugins: parseAllowUnmanagedPlugins(
-        process.env.MOTRIX_ALLOW_UNMANAGED_PLUGINS
+        readServerEnv(RuntimeEnv.ALLOW_UNMANAGED_PLUGINS)
       ),
     }),
   })
@@ -607,7 +627,7 @@ async function main() {
     pluginGrants,
     ffmpegDetect: detectPluginFfmpeg,
     idleDisposeMs: parsePluginIdleDisposeMs(
-      process.env.MOTRIX_PLUGIN_IDLE_DISPOSE_MS
+      readServerEnv(RuntimeEnv.PLUGIN_IDLE_DISPOSE_MS)
     ),
   })
   shutdownActions.drainPluginHost = () => pluginHost.shutdown()
@@ -1329,7 +1349,7 @@ async function main() {
   })
 
   const rendererDir =
-    process.env.MOTRIX_RENDERER_DIR ??
+    readServerEnv(RuntimeEnv.RENDERER_DIR) ??
     path.resolve(serverDir, '..', 'renderer-web')
 
   // Operator (control-plane) secret — provisioned INDEPENDENTLY of the
@@ -1356,7 +1376,7 @@ async function main() {
     rendererDir,
     operatorAuth: {
       operatorToken: operator.token,
-      publicUrl: process.env.MOTRIX_PUBLIC_URL,
+      publicUrl: readServerEnv(RuntimeEnv.PUBLIC_URL),
       onEventSocketRejected: (detail) =>
         log.warn(detail, 'operator event connection rejected'),
     },
@@ -1977,16 +1997,19 @@ async function main() {
         getDirectResourceProxyOptions,
         directResourceProxyPolicy: appliedDownloadProxyPolicy,
       }
-      const configuredMdxpPort = process.env.MOTRIX_MDXP_PORT?.trim()
+      const configuredMdxpPort = readServerEnv(RuntimeEnv.MDXP_PORT)?.trim()
       const fixedPort = settingsManager.get().bridge.fixedPort
       const mdxpPort = configuredMdxpPort
-        ? parseServerPort(configuredMdxpPort, 'MOTRIX_MDXP_PORT', 16801, {
-            allowZero: true,
-          })
+        ? parseServerPort(
+            configuredMdxpPort,
+            runtimeEnvName(RuntimeEnv.MDXP_PORT),
+            16801,
+            { allowZero: true }
+          )
         : fixedPort === 'auto'
           ? 16801
           : fixedPort
-      const mdxpHost = process.env.MOTRIX_MDXP_HOST ?? '127.0.0.1'
+      const mdxpHost = readServerEnv(RuntimeEnv.MDXP_HOST) ?? '127.0.0.1'
       const remoteExtensionConfig = parseRemoteExtensionConfig(process.env)
       if (remoteExtensionConfig.status === 'invalid') {
         log.warn(
@@ -1999,7 +2022,7 @@ async function main() {
       }
       const publicUrlWarning = diagnoseMdxpPublicUrl({
         mdxpHost,
-        publicUrl: process.env.MOTRIX_PUBLIC_URL,
+        publicUrl: readServerEnv(RuntimeEnv.PUBLIC_URL),
       })
       if (publicUrlWarning) {
         log.warn(
@@ -2007,7 +2030,7 @@ async function main() {
             reason: publicUrlWarning.reason,
             publicOrigin: publicUrlWarning.origin,
           },
-          'non-loopback MDXP bind has no usable MOTRIX_PUBLIC_URL; remote clients may not receive a usable approval URL'
+          `non-loopback MDXP bind has no usable ${runtimeEnvName(RuntimeEnv.PUBLIC_URL)}; remote clients may not receive a usable approval URL`
         )
       }
       const dataDirLock = bridgeProcessDataDirLock
@@ -2096,8 +2119,8 @@ async function main() {
             confirmCapture: confirmBrowserCapture,
           }),
         // The web approval UI is a separate (Fastify) service; the operator points
-        // device-code clients at it via MOTRIX_PUBLIC_URL. Unset → no URL printed.
-        verificationUri: process.env.MOTRIX_PUBLIC_URL,
+        // device-code clients at it via KAROX_PUBLIC_URL. Unset → no URL printed.
+        verificationUri: readServerEnv(RuntimeEnv.PUBLIC_URL),
         readHandlerDeps: {
           taskManager,
           statsAggregator,

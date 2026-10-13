@@ -9,58 +9,6 @@ import {
 const ROOT = process.cwd()
 const SRC = path.join(ROOT, 'src')
 
-/**
- * Server-shell suffixes that still use raw `MOTRIX_<suffix>` reads. They are
- * pending the server package, which migrates each reader to `resolveEnvAlias`,
- * adds the suffixes to `RuntimeEnv`, and deletes the matching entries from
- * `PENDING_SERVER_FILES` (this test fails on stale entries). Suffixes that are
- * already registered are listed once, in the registry, not here.
- */
-const PENDING_SERVER_SUFFIXES = [
-  'DATA_DIR',
-  'TEMP_DIR',
-  'EXTRA_DIR',
-  'ARIA2_BIN',
-  'PLUGIN_DIR',
-  'BUILTIN_PLUGIN_DIR',
-  'PLUGIN_IMPORT_DIRS',
-  'PLUGIN_INSTALL_URLS',
-  'ALLOW_UNMANAGED_PLUGINS',
-  'ALLOWED_SAVE_DIRS',
-  'OPERATOR_TOKEN',
-  'PUBLIC_URL',
-  'REMOTE_EXTENSION_ENABLED',
-  'REMOTE_EXTENSION_PUBLIC_URL',
-  'ALLOW_INSECURE_OPERATOR_HTTP',
-  'MDXP_HOST',
-  'MDXP_PORT',
-  'ARIA2_RPC_LISTEN_ALL',
-  'TORRENT_BODY_LIMIT_MIB',
-  'HOST_LANGUAGE',
-  'RENDERER_DIR',
-  'APP_VERSION',
-]
-
-/**
- * Server files that still read a guarded variable by its raw MOTRIX_ name.
- * The server package removes entries as it migrates each file.
- */
-const PENDING_SERVER_FILES = new Set([
-  'src/server/bridge/remote-extension-config.ts',
-  'src/server/download-path-policy.ts',
-  'src/server/environment.ts',
-  'src/server/index.ts',
-  'src/server/operator-admin.ts',
-  'src/server/operator-token.ts',
-  'src/server/platform/services.ts',
-  'src/server/plugin/capability-host.ts',
-  'src/server/plugin/community-policy.ts',
-  'src/server/plugin/ffmpeg-detect-server.ts',
-  'src/server/plugin/plugins-dir.ts',
-  'src/server/plugin/server-bootstrap-installer.ts',
-  'src/server/runtime-directories.ts',
-])
-
 /** The one module that may spell the deprecated prefix. */
 const ALIAS_HELPER_FILES = new Set([
   'src/shared/lib/env-alias.ts',
@@ -124,13 +72,10 @@ function scan(suffixes: readonly string[]): Map<string, string[]> {
 }
 
 describe('runtime environment alias guard', () => {
-  const guarded = [...RUNTIME_ENV_SUFFIXES, ...PENDING_SERVER_SUFFIXES]
-  const found = scan(guarded)
+  const found = scan(RUNTIME_ENV_SUFFIXES)
 
-  it('keeps raw MOTRIX_ reads of app-owned variables out of desktop and core code', () => {
-    const violations = [...found.entries()]
-      .filter(([file]) => !PENDING_SERVER_FILES.has(file))
-      .flatMap(([, uses]) => uses)
+  it('keeps raw MOTRIX_ reads of app-owned variables out of src', () => {
+    const violations = [...found.values()].flat()
 
     expect(
       violations,
@@ -138,19 +83,17 @@ describe('runtime environment alias guard', () => {
     ).toEqual([])
   })
 
-  it('lists no pending server file that has already been migrated', () => {
-    const stale = [...PENDING_SERVER_FILES].filter((file) => !found.has(file))
-
-    expect(
-      stale,
-      'Remove migrated files from PENDING_SERVER_FILES in this test'
-    ).toEqual([])
-  })
-
-  it('does not list a pending suffix that the registry already owns', () => {
-    const registered = new Set<string>(RUNTIME_ENV_SUFFIXES)
-
-    expect(PENDING_SERVER_SUFFIXES.filter((s) => registered.has(s))).toEqual([])
+  it('registers the server-shell suffixes', () => {
+    expect(RUNTIME_ENV_SUFFIXES).toEqual(
+      expect.arrayContaining([
+        'DATA_DIR',
+        'OPERATOR_TOKEN',
+        'PUBLIC_URL',
+        'ALLOWED_SAVE_DIRS',
+        'TORRENT_BODY_LIMIT_MIB',
+        'APP_VERSION',
+      ])
+    )
   })
 
   it('detects raw reads in every access style', () => {

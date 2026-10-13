@@ -6,6 +6,12 @@ import {
 } from './environment'
 
 describe('parseTorrentBodyLimit', () => {
+  it('names KAROX_TORRENT_BODY_LIMIT_MIB in its range error', () => {
+    expect(() => parseTorrentBodyLimit('1')).toThrow(
+      'KAROX_TORRENT_BODY_LIMIT_MIB must be an integer between 2 and 64'
+    )
+  })
+
   it.each([undefined, '', '  '])('defaults to 8 MiB for %s', (value) => {
     expect(parseTorrentBodyLimit(value)).toBe(8 * 1024 * 1024)
   })
@@ -21,7 +27,7 @@ describe('parseTorrentBodyLimit', () => {
     'rejects invalid configuration %s',
     (value) => {
       expect(() => parseTorrentBodyLimit(value)).toThrow(
-        'MOTRIX_TORRENT_BODY_LIMIT_MIB'
+        'KAROX_TORRENT_BODY_LIMIT_MIB'
       )
     }
   )
@@ -59,7 +65,7 @@ describe('parseServerPort', () => {
     expect(() => parseServerPort('not-a-port', 'PORT', 8080)).toThrow('PORT')
     expect(() => parseServerPort('0', 'PORT', 8080)).toThrow('PORT')
     expect(
-      parseServerPort('0', 'MOTRIX_MDXP_PORT', 16801, { allowZero: true })
+      parseServerPort('0', 'KAROX_MDXP_PORT', 16801, { allowZero: true })
     ).toBe(0)
   })
 })

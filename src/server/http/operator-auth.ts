@@ -10,7 +10,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
  * who reaches `:8080` must NOT be able to drive the instance or, critically,
  * approve a device-code pairing (which mints an agent token). The operator is
  * "the machine owner" — proven by the independently provisioned operator
- * token (`MOTRIX_OPERATOR_TOKEN` or `<dataDir>/operator-token`). The browser
+ * token (`KAROX_OPERATOR_TOKEN` or `<dataDir>/operator-token`). The browser
  * proves it once via `POST /rpc/auth/login` and gets an httpOnly,
  * SameSite=Strict session cookie; host scripts may instead send
  * `Authorization: Bearer <operatorToken>`.
@@ -32,7 +32,7 @@ export interface OperatorAuthOptions {
    * and the control plane never depends on the (non-fatal) bridge bootstrap.
    */
   operatorToken: string
-  /** Public operator URL advertised by MOTRIX_PUBLIC_URL. Cookie-authenticated
+  /** Public operator URL advertised by KAROX_PUBLIC_URL. Cookie-authenticated
    * event WebSockets must present this exact URL origin; scripts using Bearer
    * authentication remain independent of browser Origin semantics. */
   publicUrl?: string

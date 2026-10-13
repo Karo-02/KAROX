@@ -284,6 +284,7 @@ describe('Server package contracts', () => {
     ])
     expect(contract.buildInputs.at(-1)?.entry).toEqual([
       'index.mjs',
+      'karox-admin.mjs',
       'motrix-admin.mjs',
     ])
     expect(contract.resourceInputs.map((entry) => entry.source)).toEqual([

@@ -22,6 +22,27 @@ afterEach(async () => {
 })
 
 describe('resolveServerPluginsDir', () => {
+  it('reads deprecated MOTRIX_* directory aliases and names KAROX_ in errors', async () => {
+    const dataDir = await mkdtemp(path.join(tmpdir(), 'motrix-plugin-dir-'))
+    cleanup.push(dataDir)
+    const legacyPlugins = path.join(dataDir, 'legacy-plugins')
+
+    const result = await resolveServerPluginsDir(dataDir, {
+      MOTRIX_PLUGIN_DIR: legacyPlugins,
+    })
+    expect(result.pluginsDir).toBe(legacyPlugins)
+
+    await expect(
+      resolveServerPluginsDir(dataDir, { MOTRIX_PLUGIN_DIR: 'relative' })
+    ).rejects.toThrow('KAROX_PLUGIN_DIR must be an absolute path')
+    await expect(
+      resolveServerPluginsDir(dataDir, {
+        KAROX_PLUGIN_DIR: legacyPlugins,
+        MOTRIX_PLUGIN_DIR: 'relative',
+      })
+    ).resolves.toMatchObject({ pluginsDir: legacyPlugins })
+  })
+
   it('creates the persistent plugin working directories', async () => {
     const dataDir = await mkdtemp(path.join(tmpdir(), 'motrix-plugin-dir-'))
     cleanup.push(dataDir)
@@ -57,8 +78,8 @@ describe('resolveServerPluginsDir', () => {
     const dataDir = await mkdtemp(path.join(tmpdir(), 'motrix-plugin-dir-'))
     cleanup.push(dataDir)
     await expect(
-      resolveServerPluginsDir(dataDir, { MOTRIX_PLUGIN_DIR: 'plugins' })
-    ).rejects.toThrow('MOTRIX_PLUGIN_DIR must be an absolute path')
+      resolveServerPluginsDir(dataDir, { KAROX_PLUGIN_DIR: 'plugins' })
+    ).rejects.toThrow('KAROX_PLUGIN_DIR must be an absolute path')
   })
 
   it('resolves existing import roots', async () => {
@@ -67,7 +88,7 @@ describe('resolveServerPluginsDir', () => {
     const incoming = path.join(dataDir, 'incoming')
     await mkdir(incoming)
     const result = await resolveServerPluginsDir(dataDir, {
-      MOTRIX_PLUGIN_IMPORT_DIRS: incoming,
+      KAROX_PLUGIN_IMPORT_DIRS: incoming,
     })
     expect(result.pluginImportRoots).toEqual([await realpath(incoming)])
   })
