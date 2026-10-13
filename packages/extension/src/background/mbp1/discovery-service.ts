@@ -30,8 +30,8 @@
  *
  * It takes a read-only `PinReader` on purpose. §12 puts both pin writes
  * elsewhere: `commit` happens only after a mutually-authenticated session, and
- * the §8 "not my Motrix" `clear` happens in the reconnect flow that saw the
- * bad accept MAC. Discovery cannot tell "Motrix is not running" from "Motrix
+ * the §8 "not my KAROX" `clear` happens in the reconnect flow that saw the
+ * bad accept MAC. Discovery cannot tell "KAROX is not running" from "KAROX
  * moved ports", so clearing a pin on a failed probe would discard a still-
  * correct hint every time the user simply quits the app.
  *
@@ -40,6 +40,7 @@
  */
 import type { Pin } from '@/background/mbp1/pin-store'
 import { extensionBrowser } from '@/shared/browser'
+import { KAROX_PRODUCT } from '@/shared/karox-protocol'
 
 /**
  * Where the next handshake should be attempted, and what the transport already
@@ -130,7 +131,7 @@ export interface DiscoveryServiceOptions extends Partial<DiscoveryConfig> {
 }
 
 /** §4: the bridge binds the first free port of this range. */
-const DEFAULT_CANDIDATE_PORTS = [16802, 16803, 16804, 16805, 16806]
+const DEFAULT_CANDIDATE_PORTS = [16812, 16813, 16814, 16815, 16816]
 
 /**
  * One knob covers the pinned probe and every sweep probe, because they are the
@@ -151,7 +152,7 @@ const DEFAULT_WAKE_DEADLINE_MS = 20_000
  */
 const WAKE_POLL_INTERVAL_MS = 500
 
-const WAKE_URL = 'motrix://open'
+const WAKE_URL = 'karox://open'
 
 /** Matches `NativeBootstrap`'s existing bound on a host-supplied nonce. */
 const MAX_NONCE_LENGTH = 512
@@ -194,17 +195,18 @@ function readNonce(value: unknown): string | null {
 /**
  * Parses a `GET /discovery` body (§4.1).
  *
- * `app === 'motrix-bridge'` is the only acceptance gate, and `apiVersion` is
+ * `app === 'motrix-bridge'` together with `product === 'karox'` are the
+ * acceptance gates, and `apiVersion` is
  * checked for *shape* but deliberately **not** for value. Gating a hint on a
- * version number would make a newer Motrix invisible to this extension
+ * version number would make a newer KAROX invisible to this extension
  * entirely; version incompatibility is the wire protocol's job and surfaces as
  * §11's `unsupportedVersion`, which is a far better outcome for the user than
- * "no Motrix found".
+ * "no KAROX found".
  *
  * `instanceId` is required because it is the hint `tryPinnedPort` compares
  * against — a document without one is useless as a routing hint. `appVersion`
  * is display data only, so a document missing it still describes a live
- * Motrix and must not be discarded; it degrades to an empty string.
+ * KAROX and must not be discarded; it degrades to an empty string.
  */
 function readNumericVersions(value: unknown): number[] | null {
   if (!Array.isArray(value) || value.length === 0) return null
@@ -235,7 +237,7 @@ function isStrictlyNewerMdxp(version: string): boolean {
  * Classifies explicit discovery capabilities. Missing or malformed fields are
  * an old/incomplete backend, while a well-formed set containing only versions
  * newer than this client is the one case that asks the user to update the
- * extension. This avoids blaming the extension for an older Motrix build.
+ * extension. This avoids blaming the extension for an older KAROX build.
  */
 function readCompatibility(doc: Record<string, unknown>): {
   compatibility: BackendCompatibility
@@ -292,6 +294,9 @@ export function readDiscoveryDoc(
   if (!body || typeof body !== 'object') return null
   const doc = body as Record<string, unknown>
   if (doc.app !== 'motrix-bridge') return null
+  // KAROX only pairs with KAROX: the `product` hint filters out Motrix and
+  // other MDXP bridges that share the `motrix-bridge` discovery app id.
+  if (doc.product !== KAROX_PRODUCT) return null
   if (typeof doc.apiVersion !== 'number' || !Number.isFinite(doc.apiVersion)) {
     return null
   }
@@ -365,7 +370,7 @@ export class DiscoveryService {
    *
    * The `instanceId` match is a routing check, not an authentication — anything
    * local can echo the value back. It earns its place by catching the common
-   * benign case where a *different* Motrix instance (or an unrelated service)
+   * benign case where a *different* KAROX instance (or an unrelated service)
    * now holds that port, so the flow sweeps instead of spending its §8
    * challenge–response on an endpoint that provably is not the pinned one.
    *
@@ -465,7 +470,7 @@ export class DiscoveryService {
    * fetching one per candidate would burn the server's budget on candidates
    * the user never picks. Call `ensureNonce` on the selected result instead.
    *
-   * `allowLaunch` is forwarded to the host, which wakes a sleeping Motrix only
+   * `allowLaunch` is forwarded to the host, which wakes a sleeping KAROX only
    * when it is literally `true`. This method does not escalate to
    * `wakeAndPoll` on an empty sweep: that needs a user gesture to open a tab,
    * so it is the caller's decision, not a silent side effect of discovery.
@@ -484,7 +489,7 @@ export class DiscoveryService {
   }
 
   /**
-   * Opens `motrix://open` to wake Motrix, then polls `GET /discovery` against
+   * Opens `karox://open` to wake KAROX, then polls `GET /discovery` against
    * a **single wall-clock deadline** and returns whatever came up.
    *
    * The deadline is one budget for the whole call, not per port and not per
@@ -495,7 +500,7 @@ export class DiscoveryService {
    * /nonce`. See the module comment for what happened the one time that was
    * confused.
    *
-   * A tab that could not be created is not fatal: Motrix may already be
+   * A tab that could not be created is not fatal: KAROX may already be
    * starting for some other reason, so the poll runs regardless.
    */
   async wakeAndPoll(): Promise<DiscoveryResult[]> {
@@ -506,7 +511,7 @@ export class DiscoveryService {
         Math.min(this.config.discoveryTimeoutMs, deadline - Date.now())
       )
       if (live.length > 0) {
-        // Motrix answered, so the wake tab has done its job and is litter.
+        // KAROX answered, so the wake tab has done its job and is litter.
         // This is the *only* place it is closed: on the timeout path the
         // navigation may still be sitting on an external-protocol
         // confirmation the user has not answered yet, and closing that would
@@ -591,7 +596,7 @@ export class DiscoveryService {
 
   /**
    * One `GET /discovery` (§4.1). Never rejects: a refused connection, a
-   * timeout, a non-2xx status and a body that is not a Motrix discovery
+   * timeout, a non-2xx status and a body that is not a KAROX discovery
    * document are all just "not live here".
    */
   private async probe(

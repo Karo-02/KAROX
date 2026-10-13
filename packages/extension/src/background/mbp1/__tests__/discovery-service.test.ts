@@ -29,6 +29,7 @@ function liveBody(
   return new Response(
     JSON.stringify({
       app: 'motrix-bridge',
+      product: 'karox',
       apiVersion: 1,
       instanceId,
       appVersion: '2.0.0',
@@ -127,26 +128,26 @@ describe('DiscoveryService', () => {
   describe('tryPinnedPort', () => {
     it('returns a probe result on instanceId match', async () => {
       const d = make({
-        pins: pinReader({ port: 16803, instanceId: 'inst-x' }),
+        pins: pinReader({ port: 16813, instanceId: 'inst-x' }),
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       expect(await d.tryPinnedPort('c1')).toEqual({
         transport: 'probe',
-        wsPort: 16803,
+        wsPort: 16813,
         instanceId: 'inst-x',
       })
       expect(requests).toHaveLength(1)
-      expect(requests[0]?.url).toBe('http://127.0.0.1:16803/discovery')
+      expect(requests[0]?.url).toBe('http://127.0.0.1:16813/discovery')
     })
 
     it('probes only the pinned port, not the candidate range', async () => {
       const d = make({
-        pins: pinReader({ port: 16805, instanceId: 'inst-x' }),
-        candidatePorts: [16802, 16803, 16804, 16805, 16806],
+        pins: pinReader({ port: 16815, instanceId: 'inst-x' }),
+        candidatePorts: [16812, 16813, 16814, 16815, 16816],
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       await d.tryPinnedPort('c1')
-      expect(requests.map((r) => portOf(r.url))).toEqual([16805])
+      expect(requests.map((r) => portOf(r.url))).toEqual([16815])
     })
 
     it('returns null with no pin, and issues no request at all', async () => {
@@ -160,7 +161,7 @@ describe('DiscoveryService', () => {
 
     it('returns null when the responder reports a different instanceId', async () => {
       const d = make({
-        pins: pinReader({ port: 16803, instanceId: 'inst-x' }),
+        pins: pinReader({ port: 16813, instanceId: 'inst-x' }),
         fetchImpl: discoveryFetch(() => liveBody('someone-else')),
       })
       expect(await d.tryPinnedPort('c1')).toBeNull()
@@ -168,12 +169,13 @@ describe('DiscoveryService', () => {
 
     it('returns null on a non-2xx status that still carries a valid body', async () => {
       const d = make({
-        pins: pinReader({ port: 16803, instanceId: 'inst-x' }),
+        pins: pinReader({ port: 16813, instanceId: 'inst-x' }),
         fetchImpl: discoveryFetch(
           () =>
             new Response(
               JSON.stringify({
                 app: 'motrix-bridge',
+                product: 'karox',
                 apiVersion: 1,
                 instanceId: 'inst-x',
                 appVersion: '2.0.0',
@@ -187,7 +189,7 @@ describe('DiscoveryService', () => {
 
     it('returns null on a dead port', async () => {
       const d = make({
-        pins: pinReader({ port: 16803, instanceId: 'inst-x' }),
+        pins: pinReader({ port: 16813, instanceId: 'inst-x' }),
         fetchImpl: discoveryFetch(() => deadBody()),
       })
       expect(await d.tryPinnedPort('c1')).toBeNull()
@@ -198,15 +200,15 @@ describe('DiscoveryService', () => {
         throw new TypeError('Failed to fetch')
       }) as unknown as typeof fetch
       const d = make({
-        pins: pinReader({ port: 16803, instanceId: 'inst-x' }),
+        pins: pinReader({ port: 16813, instanceId: 'inst-x' }),
         fetchImpl,
       })
       expect(await d.tryPinnedPort('c1')).toBeNull()
     })
 
-    it('rejects a non-Motrix service squatting the pinned port', async () => {
+    it('rejects a non-KAROX service squatting the pinned port', async () => {
       const d = make({
-        pins: pinReader({ port: 16803, instanceId: 'inst-x' }),
+        pins: pinReader({ port: 16813, instanceId: 'inst-x' }),
         fetchImpl: discoveryFetch(() =>
           rawBody({
             app: 'something-else',
@@ -220,12 +222,12 @@ describe('DiscoveryService', () => {
     })
 
     it('never writes to the pin store, on match or on mismatch', async () => {
-      const matching = pinReader({ port: 16803, instanceId: 'inst-x' })
+      const matching = pinReader({ port: 16813, instanceId: 'inst-x' })
       await make({
         pins: matching,
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       }).tryPinnedPort('c1')
-      const mismatching = pinReader({ port: 16803, instanceId: 'inst-x' })
+      const mismatching = pinReader({ port: 16813, instanceId: 'inst-x' })
       await make({
         pins: mismatching,
         fetchImpl: discoveryFetch(() => liveBody('other')),
@@ -238,7 +240,7 @@ describe('DiscoveryService', () => {
 
     it('sends the §4.1 liveness probe, not a §4.2 nonce fetch', async () => {
       const d = make({
-        pins: pinReader({ port: 16803, instanceId: 'inst-x' }),
+        pins: pinReader({ port: 16813, instanceId: 'inst-x' }),
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       await d.tryPinnedPort('c1')
@@ -261,6 +263,7 @@ describe('DiscoveryService', () => {
           ? new Response(
               JSON.stringify({
                 app: 'motrix-bridge',
+                product: 'karox',
                 apiVersion: 1,
                 instanceId: `i${call}`,
                 appVersion: '2.0',
@@ -268,42 +271,42 @@ describe('DiscoveryService', () => {
             )
           : new Response('', { status: 500 })
       }) as unknown as typeof fetch
-      const d = make({ candidatePorts: [16802, 16803, 16804], fetchImpl })
+      const d = make({ candidatePorts: [16812, 16813, 16814], fetchImpl })
       const live = await d.sweepCandidates()
       expect(live).toHaveLength(2)
     })
 
     it('probes every candidate port exactly once', async () => {
       const d = make({
-        candidatePorts: [16802, 16803, 16804, 16805, 16806],
+        candidatePorts: [16812, 16813, 16814, 16815, 16816],
         fetchImpl: discoveryFetch(() => deadBody()),
       })
       await d.sweepCandidates()
       expect(requests.map((r) => portOf(r.url))).toEqual([
-        16802, 16803, 16804, 16805, 16806,
+        16812, 16813, 16814, 16815, 16816,
       ])
     })
 
     it('keeps candidate-port order regardless of completion order', async () => {
       const delays: Record<number, number> = {
-        16802: 24,
-        16803: 12,
-        16804: 1,
+        16812: 24,
+        16813: 12,
+        16814: 1,
       }
       const d = make({
-        candidatePorts: [16802, 16803, 16804],
+        candidatePorts: [16812, 16813, 16814],
         fetchImpl: discoveryFetch(async (port) => {
           await new Promise((resolve) => setTimeout(resolve, delays[port] ?? 0))
           return liveBody(`i-${port}`)
         }),
       })
       const live = await d.sweepCandidates()
-      expect(live.map((c) => c.port)).toEqual([16802, 16803, 16804])
+      expect(live.map((c) => c.port)).toEqual([16812, 16813, 16814])
     })
 
     it('issues no request when the configured probe timeout is non-positive', async () => {
       const d = make({
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         discoveryTimeoutMs: 0,
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
@@ -313,7 +316,7 @@ describe('DiscoveryService', () => {
 
     it('returns an empty list when nothing is listening', async () => {
       const d = make({
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         fetchImpl: discoveryFetch(() => deadBody()),
       })
       expect(await d.sweepCandidates()).toEqual([])
@@ -321,24 +324,30 @@ describe('DiscoveryService', () => {
 
     it('skips a port whose body is not JSON', async () => {
       const d = make({
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         fetchImpl: discoveryFetch((port) =>
-          port === 16802 ? new Response('<html>') : liveBody('i-2')
+          port === 16812 ? new Response('<html>') : liveBody('i-2')
         ),
       })
       const live = await d.sweepCandidates()
-      expect(live.map((c) => c.port)).toEqual([16803])
+      expect(live.map((c) => c.port)).toEqual([16813])
     })
 
     const rejected: Array<[string, Record<string, unknown>]> = [
       [
         'a missing instanceId',
-        { app: 'motrix-bridge', apiVersion: 1, appVersion: '2.0.0' },
+        {
+          app: 'motrix-bridge',
+          product: 'karox',
+          apiVersion: 1,
+          appVersion: '2.0.0',
+        },
       ],
       [
         'an empty instanceId',
         {
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: 1,
           instanceId: '',
           appVersion: '2.0.0',
@@ -348,6 +357,7 @@ describe('DiscoveryService', () => {
         'an over-long instanceId',
         {
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: 1,
           instanceId: 'a'.repeat(129),
           appVersion: '2.0.0',
@@ -357,6 +367,7 @@ describe('DiscoveryService', () => {
         'a non-string instanceId',
         {
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: 1,
           instanceId: 7,
           appVersion: '2.0.0',
@@ -364,12 +375,18 @@ describe('DiscoveryService', () => {
       ],
       [
         'a missing apiVersion',
-        { app: 'motrix-bridge', instanceId: 'i-1', appVersion: '2.0.0' },
+        {
+          app: 'motrix-bridge',
+          product: 'karox',
+          instanceId: 'i-1',
+          appVersion: '2.0.0',
+        },
       ],
       [
         'a stringified apiVersion',
         {
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: '1',
           instanceId: 'i-1',
           appVersion: '2.0.0',
@@ -379,6 +396,36 @@ describe('DiscoveryService', () => {
         'a wrong app name',
         {
           app: 'motrix',
+          product: 'karox',
+          apiVersion: 1,
+          instanceId: 'i-1',
+          appVersion: '2.0.0',
+        },
+      ],
+      [
+        'no product hint (an app that has not adopted the KAROX hint)',
+        {
+          app: 'motrix-bridge',
+          apiVersion: 1,
+          instanceId: 'i-1',
+          appVersion: '2.0.0',
+        },
+      ],
+      [
+        'a foreign product hint',
+        {
+          app: 'motrix-bridge',
+          product: 'motrix',
+          apiVersion: 1,
+          instanceId: 'i-1',
+          appVersion: '2.0.0',
+        },
+      ],
+      [
+        'a non-string product hint',
+        {
+          app: 'motrix-bridge',
+          product: 1,
           apiVersion: 1,
           instanceId: 'i-1',
           appVersion: '2.0.0',
@@ -389,7 +436,7 @@ describe('DiscoveryService', () => {
     for (const [label, body] of rejected) {
       it(`skips a responder with ${label}`, async () => {
         const d = make({
-          candidatePorts: [16802],
+          candidatePorts: [16812],
           fetchImpl: discoveryFetch(() => rawBody(body)),
         })
         expect(await d.sweepCandidates()).toEqual([])
@@ -398,14 +445,19 @@ describe('DiscoveryService', () => {
 
     it('accepts a document with no appVersion (display data only)', async () => {
       const d = make({
-        candidatePorts: [16802],
+        candidatePorts: [16812],
         fetchImpl: discoveryFetch(() =>
-          rawBody({ app: 'motrix-bridge', apiVersion: 1, instanceId: 'i-1' })
+          rawBody({
+            app: 'motrix-bridge',
+            product: 'karox',
+            apiVersion: 1,
+            instanceId: 'i-1',
+          })
         ),
       })
       expect(await d.sweepCandidates()).toEqual([
         {
-          port: 16802,
+          port: 16812,
           instanceId: 'i-1',
           appVersion: '',
           compatibility: 'backendUpgradeRequired',
@@ -413,12 +465,13 @@ describe('DiscoveryService', () => {
       ])
     })
 
-    it('accepts a newer apiVersion rather than hiding a newer Motrix', async () => {
+    it('accepts a newer apiVersion rather than hiding a newer KAROX', async () => {
       const d = make({
-        candidatePorts: [16802],
+        candidatePorts: [16812],
         fetchImpl: discoveryFetch(() =>
           rawBody({
             app: 'motrix-bridge',
+            product: 'karox',
             apiVersion: 2,
             instanceId: 'i-1',
             appVersion: '3.0.0',
@@ -427,7 +480,7 @@ describe('DiscoveryService', () => {
       })
       expect(await d.sweepCandidates()).toEqual([
         {
-          port: 16802,
+          port: 16812,
           instanceId: 'i-1',
           appVersion: '3.0.0',
           compatibility: 'backendUpgradeRequired',
@@ -437,7 +490,7 @@ describe('DiscoveryService', () => {
 
     it('marks an explicit higher-only protocol set as requiring a newer extension', async () => {
       const d = make({
-        candidatePorts: [16802],
+        candidatePorts: [16812],
         fetchImpl: discoveryFetch(() =>
           liveBody('i-1', {
             extensionPairing: { protocol: 'mbp1', versions: [2] },
@@ -453,7 +506,7 @@ describe('DiscoveryService', () => {
 
     it('marks lower or malformed capabilities as requiring a backend update', async () => {
       const d = make({
-        candidatePorts: [16802],
+        candidatePorts: [16812],
         fetchImpl: discoveryFetch(() =>
           liveBody('i-1', {
             extensionPairing: { protocol: 'mbp1', versions: [0] },
@@ -468,7 +521,7 @@ describe('DiscoveryService', () => {
 
     it('marks the server runtime as unsupported for extension pairing', async () => {
       const d = make({
-        candidatePorts: [16802],
+        candidatePorts: [16812],
         fetchImpl: discoveryFetch(() => liveBody('i-1', { runtime: 'server' })),
       })
 
@@ -481,29 +534,29 @@ describe('DiscoveryService', () => {
   describe('discoverForReconnect', () => {
     it('returns the pinned port without sweeping when it matches', async () => {
       const d = make({
-        pins: pinReader({ port: 16805, instanceId: 'inst-x' }),
-        candidatePorts: [16802, 16803, 16804, 16805, 16806],
+        pins: pinReader({ port: 16815, instanceId: 'inst-x' }),
+        candidatePorts: [16812, 16813, 16814, 16815, 16816],
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       expect(await d.discoverForReconnect('c1')).toEqual({
         transport: 'probe',
-        wsPort: 16805,
+        wsPort: 16815,
         instanceId: 'inst-x',
       })
-      expect(requests.map((r) => portOf(r.url))).toEqual([16805])
+      expect(requests.map((r) => portOf(r.url))).toEqual([16815])
     })
 
     it('sweeps for the pinned instanceId when the port moved', async () => {
       const d = make({
-        pins: pinReader({ port: 16802, instanceId: 'inst-x' }),
-        candidatePorts: [16802, 16803, 16804],
+        pins: pinReader({ port: 16812, instanceId: 'inst-x' }),
+        candidatePorts: [16812, 16813, 16814],
         fetchImpl: discoveryFetch((port) =>
-          port === 16804 ? liveBody('inst-x') : liveBody('someone-else')
+          port === 16814 ? liveBody('inst-x') : liveBody('someone-else')
         ),
       })
       expect(await d.discoverForReconnect('c1')).toEqual({
         transport: 'probe',
-        wsPort: 16804,
+        wsPort: 16814,
         instanceId: 'inst-x',
         appVersion: '2.0.0',
         compatibility: 'compatible',
@@ -512,8 +565,8 @@ describe('DiscoveryService', () => {
 
     it('returns null when live candidates exist but none is the pinned instance', async () => {
       const d = make({
-        pins: pinReader({ port: 16802, instanceId: 'inst-x' }),
-        candidatePorts: [16802, 16803],
+        pins: pinReader({ port: 16812, instanceId: 'inst-x' }),
+        candidatePorts: [16812, 16813],
         fetchImpl: discoveryFetch((port) => liveBody(`other-${port}`)),
       })
       expect(await d.discoverForReconnect('c1')).toBeNull()
@@ -523,14 +576,14 @@ describe('DiscoveryService', () => {
       it('accepts the single live candidate', async () => {
         const d = make({
           pins: pinReader(null),
-          candidatePorts: [16802, 16803, 16804],
+          candidatePorts: [16812, 16813, 16814],
           fetchImpl: discoveryFetch((port) =>
-            port === 16803 ? liveBody('inst-x') : deadBody()
+            port === 16813 ? liveBody('inst-x') : deadBody()
           ),
         })
         expect(await d.discoverForReconnect('c1')).toEqual({
           transport: 'probe',
-          wsPort: 16803,
+          wsPort: 16813,
           instanceId: 'inst-x',
           appVersion: '2.0.0',
           compatibility: 'compatible',
@@ -540,9 +593,9 @@ describe('DiscoveryService', () => {
       it('refuses to choose between two live candidates', async () => {
         const d = make({
           pins: pinReader(null),
-          candidatePorts: [16802, 16803, 16804],
+          candidatePorts: [16812, 16813, 16814],
           fetchImpl: discoveryFetch((port) =>
-            port === 16804 ? deadBody() : liveBody(`i-${port}`)
+            port === 16814 ? deadBody() : liveBody(`i-${port}`)
           ),
         })
         expect(await d.discoverForReconnect('c1')).toBeNull()
@@ -551,7 +604,7 @@ describe('DiscoveryService', () => {
       it('returns null when nothing is live', async () => {
         const d = make({
           pins: pinReader(null),
-          candidatePorts: [16802, 16803],
+          candidatePorts: [16812, 16813],
           fetchImpl: discoveryFetch(() => deadBody()),
         })
         expect(await d.discoverForReconnect('c1')).toBeNull()
@@ -559,10 +612,10 @@ describe('DiscoveryService', () => {
     })
 
     it('reads the pin once across the whole chain', async () => {
-      const pins = pinReader({ port: 16802, instanceId: 'inst-x' })
+      const pins = pinReader({ port: 16812, instanceId: 'inst-x' })
       const d = make({
         pins,
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         fetchImpl: discoveryFetch(() => liveBody('other')),
       })
       await d.discoverForReconnect('c1')
@@ -570,10 +623,10 @@ describe('DiscoveryService', () => {
     })
 
     it('never writes to the pin store even when nothing matches', async () => {
-      const pins = pinReader({ port: 16802, instanceId: 'inst-x' })
+      const pins = pinReader({ port: 16812, instanceId: 'inst-x' })
       const d = make({
         pins,
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         fetchImpl: discoveryFetch(() => deadBody()),
       })
       expect(await d.discoverForReconnect('c1')).toBeNull()
@@ -585,19 +638,19 @@ describe('DiscoveryService', () => {
   describe('discoverForFirstPair', () => {
     it('prefers the NM bootstrap and issues no HTTP request', async () => {
       const nm = bootstrapPort({
-        port: 16803,
+        port: 16813,
         nonce: 'nonce-abc',
         nmTicket: { v: 1, purpose: 'mbp1-attestation' },
       })
       const d = make({
         nativeBootstrap: nm as never,
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       expect(await d.discoverForFirstPair({ allowLaunch: true })).toEqual([
         {
           transport: 'nm',
-          wsPort: 16803,
+          wsPort: 16813,
           nonce: 'nonce-abc',
           nmTicket: { v: 1, purpose: 'mbp1-attestation' },
         },
@@ -607,7 +660,7 @@ describe('DiscoveryService', () => {
 
     it('forwards allowLaunch to the host verbatim', async () => {
       for (const allowLaunch of [true, false]) {
-        const nm = bootstrapPort({ port: 16803, nonce: 'n' })
+        const nm = bootstrapPort({ port: 16813, nonce: 'n' })
         await make({ nativeBootstrap: nm as never }).discoverForFirstPair({
           allowLaunch,
         })
@@ -617,7 +670,7 @@ describe('DiscoveryService', () => {
 
     it('forwards the exact binding public key to the native bootstrap', async () => {
       const bindingPub = new Uint8Array(32).fill(7)
-      const nm = bootstrapPort({ port: 16803, nonce: 'n' })
+      const nm = bootstrapPort({ port: 16813, nonce: 'n' })
       await make({ nativeBootstrap: nm as never }).discoverForFirstPair({
         allowLaunch: true,
         bindingPub,
@@ -631,7 +684,7 @@ describe('DiscoveryService', () => {
 
     it('passes an nmTicket through byte-for-byte', async () => {
       const ticket = { v: 1, serverGeneration: 'gen-1', exp: 123, nested: [1] }
-      const nm = bootstrapPort({ port: 16803, nonce: 'n', nmTicket: ticket })
+      const nm = bootstrapPort({ port: 16813, nonce: 'n', nmTicket: ticket })
       const [result] = await make({
         nativeBootstrap: nm as never,
       }).discoverForFirstPair({ allowLaunch: true })
@@ -639,22 +692,22 @@ describe('DiscoveryService', () => {
     })
 
     it('omits nmTicket entirely for a ticketless host reply', async () => {
-      const nm = bootstrapPort({ port: 16803, nonce: 'n', nmTicket: null })
+      const nm = bootstrapPort({ port: 16813, nonce: 'n', nmTicket: null })
       const [result] = await make({
         nativeBootstrap: nm as never,
       }).discoverForFirstPair({ allowLaunch: true })
       // §5/§9.2: a ticketless attempt omits both ticket fields; it does not
       // send `null`.
-      expect(result).toEqual({ transport: 'nm', wsPort: 16803, nonce: 'n' })
+      expect(result).toEqual({ transport: 'nm', wsPort: 16813, nonce: 'n' })
       expect('nmTicket' in (result ?? {})).toBe(false)
     })
 
     it('omits nonce for a degraded old host that supplied none', async () => {
-      const nm = bootstrapPort({ port: 16803, nonce: null })
+      const nm = bootstrapPort({ port: 16813, nonce: null })
       const [result] = await make({
         nativeBootstrap: nm as never,
       }).discoverForFirstPair({ allowLaunch: true })
-      expect(result).toEqual({ transport: 'nm', wsPort: 16803 })
+      expect(result).toEqual({ transport: 'nm', wsPort: 16813 })
       expect('nonce' in (result ?? {})).toBe(false)
     })
 
@@ -667,13 +720,13 @@ describe('DiscoveryService', () => {
 
     for (const [label, nonce] of badHostNonces) {
       it(`omits ${label} from the host reply`, async () => {
-        const nm = bootstrapPort({ port: 16803, nonce })
+        const nm = bootstrapPort({ port: 16813, nonce })
         const [result] = await make({
           nativeBootstrap: nm as never,
         }).discoverForFirstPair({ allowLaunch: true })
         // Dropping it degrades to the §4.2 fetch, which is recoverable; a
         // non-ASCII nonce would instead throw out of `enc()` mid-handshake.
-        expect(result).toEqual({ transport: 'nm', wsPort: 16803 })
+        expect(result).toEqual({ transport: 'nm', wsPort: 16813 })
       })
     }
 
@@ -681,15 +734,15 @@ describe('DiscoveryService', () => {
       const nm = bootstrapPort(new Error('no NM host'))
       const d = make({
         nativeBootstrap: nm as never,
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         fetchImpl: discoveryFetch((port) =>
-          port === 16803 ? liveBody('inst-x') : deadBody()
+          port === 16813 ? liveBody('inst-x') : deadBody()
         ),
       })
       expect(await d.discoverForFirstPair({ allowLaunch: true })).toEqual([
         {
           transport: 'probe',
-          wsPort: 16803,
+          wsPort: 16813,
           instanceId: 'inst-x',
           appVersion: '2.0.0',
           compatibility: 'compatible',
@@ -701,13 +754,13 @@ describe('DiscoveryService', () => {
       const nm = bootstrapPort({ port: 0, nonce: 'n' })
       const d = make({
         nativeBootstrap: nm as never,
-        candidatePorts: [16802],
+        candidatePorts: [16812],
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       expect(await d.discoverForFirstPair({ allowLaunch: true })).toEqual([
         {
           transport: 'probe',
-          wsPort: 16802,
+          wsPort: 16812,
           instanceId: 'inst-x',
           appVersion: '2.0.0',
           compatibility: 'compatible',
@@ -717,23 +770,23 @@ describe('DiscoveryService', () => {
 
     it('enumerates every live candidate when no host is available', async () => {
       const d = make({
-        candidatePorts: [16802, 16803, 16804],
+        candidatePorts: [16812, 16813, 16814],
         fetchImpl: discoveryFetch((port) =>
-          port === 16803 ? deadBody() : liveBody(`i-${port}`)
+          port === 16813 ? deadBody() : liveBody(`i-${port}`)
         ),
       })
       expect(await d.discoverForFirstPair({ allowLaunch: false })).toEqual([
         {
           transport: 'probe',
-          wsPort: 16802,
-          instanceId: 'i-16802',
+          wsPort: 16812,
+          instanceId: 'i-16812',
           appVersion: '2.0.0',
           compatibility: 'compatible',
         },
         {
           transport: 'probe',
-          wsPort: 16804,
-          instanceId: 'i-16804',
+          wsPort: 16814,
+          instanceId: 'i-16814',
           appVersion: '2.0.0',
           compatibility: 'compatible',
         },
@@ -742,7 +795,7 @@ describe('DiscoveryService', () => {
 
     it('fetches no nonce for candidates the user has not chosen', async () => {
       const d = make({
-        candidatePorts: [16802, 16803, 16804, 16805, 16806],
+        candidatePorts: [16812, 16813, 16814, 16815, 16816],
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       await d.discoverForFirstPair({ allowLaunch: false })
@@ -756,12 +809,12 @@ describe('DiscoveryService', () => {
   describe('preflightCompatibility', () => {
     it('probes a legacy-shaped NM reply exactly once and preserves its ticket/nonce', async () => {
       const d = make({
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       const nmResult = {
         transport: 'nm' as const,
-        wsPort: 16803,
+        wsPort: 16813,
         nonce: 'host-nonce',
         nmTicket: { opaque: true },
       }
@@ -774,18 +827,18 @@ describe('DiscoveryService', () => {
         compatibility: 'compatible',
       })
       expect(requests.map((request) => request.url)).toEqual([
-        'http://127.0.0.1:16803/discovery',
+        'http://127.0.0.1:16813/discovery',
       ])
     })
 
-    it('fails closed when the NM port has no Motrix discovery document', async () => {
+    it('fails closed when the NM port has no KAROX discovery document', async () => {
       const d = make({
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         fetchImpl: discoveryFetch(() => deadBody()),
       })
 
       expect(
-        await d.preflightCompatibility({ transport: 'nm', wsPort: 16803 })
+        await d.preflightCompatibility({ transport: 'nm', wsPort: 16813 })
       ).toMatchObject({ compatibility: 'backendUpgradeRequired' })
     })
   })
@@ -808,17 +861,17 @@ describe('DiscoveryService', () => {
       })
       const out = await d.ensureNonce({
         transport: 'probe',
-        wsPort: 16803,
+        wsPort: 16813,
         instanceId: 'inst-x',
       })
       expect(out).toEqual({
         transport: 'probe',
-        wsPort: 16803,
+        wsPort: 16813,
         instanceId: 'inst-x',
         nonce: 'nonce-abc',
       })
       expect(requests).toHaveLength(1)
-      expect(requests[0]?.url).toBe('http://127.0.0.1:16803/nonce')
+      expect(requests[0]?.url).toBe('http://127.0.0.1:16813/nonce')
       expect(requests[0]?.init.method).toBe('POST')
       expect(requests[0]?.init.headers).toEqual({ 'X-Motrix-Bridge': '1' })
       expect(requests[0]?.init.redirect).toBe('error')
@@ -832,7 +885,7 @@ describe('DiscoveryService', () => {
       })
       const already = {
         transport: 'nm' as const,
-        wsPort: 16803,
+        wsPort: 16813,
         nonce: 'from-host',
       }
       expect(await d.ensureNonce(already)).toEqual(already)
@@ -842,7 +895,7 @@ describe('DiscoveryService', () => {
     it('returns null when the nonce route refuses', async () => {
       const d = make({ fetchImpl: nonceFetch(() => deadBody()) })
       expect(
-        await d.ensureNonce({ transport: 'probe', wsPort: 16803 })
+        await d.ensureNonce({ transport: 'probe', wsPort: 16813 })
       ).toBeNull()
     })
 
@@ -853,7 +906,7 @@ describe('DiscoveryService', () => {
       expect(
         await make({ fetchImpl }).ensureNonce({
           transport: 'probe',
-          wsPort: 16803,
+          wsPort: 16813,
         })
       ).toBeNull()
     })
@@ -871,7 +924,7 @@ describe('DiscoveryService', () => {
         ),
       })
       expect(
-        await d.ensureNonce({ transport: 'probe', wsPort: 16803 })
+        await d.ensureNonce({ transport: 'probe', wsPort: 16813 })
       ).toBeNull()
     })
 
@@ -891,7 +944,7 @@ describe('DiscoveryService', () => {
       it(`returns null for ${label}`, async () => {
         const d = make({ fetchImpl: nonceFetch(() => rawBody(body)) })
         expect(
-          await d.ensureNonce({ transport: 'probe', wsPort: 16803 })
+          await d.ensureNonce({ transport: 'probe', wsPort: 16813 })
         ).toBeNull()
       })
     }
@@ -899,25 +952,25 @@ describe('DiscoveryService', () => {
     it('accepts a nonce at exactly the length bound', async () => {
       const nonce = 'a'.repeat(512)
       const d = make({ fetchImpl: nonceFetch(() => rawBody({ nonce })) })
-      const out = await d.ensureNonce({ transport: 'probe', wsPort: 16803 })
+      const out = await d.ensureNonce({ transport: 'probe', wsPort: 16813 })
       expect(out?.nonce).toBe(nonce)
     })
   })
 
   describe('wakeAndPoll', () => {
-    it('opens motrix://open and polls only GET /discovery', async () => {
+    it('opens karox://open and polls only GET /discovery', async () => {
       vi.useFakeTimers()
       const tabs = fakeTabs()
       const d = make({
         tabs: tabs as never,
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         wakeDeadlineMs: 3_000,
         fetchImpl: discoveryFetch(() => deadBody()),
       })
       const pending = d.wakeAndPoll()
       await vi.advanceTimersByTimeAsync(5_000)
       expect(await pending).toEqual([])
-      expect(tabs.create).toHaveBeenCalledWith({ url: 'motrix://open' })
+      expect(tabs.create).toHaveBeenCalledWith({ url: 'karox://open' })
       expect(requests.length).toBeGreaterThan(0)
       // The headline invariant: Line B used POST /nonce as its liveness probe
       // here and burned ~75 nonces per bootstrap.
@@ -934,7 +987,7 @@ describe('DiscoveryService', () => {
       // sweep (or per port) would let this run forever.
       const d = make({
         tabs: fakeTabs() as never,
-        candidatePorts: [16802, 16803],
+        candidatePorts: [16812, 16813],
         wakeDeadlineMs: 3_000,
         discoveryTimeoutMs: 5_000,
         fetchImpl: discoveryFetch(async () => {
@@ -956,7 +1009,7 @@ describe('DiscoveryService', () => {
       let round = 0
       const d = make({
         tabs: tabs as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         fetchImpl: discoveryFetch(() => {
           round += 1
           return round < 3 ? deadBody() : liveBody('inst-x')
@@ -967,7 +1020,7 @@ describe('DiscoveryService', () => {
       expect(await pending).toEqual([
         {
           transport: 'probe',
-          wsPort: 16803,
+          wsPort: 16813,
           instanceId: 'inst-x',
           appVersion: '2.0.0',
           compatibility: 'compatible',
@@ -981,7 +1034,7 @@ describe('DiscoveryService', () => {
       const tabs = fakeTabs()
       const d = make({
         tabs: tabs as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         wakeDeadlineMs: 1_500,
         fetchImpl: discoveryFetch(() => deadBody()),
       })
@@ -998,7 +1051,7 @@ describe('DiscoveryService', () => {
       const tabs = fakeTabs()
       const d = make({
         tabs: tabs as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         wakeDeadlineMs: 500,
         discoveryTimeoutMs: 5_000,
         fetchImpl: discoveryFetch(async () => {
@@ -1017,22 +1070,22 @@ describe('DiscoveryService', () => {
       vi.useFakeTimers()
       const tabs = fakeTabs({
         create: vi.fn(async () => {
-          throw new Error('cannot open motrix://')
+          throw new Error('cannot open karox://')
         }),
       })
       const d = make({
         tabs: tabs as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         wakeDeadlineMs: 1_000,
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       const pending = d.wakeAndPoll()
       await vi.advanceTimersByTimeAsync(2_000)
-      // Motrix may already be starting for another reason: poll regardless.
+      // KAROX may already be starting for another reason: poll regardless.
       expect(await pending).toEqual([
         {
           transport: 'probe',
-          wsPort: 16803,
+          wsPort: 16813,
           instanceId: 'inst-x',
           appVersion: '2.0.0',
           compatibility: 'compatible',
@@ -1049,7 +1102,7 @@ describe('DiscoveryService', () => {
       })
       const d = make({
         tabs: tabs as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
       const pending = d.wakeAndPoll()
@@ -1057,7 +1110,7 @@ describe('DiscoveryService', () => {
       expect(await pending).toEqual([
         {
           transport: 'probe',
-          wsPort: 16803,
+          wsPort: 16813,
           instanceId: 'inst-x',
           appVersion: '2.0.0',
           compatibility: 'compatible',
@@ -1071,7 +1124,7 @@ describe('DiscoveryService', () => {
       // No `tabs` injected: the ambient stub in the test setup has only
       // `query`, which is the older-Firefox / restricted-context shape.
       const d = make({
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         wakeDeadlineMs: 1_000,
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
@@ -1080,7 +1133,7 @@ describe('DiscoveryService', () => {
       expect(await pending).toEqual([
         {
           transport: 'probe',
-          wsPort: 16803,
+          wsPort: 16813,
           instanceId: 'inst-x',
           appVersion: '2.0.0',
           compatibility: 'compatible',
@@ -1094,7 +1147,7 @@ describe('DiscoveryService', () => {
       let resolvedAt = -1
       const d = make({
         tabs: fakeTabs() as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         wakeDeadlineMs: 600,
         fetchImpl: discoveryFetch(() => deadBody()),
       })
@@ -1116,7 +1169,7 @@ describe('DiscoveryService', () => {
       const started = Date.now()
       const d = make({
         tabs: fakeTabs() as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         wakeDeadlineMs: 50,
         discoveryTimeoutMs: 30_000,
         fetchImpl: abortableFetch(),
@@ -1129,7 +1182,7 @@ describe('DiscoveryService', () => {
     it('returns immediately without probing when the budget is zero', async () => {
       const d = make({
         tabs: fakeTabs() as never,
-        candidatePorts: [16803],
+        candidatePorts: [16813],
         wakeDeadlineMs: 0,
         fetchImpl: discoveryFetch(() => liveBody('inst-x')),
       })
@@ -1143,7 +1196,7 @@ describe('wakeForReconnect', () => {
   it('discards the v1 nonce and routes only the matching pinned identity', async () => {
     const nm = bootstrapPort({ port: 35001, nonce: 'unused-nonce' })
     const pins: PinReader = {
-      get: vi.fn(async (id) => ({ port: 16802, instanceId: id })),
+      get: vi.fn(async (id) => ({ port: 16812, instanceId: id })),
     }
     const service = make({
       pins,

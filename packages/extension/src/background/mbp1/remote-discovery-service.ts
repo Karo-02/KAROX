@@ -5,7 +5,7 @@
  * never obtains a nonce automatically. A later explicit first-pair action may
  * consume the short-lived compatible-discovery capability exactly once to
  * POST `/nonce`; this module still does not open `/pair` or `/v1`, touch
- * credentials, call Native Messaging, scan loopback ports, or launch Motrix.
+ * credentials, call Native Messaging, scan loopback ports, or launch KAROX.
  * Every document it returns is labelled `untrustedDocument`: only the later
  * MBP1 transcript can authenticate `instanceId` and the backend runtime.
  */
@@ -16,6 +16,7 @@ import {
   type RemoteBridgeRoute,
   remotePairUrl,
 } from '@/background/mbp1/bridge-route'
+import { KAROX_PRODUCT } from '@/shared/karox-protocol'
 
 const SUPPORTED_DISCOVERY_API_VERSION = 1
 const SUPPORTED_MBP_VERSION = 1
@@ -41,6 +42,7 @@ const ROUTE_VALIDATION_NONCE = 'AQIDBAUGBwgJCgsMDQ4PEA'
 
 const DISCOVERY_TOP_LEVEL_KEYS = [
   'app',
+  'product',
   'apiVersion',
   'instanceId',
   'appVersion',
@@ -74,6 +76,7 @@ export interface RemoteDiscoveryRequestOptions {
 
 export interface RemoteDiscoveryDocument {
   readonly app: 'motrix-bridge'
+  readonly product: typeof KAROX_PRODUCT
   readonly apiVersion: number
   readonly instanceId: string
   readonly appVersion: string
@@ -294,6 +297,7 @@ function readDiscoveryDocument(value: unknown): RemoteDiscoveryDocument | null {
     return null
   }
   if (value.app !== 'motrix-bridge') return null
+  if (value.product !== KAROX_PRODUCT) return null
   if (
     typeof value.apiVersion !== 'number' ||
     !Number.isSafeInteger(value.apiVersion) ||
@@ -348,6 +352,7 @@ function readDiscoveryDocument(value: unknown): RemoteDiscoveryDocument | null {
 
   return Object.freeze({
     app: 'motrix-bridge' as const,
+    product: KAROX_PRODUCT,
     apiVersion: value.apiVersion,
     instanceId: value.instanceId,
     appVersion: value.appVersion,
@@ -669,7 +674,7 @@ function nonceUnavailable(
 }
 
 /**
- * The single MBP1 v1 nonce DTO shared with Motrix's NonceService. The Server
+ * The single MBP1 v1 nonce DTO shared with KAROX's NonceService. The Server
  * lifetime is exactly 60 seconds. Rejecting any other value prevents a
  * superficially similar, non-MBP1 endpoint from being classified as ready.
  */

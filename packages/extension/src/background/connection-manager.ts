@@ -41,6 +41,10 @@ import {
   EnvelopeMessageReader,
   EnvelopeMessageWriter,
 } from '@/background/envelope-web-socket-stream'
+import {
+  KaroxCapabilitiesStore,
+  requestKaroxCapabilities,
+} from '@/background/karox-capabilities'
 import { log } from '@/background/log'
 import {
   type BackendAuthority,
@@ -123,6 +127,7 @@ import {
   type ConnectionPhase,
   DOWNLOAD_ERROR,
 } from '@/shared/integration'
+import type { KaroxPeerState } from '@/shared/karox-protocol'
 import type {
   NotificationSource,
   Notify,
@@ -377,7 +382,7 @@ class StoredPairingUnavailableError extends Error {
  * post-close probe-reconnect) — never during a user-initiated one. §6.7/§12
  * both require fresh code-entry pairing to wait for the user or an explicit
  * revocation; falling through here regardless would put an unrequested
- * approval dialog on the user's Motrix and count against its §7.3 lockout
+ * approval dialog on the user's KAROX and count against its §7.3 lockout
  * on every unattended wake, escalating a stale-credential situation the
  * user has not even seen yet into an hour-long server-side lockout.
  *
@@ -447,7 +452,7 @@ function isSameEndpointIncarnation(
  *
  * Entry points:
  *   autostart()           — SW startup: checks MBP1 credentials.
- *   connect({allowLaunch}) — single attempt; true = wake Motrix if needed.
+ *   connect({allowLaunch}) — single attempt; true = wake KAROX if needed.
  *   clearGateAndStart()   — popup "Connect": clears gate, calls connect(allowLaunch:true).
  */
 export class ConnectionManager {
@@ -541,6 +546,9 @@ export class ConnectionManager {
     taskReveal: boolean
     downloadDirectories?: boolean | undefined
   } | null = null
+  /** Last `karox/capabilities` outcome per backend (local or endpoint id). */
+  private readonly karoxPeers = new KaroxCapabilitiesStore()
+  private karoxExchange: Promise<void> | null = null
   private serverIdentity: ServerIdentity | null = null
   /**
    * Set exactly once per first-pair attempt in this session, at the same
@@ -548,7 +556,7 @@ export class ConnectionManager {
    * `PairingFlow.run`: whether the candidate that answered presented no
    * §9.1 attestation ticket at all (`nmTicket === undefined`) — the host
    * degraded to ticketless. This is **not** the §5 identity tri-state; that
-   * is the *server's* verdict about the extension, shown in Motrix's own
+   * is the *server's* verdict about the extension, shown in KAROX's own
    * dialog, and never reaches the client at all.
    *
    * `null` until a first-pair attempt has actually run this session — a
@@ -902,7 +910,7 @@ export class ConnectionManager {
   }
 
   /** Re-read capabilities over the authenticated session without reconnecting,
-   * launching Motrix, changing consent, or replaying a download. MDXP initialize
+   * launching KAROX, changing consent, or replaying a download. MDXP initialize
    * is a capability exchange; reuse exactly the session's original declaration. */
   refreshServerCapabilities(): Promise<
     ReturnType<ConnectionManager['getServerCapabilities']>
@@ -925,7 +933,7 @@ export class ConnectionManager {
       if (result.server.runtime !== expectedRuntime) {
         throw new BackendCompatibilityError(
           'unsupportedRemote',
-          'Motrix runtime changed during capability refresh'
+          'KAROX runtime changed during capability refresh'
         )
       }
       this.captureCapabilities(result.capabilities)
@@ -947,7 +955,7 @@ export class ConnectionManager {
 
   /**
    * Whether this session's pairing completed without native-host
-   * attestation — no proof of *which* Motrix answered, though the pairing
+   * attestation — no proof of *which* KAROX answered, though the pairing
    * itself was still mutually authenticated by the code. `null` when no
    * first-pair has run this session (see the field doc on `degraded`).
    */
@@ -1003,7 +1011,7 @@ export class ConnectionManager {
     return { conn: this.currentConn, generation }
   }
 
-  /** Hand a browser-detected download to Motrix (the page-shaped submit path).
+  /** Hand a browser-detected download to KAROX (the page-shaped submit path).
    *  The trigger gesture (resolve active tab → build these params) lands with
    *  real adapter extraction; this is the reachable, typed submit capability. */
   async submitDownload(
@@ -1031,7 +1039,7 @@ export class ConnectionManager {
       }
       outbound = applyRemoteSubmitPolicy(params, policy)
     }
-    // Every logical submit carries an idempotency key. Motrix scopes it to the
+    // Every logical submit carries an idempotency key. KAROX scopes it to the
     // stable extension identity (browser + extensionId) within its bounded
     // process-local cache. A lost response does not prove the cache still
     // retains the result. Callers reuse their key; an unkeyed call starts a new
@@ -1502,7 +1510,7 @@ export class ConnectionManager {
       this.lastErrorRetryAtMs =
         typeof detail.retryAtMs === 'number' ? detail.retryAtMs : null
       // Connecting on SW wake / autostart routinely fails for fully benign
-      // reasons (Motrix not running, NM host not installed). Logging those at
+      // reasons (KAROX not running, NM host not installed). Logging those at
       // `error` cries wolf and buries genuine faults — classify by level.
       const { level, reason } = classifyConnectError(e)
       if (level === 'error') {
@@ -1525,7 +1533,7 @@ export class ConnectionManager {
 
   /**
    * SW-startup auto-attach: only if previously paired, and never wakes
-   * Motrix (allowLaunch:false = probe-only).
+   * KAROX (allowLaunch:false = probe-only).
    *
    * Both local and remote endpoints require an authority-scoped committed
    * MBP1 credential before any discovery or socket work. Token-era storage is
@@ -1740,13 +1748,13 @@ export class ConnectionManager {
         discovery.reason,
         discovery.reason === 'extensionUpgradeRequired'
           ? 'the configured Server requires a newer extension'
-          : 'the configured Server requires a newer Motrix version'
+          : 'the configured Server requires a newer KAROX version'
       )
     }
     if (discovery.status !== 'compatible') {
       throw new RemoteConnectionError(
         'remoteDiscoveryUnavailable',
-        `remote Motrix Server discovery is unavailable (${discovery.detail})`
+        `remote KAROX Server discovery is unavailable (${discovery.detail})`
       )
     }
 
@@ -1798,7 +1806,7 @@ export class ConnectionManager {
             if (error.reason === 'channelUnavailable') {
               throw new RemoteConnectionError(
                 'remoteTransportUnavailable',
-                'the remote Motrix WebSocket could not be opened'
+                'the remote KAROX WebSocket could not be opened'
               )
             }
             throw error
@@ -1823,7 +1831,7 @@ export class ConnectionManager {
     if (nonce.status !== 'ready') {
       throw new RemoteConnectionError(
         'remotePairingUnavailable',
-        'remote Motrix Server pairing nonce is unavailable'
+        'remote KAROX Server pairing nonce is unavailable'
       )
     }
     const codeSource = this.wrapPairingCodeSource(
@@ -1874,7 +1882,7 @@ export class ConnectionManager {
       ) {
         throw new RemoteConnectionError(
           'remoteTransportUnavailable',
-          'the remote Motrix pairing WebSocket could not be opened'
+          'the remote KAROX pairing WebSocket could not be opened'
         )
       }
       throw error
@@ -2123,7 +2131,7 @@ export class ConnectionManager {
         : (candidates.find((c) => c.wsPort === preferredCandidatePort) ??
           candidates[0])
     if (candidate === undefined) {
-      throw new Error('no Motrix instance found to pair with')
+      throw new Error('no KAROX instance found to pair with')
     }
     const preflighted =
       await this.discoveryService.preflightCompatibility(candidate)
@@ -2296,7 +2304,7 @@ export class ConnectionManager {
       adapters.length > 0
 
     // Register handlers BEFORE listen() so the first inbound message
-    // (which could be a url/probe — Motrix is allowed to dispatch
+    // (which could be a url/probe — KAROX is allowed to dispatch
     // immediately after our motrix/initialize reply) finds a handler.
     if (adapters.length > 0 && this.opts.adapterRegistry) {
       const registry = this.opts.adapterRegistry
@@ -2406,7 +2414,7 @@ export class ConnectionManager {
       })
     })
 
-    // Motrix tells us when the user revokes pairing from its UI. We must drop
+    // KAROX tells us when the user revokes pairing from its UI. We must drop
     // the MBP1 credential and stop reconnecting; otherwise the ws-close that
     // follows triggers handleClose → reconnect and makes Disconnect appear
     // to do nothing.
@@ -2444,10 +2452,10 @@ export class ConnectionManager {
       throw new BackendCompatibilityError(
         reason,
         reason === 'extensionUpgradeRequired'
-          ? 'the authenticated Motrix backend requires a newer extension protocol version'
+          ? 'the authenticated KAROX backend requires a newer extension protocol version'
           : reason === 'unsupportedRemote'
-            ? 'the authenticated Motrix runtime does not support browser-extension pairing'
-            : 'the authenticated Motrix backend returned an incompatible motrix/initialize result; update Motrix'
+            ? 'the authenticated KAROX runtime does not support browser-extension pairing'
+            : 'the authenticated KAROX backend returned an incompatible motrix/initialize result; update KAROX'
       )
     }
     const result = parsedResult.data
@@ -2456,7 +2464,7 @@ export class ConnectionManager {
     if (result.server.runtime !== expectedRuntime) {
       throw new BackendCompatibilityError(
         'unsupportedRemote',
-        `the authenticated Motrix runtime is not the configured ${expectedRuntime} backend`
+        `the authenticated KAROX runtime is not the configured ${expectedRuntime} backend`
       )
     }
     this.ensureCurrentConnection(generation, conn)
@@ -2469,6 +2477,46 @@ export class ConnectionManager {
     this.captureCapabilities(result.capabilities)
     this.initializeRequest = { conn, params: initializeParams }
     conn.sendNotification(Notifications.MotrixInitialized, undefined)
+    this.startKaroxCapabilityExchange(conn, scope, generation)
+  }
+
+  /**
+   * After `motrix/initialized`, ask the peer for `karox/capabilities` and
+   * remember the outcome for this backend. Deliberately not awaited: it must
+   * never delay or fail the handshake, and a peer that does not implement it
+   * (MethodNotFound) is simply not a KAROX peer.
+   */
+  private startKaroxCapabilityExchange(
+    conn: MdxpConnection,
+    scope: EndpointAttemptScope,
+    generation: number
+  ): void {
+    const backendId = scope.activeEndpointId
+    const exchange = requestKaroxCapabilities(
+      conn as unknown as Parameters<typeof requestKaroxCapabilities>[0]
+    ).then((state) => {
+      if (!this.isCurrentConnection(generation, conn)) return
+      this.karoxPeers.set(backendId, state)
+      log.info(`[karox] capabilities for ${backendId}: ${state.status}`)
+    })
+    this.karoxExchange = exchange
+    void exchange.finally(() => {
+      if (this.karoxExchange === exchange) this.karoxExchange = null
+    })
+  }
+
+  /** Resolves once the in-flight `karox/capabilities` exchange has settled. */
+  async whenKaroxCapabilitiesSettled(): Promise<void> {
+    await this.karoxExchange
+  }
+
+  /**
+   * The KAROX peer state for the live backend, or for `backendId` when given.
+   * `null` until a handshake has reached that backend.
+   */
+  getKaroxPeerState(backendId?: string): KaroxPeerState | null {
+    const id = backendId ?? this.currentEndpointScope?.activeEndpointId
+    return id === undefined ? null : this.karoxPeers.get(id)
   }
 
   private async withTimeout<T>(
@@ -2526,7 +2574,7 @@ export class ConnectionManager {
   /**
    * Handle the server's `$/pair/revoked` notification. Clears credentials,
    * pauses the gate (so SW restart doesn't re-pair) and enters 'denied'.
-   * Reuses enterDenied so the ws-close that Motrix sends ~50ms
+   * Reuses enterDenied so the ws-close that KAROX sends ~50ms
    * later is a no-op (handleClose bails on 'denied').
    */
   private async handlePairRevoked(
@@ -2536,13 +2584,13 @@ export class ConnectionManager {
     conn: MdxpConnection
   ): Promise<void> {
     if (!this.isCurrentConnection(generation, conn)) return
-    log.info(`pairing revoked by Motrix (${reason})`)
+    log.info(`pairing revoked by KAROX (${reason})`)
     // Set lastErrorMessage BEFORE enterDenied — enterDenied calls
     // setState('denied') which synchronously fires stateListeners; any
     // listener that calls getLastError() during the 'denied' transition
     // must see the revoke reason, not the stale value from before.
     // (The catch path in connect() follows this same order.)
-    this.lastErrorMessage = `Pairing revoked by Motrix: ${reason}`
+    this.lastErrorMessage = `Pairing revoked by KAROX: ${reason}`
     this.lastErrorReason = null
     this.lastErrorRetryAtMs = null
     this.notify({
@@ -2554,7 +2602,7 @@ export class ConnectionManager {
     await this.enterDenied(
       {
         code: ErrorCodes.PairRevoked,
-        message: `Pairing revoked by Motrix: ${reason}`,
+        message: `Pairing revoked by KAROX: ${reason}`,
       },
       scope,
       generation,
@@ -2565,7 +2613,7 @@ export class ConnectionManager {
   /**
    * Explicit pair-denial errors (user clicked Deny, or a credential was
    * revoked) MUST NOT trigger automatic reconnect — otherwise the ext loops
-   * the NM bootstrap which keeps re-focusing Motrix's window and piling up
+   * the NM bootstrap which keeps re-focusing KAROX's window and piling up
    * stale pair toasts. Session abort/expiry is intentionally not terminal:
    * neither proves an operator refusal. Terminate only the explicit cases and
    * surface lastError so the popup can offer an explicit retry.
@@ -2716,7 +2764,7 @@ export class ConnectionManager {
           : undefined
       )
     } catch {
-      // Best effort when extension storage is unavailable. The Motrix side
+      // Best effort when extension storage is unavailable. The KAROX side
       // still revokes the authoritative credential.
     }
   }
@@ -2755,17 +2803,17 @@ export class ConnectionManager {
       case 'backendUpgradeRequired':
         throw new BackendCompatibilityError(
           'backendUpgradeRequired',
-          'this Motrix backend does not advertise compatible MBP1/MDXP capabilities; update Motrix'
+          'this KAROX backend does not advertise compatible MBP1/MDXP capabilities; update KAROX'
         )
       case 'extensionUpgradeRequired':
         throw new BackendCompatibilityError(
           result.compatibility,
-          'this Motrix backend requires a newer extension protocol version'
+          'this KAROX backend requires a newer extension protocol version'
         )
       case 'unsupportedRemote':
         throw new BackendCompatibilityError(
           result.compatibility,
-          'this Motrix runtime does not support browser-extension pairing'
+          'this KAROX runtime does not support browser-extension pairing'
         )
     }
   }
@@ -2790,8 +2838,8 @@ export class ConnectionManager {
 /**
  * Classify a failed connect attempt into a log level so benign, expected
  * states don't masquerade as errors:
- *  - info : Motrix simply isn't running, or its native host isn't installed
- *           yet (the normal state on SW wake before the user opens Motrix).
+ *  - info : KAROX simply isn't running, or its native host isn't installed
+ *           yet (the normal state on SW wake before the user opens KAROX).
  *  - warn : pairing not authorized, slow/aborted handshake — actionable but
  *           not a crash.
  *  - error: malformed protocol response or any unexpected fault — a real bug.
@@ -2825,17 +2873,17 @@ export function classifyConnectError(e: unknown): {
       return { level: 'info', reason: e.message }
     }
     // NM host answered, but reports the desktop app is down — the single most
-    // common state when the extension wakes and Motrix simply isn't open.
+    // common state when the extension wakes and KAROX simply isn't open.
     if (e.code === 'host-error:motrix-not-running') {
-      return { level: 'info', reason: 'Motrix is not running' }
+      return { level: 'info', reason: 'KAROX is not running' }
     }
-    // NM host missing/unregistered (Motrix not installed, or its NM manifest
+    // NM host missing/unregistered (KAROX not installed, or its NM manifest
     // hasn't been written yet) — expected before first setup.
     if (
       e.code === 'disconnect' &&
       /not found|no such|forbidden|not installed/i.test(e.message)
     ) {
-      return { level: 'info', reason: 'Motrix native host not installed' }
+      return { level: 'info', reason: 'KAROX native host not installed' }
     }
     // Slow handshake, or the host vanished mid-bootstrap — transient.
     if (e.code === 'timeout' || e.code === 'disconnect') {

@@ -30,6 +30,7 @@ function document(
 ): Record<string, unknown> {
   return {
     app: 'motrix-bridge',
+    product: 'karox',
     apiVersion: 1,
     instanceId: '95b44a14-d746-49f0-9c50-a5d27288a47b',
     appVersion: '2.0.0-beta.1',
@@ -109,6 +110,7 @@ describe('RemoteDiscoveryService', () => {
       },
       untrustedDocument: {
         app: 'motrix-bridge',
+        product: 'karox',
         apiVersion: 1,
         instanceId: '95b44a14-d746-49f0-9c50-a5d27288a47b',
         appVersion: '2.0.0-beta.1',
@@ -506,6 +508,8 @@ describe('RemoteDiscoveryService', () => {
   it.each([
     ['missing field', { appVersion: undefined }],
     ['wrong app', { app: 'not-motrix' }],
+    ['missing product hint (not yet a KAROX server)', { product: undefined }],
+    ['foreign product hint', { product: 'motrix' }],
     ['fractional apiVersion', { apiVersion: 1.5 }],
     ['non-printable instanceId', { instanceId: 'server\nname' }],
     ['non-ASCII instanceId', { instanceId: '服务器' }],
@@ -542,11 +546,10 @@ describe('RemoteDiscoveryService', () => {
     'maps a document with %s to malformed/unavailable',
     async (_label, extra) => {
       const body = document(extra)
-      if (
-        Object.hasOwn(extra, 'appVersion') &&
-        extra.appVersion === undefined
-      ) {
-        delete body.appVersion
+      for (const field of ['appVersion', 'product'] as const) {
+        if (Object.hasOwn(extra, field) && extra[field] === undefined) {
+          delete body[field]
+        }
       }
       const { service } = serviceReturning(jsonResponse(body))
 

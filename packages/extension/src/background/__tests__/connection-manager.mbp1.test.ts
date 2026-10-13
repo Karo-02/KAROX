@@ -14,6 +14,7 @@
  */
 import {
   type DownloadSubmitParams,
+  ErrorCodes,
   type MdxpConnection,
   Methods,
 } from '@motrix/mdxp'
@@ -74,7 +75,7 @@ declare const browser: {
 }
 
 const CLIENT_INFO: ConnectionManagerOptions['clientInfo'] = {
-  name: 'motrix-extension',
+  name: 'karox-extension',
   version: '0.1.0',
   extensionId: 'abc',
   browser: 'chromium',
@@ -173,7 +174,7 @@ function makeDiscoveryResult(
 ): DiscoveryResult {
   return {
     transport: 'probe',
-    wsPort: 16802,
+    wsPort: 16812,
     compatibility: 'compatible',
     ...overrides,
   }
@@ -375,7 +376,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
     const mgr = makeManager({
       discovery: {
         discoverForFirstPair: async () => [
-          makeDiscoveryResult({ wsPort: 16803 }),
+          makeDiscoveryResult({ wsPort: 16813 }),
         ],
         ensureNonce: async (r) => ({ ...r, nonce: 'fresh-nonce' }),
       },
@@ -385,7 +386,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
 
     expect(mgr.getState()).toBe('connected')
     expect(mgr.lastConnectUrl).toBe(
-      'ws://127.0.0.1:16803/pair?nonce=fresh-nonce'
+      'ws://127.0.0.1:16813/pair?nonce=fresh-nonce'
     )
     expect(mgr.lastConnectUrl).not.toContain('token=')
   })
@@ -497,6 +498,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
         status: 'compatible',
         untrustedDocument: {
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: 1,
           instanceId: 'untrusted-route-hint',
           appVersion: '2.0',
@@ -557,6 +559,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
           status: 'compatible',
           untrustedDocument: {
             app: 'motrix-bridge',
+            product: 'karox',
             apiVersion: 1,
             instanceId: 'untrusted-route-hint',
             appVersion: '2.0',
@@ -582,7 +585,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
     expect(mgr.getState()).toBe('disconnected')
     expect(mgr.getLastErrorReason()).toBe('remoteTransportUnavailable')
     expect(mgr.getLastError()).toBe(
-      'the remote Motrix pairing WebSocket could not be opened'
+      'the remote KAROX pairing WebSocket could not be opened'
     )
   })
 
@@ -620,6 +623,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
           status: 'compatible',
           untrustedDocument: {
             app: 'motrix-bridge',
+            product: 'karox',
             apiVersion: 1,
             instanceId: 'untrusted-route-hint',
             appVersion: '2.0',
@@ -636,7 +640,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
     expect(mgr.getState()).toBe('disconnected')
     expect(mgr.getLastErrorReason()).toBe('remoteTransportUnavailable')
     expect(mgr.getLastError()).toBe(
-      'the remote Motrix WebSocket could not be opened'
+      'the remote KAROX WebSocket could not be opened'
     )
   })
 
@@ -660,6 +664,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
       status: 'compatible',
       untrustedDocument: {
         app: 'motrix-bridge',
+        product: 'karox',
         apiVersion: 1,
         instanceId: 'route-hint',
         appVersion: '2.0',
@@ -805,6 +810,7 @@ describe('ConnectionManager MBP1 — local vs remote routing', () => {
           status: 'compatible',
           untrustedDocument: {
             app: 'motrix-bridge',
+            product: 'karox',
             apiVersion: 1,
             instanceId: 'attacker-controlled-hint',
             appVersion: '2.0',
@@ -1240,8 +1246,8 @@ describe('ConnectionManager MBP1 — remote incarnation edit/delete readiness', 
 
 describe('ConnectionManager MBP1 — candidate choice ownership', () => {
   const candidates = [
-    makeDiscoveryResult({ wsPort: 16802 }),
-    makeDiscoveryResult({ wsPort: 16803 }),
+    makeDiscoveryResult({ wsPort: 16812 }),
+    makeDiscoveryResult({ wsPort: 16813 }),
   ]
 
   it('uses an explicit candidate exactly for the lifecycle intent that claims it', async () => {
@@ -1256,10 +1262,10 @@ describe('ConnectionManager MBP1 — candidate choice ownership', () => {
       },
     })
 
-    mgr.choosePairCandidate(16803)
+    mgr.choosePairCandidate(16813)
     await mgr.clearGateAndStart()
 
-    expect(selectedPort).toBe(16803)
+    expect(selectedPort).toBe(16813)
   })
 
   it('drops an unclaimed candidate choice when stop invalidates the lifecycle', async () => {
@@ -1274,11 +1280,11 @@ describe('ConnectionManager MBP1 — candidate choice ownership', () => {
       },
     })
 
-    mgr.choosePairCandidate(16803)
+    mgr.choosePairCandidate(16813)
     mgr.stop()
     await mgr.connect({ allowLaunch: true, userInitiated: true })
 
-    expect(selectedPort).toBe(16802)
+    expect(selectedPort).toBe(16812)
   })
 
   it('does not leak a choice from a superseded discovery into its replacement', async () => {
@@ -1309,7 +1315,7 @@ describe('ConnectionManager MBP1 — candidate choice ownership', () => {
       },
     })
 
-    mgr.choosePairCandidate(16803)
+    mgr.choosePairCandidate(16813)
     const first = mgr.connect({ allowLaunch: true, userInitiated: true })
     await firstEntered
 
@@ -1322,7 +1328,7 @@ describe('ConnectionManager MBP1 — candidate choice ownership', () => {
     releaseFirstDiscovery()
     await first
 
-    expect(selectedPorts).toEqual([16802])
+    expect(selectedPorts).toEqual([16812])
   })
 })
 
@@ -1363,7 +1369,7 @@ describe('ConnectionManager MBP1 — instanceId: pin-first-then-hint', () => {
     let seenInstanceId: string | undefined
     const mgr = makeManager({
       credentials: [credential],
-      pins: { 'cred-1': { port: 16802, instanceId: 'pinned-instance' } },
+      pins: { 'cred-1': { port: 16812, instanceId: 'pinned-instance' } },
       discovery: {
         discoverForReconnect: async () =>
           makeDiscoveryResult({ instanceId: 'untrusted-hint-instance' }),
@@ -1432,7 +1438,7 @@ describe('ConnectionManager MBP1 — instanceId: pin-first-then-hint', () => {
             // structurally impossible via the real `DiscoveryResult` type,
             // but this orchestration guard exists precisely so a
             // discovery-layer bug here fails closed instead of crashing.
-            return { transport: 'probe', wsPort: 16802 } as DiscoveryResult
+            return { transport: 'probe', wsPort: 16812 } as DiscoveryResult
           }
           return makeDiscoveryResult({ instanceId: 'b-instance' })
         },
@@ -1559,7 +1565,7 @@ describe('ConnectionManager MBP1 — recovery-order walk', () => {
           makeDiscoveryResult({ instanceId: 'a-instance' }),
         discoverForFirstPair: async () => {
           firstPairAttempted = true
-          return [makeDiscoveryResult({ wsPort: 16805 })]
+          return [makeDiscoveryResult({ wsPort: 16815 })]
         },
         ensureNonce: async (r) => ({ ...r, nonce: 'fresh-nonce' }),
       },
@@ -1572,13 +1578,13 @@ describe('ConnectionManager MBP1 — recovery-order walk', () => {
 
     expect(firstPairAttempted).toBe(false)
     expect(mgr.getState()).toBe('disconnected')
-    expect(mgr.lastConnectUrl).toBe('ws://127.0.0.1:16802/v1')
+    expect(mgr.lastConnectUrl).toBe('ws://127.0.0.1:16812/v1')
   })
 
   // H1: the exact scenario an unattended MV3 wake reproduces — a stored
-  // credential that no longer authenticates (Motrix restarted, or the user
-  // revoked pairing from Motrix's own UI while the worker was asleep) must
-  // NOT put an unrequested approval dialog on the user's Motrix. §6.7/§12
+  // credential that no longer authenticates (KAROX restarted, or the user
+  // revoked pairing from KAROX's own UI while the worker was asleep) must
+  // NOT put an unrequested approval dialog on the user's KAROX. §6.7/§12
   // require fresh code-entry pairing to wait for the user or an explicit
   // revocation; an unattended attempt that exhausts the recovery order must
   // land in `disconnected` instead, with the retained credential untouched.
@@ -1592,7 +1598,7 @@ describe('ConnectionManager MBP1 — recovery-order walk', () => {
           makeDiscoveryResult({ instanceId: 'a-instance' }),
         discoverForFirstPair: async () => {
           firstPairAttempted = true
-          return [makeDiscoveryResult({ wsPort: 16805 })]
+          return [makeDiscoveryResult({ wsPort: 16815 })]
         },
         ensureNonce: async (r) => ({ ...r, nonce: 'fresh-nonce' }),
       },
@@ -1625,7 +1631,7 @@ describe('ConnectionManager MBP1 — first-pair discovery failure', () => {
 
     expect(mgr.getState()).toBe('disconnected')
     expect(states).not.toContain('reconnecting')
-    expect(mgr.getLastError()).toMatch(/no motrix instance found/i)
+    expect(mgr.getLastError()).toMatch(/no karox instance found/i)
   })
 
   it('clears the previous verdict once a superseding attempt proceeds', async () => {
@@ -1644,7 +1650,7 @@ describe('ConnectionManager MBP1 — first-pair discovery failure', () => {
     })
     await mgr.connect({ allowLaunch: true, userInitiated: true })
     await new Promise((r) => setTimeout(r, 20))
-    expect(mgr.getLastError()).toMatch(/no motrix instance found/i)
+    expect(mgr.getLastError()).toMatch(/no karox instance found/i)
 
     void mgr.connect({ allowLaunch: true, userInitiated: true })
     await new Promise((r) => setTimeout(r, 20))
@@ -1666,7 +1672,7 @@ describe('ConnectionManager MBP1 — awaiting-code state', () => {
   /** A flow double that actually consults the code source, so the manager's
    *  provider wrapper (the state-machine seam under test) is exercised. */
   const DISCOVERY = {
-    discoverForFirstPair: async () => [makeDiscoveryResult({ wsPort: 16802 })],
+    discoverForFirstPair: async () => [makeDiscoveryResult({ wsPort: 16812 })],
     ensureNonce: async (r: DiscoveryResult) => ({ ...r, nonce: 'fresh-nonce' }),
   }
 
@@ -2449,7 +2455,7 @@ describe('ConnectionManager MBP1 — degraded (no native-host attestation)', () 
     const credential = makeStoredCredential('cred-1')
     const mgr = makeManager({
       credentials: [credential],
-      pins: { 'cred-1': { port: 16802, instanceId: 'pinned-instance' } },
+      pins: { 'cred-1': { port: 16812, instanceId: 'pinned-instance' } },
       discovery: {
         discoverForReconnect: async () => makeDiscoveryResult(),
       },
@@ -2555,7 +2561,7 @@ describe('ConnectionManager MBP1 — backend compatibility preflight', () => {
       let pairingRuns = 0
       const candidate: DiscoveryResult = {
         transport: 'probe',
-        wsPort: 16802,
+        wsPort: 16812,
         ...(compatibility === undefined ? {} : { compatibility }),
       }
       const mgr = makeManager({
@@ -2588,7 +2594,7 @@ describe('ConnectionManager MBP1 — envelope wiring', () => {
     const seenArgs: { socket: WebSocket; envelope: EnvelopeCodec }[] = []
     const mgr = makeManager({
       credentials: [credential],
-      pins: { 'cred-1': { port: 16802, instanceId: 'pinned-instance' } },
+      pins: { 'cred-1': { port: 16812, instanceId: 'pinned-instance' } },
       discovery: {
         discoverForReconnect: async () => makeDiscoveryResult(),
       },
@@ -2682,7 +2688,7 @@ describe('ConnectionManager MBP1 — closes the channel on a post-flow.run() fai
     const credential = makeStoredCredential('cred-1')
     const mgr = makeManager({
       credentials: [credential],
-      pins: { 'cred-1': { port: 16802, instanceId: 'pinned-instance' } },
+      pins: { 'cred-1': { port: 16812, instanceId: 'pinned-instance' } },
       discovery: {
         discoverForReconnect: async () => makeDiscoveryResult(),
       },
@@ -2705,7 +2711,7 @@ describe('ConnectionManager MBP1 — closes the channel on a post-flow.run() fai
 
 describe('ConnectionManager MBP1 — autostart with a stored credential', () => {
   // autostart() is a background SW-startup probe: it must never wake
-  // Motrix (`allowLaunch: false`) and it never speaks for the user
+  // KAROX (`allowLaunch: false`) and it never speaks for the user
   // (`userInitiated: false`, so an exhausted recovery order lands in
   // disconnected rather than falling back to fresh pairing). Both
   // guarantees are also covered by the exhausted-order test below: an
@@ -2724,7 +2730,7 @@ describe('ConnectionManager MBP1 — autostart with a stored credential', () => 
     )
     const mgr = makeManager({
       credentials: [makeStoredCredential('cred-1')],
-      pins: { 'cred-1': { port: 16802, instanceId: 'pinned-instance' } },
+      pins: { 'cred-1': { port: 16812, instanceId: 'pinned-instance' } },
       discovery: { discoverForReconnect: async () => makeDiscoveryResult() },
       reconnectOutcomes: { 'cred-1': { envelope: fakeEnvelope() } },
       backendOperationCoordinator: coordinator,
@@ -2755,7 +2761,7 @@ describe('ConnectionManager MBP1 — autostart with a stored credential', () => 
     const credential = makeStoredCredential('cred-1')
     const mgr = makeManager({
       credentials: [credential],
-      pins: { 'cred-1': { port: 16802, instanceId: 'pinned-instance' } },
+      pins: { 'cred-1': { port: 16812, instanceId: 'pinned-instance' } },
       discovery: {
         discoverForReconnect: async () => makeDiscoveryResult(),
       },
@@ -3072,7 +3078,7 @@ it('retires a wedged MDXP socket and reconnects once with stored credentials wit
     rpcRecoveryTimeouts: { probeTimeoutMs: 10, retryTimeoutMs: 50 },
     credentials: [makeStoredCredential('recovery-credential')],
     pins: {
-      'recovery-credential': { port: 16802, instanceId: 'known-instance' },
+      'recovery-credential': { port: 16812, instanceId: 'known-instance' },
     },
     discovery: {
       discoverForReconnect: async () => makeDiscoveryResult(),
@@ -3150,7 +3156,7 @@ it.each(['probe', 'retry', 'stop'])(
       requestTimeoutMs: 10,
       rpcRecoveryTimeouts: { probeTimeoutMs: 20, retryTimeoutMs: 50 },
       credentials: [makeStoredCredential('review-cred')],
-      pins: { 'review-cred': { port: 16802, instanceId: 'known' } },
+      pins: { 'review-cred': { port: 16812, instanceId: 'known' } },
       discovery: {
         discoverForReconnect: async () => makeDiscoveryResult(),
         wakeForReconnect: wake,
@@ -3188,3 +3194,102 @@ it.each(['probe', 'retry', 'stop'])(
     }
   }
 )
+
+describe('ConnectionManager MBP1 — karox/capabilities exchange', () => {
+  const KAROX_CAPABILITIES = {
+    kxp: 1,
+    product: 'karox',
+    appVersion: '2.0.0-beta.46',
+    runtime: 'electron',
+    features: { linkOffer: true, linksAdd: true },
+    clipboardMonitor: 'active',
+    captureFileTypes: ['zip'],
+    limits: { maxOfferItems: 2000, maxAddItems: 50 },
+  }
+
+  function connectedManager(capabilitiesReply: (() => unknown) | Error): {
+    mgr: ConnectionManager
+    conn: MdxpConnection
+  } {
+    const conn = makeFakeConn()
+    const base = vi.mocked(conn.sendRequest).getMockImplementation()
+    vi.mocked(conn.sendRequest).mockImplementation(
+      async (method: string, params: never) => {
+        if (method === 'karox/capabilities') {
+          if (capabilitiesReply instanceof Error) throw capabilitiesReply
+          return capabilitiesReply() as never
+        }
+        return (await base?.(method as never, params)) as never
+      }
+    )
+    const mgr = makeManager({
+      discovery: {
+        discoverForFirstPair: async () => [makeDiscoveryResult()],
+        ensureNonce: async (r) => ({ ...r, nonce: 'n' }),
+      },
+      createEnvelopeConnection: () => conn,
+    })
+    return { mgr, conn }
+  }
+
+  it('requests karox/capabilities after motrix/initialized and stores the result', async () => {
+    const { mgr, conn } = connectedManager(() => KAROX_CAPABILITIES)
+
+    await mgr.connect({ allowLaunch: true, userInitiated: true })
+    await mgr.whenKaroxCapabilitiesSettled()
+
+    expect(mgr.getState()).toBe('connected')
+    const state = mgr.getKaroxPeerState()
+    expect(state?.status).toBe('karox')
+    if (state?.status === 'karox') {
+      expect(state.capabilities.features.linkOffer).toBe(true)
+      expect(state.capabilities.limits.maxOfferItems).toBe(2000)
+    }
+
+    const requests = vi.mocked(conn.sendRequest).mock.invocationCallOrder
+    const sent = vi.mocked(conn.sendRequest).mock.calls.map((c) => c[0])
+    const initializeAt = sent.indexOf('motrix/initialize')
+    const capabilitiesAt = sent.indexOf('karox/capabilities')
+    expect(initializeAt).toBeGreaterThanOrEqual(0)
+    expect(capabilitiesAt).toBeGreaterThan(initializeAt)
+    const initialized = vi
+      .mocked(conn.sendNotification)
+      .mock.invocationCallOrder.at(0)
+    expect(initialized).toBeLessThan(requests[capabilitiesAt] ?? 0)
+  })
+
+  it('treats MethodNotFound as not a KAROX peer and stays connected', async () => {
+    const { mgr } = connectedManager(
+      Object.assign(new Error('Method not found'), {
+        code: ErrorCodes.MethodNotFound,
+      })
+    )
+
+    await mgr.connect({ allowLaunch: true, userInitiated: true })
+    await mgr.whenKaroxCapabilitiesSettled()
+
+    expect(mgr.getState()).toBe('connected')
+    expect(mgr.getKaroxPeerState()).toEqual({ status: 'not-karox' })
+  })
+
+  it('degrades to unknown, still connected, when the reply is malformed', async () => {
+    const { mgr } = connectedManager(() => ({ nope: true }))
+
+    await mgr.connect({ allowLaunch: true, userInitiated: true })
+    await mgr.whenKaroxCapabilitiesSettled()
+
+    expect(mgr.getState()).toBe('connected')
+    expect(mgr.getKaroxPeerState()?.status).toBe('unknown')
+  })
+
+  it('keeps the last known state per backend after a disconnect', async () => {
+    const { mgr } = connectedManager(() => KAROX_CAPABILITIES)
+
+    await mgr.connect({ allowLaunch: true, userInitiated: true })
+    await mgr.whenKaroxCapabilitiesSettled()
+    mgr.stop()
+
+    expect(mgr.getKaroxPeerState()).toBeNull()
+    expect(mgr.getKaroxPeerState('local')?.status).toBe('karox')
+  })
+})
