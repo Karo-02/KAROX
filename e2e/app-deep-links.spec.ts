@@ -23,14 +23,14 @@ test('app links navigate from settings and restore a minimized window', async ({
   mainWindow,
 }) => {
   await waitForEngineReady(mainWindow)
-  await openLink(electronApp, 'motrix://settings')
+  await openLink(electronApp, 'karox://settings')
   await expect.poll(() => mainWindow.url()).toContain('#/settings')
   await electronApp.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()
       .find((win) => win.webContents.getURL().includes('w=main'))
       ?.minimize()
   })
-  await openLink(electronApp, 'motrix://task-list')
+  await openLink(electronApp, 'karox://task-list')
   await expect.poll(() => mainWindow.url()).toContain('#/downloads/active')
   await expect
     .poll(() =>
@@ -45,15 +45,28 @@ test('app links navigate from settings and restore a minimized window', async ({
   await mainWindow.evaluate(() => {
     window.location.hash = '/downloads/all?type=http&q=stale'
   })
-  await openLink(electronApp, 'motrix://downloads/completed')
+  await openLink(electronApp, 'karox://downloads/completed')
   await expect
     .poll(() => new URL(mainWindow.url()).hash)
     .toBe('#/downloads/completed')
-  await openLink(electronApp, 'motrix://about')
+  await openLink(electronApp, 'karox://about')
   await expect
     .poll(() => new URL(mainWindow.url()).hash)
     .toBe('#/settings/about')
   await expect(mainWindow.getByRole('dialog')).toBeVisible()
+})
+
+test('the legacy motrix:// scheme still opens the same pages as karox://', async ({
+  electronApp,
+  mainWindow,
+}) => {
+  await waitForEngineReady(mainWindow)
+  await openLink(electronApp, 'motrix://settings')
+  await expect.poll(() => mainWindow.url()).toContain('#/settings')
+  await openLink(electronApp, 'motrix://downloads/completed')
+  await expect
+    .poll(() => new URL(mainWindow.url()).hash)
+    .toBe('#/downloads/completed')
 })
 
 test('new-task prefill does not create a task; retired links only report a notice', async ({
@@ -62,10 +75,7 @@ test('new-task prefill does not create a task; retired links only report a notic
 }) => {
   await waitForEngineReady(mainWindow)
   const url = 'https://example.com/file%20name.zip?token=a%2Bb&part=1'
-  await openLink(
-    electronApp,
-    `motrix://new-task?uri=${encodeURIComponent(url)}`
-  )
+  await openLink(electronApp, `karox://new-task?uri=${encodeURIComponent(url)}`)
   const addTask = await findAddTaskWindow(electronApp)
   await expect(addTask.getByRole('textbox', { name: 'URLs' })).toHaveValue(url)
   await electronApp.evaluate(({ dialog }) => {
@@ -81,8 +91,8 @@ test('new-task prefill does not create a task; retired links only report a notic
   })
   for (const link of [
     'mo://task-list',
-    'motrix://pause-all-task',
-    `motrix://new-task?uri=${encodeURIComponent(url)}&silent=1`,
+    'karox://pause-all-task',
+    `karox://new-task?uri=${encodeURIComponent(url)}&silent=1`,
   ]) {
     await openLink(electronApp, link)
   }
@@ -109,11 +119,11 @@ test('new-task prefill does not create a task; retired links only report a notic
   )
   expect(tasks).toEqual([])
   await expect(addTask.getByRole('textbox', { name: 'URLs' })).toHaveValue(url)
-  await openLink(electronApp, 'motrix://new-bt-task')
+  await openLink(electronApp, 'karox://new-bt-task')
   await expect(
     addTask.getByRole('tab', { name: 'Torrent', exact: true })
   ).toHaveAttribute('aria-selected', 'true')
-  await openLink(electronApp, 'motrix://new-task')
+  await openLink(electronApp, 'karox://new-task')
   await expect(addTask.getByRole('textbox', { name: 'URLs' })).toHaveValue('')
 })
 
@@ -123,7 +133,7 @@ test('an early app link survives renderer startup and a released main window', a
 }) => {
   const app = await launchMotrix({ userDataDir, rpcPort })
   try {
-    await openLink(app, 'motrix://task-list')
+    await openLink(app, 'karox://task-list')
     const page = await app.firstWindow()
     await expect.poll(() => new URL(page.url()).hash).toBe('#/downloads/active')
     await waitForEngineReady(page)
@@ -135,7 +145,7 @@ test('an early app link survives renderer startup and a released main window', a
         .find((win) => win.webContents.getURL().includes('w=main'))
         ?.destroy()
     })
-    await openLink(app, 'motrix://downloads/error')
+    await openLink(app, 'karox://downloads/error')
     // A precreated add-task window may also appear during this test.
     await nextWindow
     await expect

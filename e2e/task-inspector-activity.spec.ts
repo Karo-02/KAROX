@@ -190,10 +190,10 @@ async function launchSeededApp(
     rpcPort: await getFreePort(),
     commandLineArgs: ['--force-device-scale-factor=1'],
     extraEnv: {
-      MOTRIX_E2E_ACTIVITY_WALL_NOW: String(TASK_INSPECTOR_ACTIVITY_NOW),
-      MOTRIX_E2E_ACTIVITY_MONOTONIC_NOW: '100000',
+      KAROX_E2E_ACTIVITY_WALL_NOW: String(TASK_INSPECTOR_ACTIVITY_NOW),
+      KAROX_E2E_ACTIVITY_MONOTONIC_NOW: '100000',
       ...(options.failAfterFirstQuery
-        ? { MOTRIX_E2E_ACTIVITY_FAIL_AFTER_FIRST_QUERY: '1' }
+        ? { KAROX_E2E_ACTIVITY_FAIL_AFTER_FIRST_QUERY: '1' }
         : {}),
     },
   })
@@ -202,7 +202,7 @@ async function launchSeededApp(
       ({ app: electronApp }, url) => {
         electronApp.emit('open-url', { preventDefault: () => undefined }, url)
       },
-      `motrix://tasks/${encodeURIComponent(options.initialTaskId)}`
+      `karox://tasks/${encodeURIComponent(options.initialTaskId)}`
     )
   }
   const page = await firstWindow(app)
@@ -364,7 +364,7 @@ test.describe('Task Inspector Activity', () => {
         ({ app: electronApp }, url) => {
           electronApp.emit('open-url', { preventDefault: () => undefined }, url)
         },
-        `motrix://tasks/${encodeURIComponent(taskId)}`
+        `karox://tasks/${encodeURIComponent(taskId)}`
       )
     }
     const expectTaskDetails = async (
