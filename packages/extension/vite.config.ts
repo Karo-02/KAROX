@@ -61,7 +61,7 @@ export default defineConfig(({ command, mode }) => {
         safari ? 'safari' : firefox ? 'firefox' : 'chromium'
       ),
       __MOTRIX_BUILD__: JSON.stringify(excludeYouTube ? 'webstore' : 'full'),
-      // Dev-only §7.3 backoff override (see shared/buildFlags.ts). Never
+      // Dev-only §7.3 backoff override (see shared/build-flags.ts). Never
       // honored in a Web Store build: the define is forced to undefined
       // here regardless of the environment.
       __MOTRIX_DEV_PAIR_BACKOFF_MS__: (() => {

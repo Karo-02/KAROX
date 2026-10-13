@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SnifferHandle } from '@/content/mediaSniffer'
+import type { SnifferHandle } from '@/content/media-sniffer'
 
 type SnifferWindow = Window & {
   __motrixSniffer?: SnifferHandle

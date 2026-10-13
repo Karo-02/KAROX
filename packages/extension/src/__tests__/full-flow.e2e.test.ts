@@ -9,9 +9,9 @@ import { WebSocketServer, type WebSocket as WsWebSocket } from 'ws'
 import {
   ConnectionManager,
   type ConnectionManagerOptions,
-} from '@/background/ConnectionManager'
-import { EndpointConfigStore } from '@/background/EndpointConfigStore'
-import { WebSocketClient } from '@/background/WebSocketClient'
+} from '@/background/connection-manager'
+import { EndpointConfigStore } from '@/background/endpoint-config-store'
+import { WebSocketClient } from '@/background/web-socket-client'
 
 declare const browser: {
   storage: {

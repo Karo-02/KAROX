@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { makeBadgeNotify } from '@/background/badge/BadgeController'
-import { NotificationsConfigStore } from '@/background/NotificationsConfigStore'
+import { makeBadgeNotify } from '@/background/badge/badge-controller'
+import { NotificationsConfigStore } from '@/background/notifications-config-store'
 import { createNotify } from '@/background/notify'
 import { extensionBrowser as browser } from '@/shared/browser'
 import type { NotifyInput } from '@/shared/notifications'
 
-vi.mock('@/shared/browserKind', () => ({ getBuildBrowser: () => 'safari' }))
-vi.mock('@/shared/safariNative', () => ({
+vi.mock('@/shared/browser-kind', () => ({ getBuildBrowser: () => 'safari' }))
+vi.mock('@/shared/safari-native', () => ({
   hasPackagedSafariNativeMessaging: () => true,
 }))
 

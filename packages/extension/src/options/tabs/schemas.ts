@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { parseRemoteEndpoint } from '@/shared/endpoint'
-import { SUPPORTED_LOCALES } from '@/shared/supportedLocales'
+import { SUPPORTED_LOCALES } from '@/shared/supported-locales'
 
 export const takeoverFormSchema = z.object({
   downloadMode: z.enum(['confirm', 'direct']),

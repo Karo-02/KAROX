@@ -7,8 +7,8 @@ import {
   it,
   vi,
 } from 'vitest'
-import { EndpointCatalogService } from '@/background/EndpointCatalogService'
-import { EndpointConfigStore } from '@/background/EndpointConfigStore'
+import { EndpointCatalogService } from '@/background/endpoint-catalog-service'
+import { EndpointConfigStore } from '@/background/endpoint-config-store'
 import {
   backendAuthorityKey,
   createRemoteBackendAuthority,

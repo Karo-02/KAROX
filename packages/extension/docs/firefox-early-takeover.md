@@ -44,7 +44,7 @@ media, POST, and other request types stay on the existing path.
 
 ## Validation
 
-- `src/background/interception/__tests__/webRequestEarly.test.ts` covers actual
+- `src/background/interception/__tests__/web-request-early.test.ts` covers actual
   policy and handoff code, startup/live switches, cancellation before delivery,
   browser fallback ownership, unknown outcomes, and repeated URLs.
 - Confirmation tests cover replay only on browser choice, failed-popup draft

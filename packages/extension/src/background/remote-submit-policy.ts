@@ -1,5 +1,5 @@
 import type { DownloadSubmitParams, Resource } from '@motrix/mdxp'
-import type { RemoteBackendPolicyV1 } from '@/background/RemoteBackendPolicyStore'
+import type { RemoteBackendPolicyV1 } from '@/background/remote-backend-policy-store'
 
 const CREDENTIAL_HEADER_NAMES = new Set([
   'authorization',

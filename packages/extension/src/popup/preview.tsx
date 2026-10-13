@@ -1,14 +1,14 @@
 import '@/styles/globals.css'
 import { createRoot } from 'react-dom/client'
-import { createPreviewConfirmationPort } from '@/popup/previewConfirmation'
+import { createPreviewConfirmationPort } from '@/popup/preview-confirmation'
 import {
   createPreviewTasks,
   PreviewTaskDataControl,
   resolvePreviewTaskDataset,
-} from '@/popup/previewTasks'
+} from '@/popup/preview-tasks'
 import type { NotificationsConfig } from '@/shared/notifications'
-import { withSiteExcluded } from '@/shared/siteExclusion'
-import { resolveLocale } from '@/shared/supportedLocales'
+import { withSiteExcluded } from '@/shared/site-exclusion'
+import { resolveLocale } from '@/shared/supported-locales'
 import type { TakeoverConfig } from '@/shared/takeover'
 
 const previewParams = new URLSearchParams(globalThis.location.search)
@@ -367,10 +367,10 @@ const previewChrome = {
 
 const [{ App }, { initI18n }, { initTheme }, { LocaleProvider }] =
   await Promise.all([
-    import('@/popup/App'),
+    import('@/popup/app'),
     import('@/shared/i18n'),
     import('@/shared/theme'),
-    import('@/shared/LocaleProvider'),
+    import('@/shared/locale-provider'),
   ])
 
 initTheme()

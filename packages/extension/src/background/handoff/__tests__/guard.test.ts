@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { BackendOperationCoordinator } from '@/background/BackendOperationCoordinator'
-import type { EndpointConfig } from '@/background/EndpointConfigStore'
+import { BackendOperationCoordinator } from '@/background/backend-operation-coordinator'
+import type { EndpointConfig } from '@/background/endpoint-config-store'
 import {
   HandoffEndpointChangedError,
   HandoffEndpointTracker,

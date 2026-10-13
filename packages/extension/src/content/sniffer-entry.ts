@@ -6,8 +6,8 @@ import {
   installSniffer,
   type SnifferHandle,
   type SnifferPageContext,
-} from '@/content/mediaSniffer'
-import { isWebStoreBuild } from '@/shared/buildFlags'
+} from '@/content/media-sniffer'
+import { isWebStoreBuild } from '@/shared/build-flags'
 import type { DetectedMedia } from '@/shared/media'
 import { shouldExcludeHost } from '@/shared/media'
 

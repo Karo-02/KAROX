@@ -10,7 +10,7 @@ const { captureThumbnail } = vi.hoisted(() => ({
   captureThumbnail: vi.fn(() => ({ dataUrl: null })),
 }))
 
-vi.mock('@/content/imageThumbnail', () => ({
+vi.mock('@/content/image-thumbnail', () => ({
   imageThumbnailSampler: { capture: captureThumbnail },
 }))
 

@@ -1,8 +1,8 @@
 import '@/styles/globals.css'
 import { createRoot } from 'react-dom/client'
-import { App } from '@/popup/App'
+import { App } from '@/popup/app'
 import { initI18n } from '@/shared/i18n'
-import { LocaleProvider } from '@/shared/LocaleProvider'
+import { LocaleProvider } from '@/shared/locale-provider'
 import { initTheme } from '@/shared/theme'
 
 initTheme()

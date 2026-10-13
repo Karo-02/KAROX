@@ -30,15 +30,15 @@
 node node_modules/vitest/vitest.mjs run \
   src/background/__tests__/service-worker-startup.test.ts \
   src/background/__tests__/storage-migrations.test.ts \
-  src/background/__tests__/ConnectionManager.mbp1.test.ts \
-  src/background/__tests__/RpcRecovery.test.ts \
-  src/background/__tests__/MessageBus.test.ts \
-  src/popup/__tests__/usePopupState.test.ts \
-  src/popup/__tests__/useControlPanel.test.ts \
-  src/content/__tests__/ContentRuntime.test.ts
+  src/background/__tests__/connection-manager.mbp1.test.ts \
+  src/background/__tests__/rpc-recovery.test.ts \
+  src/background/__tests__/message-bus.test.ts \
+  src/popup/__tests__/use-popup-state.test.ts \
+  src/popup/__tests__/use-control-panel.test.ts \
+  src/content/__tests__/content-runtime.test.ts
 ```
 
-验证结果（2026-09-26）：新增 8 项回归全部通过；全量测试及因 sandbox 禁止监听 loopback 而单独重跑的 E2E 合计 2273 项通过、1 项失败。剩余失败为 `src/options/__tests__/App.test.tsx:87` 对任务面板开关不存在的断言，在未修改的 HEAD `55ba4dd` 上同样失败。两套 TypeScript 检查、改动文件 Biome、导入约定、Chromium / Firefox / Web Store 构建及产物验证均通过。
+验证结果（2026-09-26）：新增 8 项回归全部通过；全量测试及因 sandbox 禁止监听 loopback 而单独重跑的 E2E 合计 2273 项通过、1 项失败。剩余失败为 `src/options/__tests__/app.test.tsx:87` 对任务面板开关不存在的断言，在未修改的 HEAD `55ba4dd` 上同样失败。两套 TypeScript 检查、改动文件 Biome、导入约定、Chromium / Firefox / Web Store 构建及产物验证均通过。
 
 工作区同期有未完成的国际化修改，曾因缺少新增 locale JSON 阻止套件加载。因此完整验证使用 HEAD 加本次六个源码/测试文件的隔离副本，没有回退或覆盖其他修改；启动入口、存储恢复和 MessageBus 的定向测试也已直接在工作区运行。
 

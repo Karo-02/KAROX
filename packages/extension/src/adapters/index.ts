@@ -1,5 +1,5 @@
 import { adapterRegistry as variantAdapterRegistry } from 'virtual:motrix-adapter-registry'
-import type { SiteAdapter } from '@/adapters/SiteAdapter'
+import type { SiteAdapter } from '@/adapters/site-adapter'
 
 // The build plugin supplies the full registry for regular/Firefox builds and
 // an empty registry for the Chrome Web Store artifact.

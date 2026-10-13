@@ -1,7 +1,7 @@
 import '@/styles/globals.css'
 import { createRoot } from 'react-dom/client'
 import type { NotificationsConfig } from '@/shared/notifications'
-import { resolveLocale } from '@/shared/supportedLocales'
+import { resolveLocale } from '@/shared/supported-locales'
 import { TAKEOVER_DEFAULT, type TakeoverSettings } from '@/shared/takeover'
 
 const previewParams = new URLSearchParams(location.search)
@@ -326,10 +326,10 @@ const previewBrowser = {
 
 const [{ App }, { initI18n }, { initTheme }, { LocaleProvider }] =
   await Promise.all([
-    import('@/options/App'),
+    import('@/options/app'),
     import('@/shared/i18n'),
     import('@/shared/theme'),
-    import('@/shared/LocaleProvider'),
+    import('@/shared/locale-provider'),
   ])
 
 initTheme()

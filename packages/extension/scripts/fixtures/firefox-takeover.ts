@@ -5,17 +5,17 @@ import {
   type MdxpConnection,
   Methods,
 } from '@motrix/mdxp/browser'
-import { createConfirmedDownloadActions } from '@/background/confirmedDownload'
-import { DownloadConfirmationService } from '@/background/DownloadConfirmationService'
+import { createConfirmedDownloadActions } from '@/background/confirmed-download'
+import { DownloadConfirmationService } from '@/background/download-confirmation-service'
 import {
   DownloadOutcomeUnknownError,
   DownloadPreparationError,
 } from '@/background/download-errors'
 import type { ChromiumInterceptionDeps } from '@/background/interception/chromium'
 import { registerFirefoxInterception } from '@/background/interception/firefox'
-import { registerWebRequestEarlyTakeover } from '@/background/interception/webRequestEarly'
+import { registerWebRequestEarlyTakeover } from '@/background/interception/web-request-early'
 import { log } from '@/background/log'
-import { WebSocketClient } from '@/background/WebSocketClient'
+import { WebSocketClient } from '@/background/web-socket-client'
 import { extensionBrowser as browser } from '@/shared/browser'
 import { DOWNLOAD_ERROR } from '@/shared/integration'
 import { TAKEOVER_DEFAULT, type TakeoverTarget } from '@/shared/takeover'

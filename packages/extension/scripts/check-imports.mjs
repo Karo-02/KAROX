@@ -44,7 +44,7 @@ for (const file of files) {
     const restrictedProductionCapabilities = [
       {
         token: '.setForTest(',
-        allowed: new Set(['background/EndpointConfigStore.ts']),
+        allowed: new Set(['background/endpoint-config-store.ts']),
       },
       {
         token: '.forAuthorityForTest(',
@@ -52,18 +52,18 @@ for (const file of files) {
       },
       {
         token: 'createRemoteBackendPolicyStoreForTest(',
-        allowed: new Set(['background/RemoteBackendPolicyStore.ts']),
+        allowed: new Set(['background/remote-backend-policy-store.ts']),
       },
       {
         token: '.issueLifecycleWriter(',
         allowed: new Set([
-          'background/EndpointConfigStore.ts',
-          'background/EndpointCatalogService.ts',
+          'background/endpoint-config-store.ts',
+          'background/endpoint-catalog-service.ts',
         ]),
       },
       {
         token: '.setForIssuedLifecycleWriter(',
-        allowed: new Set(['background/EndpointConfigStore.ts']),
+        allowed: new Set(['background/endpoint-config-store.ts']),
       },
     ]
     for (const rule of restrictedProductionCapabilities) {

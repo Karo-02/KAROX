@@ -12,7 +12,7 @@ import {
   installYoutubeSniffer,
   type YoutubeSnifferHandle,
   type YoutubeSnifferPageContext,
-} from '@/content/youtube/youtubeSniffer'
+} from '@/content/youtube/youtube-sniffer'
 import type { DetectedMedia } from '@/shared/media'
 
 type YoutubeSnifferWindow = Window & {

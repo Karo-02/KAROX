@@ -1,19 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { probeTarget } from '@/background/capture/probeSize'
-import type { HandoffOps } from '@/background/handoff/runHandoff'
-import { runHandoff } from '@/background/handoff/runHandoff'
+import { probeTarget } from '@/background/capture/probe-size'
+import type { HandoffOps } from '@/background/handoff/run-handoff'
+import { runHandoff } from '@/background/handoff/run-handoff'
 import {
   type ChromiumInterceptionDeps,
   HOLD_DEADLINE_MS,
   registerChromiumInterception,
 } from '@/background/interception/chromium'
-import { formToConfig } from '@/options/takeoverForm'
+import { formToConfig } from '@/options/takeover-form'
 import type { TakeoverConfig } from '@/shared/takeover'
 
-vi.mock('@/background/handoff/runHandoff', () => ({
+vi.mock('@/background/handoff/run-handoff', () => ({
   runHandoff: vi.fn(async () => {}),
 }))
-vi.mock('@/background/capture/probeSize', () => ({
+vi.mock('@/background/capture/probe-size', () => ({
   probeTarget: vi.fn(async () => ({
     sizeBytes: 5 * 1024 * 1024, // 5 MiB
     contentType: 'application/octet-stream',
@@ -248,7 +248,7 @@ describe('registerChromiumInterception', () => {
     const suggest = vi.fn()
     listener?.(item({ totalBytes: -1 }), suggest)
     await vi.waitFor(() => expect(suggest).toHaveBeenCalledTimes(1))
-    const { probeTarget } = await import('@/background/capture/probeSize')
+    const { probeTarget } = await import('@/background/capture/probe-size')
     expect(probeTarget).not.toHaveBeenCalled()
     expect(mockedRunHandoff).not.toHaveBeenCalled()
     expect(deps.manager.clearGateAndStart).not.toHaveBeenCalled()
@@ -269,7 +269,7 @@ describe('registerChromiumInterception', () => {
     const suggest = vi.fn()
     listener?.(item({ totalBytes: -1 }), suggest)
     await vi.waitFor(() => expect(suggest).toHaveBeenCalledTimes(1))
-    const { probeTarget } = await import('@/background/capture/probeSize')
+    const { probeTarget } = await import('@/background/capture/probe-size')
     expect(vi.mocked(probeTarget)).toHaveBeenCalledWith(
       'https://files.example/a.bin',
       expect.anything()
@@ -357,7 +357,7 @@ describe('registerChromiumInterception', () => {
     // uupdump.net: the browser saved the POST response (a zip); a GET to the
     // same URL returns the configuration page. Motrix can only replay GET, so
     // the download must stay native rather than land as a renamed HTML file.
-    const { probeTarget } = await import('@/background/capture/probeSize')
+    const { probeTarget } = await import('@/background/capture/probe-size')
     vi.mocked(probeTarget).mockResolvedValueOnce({
       sizeBytes: null,
       contentType: 'text/html; charset=UTF-8',
@@ -379,7 +379,7 @@ describe('registerChromiumInterception', () => {
   })
 
   it('still takes over an HTML page the user genuinely asked to download', async () => {
-    const { probeTarget } = await import('@/background/capture/probeSize')
+    const { probeTarget } = await import('@/background/capture/probe-size')
     vi.mocked(probeTarget).mockResolvedValueOnce({
       sizeBytes: null,
       contentType: 'text/html; charset=UTF-8',

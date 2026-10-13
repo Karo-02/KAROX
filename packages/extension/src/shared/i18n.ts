@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { extensionBrowser } from '@/shared/browser'
-import { getLocaleOverride, type SupportedLocale } from '@/shared/localeStore'
+import { getLocaleOverride, type SupportedLocale } from '@/shared/locale-store'
 import ar from '@/shared/locales/ar.json'
 import bg from '@/shared/locales/bg.json'
 import ca from '@/shared/locales/ca.json'
@@ -29,7 +29,7 @@ import uk from '@/shared/locales/uk.json'
 import vi from '@/shared/locales/vi.json'
 import zhCN from '@/shared/locales/zh-CN.json'
 import zhTW from '@/shared/locales/zh-TW.json'
-import { resolveLocale } from '@/shared/supportedLocales'
+import { resolveLocale } from '@/shared/supported-locales'
 
 const resources = {
   ar: { translation: ar },

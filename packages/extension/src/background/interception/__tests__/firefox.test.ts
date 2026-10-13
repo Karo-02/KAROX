@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { probeTarget } from '@/background/capture/probeSize'
-import { runHandoff } from '@/background/handoff/runHandoff'
+import { probeTarget } from '@/background/capture/probe-size'
+import { runHandoff } from '@/background/handoff/run-handoff'
 import type { ChromiumInterceptionDeps } from '@/background/interception/chromium'
 import {
   cancelFirefoxDownload,
   handleFirefoxDownloadSafely as handleFirefoxDownload,
 } from '@/background/interception/firefox'
-import { formToConfig } from '@/options/takeoverForm'
+import { formToConfig } from '@/options/takeover-form'
 import type { Browser } from '@/shared/browser'
 
-vi.mock('@/background/handoff/runHandoff', () => ({
+vi.mock('@/background/handoff/run-handoff', () => ({
   runHandoff: vi.fn(async () => {}),
 }))
-vi.mock('@/background/capture/probeSize', () => ({
+vi.mock('@/background/capture/probe-size', () => ({
   probeTarget: vi.fn(async () => ({
     sizeBytes: null,
     contentType: 'application/octet-stream',

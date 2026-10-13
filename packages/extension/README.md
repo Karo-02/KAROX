@@ -244,7 +244,7 @@ use consistent terms for pairing, download takeover, and server permissions.
 Count labels can use number-independent wording; sentences that need grammatical
 plural forms should use i18next plural variants.
 
-When adding a language, register it in `src/shared/supportedLocales.ts` and
+When adding a language, register it in `src/shared/supported-locales.ts` and
 `src/shared/i18n.ts`, and add its store metadata. Locale tests verify every key
 and interpolation placeholder. If the i18n-expert skill is installed, use its audit script to check static
 translation calls; dynamic keys also need manual review. Run the locale and page-direction tests,

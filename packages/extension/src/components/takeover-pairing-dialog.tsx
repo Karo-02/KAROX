@@ -13,8 +13,8 @@ import {
 import {
   openBackendPairing,
   type PairingAction,
-} from '@/shared/pairingNavigation'
-import { hasNativeMessagingSupport } from '@/shared/platformCapabilities'
+} from '@/shared/pairing-navigation'
+import { hasNativeMessagingSupport } from '@/shared/platform-capabilities'
 
 export function TakeoverPairingDialog({
   open,

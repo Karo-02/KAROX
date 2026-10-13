@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { YoutubeSnifferHandle } from '@/content/youtube/youtubeSniffer'
+import type { YoutubeSnifferHandle } from '@/content/youtube/youtube-sniffer'
 
 type YoutubeWindow = Window & {
   __motrixYoutubeSniffer?: YoutubeSnifferHandle

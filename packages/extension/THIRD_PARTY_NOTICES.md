@@ -10,8 +10,8 @@ This project includes material from the
 [Motrix](https://github.com/agalwood/Motrix) project:
 
 - `public/app-icon.png` and `public/icons/*.png`, including grey icon variants;
-- the dashboard tile visual layer adapted in `src/popup/PopupTile.tsx` and
-  `src/popup/SpeedTile.tsx`.
+- the dashboard tile visual layer adapted in `src/popup/popup-tile.tsx` and
+  `src/popup/speed-tile.tsx`.
 
 Copyright 2018-present Dr_rOot.
 

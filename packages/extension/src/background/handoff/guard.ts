@@ -1,7 +1,7 @@
-import type { BackendOperationCoordinator } from '@/background/BackendOperationCoordinator'
-import type { EndpointConfigStore } from '@/background/EndpointConfigStore'
+import type { BackendOperationCoordinator } from '@/background/backend-operation-coordinator'
+import type { EndpointConfigStore } from '@/background/endpoint-config-store'
 import type { TakeoverTarget } from '@/shared/takeover'
-import { supportsAutomaticTakeover } from '@/shared/takeoverAvailability'
+import { supportsAutomaticTakeover } from '@/shared/takeover-availability'
 
 export class HandoffEndpointChangedError extends Error {
   constructor() {

@@ -18,8 +18,8 @@ import {
 import {
   ConnectionManager,
   type ConnectionManagerOptions,
-} from '@/background/ConnectionManager'
-import { EndpointConfigStore } from '@/background/EndpointConfigStore'
+} from '@/background/connection-manager'
+import { EndpointConfigStore } from '@/background/endpoint-config-store'
 import {
   b64uDecode,
   b64uEncode,
@@ -55,7 +55,7 @@ import {
   sharedSecretFromDifference,
 } from '@/background/mbp1/spake2-core'
 import { buildAad, buildAId, buildBId } from '@/background/mbp1/transcript'
-import { WebSocketClient } from '@/background/WebSocketClient'
+import { WebSocketClient } from '@/background/web-socket-client'
 
 declare const browser: {
   storage: {

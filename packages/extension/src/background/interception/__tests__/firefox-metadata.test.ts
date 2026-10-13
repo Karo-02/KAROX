@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { probeTarget } from '@/background/capture/probeSize'
+import { probeTarget } from '@/background/capture/probe-size'
 import type { ChromiumInterceptionDeps } from '@/background/interception/chromium'
 import {
   handleFirefoxDownloadSafely,
   registerFirefoxInterception,
 } from '@/background/interception/firefox'
-import { FIREFOX_METADATA_WAIT_MS } from '@/background/interception/firefoxMetadata'
+import { FIREFOX_METADATA_WAIT_MS } from '@/background/interception/firefox-metadata'
 import { log } from '@/background/log'
 import { type Browser, extensionBrowser as browser } from '@/shared/browser'
 import { TAKEOVER_DEFAULT } from '@/shared/takeover'
 
-vi.mock('@/background/capture/probeSize', () => ({
+vi.mock('@/background/capture/probe-size', () => ({
   probeTarget: vi.fn(),
 }))
 

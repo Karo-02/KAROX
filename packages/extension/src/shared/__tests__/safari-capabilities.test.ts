@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { runConnectionDiagnostics } from '@/background/ConnectionDiagnostics'
-import { ConnectionManager } from '@/background/ConnectionManager'
+import { runConnectionDiagnostics } from '@/background/connection-diagnostics'
+import { ConnectionManager } from '@/background/connection-manager'
 import {
   downloadHttpInBrowser,
   handleMenuClick,
-} from '@/background/contextMenu/register'
+} from '@/background/context-menu/register'
 import { extensionBrowser } from '@/shared/browser'
 import {
   getBuildBrowser,
   requireProtocolBrowser,
   supportsBackendConnections,
-} from '@/shared/browserKind'
+} from '@/shared/browser-kind'
 import {
   hasNativeMessagingSupport,
   supportsAutoOpenPopup,
   supportsSystemNotifications,
-} from '@/shared/platformCapabilities'
-import { supportsAutomaticTakeover } from '@/shared/takeoverAvailability'
+} from '@/shared/platform-capabilities'
+import { supportsAutomaticTakeover } from '@/shared/takeover-availability'
 
 beforeEach(() => {
   vi.spyOn(extensionBrowser.runtime, 'getManifest').mockReturnValue({

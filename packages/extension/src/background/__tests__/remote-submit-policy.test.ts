@@ -1,6 +1,6 @@
 import type { DownloadSubmitParams } from '@motrix/mdxp'
 import { describe, expect, it } from 'vitest'
-import type { RemoteBackendPolicyV1 } from '@/background/RemoteBackendPolicyStore'
+import type { RemoteBackendPolicyV1 } from '@/background/remote-backend-policy-store'
 import {
   applyRemoteSubmitPolicy,
   RemoteDataBoundaryConsentRequiredError,

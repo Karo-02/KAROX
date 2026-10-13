@@ -26,12 +26,12 @@ import type {
   ConnectionState,
   PairCandidate,
   ServerIdentity,
-} from '@/background/ConnectionManager'
+} from '@/background/connection-manager'
 import type {
   EndpointConfig,
   MotrixServerEndpoint,
-} from '@/background/EndpointConfigStore'
-import type { CreateManualTaskRequest } from '@/shared/manualTask'
+} from '@/background/endpoint-config-store'
+import type { CreateManualTaskRequest } from '@/shared/manual-task'
 
 export interface CallerIdempotencyRequest {
   pairIfNeeded?: boolean
@@ -54,12 +54,12 @@ export const MEDIA_SUBMIT_ERROR = {
 export interface MessageMap {
   'bg.getDownloadDirectories': {
     request: undefined
-    response: import('@/shared/downloadDirectories').DownloadDirectoriesResponse
+    response: import('@/shared/download-directories').DownloadDirectoriesResponse
   }
   // popup / options → background
   'bg.runConnectionDiagnostics': {
     request: { endpointId: string | null }
-    response: import('@/shared/connectionDiagnostics').ConnectionDiagnosticResult
+    response: import('@/shared/connection-diagnostics').ConnectionDiagnosticResult
   }
   'bg.getState': {
     request: undefined
@@ -181,14 +181,14 @@ export interface MessageMap {
     request: undefined
     response: {
       policy:
-        | import('@/background/RemoteBackendPolicyStore').RemoteBackendPolicyV1
+        | import('@/background/remote-backend-policy-store').RemoteBackendPolicyV1
         | null
     }
   }
   'bg.replaceRemoteBackendPolicy': {
-    request: import('@/background/RemoteBackendPolicyStore').RemoteBackendPolicyReplacement
+    request: import('@/background/remote-backend-policy-store').RemoteBackendPolicyReplacement
     response: {
-      policy: import('@/background/RemoteBackendPolicyStore').RemoteBackendPolicyV1
+      policy: import('@/background/remote-backend-policy-store').RemoteBackendPolicyV1
     }
   }
   'bg.patchTakeoverEnabled': {
@@ -201,7 +201,7 @@ export interface MessageMap {
   }
   'bg.getPopupReceipt': {
     request: { windowId: number }
-    response: import('@/shared/autoPopup').PopupReceipt | null
+    response: import('@/shared/auto-popup').PopupReceipt | null
   }
   'bg.patchTaskPanelPreference': {
     request: { openTaskPanelAfterSubmit: boolean }

@@ -3,7 +3,7 @@ import {
   getLogLevel,
   LOG_LEVEL_RANK,
   type LogLevel,
-} from '@/shared/logLevel'
+} from '@/shared/log-level'
 
 const PREFIX = '[motrix-ext]'
 type MessageLevel = 'error' | 'warn' | 'info' | 'debug'

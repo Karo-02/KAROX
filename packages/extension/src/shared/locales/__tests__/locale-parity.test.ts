@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import en from '@/shared/locales/en-US.json'
-import { SUPPORTED_LOCALES } from '@/shared/supportedLocales'
+import { SUPPORTED_LOCALES } from '@/shared/supported-locales'
 
 const locales = import.meta.glob('../*.json', {
   eager: true,

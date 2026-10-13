@@ -5,7 +5,7 @@ declare const __BROWSER__: 'chromium' | 'firefox' | 'safari'
 declare const __MOTRIX_BUILD__: 'webstore' | 'full' | undefined
 
 declare module 'virtual:motrix-adapter-registry' {
-  import type { SiteAdapter } from '@/adapters/SiteAdapter'
+  import type { SiteAdapter } from '@/adapters/site-adapter'
 
   export const adapterRegistry: SiteAdapter[]
 }

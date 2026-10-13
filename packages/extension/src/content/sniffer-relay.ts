@@ -5,13 +5,13 @@ import { extensionBrowser as browser } from '@/shared/browser'
 // a delayed isolated-world collector as a best-effort fallback if MAIN never
 // completes the hello/ready/ack handshake.
 
-import { imageThumbnailSampler } from '@/content/imageThumbnail'
+import { imageThumbnailSampler } from '@/content/image-thumbnail'
 import {
   installSniffer,
   type SnifferHandle,
   type SnifferPageContext,
-} from '@/content/mediaSniffer'
-import { isWebStoreBuild } from '@/shared/buildFlags'
+} from '@/content/media-sniffer'
+import { isWebStoreBuild } from '@/shared/build-flags'
 import { shouldExcludeHost } from '@/shared/media'
 
 const ENTRY_SOURCE = 'motrix-sniffer'

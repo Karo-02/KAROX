@@ -1,10 +1,10 @@
-import { normalizeTarget } from '@/background/capture/normalizeTarget'
-import { type ProbeResult, probeTarget } from '@/background/capture/probeSize'
-import { isFaithfulReplay } from '@/background/capture/replayFidelity'
-import { makeOps } from '@/background/handoff/makeOps'
-import { runHandoff } from '@/background/handoff/runHandoff'
+import { normalizeTarget } from '@/background/capture/normalize-target'
+import { type ProbeResult, probeTarget } from '@/background/capture/probe-size'
+import { isFaithfulReplay } from '@/background/capture/replay-fidelity'
+import { makeOps } from '@/background/handoff/make-ops'
+import { runHandoff } from '@/background/handoff/run-handoff'
 import type { ChromiumInterceptionDeps } from '@/background/interception/chromium'
-import { confirmInterceptedDownload } from '@/background/interception/confirmDownload'
+import { confirmInterceptedDownload } from '@/background/interception/confirm-download'
 import {
   isEligibleDownload,
   pickDownloadUrl,
@@ -13,9 +13,9 @@ import {
   firefoxDownloadSize,
   readActiveFirefoxDownload,
   waitForFirefoxMetadata,
-} from '@/background/interception/firefoxMetadata'
+} from '@/background/interception/firefox-metadata'
 import { describeUrlForLog, log } from '@/background/log'
-import { decideTakeover } from '@/background/policy/decideTakeover'
+import { decideTakeover } from '@/background/policy/decide-takeover'
 import { type Browser, extensionBrowser as browser } from '@/shared/browser'
 
 const pendingDownloads = new Set<number>()

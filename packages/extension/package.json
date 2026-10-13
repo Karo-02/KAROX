@@ -9,7 +9,7 @@
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "imports": {
-    "#build-variant-plugin": "./buildVariantPlugin.ts",
+    "#build-variant-plugin": "./build-variant-plugin.ts",
     "#build-verifier": "./scripts/verify-build.mjs",
     "#manifest-config": "./manifest.config.ts",
     "#store-release": "./scripts/store-release.mjs",

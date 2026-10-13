@@ -15,7 +15,7 @@ import { extensionBrowser as browser } from '@/shared/browser'
 import {
   assertBackendAttemptMutationCapability,
   type BackendAttemptMutationCapability,
-} from '@/background/EndpointCatalogService'
+} from '@/background/endpoint-catalog-service'
 import {
   type BackendAuthority,
   backendAuthorityKey,

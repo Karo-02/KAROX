@@ -3,7 +3,7 @@ import {
   getThemeOverride,
   THEME_KEY,
   type ThemeOverride,
-} from '@/shared/themeStore'
+} from '@/shared/theme-store'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 

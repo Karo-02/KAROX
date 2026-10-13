@@ -1,4 +1,4 @@
-import type { SiteAdapter } from '@/adapters/SiteAdapter'
+import type { SiteAdapter } from '@/adapters/site-adapter'
 import { probeYouTubeUrl } from '@/adapters/youtube/probe'
 import { resolveYouTube } from '@/adapters/youtube/resolve'
 

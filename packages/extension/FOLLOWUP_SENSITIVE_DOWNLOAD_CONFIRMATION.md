@@ -12,10 +12,10 @@
 
 实现现状：
 
-- `src/popup/useQuickSettings.ts` 使用 `consentAckVersion` 记录首次授权，这不是单次下载确认。
-- `src/background/capture/sensitiveDomains.ts` 维护内置敏感域名后缀。
+- `src/popup/use-quick-settings.ts` 使用 `consentAckVersion` 记录首次授权，这不是单次下载确认。
+- `src/background/capture/sensitive-domains.ts` 维护内置敏感域名后缀。
 - Chromium、Firefox 和右键菜单入口的 `confirmSensitive` 目前都固定返回 `false`。
-- `src/background/handoff/runHandoff.ts` 会保留或恢复浏览器下载，再发送提醒。
+- `src/background/handoff/run-handoff.ts` 会保留或恢复浏览器下载，再发送提醒。
 - 提醒受通知设置和系统权限影响，不能当作确认交互。
 - 规则中的 `ask` 目前按“交给浏览器”处理。
 - 现有敏感分支即使得到确认，也不会附带 Cookie。

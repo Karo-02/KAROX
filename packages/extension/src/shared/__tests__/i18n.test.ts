@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n, initI18n, resolveDefaultLocale } from '@/shared/i18n'
-import { SUPPORTED_LOCALES } from '@/shared/supportedLocales'
+import { SUPPORTED_LOCALES } from '@/shared/supported-locales'
 
 declare const browser: {
   i18n: { getUILanguage: () => string }

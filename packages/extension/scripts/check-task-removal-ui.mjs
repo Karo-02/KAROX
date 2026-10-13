@@ -8,7 +8,7 @@ import { resolve } from 'node:path'
 const baseUrl = new URL(process.argv[2] ?? 'http://127.0.0.1:5174').origin
 const outputDir = resolve('output/playwright/issue-2334')
 mkdirSync(outputDir, { recursive: true })
-const localeSource = readFileSync('src/shared/supportedLocales.ts', 'utf8')
+const localeSource = readFileSync('src/shared/supported-locales.ts', 'utf8')
 const localeArray = localeSource.match(
   /SUPPORTED_LOCALES = \[([\s\S]*?)\]/
 )?.[1]

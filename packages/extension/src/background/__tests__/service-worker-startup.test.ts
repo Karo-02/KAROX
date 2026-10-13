@@ -105,7 +105,7 @@ function dispatch(
 
 describe('service-worker startup dispatch', () => {
   it('answers popup and options requests while the 30-second autostart is still pending', async () => {
-    const { ConnectionManager } = await import('@/background/ConnectionManager')
+    const { ConnectionManager } = await import('@/background/connection-manager')
     const autostart = vi
       .spyOn(ConnectionManager.prototype, 'autostart')
       .mockImplementation(
@@ -132,12 +132,12 @@ describe('service-worker startup dispatch', () => {
     const cleanup = deferred()
     vi.mocked(browser.storage.local.remove).mockReturnValue(removal.promise)
     const { EndpointCatalogService } = await import(
-      '@/background/EndpointCatalogService'
+      '@/background/endpoint-catalog-service'
     )
     const recover = vi
       .spyOn(EndpointCatalogService.prototype, 'recoverPendingCleanup')
       .mockReturnValue(cleanup.promise)
-    const { ConnectionManager } = await import('@/background/ConnectionManager')
+    const { ConnectionManager } = await import('@/background/connection-manager')
     const autostart = vi
       .spyOn(ConnectionManager.prototype, 'autostart')
       .mockResolvedValue()
@@ -165,7 +165,7 @@ describe('service-worker startup dispatch', () => {
 
   it('keeps messages available after an unexpected autostart rejection', async () => {
     const connection = deferred()
-    const { ConnectionManager } = await import('@/background/ConnectionManager')
+    const { ConnectionManager } = await import('@/background/connection-manager')
     vi.spyOn(ConnectionManager.prototype, 'autostart').mockReturnValue(
       connection.promise
     )
@@ -180,7 +180,7 @@ describe('service-worker startup dispatch', () => {
   })
 
   it('accepts content media reports and scans while autostart never settles', async () => {
-    const { ConnectionManager } = await import('@/background/ConnectionManager')
+    const { ConnectionManager } = await import('@/background/connection-manager')
     vi.spyOn(ConnectionManager.prototype, 'autostart').mockReturnValue(
       new Promise(() => {})
     )
@@ -229,13 +229,13 @@ describe('service-worker startup dispatch', () => {
     'fails closed on %s failure and suppresses autostart',
     async (stage) => {
       const { ConnectionManager } = await import(
-        '@/background/ConnectionManager'
+        '@/background/connection-manager'
       )
       const autostart = vi
         .spyOn(ConnectionManager.prototype, 'autostart')
         .mockResolvedValue()
       const { EndpointCatalogService } = await import(
-        '@/background/EndpointCatalogService'
+        '@/background/endpoint-catalog-service'
       )
       const fail = async () => {
         throw new Error('storage unavailable')

@@ -1,7 +1,7 @@
-import { NotificationOutbox } from '@/background/NotificationOutbox'
-import { SafariNotificationTransport } from '@/background/SafariNotificationTransport'
+import { NotificationOutbox } from '@/background/notification-outbox'
+import { SafariNotificationTransport } from '@/background/safari-notification-transport'
 import { extensionBrowser as browser } from '@/shared/browser'
-import { getBuildBrowser } from '@/shared/browserKind'
+import { getBuildBrowser } from '@/shared/browser-kind'
 import {
   isSeverityEnabled,
   type NotificationSource,
