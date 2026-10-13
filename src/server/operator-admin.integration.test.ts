@@ -66,7 +66,7 @@ describe('motrix-admin pairing integration', () => {
     const exitCode = await runOperatorAdmin(
       ['pairing', 'approve', pending.userCode, '--json'],
       {
-        env: { MOTRIX_OPERATOR_TOKEN: OPERATOR_TOKEN },
+        env: { KAROX_OPERATOR_TOKEN: OPERATOR_TOKEN },
         fetch: fetchMock as typeof fetch,
         writeStdout: (line) => stdout.push(line),
         writeStderr: (line) => stderr.push(line),

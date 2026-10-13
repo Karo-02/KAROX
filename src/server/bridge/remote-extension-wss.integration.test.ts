@@ -230,9 +230,9 @@ describe('remote Extension through a trusted WSS reverse proxy', () => {
         readHandlerDeps: readDeps(),
         writeHandlerDeps: writeDeps(),
         remoteExtensionConfig: parseRemoteExtensionConfig({
-          MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-          MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.test/bridge',
-          MOTRIX_PUBLIC_URL: 'https://motrix.test',
+          KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+          KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.test/bridge',
+          KAROX_PUBLIC_URL: 'https://motrix.test',
         }),
         createExtensionReceiver: () => extensionReceiver,
       })

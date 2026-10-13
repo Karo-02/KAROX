@@ -35,7 +35,7 @@ describe('prepareServerRuntimeDirectories', () => {
   it('rejects relative data and temp configuration', async () => {
     await expect(
       prepareServerRuntimeDirectories({ dataDir: 'data' })
-    ).rejects.toThrow('MOTRIX_DATA_DIR must be an absolute path')
+    ).rejects.toThrow('KAROX_DATA_DIR must be an absolute path')
     const parent = await mkdtemp(path.join(tmpdir(), 'motrix-runtime-dir-'))
     cleanup.push(parent)
     await expect(
@@ -43,6 +43,6 @@ describe('prepareServerRuntimeDirectories', () => {
         dataDir: parent,
         tempDirValue: 'tmp',
       })
-    ).rejects.toThrow('MOTRIX_TEMP_DIR must be an absolute path')
+    ).rejects.toThrow('KAROX_TEMP_DIR must be an absolute path')
   })
 })

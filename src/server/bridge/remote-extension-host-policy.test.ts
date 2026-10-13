@@ -9,9 +9,9 @@ function enabled(
   websocketUrl = 'wss://motrix.example/bridge'
 ): ReturnType<typeof parseRemoteExtensionConfig> {
   return parseRemoteExtensionConfig({
-    MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-    MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: websocketUrl,
-    MOTRIX_PUBLIC_URL: 'https://motrix.example',
+    KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+    KAROX_REMOTE_EXTENSION_PUBLIC_URL: websocketUrl,
+    KAROX_PUBLIC_URL: 'https://motrix.example',
   })
 }
 
@@ -150,7 +150,7 @@ describe('evaluateRemoteExtensionHost', () => {
     expect(
       evaluateRemoteExtensionHost(
         parseRemoteExtensionConfig({
-          MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
+          KAROX_REMOTE_EXTENSION_ENABLED: 'true',
         }),
         ['Host', 'motrix.example']
       )

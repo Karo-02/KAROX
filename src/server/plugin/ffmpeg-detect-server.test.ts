@@ -83,8 +83,8 @@ describe('makeServerFfmpegDetect', () => {
     )
   })
 
-  it('reads MOTRIX_FFMPEG_PATH into envPath', async () => {
-    vi.stubEnv('MOTRIX_FFMPEG_PATH', '/opt/custom/ffmpeg')
+  it('reads KAROX_FFMPEG_PATH into envPath', async () => {
+    vi.stubEnv('KAROX_FFMPEG_PATH', '/opt/custom/ffmpeg')
     const { manager } = makeSettingsManager({
       ffmpegBinaryPath: '',
       ffmpegStagingMB: 4096,

@@ -79,7 +79,7 @@ function harness(
     stderr,
     options: {
       env: {
-        MOTRIX_OPERATOR_TOKEN: TOKEN,
+        KAROX_OPERATOR_TOKEN: TOKEN,
         PORT: '8123',
       },
       fetch: fetchMock as unknown as typeof fetch,
@@ -131,7 +131,7 @@ describe('runOperatorAdmin', () => {
   it('localizes help and usage errors from the configured host locale', async () => {
     const help = harness(vi.fn(), {
       env: {
-        MOTRIX_HOST_LANGUAGE: 'zh-CN',
+        KAROX_HOST_LANGUAGE: 'zh-CN',
         LANG: 'en_US.UTF-8',
       },
     })
@@ -144,7 +144,7 @@ describe('runOperatorAdmin', () => {
 
     const invalid = harness(vi.fn(), {
       env: {
-        MOTRIX_HOST_LANGUAGE: 'zh-CN',
+        KAROX_HOST_LANGUAGE: 'zh-CN',
         LANG: 'en_US.UTF-8',
       },
     })
@@ -196,7 +196,7 @@ describe('runOperatorAdmin', () => {
     const lstatMock = vi.fn().mockResolvedValue({ isFile: () => true })
     const readFileMock = vi.fn().mockResolvedValue(TOKEN)
     const h = harness(fetchMock, {
-      env: { MOTRIX_DATA_DIR: '/data' },
+      env: { KAROX_DATA_DIR: '/data' },
       lstat: lstatMock as unknown as NonNullable<AdminOptions['lstat']>,
       readFile: readFileMock as unknown as NonNullable<
         AdminOptions['readFile']
@@ -564,8 +564,8 @@ describe('runOperatorAdmin', () => {
   it('emits granular machine error codes with localized messages', async () => {
     const h = harness(vi.fn(), {
       env: {
-        MOTRIX_OPERATOR_TOKEN: TOKEN,
-        MOTRIX_HOST_LANGUAGE: 'zh-CN',
+        KAROX_OPERATOR_TOKEN: TOKEN,
+        KAROX_HOST_LANGUAGE: 'zh-CN',
       },
     })
 

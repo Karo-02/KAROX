@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { chmod, lstat, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 
 const FILE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43,128}$/
 
@@ -19,7 +21,7 @@ export interface ProvisionedOperatorToken {
  * ride on it, or a bridge failure would lock the web UI behind an in-memory
  * token with no readable source.
  *
- * `MOTRIX_OPERATOR_TOKEN` wins (the operator set it; nothing to discover).
+ * `KAROX_OPERATOR_TOKEN` (or the deprecated `MOTRIX_OPERATOR_TOKEN`) wins (the operator set it; nothing to discover).
  * Otherwise mint a random token and write it to `<dataDir>/operator-token`
  * (mode 0600) so a host operator can read it. The token itself is never logged
  * (callers log only `source`/`path`).
@@ -29,8 +31,8 @@ export async function provisionOperatorToken(opts: {
   env?: NodeJS.ProcessEnv
 }): Promise<ProvisionedOperatorToken> {
   const env = opts.env ?? process.env
-  const fromEnv = env.MOTRIX_OPERATOR_TOKEN
-  if (typeof fromEnv === 'string' && fromEnv.length > 0) {
+  const fromEnv = resolveEnvAlias(env, RuntimeEnv.OPERATOR_TOKEN).value
+  if (fromEnv !== undefined) {
     return { token: fromEnv, source: 'env' }
   }
   const path = join(opts.dataDir, 'operator-token')
