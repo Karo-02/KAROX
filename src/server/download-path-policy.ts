@@ -1,11 +1,11 @@
 import { lstat, mkdir, open, realpath, stat, unlink } from 'node:fs/promises'
 import path from 'node:path'
+import { RuntimeEnv, runtimeEnvName } from '@shared/constants/runtime-env'
 import { AppError, ErrorCode } from '@shared/errors'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import type { DirectoryErrorCode } from '@shared/schemas/server-directory'
 
-interface DownloadPathEnvironment {
-  MOTRIX_DEFAULT_SAVE_DIR?: string
-}
+type DownloadPathEnvironment = Readonly<Record<string, string | undefined>>
 
 export interface ServerDownloadPathPolicyOptions {
   defaultSaveDir: string
@@ -69,7 +69,10 @@ function parseAllowedSaveDirs(
   const roots: string[] = []
   for (const raw of value.split(delimiter)) {
     if (!raw.trim()) continue
-    const root = absolutePath(raw.trim(), 'MOTRIX_ALLOWED_SAVE_DIRS entry')
+    const root = absolutePath(
+      raw.trim(),
+      `${runtimeEnvName(RuntimeEnv.ALLOWED_SAVE_DIRS)} entry`
+    )
     if (!seen.has(root)) {
       seen.add(root)
       roots.push(root)
@@ -167,7 +170,7 @@ class DownloadPathPolicy implements ServerDownloadPathPolicy {
     if (this.allowedRoots.length > 0 && matchingRoots.length === 0) {
       throw new DirectoryAuthorizationError(
         'outsideRoots',
-        `Save directory is outside MOTRIX_ALLOWED_SAVE_DIRS: ${candidate}`
+        `Save directory is outside ${runtimeEnvName(RuntimeEnv.ALLOWED_SAVE_DIRS)}: ${candidate}`
       )
     }
     return { candidate, matchingRoots }
@@ -236,10 +239,12 @@ export function resolveServerDefaultSaveDir(
   env: DownloadPathEnvironment,
   fallback: string
 ): string {
+  const configured = resolveEnvAlias(env, RuntimeEnv.DEFAULT_SAVE_DIR).value
+  const trimmed = configured?.trim()
   return absolutePath(
-    env.MOTRIX_DEFAULT_SAVE_DIR?.trim() || fallback,
-    env.MOTRIX_DEFAULT_SAVE_DIR?.trim()
-      ? 'MOTRIX_DEFAULT_SAVE_DIR'
+    trimmed || fallback,
+    trimmed
+      ? runtimeEnvName(RuntimeEnv.DEFAULT_SAVE_DIR)
       : 'Server default save directory'
   )
 }
@@ -249,7 +254,7 @@ export async function createServerDownloadPathPolicy(
 ): Promise<ServerDownloadPathPolicy> {
   const defaultSaveDir = absolutePath(
     options.defaultSaveDir,
-    'MOTRIX_DEFAULT_SAVE_DIR'
+    runtimeEnvName(RuntimeEnv.DEFAULT_SAVE_DIR)
   )
   const configuredRoots = parseAllowedSaveDirs(
     options.allowedSaveDirsValue,
@@ -273,7 +278,7 @@ export async function createServerDownloadPathPolicy(
     ) {
       throw new AppError(
         ErrorCode.SettingsInvalid,
-        'MOTRIX_DEFAULT_SAVE_DIR must be inside MOTRIX_ALLOWED_SAVE_DIRS',
+        `${runtimeEnvName(RuntimeEnv.DEFAULT_SAVE_DIR)} must be inside ${runtimeEnvName(RuntimeEnv.ALLOWED_SAVE_DIRS)}`,
         error
       )
     }

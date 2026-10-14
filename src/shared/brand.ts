@@ -49,9 +49,9 @@ export const BRAND = {
   /** Partial-download suffix written by Motrix; still recognized when resuming, finalizing, and cleaning up. */
   legacyPartialSuffix: '.motrix',
   /**
-   * Update and release source, the single place to swap it. TODO(rebrand):
-   * nothing reads it yet; the updater still uses the electron-builder
-   * `publish` feed until the release package wires it here.
+   * Update and release source, the single place to swap it. The desktop
+   * updater applies it at startup (`UpdateManager` feed); the electron-builder
+   * `publish` entries mirror it and brand-parity.test.ts keeps them aligned.
    */
   updates: {
     provider: 'github',

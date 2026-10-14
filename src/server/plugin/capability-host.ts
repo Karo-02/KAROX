@@ -27,6 +27,8 @@ import {
 import { LibsodiumSecretStore } from '@core/plugin/secret-store-libsodium'
 import type { SettingsManager } from '@core/settings/settings-manager'
 import type { SupportedLocale } from '@shared/constants/locales'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import type Database from 'better-sqlite3'
 import { makeServerFfmpegDetect } from './ffmpeg-detect-server'
 import { UnavailableNotifyHost } from './notify-stub'
@@ -106,7 +108,7 @@ export async function createServerCapabilityHost(
   // secrets: prefer env seed, fall back to lockbox file, else FailingSecretStore
   const secrets = await LibsodiumSecretStore.create({
     userDataDir: opts.userDataDir,
-    envSeed: process.env.MOTRIX_SECRETS_SEED,
+    envSeed: resolveEnvAlias(process.env, RuntimeEnv.SECRETS_SEED).value,
   })
   const detectFfmpeg = makeServerFfmpegDetect({
     settingsManager: opts.settingsManager,

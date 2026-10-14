@@ -10,9 +10,9 @@ const NONCE = 'AQIDBAUGBwgJCgsMDQ4PEA'
 
 function enabled(publicWebSocketUrl = 'wss://motrix.example/bridge') {
   return parseRemoteExtensionConfig({
-    MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-    MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: publicWebSocketUrl,
-    MOTRIX_PUBLIC_URL: 'https://motrix.example/operator',
+    KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+    KAROX_REMOTE_EXTENSION_PUBLIC_URL: publicWebSocketUrl,
+    KAROX_PUBLIC_URL: 'https://motrix.example/operator',
   })
 }
 
@@ -76,9 +76,9 @@ describe('deriveRemoteExtensionRouteTargets', () => {
   it.each([
     parseRemoteExtensionConfig({}),
     parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'https://motrix.example/bridge',
-      MOTRIX_PUBLIC_URL: 'https://motrix.example',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'https://motrix.example/bridge',
+      KAROX_PUBLIC_URL: 'https://motrix.example',
     }),
   ])('returns no targets for a closed configuration', (config) => {
     expect(deriveRemoteExtensionRouteTargets(config)).toBeNull()

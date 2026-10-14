@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=Motrix
+Name=KAROX
 GenericName=Download Manager
 Comment=Full-featured download manager
 Categories=Network;FileTransfer;
 Keywords=download;bittorrent;magnet;aria2;
-Exec=start-motrix %U
-Icon=app.motrix.native
+Exec=start-karox %U
+Icon=io.github.Karo_02.KAROX
 Terminal=false
 StartupNotify=true
-StartupWMClass=Motrix
-MimeType=application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/motrix;
+StartupWMClass=KAROX
+MimeType=application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/karox;

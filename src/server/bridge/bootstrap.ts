@@ -81,7 +81,7 @@ export interface ServerExtensionReceiver {
 }
 
 export interface ServerBridgeOptions {
-  /** Server data dir (env MOTRIX_DATA_DIR / platform.userDataDir); the bridge
+  /** Server data dir (env KAROX_DATA_DIR /platform.userDataDir); the bridge
    *  state lives under `<userDataDir>/bridge/`. */
   userDataDir: string
   host: string
@@ -100,7 +100,7 @@ export interface ServerBridgeOptions {
   readHandlerDeps: ReadHandlerDeps
   writeHandlerDeps: WriteHandlerDeps
   localize?: (code: BridgeErrorCode) => string
-  /** Public URL of the web approval UI (`MOTRIX_PUBLIC_URL`), surfaced to the
+  /** Public URL of the web approval UI (`KAROX_PUBLIC_URL`), surfaced to the
    *  CLI as a device-code `verificationUri`. Omitted when unset — the bridge
    *  must never advertise its own port (it does not serve the UI). */
   verificationUri?: string

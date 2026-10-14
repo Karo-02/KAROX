@@ -341,7 +341,7 @@ describe('Electron package contracts', () => {
       parseSmokeArguments([
         '--',
         '--app-dir',
-        'release/mac-arm64/Motrix.app',
+        'release/mac-arm64/KAROX.app',
         '--platform',
         'darwin',
         '--arch',
@@ -350,13 +350,13 @@ describe('Electron package contracts', () => {
       ])
     ).toMatchObject({
       adHocSign: true,
-      appDir: 'release/mac-arm64/Motrix.app',
+      appDir: 'release/mac-arm64/KAROX.app',
       key: 'darwin-arm64',
     })
     expect(() =>
       parseSmokeArguments([
         '--app-dir',
-        'release/mac-arm64/Motrix.app',
+        'release/mac-arm64/KAROX.app',
         '--platform',
         'darwin',
       ])
@@ -364,15 +364,15 @@ describe('Electron package contracts', () => {
   })
 
   it('resolves packaged layouts and detects startup dependency failures', () => {
-    expect(resolvePackagedLayout('/tmp/Motrix.app', 'darwin')).toEqual({
-      appDir: '/tmp/Motrix.app',
-      executable: '/tmp/Motrix.app/Contents/MacOS/Motrix',
-      resources: '/tmp/Motrix.app/Contents/Resources',
+    expect(resolvePackagedLayout('/tmp/KAROX.app', 'darwin')).toEqual({
+      appDir: '/tmp/KAROX.app',
+      executable: '/tmp/KAROX.app/Contents/MacOS/KAROX',
+      resources: '/tmp/KAROX.app/Contents/Resources',
     })
-    expect(resolvePackagedLayout('/tmp/motrix-unpacked', 'linux')).toEqual({
-      appDir: '/tmp/motrix-unpacked',
-      executable: '/tmp/motrix-unpacked/motrix',
-      resources: '/tmp/motrix-unpacked/resources',
+    expect(resolvePackagedLayout('/tmp/karox-unpacked', 'linux')).toEqual({
+      appDir: '/tmp/karox-unpacked',
+      executable: '/tmp/karox-unpacked/karox',
+      resources: '/tmp/karox-unpacked/resources',
     })
     expect(scanRuntimeLog('ready')).toEqual({
       moduleResolutionError: false,

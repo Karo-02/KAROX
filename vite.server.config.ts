@@ -1,6 +1,6 @@
 import { builtinModules, createRequire } from 'node:module'
 import path from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 
 const require = createRequire(import.meta.url)
 const pkg = require('./package.json') as {
@@ -23,7 +23,26 @@ function isExternal(id: string): boolean {
   return productionDeps.some((name) => matchesPackage(id, name))
 }
 
+/**
+ * Keeps `dist/server/motrix-admin.mjs` working for operators and scripts that
+ * still call the pre-KAROX operator CLI name. It only re-enters the real
+ * `karox-admin` entry, so the CLI exists once in the bundle.
+ */
+function motrixAdminCompatWrapper(): Plugin {
+  return {
+    name: 'karox-motrix-admin-compat',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'motrix-admin.mjs',
+        source: "import './karox-admin.mjs'\n",
+      })
+    },
+  }
+}
+
 export default defineConfig({
+  plugins: [motrixAdminCompatWrapper()],
   build: {
     outDir: 'dist/server',
     emptyOutDir: true,
@@ -32,7 +51,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: 'src/server/index.ts',
-        'motrix-admin': 'src/server/operator-cli.ts',
+        'karox-admin': 'src/server/operator-cli.ts',
       },
       formats: ['es'],
     },

@@ -34,18 +34,26 @@ describe('container release metadata', () => {
     }
   )
 
-  it('expands the same immutable tag for Docker Hub and GHCR', () => {
+  it('expands the immutable tag for GHCR only', () => {
     expect(containerImageTags(['2.3.4'])).toEqual([
-      `${CONTAINER_REPOSITORIES.dockerHub}:2.3.4`,
       `${CONTAINER_REPOSITORIES.ghcr}:2.3.4`,
     ])
   })
 
-  it('publishes Docker Hub images from the Motrix project namespace', () => {
-    expect(CONTAINER_REPOSITORIES.dockerHub).toBe(
-      'docker.io/motrixapp/motrix-server'
-    )
-    expect(CONTAINER_REPOSITORIES.ghcr).toBe('ghcr.io/agalwood/motrix-server')
+  it('publishes to the KAROX GHCR repository and no other registry', () => {
+    expect(CONTAINER_REPOSITORIES).toEqual({
+      ghcr: 'ghcr.io/karo-02/karox-server',
+    })
+  })
+
+  it('labels the image with the KAROX Server identity and repository', () => {
+    expect(CONTAINER_LABELS).toMatchObject({
+      'org.opencontainers.image.title': 'KAROX Server',
+      'org.opencontainers.image.source': 'https://github.com/Karo-02/KAROX',
+      'org.opencontainers.image.documentation':
+        'https://github.com/Karo-02/KAROX/blob/main/docs/docker-server.md',
+    })
+    expect(JSON.stringify(CONTAINER_LABELS)).not.toMatch(/motrix/i)
   })
 
   it('emits complete OCI source identity labels', () => {

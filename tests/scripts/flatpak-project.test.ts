@@ -28,7 +28,7 @@ afterEach(() => {
 const parseYaml = require('js-yaml').load as (source: string) => unknown
 const manifest = parseYaml(
   readFileSync(
-    path.join(process.cwd(), 'flatpak/app.motrix.native.yml'),
+    path.join(process.cwd(), 'flatpak/io.github.Karo_02.KAROX.yml'),
     'utf8'
   )
 ) as {
@@ -88,7 +88,7 @@ describe('prepare-flatpak-project', () => {
   it('rejects stale AppStream metadata before producing a release bundle', async () => {
     const { root, options } = createSourceFixture('2.0.0')
     writeFileSync(
-      path.join(root, 'flatpak/app.motrix.native.metainfo.xml'),
+      path.join(root, 'flatpak/io.github.Karo_02.KAROX.metainfo.xml'),
       '<component><releases><release version="1.0.0"/></releases></component>'
     )
     await expect(prepareFlatpakProject(options, root)).rejects.toThrow(
@@ -99,7 +99,7 @@ describe('prepare-flatpak-project', () => {
   it('replaces only the application git source with the CI archive', () => {
     const prepared = replaceApplicationSource(
       manifest,
-      'motrix-source.tar.gz'
+      'karox-source.tar.gz'
     ) as typeof manifest
     const originalMotrix = manifest.modules.find(
       (candidate) => candidate.name === 'motrix'
@@ -110,7 +110,7 @@ describe('prepare-flatpak-project', () => {
 
     expect(preparedMotrix?.sources[0]).toEqual({
       type: 'archive',
-      path: 'motrix-source.tar.gz',
+      path: 'karox-source.tar.gz',
       'strip-components': 0,
     })
     expect(preparedMotrix?.sources.slice(1)).toEqual(
@@ -188,11 +188,11 @@ function createSourceFixture(version: string) {
   mkdirSync(path.join(root, 'flatpak'))
   writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version }))
   writeFileSync(
-    path.join(root, 'flatpak/app.motrix.native.yml'),
+    path.join(root, 'flatpak/io.github.Karo_02.KAROX.yml'),
     'modules:\n  - name: motrix\n    sources:\n      - type: git\n        url: https://example.test/motrix.git\n'
   )
   writeFileSync(
-    path.join(root, 'flatpak/app.motrix.native.metainfo.xml'),
+    path.join(root, 'flatpak/io.github.Karo_02.KAROX.metainfo.xml'),
     `<component><releases><release version="${version}"/></releases></component>`
   )
   const git = (...args: string[]) =>

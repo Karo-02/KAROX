@@ -25,6 +25,10 @@ describe('product links', () => {
     )
   })
 
+  it('credit the package.json author shown in the About dialog', () => {
+    expect(EXTERNAL_URLS.github.author).toBe('https://github.com/Karo-02')
+  })
+
   it('open the KAROX docs for every manual topic', () => {
     const { manual } = EXTERNAL_URLS.motrix
     expect(manual.home).toBe(KAROX_DOCS)
@@ -43,7 +47,6 @@ describe('product links', () => {
 
 describe('third-party and compatibility links', () => {
   it('keep their upstream locations', () => {
-    expect(EXTERNAL_URLS.github.author).toBe('https://github.com/agalwood/')
     expect(EXTERNAL_URLS.motrix.plugins).toBe('https://motrix.app/plugins')
     expect(EXTERNAL_URLS.browserExtension.chrome).toBe(
       'https://chromewebstore.google.com/detail/motrix-extension/lggbokfckofcgjndaboioakcmincinpo'

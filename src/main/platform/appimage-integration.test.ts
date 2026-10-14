@@ -9,6 +9,7 @@ import {
   desktopEntryFilePath,
   enableSystemIntegration,
   execTargetsAppImage,
+  ICON_NAME,
   type IntegrationFs,
   type IntegrationRecord,
   type IntegrationStore,
@@ -184,7 +185,7 @@ function createFakeXdg(
 
 const APPIMAGE = '/home/u/Applications/Motrix-2.0.0-x86_64.AppImage'
 const HOME = '/home/u'
-const ICON_SOURCE = '/opt/resources/icons/motrix-appimage-256.png'
+const ICON_SOURCE = '/opt/resources/icons/karox-appimage-256.png'
 
 function baseDeps(overrides: {
   store: IntegrationStore
@@ -231,7 +232,7 @@ describe('isSafeAppImagePath', () => {
 
 describe('isSafeDesktopId', () => {
   it('accepts a flat *.desktop basename', () => {
-    expect(isSafeDesktopId('motrix-appimage.desktop')).toBe(true)
+    expect(isSafeDesktopId('karox-appimage.desktop')).toBe(true)
     expect(isSafeDesktopId('org.mozilla.firefox.desktop')).toBe(true)
   })
 
@@ -250,11 +251,11 @@ describe('removeDesktopIdFromMimeApps', () => {
     const source = [
       '# keep',
       '[Default Applications]',
-      'x-scheme-handler/magnet=motrix-appimage.desktop;firefox.desktop;',
+      'x-scheme-handler/magnet=karox-appimage.desktop;firefox.desktop;',
       'application/pdf=org.pwmt.zathura.desktop;',
       '',
       '[Added Associations]',
-      'x-scheme-handler/magnet=motrix-appimage.desktop;',
+      'x-scheme-handler/magnet=karox-appimage.desktop;',
       '',
     ].join('\n')
 
@@ -267,7 +268,7 @@ describe('removeDesktopIdFromMimeApps', () => {
     ).toEqual({
       changed: true,
       content: source.replace(
-        'x-scheme-handler/magnet=motrix-appimage.desktop;firefox.desktop;',
+        'x-scheme-handler/magnet=karox-appimage.desktop;firefox.desktop;',
         'x-scheme-handler/magnet=firefox.desktop;'
       ),
     })
@@ -342,10 +343,10 @@ describe('resolveXdgDataHome', () => {
   it('derives desktop and icon paths under the data home', () => {
     const dataHome = '/custom/share'
     expect(desktopEntryFilePath(dataHome)).toBe(
-      '/custom/share/applications/motrix-appimage.desktop'
+      '/custom/share/applications/karox-appimage.desktop'
     )
     expect(iconFilePath(dataHome)).toBe(
-      '/custom/share/icons/hicolor/256x256/apps/motrix-appimage.png'
+      '/custom/share/icons/hicolor/256x256/apps/karox-appimage.png'
     )
   })
 })
@@ -367,9 +368,35 @@ describe('buildDesktopEntry', () => {
     const entry = parseDesktopEntry(content)
     expect(entry.get(OWNERSHIP_MARKER_KEY)).toBe(OWNERSHIP_MARKER_VALUE)
     expect(entry.get(OWNERSHIP_ID_KEY)).toBe(TEST_INSTALL_ID)
-    expect(entry.get('Icon')).toBe('motrix-appimage')
-    expect(entry.get('StartupWMClass')).toBe('Motrix')
+    expect(entry.get('Icon')).toBe('karox-appimage')
+    expect(entry.get('StartupWMClass')).toBe('KAROX')
     expect(isOwnedBySelf(entry, TEST_INSTALL_ID)).toBe(true)
+  })
+
+  it('uses KAROX-specific ids that never match a side-by-side Motrix', () => {
+    expect(DESKTOP_ENTRY_ID).toBe('karox-appimage.desktop')
+    expect(ICON_NAME).toBe('karox-appimage')
+    expect(OWNERSHIP_MARKER_KEY).toBe('X-KAROX-Integration')
+    expect(OWNERSHIP_ID_KEY).toBe('X-KAROX-Integration-Id')
+    const motrixEntry = parseDesktopEntry(
+      [
+        '[Desktop Entry]',
+        'Type=Application',
+        `Exec=${APPIMAGE} %U`,
+        'X-Motrix-Integration=appimage',
+        `X-Motrix-Integration-Id=${TEST_INSTALL_ID}`,
+        '',
+      ].join('\n')
+    )
+    expect(isOwnedBySelf(motrixEntry, TEST_INSTALL_ID)).toBe(false)
+    expect(
+      classifyDefaultHandler({
+        handlerId: 'motrix-appimage.desktop',
+        resolvedEntry: motrixEntry,
+        appImagePath: APPIMAGE,
+        installId: TEST_INSTALL_ID,
+      })
+    ).toBe('external')
   })
 
   it('points Exec at the AppImage and appends the %U field code literally', () => {
@@ -562,14 +589,14 @@ describe('parseIntegrationRecord', () => {
     const parsed = parseIntegrationRecord({
       decision: 'accepted',
       owner: 'weird',
-      desktopId: 'motrix-appimage.desktop',
+      desktopId: 'karox-appimage.desktop',
       status: 'nope',
       nmConsent: 'accepted',
       installId: 'keep-me',
     })
     expect(parsed.decision).toBe('accepted')
     expect(parsed.owner).toBe(null)
-    expect(parsed.desktopId).toBe('motrix-appimage.desktop')
+    expect(parsed.desktopId).toBe('karox-appimage.desktop')
     expect(parsed.status).toBe(null)
     expect(parsed.nmConsent).toBe('accepted')
     expect(parsed.installId).toBe('keep-me')
@@ -664,7 +691,7 @@ describe('runStartupIntegration', () => {
     const desktopPath = desktopEntryFilePath(dataHome)
     const iconPath = iconFilePath(dataHome)
     // desktop file + icon written
-    expect(fs.files.get(desktopPath)).toContain('X-Motrix-Integration=appimage')
+    expect(fs.files.get(desktopPath)).toContain('X-KAROX-Integration=appimage')
     expect(fs.files.get(iconPath)).toBe('PNGDATA')
 
     // previous handler recorded before override
@@ -930,7 +957,7 @@ describe('runStartupIntegration', () => {
         [desktopPath]: ownedEntry(APPIMAGE),
         [ICON_SOURCE]: 'PNGDATA',
         [mimeAppsPath]:
-          '[Default Applications]\nx-scheme-handler/magnet=motrix-appimage.desktop;\n',
+          '[Default Applications]\nx-scheme-handler/magnet=karox-appimage.desktop;\n',
       },
       new Set(),
       (filePath, content) => {
@@ -948,7 +975,7 @@ describe('runStartupIntegration', () => {
     expect(xdg.defaults.has('x-scheme-handler/magnet')).toBe(false)
     expect(store.record.status).toBe('healthy')
     expect(fs.files.get(mimeAppsPath)).not.toContain(
-      'x-scheme-handler/magnet=motrix-appimage.desktop;'
+      'x-scheme-handler/magnet=karox-appimage.desktop;'
     )
   })
 
@@ -1132,7 +1159,7 @@ describe('runStartupIntegration', () => {
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     const dataHome = '/home/u/.local/share'
     expect(fs.files.get(desktopEntryFilePath(dataHome))).toContain(
-      'X-Motrix-Integration=appimage'
+      'X-KAROX-Integration=appimage'
     )
     expect(store.record.status).toBe('healthy')
   })
@@ -1266,9 +1293,9 @@ describe('removeSystemIntegration', () => {
         [iconPath]: 'PNGDATA',
         [mimeAppsPath]: [
           '[Default Applications]',
-          'x-scheme-handler/karox=motrix-appimage.desktop;',
-          'application/x-bittorrent=motrix-appimage.desktop;',
-          'x-scheme-handler/magnet=motrix-appimage.desktop;',
+          'x-scheme-handler/karox=karox-appimage.desktop;',
+          'application/x-bittorrent=karox-appimage.desktop;',
+          'x-scheme-handler/magnet=karox-appimage.desktop;',
           '',
         ].join('\n'),
       },

@@ -137,6 +137,7 @@ import {
 } from '@core/tracker'
 import { TaskTrackerRepository } from '@core/tracker/task-tracker-repository'
 import type { NatManager } from '@motrix/nat'
+import { BRAND } from '@shared/brand'
 import { APP_ID } from '@shared/constants'
 import { DEFAULT_LOCALE, type SupportedLocale } from '@shared/constants/locales'
 import { RuntimeEnv } from '@shared/constants/runtime-env'
@@ -2327,6 +2328,7 @@ async function initializeMainProcess(): Promise<void> {
     channel: settingsManager.getApp().updateChannel,
     isWindowsPackage: distributionContext.isWindowsPackage,
     supported: updatesSupported,
+    feed: BRAND.updates,
     loadUpdater: async () =>
       developmentUpdateSimulator ??
       (await import('electron-updater')).default.autoUpdater,

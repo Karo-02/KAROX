@@ -1,18 +1,48 @@
 # Docker Server 部署
 
-Motrix Server 将 Web 界面和经过 checksum 校验的
+KAROX Server 将 Web 界面和经过 checksum 校验的
 [`motrixapp/aria2`](https://github.com/motrixapp/aria2) fork 打包为非 root、
-多架构容器镜像，适合 NAS 与家庭服务器。该 fork 提供 Motrix 所需的 SQLite
-持久化契约；镜像不安装发行版提供的通用 aria2 软件包。带 tag 的正式发布会把
-同一镜像发布到两个 registry：
+多架构容器镜像，适合 NAS 与家庭服务器。该 fork 提供 KAROX 所依赖的 SQLite
+持久化契约；镜像不安装发行版提供的通用 aria2 软件包。带 tag 的正式发布只把
+镜像发布到一个 registry，即 GitHub Container Registry：
 
-- Docker Hub：`docker.io/motrixapp/motrix-server`
-- GitHub Container Registry：`ghcr.io/agalwood/motrix-server`
+- GitHub Container Registry：`ghcr.io/karo-02/karox-server`
 
-仓库 Compose 默认使用 Docker Hub，因为多数 NAS 界面无需额外配置即可搜索和
-拉取；GHCR 是内容相同的 GitHub 原生镜像源，也可作为备用。首个包含容器镜像
-的版本发布前若返回 404 或 `manifest unknown`，表示公开镜像尚未发布；不要因此
-改用 fork 提供的未验证镜像。
+项目不提供 Docker Hub 镜像。首个包含容器镜像的版本发布前若返回 404 或
+`manifest unknown`，表示公开镜像尚未发布；不要因此改用 fork 提供的未验证镜像。
+
+## 从 Motrix Server 迁移
+
+现有 Motrix Server 部署会保留全部数据，无需导入。
+
+1. 停止旧容器，并保持它的 `/data`（通常是 `./motrix-data`）和 `/downloads`
+   目录原样不动。
+2. 改用 `ghcr.io/karo-02/karox-server` 镜像和 KAROX Compose 文件，并把你
+   **现有的**数据目录挂载到 `/data`：可以把 `motrix-data` 重命名为
+   `karox-data`，也可以直接修改 `compose.yaml` 中的 bind mount 路径。使用
+   named volume 文件时，可把旧 volume 的内容复制到 `karox-data`，或修改文件
+   以继续使用你已有的 volume 名称。
+3. 把 shell、`.env` 文件或 NAS 项目环境中的 Compose 变量从 `MOTRIX_*` 改为
+   `KAROX_*`。Compose 文件只插值 `KAROX_*` 名称（`KAROX_IMAGE`、`KAROX_UID`、
+   `KAROX_GID`、`KAROX_PUBLIC_URL`、`KAROX_HTTP_PORT` 等，见
+   [环境变量参考](#环境变量参考)），因此 `.env` 中旧的 `MOTRIX_PUBLIC_URL`
+   会被 Compose 静默忽略。启动前请用 `docker compose config` 核对。
+4. 启动服务。operator token、设置、任务数据库、插件和 aria2 状态会从挂载的
+   数据中原样读取。
+
+容器内的运行时环境变量仍可使用旧名称：Server 读取的每个 `MOTRIX_*` 变量仍作为
+对应 `KAROX_*` 变量的弃用别名生效，并在启动时为每个别名输出一条弃用警告。两种
+名称同时设置时以 `KAROX_*` 为准，空值视为未设置。详见
+[已弃用的 `MOTRIX_*` 名称](#已弃用的-motrix_-名称)。
+
+operator 命令现在是 `karox-admin`；镜像中保留 `motrix-admin` 作为兼容包装，运行
+同一个程序，因此现有脚本无需修改。
+
+依赖旧默认位置的裸机 Server（非容器）同样可以继续使用：如果 `/var/lib/karox`
+（Linux）或 `karox-server` 用户目录（macOS 和 Windows）不存在，而
+`/var/lib/motrix` 或 `motrix-turbo-server` 存在，Server 会使用旧目录并输出警告。
+`/usr/share/karox/extra` 适用相同的回退。可设置 `KAROX_DATA_DIR` 或
+`KAROX_EXTRA_DIR` 显式固定位置，或将目录移动到新名称以消除警告。
 
 ## 镜像、架构与 tag 选择
 
@@ -30,14 +60,14 @@ ARM。
 | `:2.3.4-beta.2` | 不可变预发布版本 | 仅用于评估 |
 
 预发布版本不会更新 `2.3`、`2`、`stable` 或 `latest`。项目不发布 `edge` 或
-`nightly` 镜像。只有两个 registry 的不可变 manifest digest 一致后，发布流程
+`nightly` 镜像。只有不可变 manifest digest 发布并验证通过后，发布流程
 才会推进 floating tag。
 
 如需最高可复现性，请使用 release 或 registry 显示的 digest：
 
 ```bash
-export MOTRIX_IMAGE='motrixapp/motrix-server@sha256:<manifest-digest>'
-docker buildx imagetools inspect "$MOTRIX_IMAGE"
+export KAROX_IMAGE='ghcr.io/karo-02/karox-server@sha256:<manifest-digest>'
+docker buildx imagetools inspect "$KAROX_IMAGE"
 ```
 
 manifest 包含 OCI source、revision、version、license、documentation labels，
@@ -48,15 +78,15 @@ manifest 包含 OCI source、revision、version、license、documentation labels
 VERSION=2.3.4
 DIGEST='sha256:<manifest-digest>'
 cosign verify \
-  --certificate-identity "https://github.com/agalwood/Motrix/.github/workflows/release.yml@refs/tags/v${VERSION}" \
+  --certificate-identity "https://github.com/Karo-02/KAROX/.github/workflows/release.yml@refs/tags/v${VERSION}" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  "docker.io/motrixapp/motrix-server@${DIGEST}"
+  "ghcr.io/karo-02/karox-server@${DIGEST}"
 ```
 
 ### TLS 信任库生命周期
 
 官方镜像在构建时安装 Alpine 的 `ca-certificates`，并通过 `SSL_CERT_FILE` 让
-aria2 fork 使用 `/etc/ssl/certs/ca-certificates.crt`。因此 Motrix 不会在
+aria2 fork 使用 `/etc/ssl/certs/ca-certificates.crt`。因此 KAROX 不会在
 `/data` 中生成长期保留的 CA 快照；用新镜像重建容器时会直接使用新镜像携带的
 信任库。
 
@@ -79,21 +109,21 @@ aria2 fork 使用 `/etc/ssl/certs/ca-certificates.crt`。因此 Motrix 不会在
 
 ## 通用 Docker Compose：bind mount
 
-仓库的 [`compose.yaml`](../compose.yaml) 直接拉取 Docker Hub 镜像，适用于标准
+仓库的 [`compose.yaml`](../compose.yaml) 直接拉取 GHCR 镜像，适用于标准
 Docker Compose 和 NAS 的“项目”导入。它不包含本地 build、固定 container
 name、privileged 模式或特定主机行为。
 
 先创建目录，并让它们的数字 owner 与容器使用的非 root 用户一致：
 
 ```bash
-mkdir -p motrix-data downloads
+mkdir -p karox-data downloads
 
 # 使用专用非 root 账户；以下命令使用当前账户。
-export MOTRIX_UID="$(id -u)"
-export MOTRIX_GID="$(id -g)"
-chown "$MOTRIX_UID:$MOTRIX_GID" motrix-data downloads
+export KAROX_UID="$(id -u)"
+export KAROX_GID="$(id -g)"
+chown "$KAROX_UID:$KAROX_GID" karox-data downloads
 
-export MOTRIX_PUBLIC_URL='http://nas.example.lan:8080'
+export KAROX_PUBLIC_URL='http://nas.example.lan:8080'
 docker compose pull server
 docker compose up -d --wait
 docker compose ps
@@ -103,10 +133,10 @@ docker compose ps
 把 runtime UID 设为 `0` 或开启 privileged 模式。Docker Desktop 通常会自动
 处理 bind mount 所有权，不需要显式 `chown`。
 
-无需修改 Compose 文件即可用 `MOTRIX_IMAGE` 选择 GHCR、SemVer tag 或 digest：
+无需修改 Compose 文件即可用 `KAROX_IMAGE` 选择 SemVer tag 或 digest：
 
 ```bash
-export MOTRIX_IMAGE='ghcr.io/agalwood/motrix-server:2.3.4'
+export KAROX_IMAGE='ghcr.io/karo-02/karox-server:2.3.4'
 docker compose up -d --wait
 ```
 
@@ -118,7 +148,7 @@ Compose 文件中设置 `TZ` 环境变量：
 ```yaml
 services:
   server:
-    image: motrixapp/motrix-server
+    image: ghcr.io/karo-02/karox-server
     environment:
       TZ: 'Asia/Shanghai'
 ```
@@ -132,7 +162,7 @@ services:
 UID/GID 1000 的所有权初始化两个 volume：
 
 ```bash
-export MOTRIX_PUBLIC_URL='http://nas.example.lan:8080'
+export KAROX_PUBLIC_URL='http://nas.example.lan:8080'
 docker compose -f compose.named-volumes.yaml pull server
 docker compose -f compose.named-volumes.yaml up -d --wait
 ```
@@ -144,7 +174,7 @@ volumes。需要让下载文件同时出现在 NAS 共享文件夹时，bind mou
 
 容器内的 listener 与 Docker 宿主上发布的端口是两层独立边界。Web/API 进程在
 容器内监听 `0.0.0.0:8080`，Compose 文件则把容器内 MDXP listener 设为
-`MOTRIX_MDXP_HOST=0.0.0.0`，端口为 16801。这些面向整个容器的 listener 使
+`KAROX_MDXP_HOST=0.0.0.0`，端口为 16801。这些面向整个容器的 listener 使
 Docker 能够转发流量，但不会单独把服务变成公网服务。最终哪些宿主接口可以访问
 它们，由 Compose `ports` 中的宿主地址决定。
 
@@ -153,22 +183,22 @@ Docker 能够转发流量，但不会单独把服务变成公网服务。最终�
 
 | Compose 变量 | 控制对象 | 默认值与 fallback |
 | --- | --- | --- |
-| `MOTRIX_WEB_BIND_IP` | 把容器 8080 端口发布到的宿主地址 | `MOTRIX_BIND_IP`，然后是 `0.0.0.0` |
-| `MOTRIX_MDXP_BIND_IP` | 把容器 16801 端口发布到的宿主地址 | `MOTRIX_BIND_IP`，然后是 `0.0.0.0` |
-| `MOTRIX_BIND_IP` | 两项服务的兼容 fallback | `0.0.0.0` |
+| `KAROX_WEB_BIND_IP` | 把容器 8080 端口发布到的宿主地址 | `KAROX_BIND_IP`，然后是 `0.0.0.0` |
+| `KAROX_MDXP_BIND_IP` | 把容器 16801 端口发布到的宿主地址 | `KAROX_BIND_IP`，然后是 `0.0.0.0` |
+| `KAROX_BIND_IP` | 两项服务的兼容 fallback | `0.0.0.0` |
 
-原有部署只设置 `MOTRIX_BIND_IP` 时，行为保持不变。新部署可以分别绑定两项服务，
+原有部署只设置 `KAROX_BIND_IP` 时，行为保持不变。新部署可以分别绑定两项服务，
 例如把 Web 界面发布到 LAN 地址，但让 MDXP 仅绑定到宿主 loopback。不要把容器内的
-`MOTRIX_MDXP_HOST` 改为 `127.0.0.1`：该 loopback 属于容器，Docker 端口转发和其他容器
+`KAROX_MDXP_HOST` 改为 `127.0.0.1`：该 loopback 属于容器，Docker 端口转发和其他容器
 都无法访问它。
 
 ### 显式开启原始 aria2 RPC
 
-aria2 引擎 RPC endpoint 与 Motrix Web/API、MDXP 是相互独立的服务，默认只在
+aria2 引擎 RPC endpoint 与 KAROX Web/API、MDXP 是相互独立的服务，默认只在
 loopback（`127.0.0.1`）监听。只有外部 aria2 RPC 客户端确实需要直连引擎时，才设置
-`MOTRIX_ARIA2_RPC_LISTEN_ALL=true`。RPC secret 为空时，Server 会拒绝开启该模式；
+`KAROX_ARIA2_RPC_LISTEN_ALL=true`。RPC secret 为空时，Server 会拒绝开启该模式；
 重启前请先在**设置 > 高级设置**中确认 RPC 端口和 secret。
-浏览器集成应优先使用 Motrix 扩展和 MDXP。
+浏览器集成应优先使用 KAROX 扩展和 MDXP。
 
 仓库自带的 Compose 文件会把该 opt-in 传入容器，但有意不发布 16800 端口。启用后，
 同一 Compose network 内的客户端可以连接 `http://server:16800/jsonrpc`。如果客户端
@@ -184,14 +214,14 @@ services:
 然后同时启用 listener 和端口发布，并重建 service：
 
 ```bash
-export MOTRIX_ARIA2_RPC_LISTEN_ALL=true
+export KAROX_ARIA2_RPC_LISTEN_ALL=true
 docker compose -f compose.yaml -f compose.aria2-rpc.yaml up -d --wait
 ```
 
 如果需要从可信 LAN 访问，请把 override 宿主侧的 `127.0.0.1` 换成 NAS 的具体 LAN
-地址，并在宿主 firewall 中只允许所需来源。若已在 Motrix 设置中修改 RPC 端口，
+地址，并在宿主 firewall 中只允许所需来源。若已在 KAROX 设置中修改 RPC 端口，
 映射两侧也要同步修改。外部客户端必须配置相同的 RPC secret；aria2 会把它作为
-`token:<secret>` 鉴权参数。原始 aria2 RPC 不受 Motrix operator 鉴权和下载路径
+`token:<secret>` 鉴权参数。原始 aria2 RPC 不受 KAROX operator 鉴权和下载路径
 策略约束；持有该 RPC secret 基本等同于获得下载引擎控制权。它也没有 TLS 保护，
 切勿直接发布到公网；优先使用私有 Docker network、宿主 loopback、VPN 或其他带
 鉴权的加密 tunnel。
@@ -199,11 +229,11 @@ docker compose -f compose.yaml -f compose.aria2-rpc.yaml up -d --wait
 ### 种子上传大小
 
 种子创建请求默认允许 **8 MiB**。需要上传更大的种子元数据时，可将
-`MOTRIX_TORRENT_BODY_LIMIT_MIB` 设为 **2 到 64** 之间的整数，然后重启服务。
+`KAROX_TORRENT_BODY_LIMIT_MIB` 设为 **2 到 64** 之间的整数，然后重启服务。
 仓库提供的两份 Compose 文件都支持此参数，例如：
 
 ```bash
-export MOTRIX_TORRENT_BODY_LIMIT_MIB=16
+export KAROX_TORRENT_BODY_LIMIT_MIB=16
 docker compose -f compose.yaml up -d --wait
 ```
 
@@ -214,7 +244,7 @@ docker compose -f compose.yaml up -d --wait
 服务最多同时接收两个大请求或长度未知的种子请求，额外请求返回 HTTP 429。
 请求接收超时为 120 秒。
 
-Motrix 启动受管 aria2 时会设置相同的 `--rpc-max-request-size` 上限。
+KAROX 启动受管 aria2 时会设置相同的 `--rpc-max-request-size` 上限。
 独立管理的引擎或反向代理也需要配置匹配的限制；使用上面的配置时，在 Nginx 代理 Web API 的
 `server` 或 `location` 块中设置
 [`client_max_body_size 16m;`](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size)。
@@ -232,7 +262,7 @@ MDXP 与插件包上传限制不受此参数影响。
 origin 端口都绑定到 Docker 宿主 loopback，适用于运行在同一宿主上的反向代理：
 
 ```bash
-export MOTRIX_PUBLIC_URL='https://motrix.example.com'
+export KAROX_PUBLIC_URL='https://karox.example.com'
 docker compose --env-file compose.reverse-proxy.env -f compose.yaml pull server
 docker compose --env-file compose.reverse-proxy.env -f compose.yaml up -d --wait
 ```
@@ -245,9 +275,9 @@ TLS、禁用任一服务或禁用配对。TLS 证书与代理路由仍需要 ope
 
 ### 运行在其他容器中的反向代理
 
-如果反向代理容器与 Motrix 位于同一个用户定义 Docker network，更安全的设计是完全省略
-Motrix service 的 `ports`。让代理通过该私有 network 访问 `server:8080` 和
-`server:16801`，并且只发布代理的 TLS 入口。在这种拓扑中，把 Motrix 绑定到宿主
+如果反向代理容器与 KAROX 位于同一个用户定义 Docker network，更安全的设计是完全省略
+KAROX service 的 `ports`。让代理通过该私有 network 访问 `server:8080` 和
+`server:16801`，并且只发布代理的 TLS 入口。在这种拓扑中，把 KAROX 绑定到宿主
 loopback 仍会发布 origin 端口，因此没有必要。
 
 仓库没有提供可直接运行的容器反向代理 Compose 示例，因为证书挂载、代理镜像、域名以及 MDXP
@@ -260,41 +290,41 @@ Compose 中删除两条 `ports`，并让两个容器内 listener 继续使用 `0
 不同版本的 Container Manager 界面名称可能略有区别，但部署模型相同：
 
 1. 从套件中心安装 **Container Manager**。
-2. 在 File Station 中创建项目目录，例如 `/volume1/docker/motrix`，并在其下
-   分别创建 `motrix-data` 和 `downloads`。也可把 `downloads` 建成独立共享
+2. 在 File Station 中创建项目目录，例如 `/volume1/docker/karox`，并在其下
+   分别创建 `karox-data` 和 `downloads`。也可把 `downloads` 建成独立共享
    文件夹，并在 `compose.yaml` 中把该挂载左侧改成绝对路径。
 3. 选择专用的非管理员 DSM 账户。在管理员 SSH 会话中用 `id <账户>` 获取其
    数字 UID/GID，然后让这两个目录的数字 owner 拥有写权限，并把相同数字设置
-   为 `MOTRIX_UID` 与 `MOTRIX_GID`。仅有 DSM ACL 并不保证所有容器环境都能
+   为 `KAROX_UID` 与 `KAROX_GID`。仅有 DSM ACL 并不保证所有容器环境都能
    绕过 Unix owner 不匹配。
 4. 在 **Container Manager > 项目** 中，使用该目录新建项目并导入或粘贴
-   `compose.yaml`。把 `MOTRIX_PUBLIC_URL` 设为其他设备实际访问的浏览器 URL，
+   `compose.yaml`。把 `KAROX_PUBLIC_URL` 设为其他设备实际访问的浏览器 URL，
    例如 `http://nas-name:8080`。端口或 UID/GID 有变化时，可在项目环境变量中
    设置，或在导入前把对应值替换为字面量。
 5. 构建/启动项目。Container Manager 应直接拉取
-   `motrixapp/motrix-server:latest`，不应显示本地镜像 build。
+   `ghcr.io/karo-02/karox-server:latest`，不应显示本地镜像 build。
 6. 等服务变为 healthy 后打开 Web URL，并在管理员 shell 中读取
-   `motrix-data/operator-token` 解锁。
+   `karox-data/operator-token` 解锁。
 
 不要启用“高权限”、挂载 Docker socket 或授权访问整个 NAS 文件系统。若 DSM
 反向代理运行在宿主网络环境时，可使用 `compose.reverse-proxy.env` 让两个 origin 都绑定到宿主
-loopback。如果代理无法访问宿主 loopback，请用 `MOTRIX_WEB_BIND_IP` 和
-`MOTRIX_MDXP_BIND_IP` 把各自需要的 origin 绑定到选定的 NAS 地址，再用 DSM 防火墙限制这两个端口。
+loopback。如果代理无法访问宿主 loopback，请用 `KAROX_WEB_BIND_IP` 和
+`KAROX_MDXP_BIND_IP` 把各自需要的 origin 绑定到选定的 NAS 地址，再用 DSM 防火墙限制这两个端口。
 
 ## 飞牛 fnOS Docker/Compose
 
 在 fnOS 应用商店安装 Docker，然后使用 Compose/项目视图：
 
-1. 在文件管理中创建应用目录，并分别创建 `motrix-data` 与 `downloads`；不要
+1. 在文件管理中创建应用目录，并分别创建 `karox-data` 与 `downloads`；不要
    把它们放在容器临时存储中。
 2. 让两个目录属于专用非 root 数字 UID/GID，并把相同数字用于
-   `MOTRIX_UID` 与 `MOTRIX_GID`；不要用 root 运行来掩盖 owner 不匹配。
+   `KAROX_UID` 与 `KAROX_GID`；不要用 root 运行来掩盖 owner 不匹配。
 3. 使用 [`compose.yaml`](../compose.yaml) 新建 Compose 项目。相对挂载会解析到
    选定的项目目录。如果 fnOS 只接受粘贴 YAML，可把 `${...}` 替换为实际字面
    值，或在环境变量编辑器中添加同名值。
-4. 如需自动接收稳定升级，使用 `motrixapp/motrix-server:latest`；如需受控升级，
+4. 如需自动接收稳定升级，使用 `ghcr.io/karo-02/karox-server:latest`；如需受控升级，
    使用不可变 SemVer tag。Docker 会从 manifest 中自动选择 `amd64` 或 `arm64`。
-5. 设置 `MOTRIX_PUBLIC_URL`，确认 8080 和 16801 未被占用，启动项目，并等待
+5. 设置 `KAROX_PUBLIC_URL`，确认 8080 和 16801 未被占用，启动项目，并等待
    health 状态正常后再打开 Web 界面。
 
 fnOS 的共享目录权限和容器 Unix UID/GID 必须同时允许写入。如果容器中能看到
@@ -305,31 +335,31 @@ fnOS 的共享目录权限和容器 Unix UID/GID 必须同时允许写入。如�
 以下命令与 bind-mount Compose 部署等价：
 
 ```bash
-mkdir -p motrix-data downloads
-MOTRIX_UID="$(id -u)"
-MOTRIX_GID="$(id -g)"
-chown "$MOTRIX_UID:$MOTRIX_GID" motrix-data downloads
+mkdir -p karox-data downloads
+KAROX_UID="$(id -u)"
+KAROX_GID="$(id -g)"
+chown "$KAROX_UID:$KAROX_GID" karox-data downloads
 
 docker run -d \
-  --name motrix-server \
+  --name karox-server \
   --init \
   --restart unless-stopped \
   --stop-timeout 120 \
   --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=64m,mode=1777 \
   --security-opt no-new-privileges:true \
-  --user "$MOTRIX_UID:$MOTRIX_GID" \
-  -e MOTRIX_PUBLIC_URL='http://nas.example.lan:8080' \
-  -e MOTRIX_MDXP_HOST=0.0.0.0 \
+  --user "$KAROX_UID:$KAROX_GID" \
+  -e KAROX_PUBLIC_URL='http://nas.example.lan:8080' \
+  -e KAROX_MDXP_HOST=0.0.0.0 \
   -p 8080:8080 \
   -p 16801:16801 \
-  -v "$PWD/motrix-data:/data" \
+  -v "$PWD/karox-data:/data" \
   -v "$PWD/downloads:/downloads" \
-  motrixapp/motrix-server:latest
+  ghcr.io/karo-02/karox-server:latest
 ```
 
 镜像已经定义 healthcheck、非 root 用户、数据路径和优雅 `SIGTERM` 行为。在这条命令中，
-`MOTRIX_MDXP_HOST=0.0.0.0` 控制容器内 listener，两个 `-p` 选项则把容器端口发布到
+`KAROX_MDXP_HOST=0.0.0.0` 控制容器内 listener，两个 `-p` 选项则把容器端口发布到
 Docker 宿主。
 
 ## Web、MDXP、token 与 HTTPS 边界
@@ -341,12 +371,12 @@ Docker 宿主。
 | `http://NAS_HOST:8080` | Web 界面、operator RPC/API 与 `GET /healthz` |
 | `http://NAS_HOST:16801` | MDXP 客户端基址；单次调用 `POST /mdxp`、事件流 `GET /mdxp/events` 与 CLI/agent device-code 配对 |
 
-`MOTRIX_PUBLIC_URL` 是 device-code 客户端收到的、外部可访问的 **Web 审批
+`KAROX_PUBLIC_URL` 是 device-code 客户端收到的、外部可访问的 **Web 审批
 URL**。它没有 localhost 默认值：远程客户端需要配对时必须显式设置，不要向另一台机器上的
 客户端发布 `localhost`、`127.0.0.1` 或 `0.0.0.0`。应使用 Web 端口或它的反向代理 URL，
 而不是 MDXP 端口。留空不会禁用配对，但客户端无法从服务器获得有效的审批 URL。
 
-`MOTRIX_PUBLIC_URL` 也决定浏览器事件连接 `/rpc/events` 接受的来源。浏览器
+`KAROX_PUBLIC_URL` 也决定浏览器事件连接 `/rpc/events` 接受的来源。浏览器
 地址栏中的协议、主机名和端口需要与它一致；配置了 HTTPS 域名后改用内网 IP
 访问，可能出现 HTTP 操作成功但实时事件连接被拒绝的情况。反向代理应转发
 WebSocket Upgrade，并保留正确的 Host 和协议信息。
@@ -354,16 +384,16 @@ WebSocket Upgrade，并保留正确的 Host 和协议信息。
 事件连接不可用时，WebUI 保留任务列表，并在页面可见时每 5 秒通过 HTTP 更新。
 Dashboard 的引擎卡片与下载页的引擎徽标会显示定时更新或连接异常状态；
 这不代表下载引擎已经停止。若显示“访问地址不匹配”，请使用配置的访问地址，
-或修正 `MOTRIX_PUBLIC_URL` 后重启容器。浏览器控制台中的 WebSocket 错误和
+或修正 `KAROX_PUBLIC_URL` 后重启容器。浏览器控制台中的 WebSocket 错误和
 容器日志中的 `operator event connection rejected` 可用于进一步排查。
 
-首次启动时，Motrix 会以 `0600` 权限生成 `/data/operator-token`。使用 bind mount 时可这样读取：
+首次启动时，KAROX 会以 `0600` 权限生成 `/data/operator-token`。使用 bind mount 时可这样读取：
 
 ```bash
-cat motrix-data/operator-token
+cat karox-data/operator-token
 ```
 
-重启或替换镜像时会继续使用同一 token。也可以设置 `MOTRIX_OPERATOR_TOKEN`，
+重启或替换镜像时会继续使用同一 token。也可以设置 `KAROX_OPERATOR_TOKEN`，
 但环境变量能从容器元数据中看到；单机部署默认使用生成文件更安全。
 
 当 Web 审批 URL 暂时不可用时，通过 SSH 连接的 operator 可以在运行中的容器
@@ -371,14 +401,14 @@ cat motrix-data/operator-token
 credential，不会输出该 credential 或客户端 token：
 
 ```bash
-docker compose exec server motrix-admin pairing pending
-docker compose exec server motrix-admin pairing approve ABCD-EFGH
+docker compose exec server karox-admin pairing pending
+docker compose exec server karox-admin pairing approve ABCD-EFGH
 ```
 
 如果需要拒绝请求：
 
 ```bash
-docker compose exec server motrix-admin pairing deny ABCD-EFGH
+docker compose exec server karox-admin pairing deny ABCD-EFGH
 ```
 
 先在客户端发起 pairing，再输入该客户端显示的验证码。该命令刻意不提供
@@ -390,13 +420,13 @@ operator 页面会传输长期 operator token 和配对码。可信局域网若�
 同时显式设置：
 
 ```bash
-export MOTRIX_REMOTE_EXTENSION_ENABLED=true
-export MOTRIX_REMOTE_EXTENSION_PUBLIC_URL='ws://nas.example.lan:16801'
-export MOTRIX_PUBLIC_URL='http://nas.example.lan:8080'
-export MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP=true
+export KAROX_REMOTE_EXTENSION_ENABLED=true
+export KAROX_REMOTE_EXTENSION_PUBLIC_URL='ws://nas.example.lan:16801'
+export KAROX_PUBLIC_URL='http://nas.example.lan:8080'
+export KAROX_ALLOW_INSECURE_OPERATOR_HTTP=true
 ```
 
-Motrix 会继续启用 Origin/CSRF 和 Cookie 防护，打印高风险警告，并输出扩展应填写的准确
+KAROX 会继续启用 Origin/CSRF 和 Cookie 防护，打印高风险警告，并输出扩展应填写的准确
 Server 地址。公网或不可信 LAN 绝不能开启这个 HTTP 例外：路径上的攻击者仍可能读取
 operator token、配对码、session Cookie 和管理操作。此类网络必须同时使用可信反向代理
 终止 TLS，并用防火墙保护 origin 端口。把 8080 作为 Web
@@ -407,7 +437,7 @@ CLI/agent 与浏览器扩展配对都仍然需要 operator 审批。
 
 ## Web 界面的 Logo 菜单
 
-点击左上角的 **Motrix** Logo，可打开关于、设置、任务、帮助和**退出登录**。
+点击左上角的 **KAROX** Logo，可打开关于、设置、任务、帮助和**退出登录**。
 窄屏一次显示一级菜单；点击**返回**、按左方向键或 Escape 可返回上一级。
 
 - **新建任务**打开链接表单，**新建 BT 任务**打开种子表单。
@@ -432,18 +462,18 @@ Ctrl/Cmd+N、L、O、B 等浏览器快捷键保持原有用途。任务全选和
 镜像默认值如下：
 
 ```text
-MOTRIX_DATA_DIR=/data
-MOTRIX_TEMP_DIR=/data/tmp
-MOTRIX_PLUGIN_DIR=/data/plugins
-MOTRIX_DEFAULT_SAVE_DIR=/downloads
-MOTRIX_ALLOWED_SAVE_DIRS=/downloads
+KAROX_DATA_DIR=/data
+KAROX_TEMP_DIR=/data/tmp
+KAROX_PLUGIN_DIR=/data/plugins
+KAROX_DEFAULT_SAVE_DIR=/downloads
+KAROX_ALLOWED_SAVE_DIRS=/downloads
 HOME=/data/home
 TMPDIR=/data/tmp
 ```
 
 启动过程会创建并实际写入测试 data、临时文件、种子、home、插件和下载目录。
 挂载缺失、只读或 owner 错误时会携带受影响的绝对路径启动失败。创建每个任务
-时还会再次检查保存目录。`MOTRIX_ALLOWED_SAVE_DIRS` 是以冒号分隔的已挂载绝对
+时还会再次检查保存目录。`KAROX_ALLOWED_SAVE_DIRS` 是以冒号分隔的已挂载绝对
 根目录；canonical path 检查会拒绝路径穿越和符号链接越界。
 
 增加 archive 根目录时，必须同时挂载并允许：
@@ -452,10 +482,10 @@ TMPDIR=/data/tmp
 services:
   server:
     environment:
-      MOTRIX_DEFAULT_SAVE_DIR: /downloads
-      MOTRIX_ALLOWED_SAVE_DIRS: /downloads:/archive
+      KAROX_DEFAULT_SAVE_DIR: /downloads
+      KAROX_ALLOWED_SAVE_DIRS: /downloads:/archive
     volumes:
-      - ./motrix-data:/data
+      - ./karox-data:/data
       - ./downloads:/downloads
       - /srv/archive:/archive
 ```
@@ -497,7 +527,7 @@ AddTask目录确认选择、成功提交时使用的目录会更新最近记录�
 新增记录；随后取消AddTask，不撤销已确认的目录选择。管理窗口添加常用本身不新增最近
 记录。此UI历史不会自动导入headless/CLI下载。
 
-常用和最近记录属于当前Motrix实例：App保存在本机应用设置，Web保存在服务端。已连接
+常用和最近记录属于当前 KAROX 实例：App保存在本机应用设置，Web保存在服务端。已连接
 客户端会收到更新，重新连接后重新加载。Web历史菜单和侧栏只提供服务端当前仍允许且
 可访问的目录；管理窗口保留已保存的记录，便于移除不可用路径。Web选择器的星按钮会
 立即将当前正在浏览的目录加入常用或移除，并保持列表、当前位置稳定。上述目录记录操作
@@ -536,17 +566,17 @@ Enter 前往输入的位置，Escape 取消编辑；未编辑时，Escape 关闭
 
 operator 可用的管理选项包括：
 
-- `MOTRIX_PLUGIN_IMPORT_DIRS`：以冒号分隔、显式挂载为只读的本地包根目录。
-- `MOTRIX_PLUGIN_INSTALL_URLS`：以逗号分隔或 JSON 数组形式提供 HTTPS、
+- `KAROX_PLUGIN_IMPORT_DIRS`：以冒号分隔、显式挂载为只读的本地包根目录。
+- `KAROX_PLUGIN_INSTALL_URLS`：以逗号分隔或 JSON 数组形式提供 HTTPS、
   `github:owner/repository` 或 `registry:plugin.id` 启动安装源；任一来源失败都会
   携带原因终止启动。
-- `MOTRIX_ALLOW_UNMANAGED_PLUGINS=true`：允许手动复制的插件目录；默认关闭，
+- `KAROX_ALLOW_UNMANAGED_PLUGINS=true`：允许手动复制的插件目录；默认关闭，
   正常 `.moext`、URL 或 registry 安装不需要开启。
-- `MOTRIX_SECRETS_SEED`：可选的 64 位十六进制 secret，应来自编排器 secret
+- `KAROX_SECRETS_SEED`：可选的 64 位十六进制 secret，应来自编排器 secret
   store；否则会生成并持久化 `/data/secrets.lockbox`。
 
 官方镜像不包含 FFmpeg。依赖 FFmpeg 的插件需要基于官方镜像安装 Alpine
-`ffmpeg` 包，并设置 `MOTRIX_FFMPEG_PATH=/usr/bin/ffmpeg`。
+`ffmpeg` 包，并设置 `KAROX_FFMPEG_PATH=/usr/bin/ffmpeg`。
 
 ## 升级、回滚、备份与恢复
 
@@ -555,7 +585,7 @@ operator 可用的管理选项包括：
 
 ```bash
 docker compose stop server
-tar -C . -czf "motrix-data-$(date +%Y%m%d).tar.gz" motrix-data
+tar -C . -czf "karox-data-$(date +%Y%m%d).tar.gz" karox-data
 docker compose start server
 ```
 
@@ -568,11 +598,11 @@ docker compose ps
 ```
 
 两个挂载、生成的 operator token、下载、aria2 状态和已安装插件都会保留。如需
-受控升级，拉取前把 `MOTRIX_IMAGE` 设置为不可变 SemVer tag 或 digest。新的
+受控升级，拉取前把 `KAROX_IMAGE` 设置为不可变 SemVer tag 或 digest。新的
 主版本属于兼容性边界，应先阅读 release notes。
 
 回滚时选择之前的不可变 tag/digest 并重建服务。如果新版本迁移过持久状态，
-应停止 Motrix，并在启动旧镜像前恢复与其匹配的 `/data` 备份；不要假定旧二进制
+应停止 KAROX，并在启动旧镜像前恢复与其匹配的 `/data` 备份；不要假定旧二进制
 一定能读取新版本写入的状态。只有下载备份策略要求时才恢复 `/downloads`。
 数据库、operator token 与 `secrets.lockbox` 应来自同一代备份。
 
@@ -582,7 +612,7 @@ docker compose ps
 operator token：
 
 ```bash
-TOKEN="$(cat motrix-data/operator-token)"
+TOKEN="$(cat karox-data/operator-token)"
 curl --fail http://127.0.0.1:8080/healthz
 curl --fail \
   --header "Authorization: Bearer ${TOKEN}" \
@@ -595,15 +625,15 @@ secret-store 状态和 FFmpeg 探测结果。
 
 | 现象 | 检查与修复 |
 | --- | --- |
-| 拉取返回 404 或 `manifest unknown` | 检查 repository/tag 拼写以及是否已经有包含镜像的 release。可在另一个 registry 尝试相同不可变 tag；不要改用名称相似的第三方镜像。 |
+| 拉取返回 404 或 `manifest unknown` | 检查 repository/tag 拼写以及是否已经有包含镜像的 release。不要改用名称相似的第三方镜像。 |
 | `no matching manifest` | 用 `docker info` 确认 NAS 是 64 位 `amd64` 或 `arm64`；不支持 32 位 ARM。 |
 | 启动报告 `EACCES`、只读或路径失败 | 对比 `docker inspect ... .Config.User` 与两个挂载的数字 owner。修正 owner/ACL；不要改用 privileged 或 root。 |
-| 端口已分配 | 修改 `MOTRIX_HTTP_PORT` 或 `MOTRIX_MDXP_PUBLIC_PORT`；Web 端口变化时同步更新 `MOTRIX_PUBLIC_URL`。 |
+| 端口已分配 | 修改 `KAROX_HTTP_PORT` 或 `KAROX_MDXP_PUBLIC_PORT`；Web 端口变化时同步更新 `KAROX_PUBLIC_URL`。 |
 | Web 界面健康但连接 16801 被拒绝 | 查找 `bridge data ownership unavailable`，检查日志中的 `stage` 和 `reason` 字段。ownership 就绪时，再核对 MDXP 发布地址和四个远程 Extension 变量。 |
-| 外部 aria2 RPC 客户端无法连接 | 确认 `MOTRIX_ARIA2_RPC_LISTEN_ALL=true`、RPC secret 非空且匹配、16800（或自定义 RPC 端口）映射正确，并检查宿主 firewall。标准 Compose 文件不会发布该端口。 |
+| 外部 aria2 RPC 客户端无法连接 | 确认 `KAROX_ARIA2_RPC_LISTEN_ALL=true`、RPC secret 非空且匹配、16800（或自定义 RPC 端口）映射正确，并检查宿主 firewall。标准 Compose 文件不会发布该端口。 |
 | Web 能打开但无法解锁 | 读取当前持久化 `/data/operator-token`，不要使用另一套部署的 token。确认它是普通文件、内容为 base64url 文本且权限为 `0600`。 |
-| 下载目录被拒绝或 NAS 共享目录中没有文件 | 使用 `MOTRIX_ALLOWED_SAVE_DIRS` 下的绝对容器路径；确认目标宿主目录正好挂载到该路径，并允许 runtime UID/GID 写入。 |
-| 插件安装失败 | 检查 `/api/diagnostics` 与日志，保留 `/data`，核实包/来源可信且网络/TLS 可达；显式挂载所有 `MOTRIX_PLUGIN_IMPORT_DIRS`。正常 `.moext`、URL 或 registry 安装不要开启 unmanaged plugins。 |
+| 下载目录被拒绝或 NAS 共享目录中没有文件 | 使用 `KAROX_ALLOWED_SAVE_DIRS` 下的绝对容器路径；确认目标宿主目录正好挂载到该路径，并允许 runtime UID/GID 写入。 |
+| 插件安装失败 | 检查 `/api/diagnostics` 与日志，保留 `/data`，核实包/来源可信且网络/TLS 可达；显式挂载所有 `KAROX_PLUGIN_IMPORT_DIRS`。正常 `.moext`、URL 或 registry 安装不要开启 unmanaged plugins。 |
 | 升级后容器 unhealthy | 检查日志、诊断和两个挂载，然后回滚到已记录的不可变镜像及其配套 `/data` 备份。 |
 
 ### 恢复无效的 bridge ownership 记录
@@ -611,7 +641,7 @@ secret-store 状态和 FFmpeg 探测结果。
 当 `/data/.motrix-server-bridge-owner.json` 无法建立进程 ownership 时，Server
 会在日志中输出固定的 `reason`。不同 reason 可区分元数据不可访问、文件不是普通文件或有
 多个硬链接、owner/写权限不安全、内容损坏或非规范，以及端口或 bridge 目录记录过期。
-该文件不含凭据，但其完整性用于授权安全恢复遗留的 bridge lock，因此 Motrix 不会静默覆盖
+该文件不含凭据，但其完整性用于授权安全恢复遗留的 bridge lock，因此 KAROX 不会静默覆盖
 存在冲突的记录。
 
 首先停止所有使用同一 `/data` 挂载的容器：
@@ -626,46 +656,78 @@ docker compose down
 写权限。若记录过期或损坏，重启前先将其保留为备份：
 
 ```bash
-mv ./motrix-data/.motrix-server-bridge-owner.json \
-  ./motrix-data/.motrix-server-bridge-owner.json.bak
+mv ./karox-data/.motrix-server-bridge-owner.json \
+  ./karox-data/.motrix-server-bridge-owner.json.bak
 docker compose up -d --wait
 ```
 
-Motrix 在持有 Web 控制面端口后会创建新的 `0600` 记录。在 `/healthz` 和 MDXP
+KAROX 在持有 Web 控制面端口后会创建新的 `0600` 记录。在 `/healthz` 和 MDXP
 `/discovery` endpoint 都正常前请保留备份。不要手动删除 `/data/bridge/` 下的文件；遗留
 bridge lock 的恢复会把该 ownership 记录与已绑定的 Web listener 共同作为证明。
 
 ## 环境变量参考
 
+下面的每个应用变量都会优先按 `KAROX_<NAME>` 读取；旧的 `MOTRIX_<NAME>` 写法仍作为
+已弃用的备用名称读取，见 [已弃用的 `MOTRIX_*` 名称](#已弃用的-motrix_-名称)。
+仅用于 Compose 的变量（`KAROX_IMAGE`、`KAROX_UID`、`KAROX_GID`、
+`KAROX_HTTP_PORT`、`KAROX_MDXP_PUBLIC_PORT`、`KAROX_WEB_BIND_IP`、
+`KAROX_MDXP_BIND_IP` 和 `KAROX_BIND_IP`）由 Docker Compose 插值，只接受 `KAROX_*`
+名称。
+
 | 变量 | 镜像默认值 | 说明 |
 | --- | --- | --- |
+| `KAROX_IMAGE` | `ghcr.io/karo-02/karox-server:latest` | 仅 Compose：镜像引用、tag 或 digest |
+| `KAROX_UID` / `KAROX_GID` | `1000` / `1000` | 仅 Compose（`compose.yaml`）：运行时用户和用户组的数字 ID |
+| `KAROX_HTTP_PORT` | `8080` | 仅 Compose：发布 Web 界面的宿主端口 |
+| `KAROX_MDXP_PUBLIC_PORT` | `16801` | 仅 Compose：发布 MDXP 的宿主端口 |
 | `PORT` | `8080` | 容器内 Web/API 监听端口 |
-| `MOTRIX_DATA_DIR` | `/data` | 必须为可写绝对路径 |
-| `MOTRIX_TEMP_DIR` | `/data/tmp` | 必须为可写绝对路径 |
-| `MOTRIX_DEFAULT_SAVE_DIR` | `/downloads` | 默认用户资源目录 |
-| `MOTRIX_ALLOWED_SAVE_DIRS` | `/downloads` | 以冒号分隔、由服务端强制执行的根目录 |
-| `MOTRIX_PLUGIN_DIR` | `/data/plugins` | 可写且持久化的用户插件根目录 |
-| `MOTRIX_BUILTIN_PLUGIN_DIR` | `/app/builtin-plugins` | 只读内置插件根目录 |
-| `MOTRIX_PLUGIN_IMPORT_DIRS` | 空 | 以冒号分隔的已挂载插件包根目录 |
-| `MOTRIX_PLUGIN_INSTALL_URLS` | 空 | 声明式启动插件来源 |
-| `MOTRIX_ALLOW_UNMANAGED_PLUGINS` | `false` | 允许没有安装来源记录的插件目录 |
-| `MOTRIX_OPERATOR_TOKEN` | 自动生成文件 | operator 控制面凭据 |
-| `MOTRIX_SECRETS_SEED` | 自动生成 lockbox | 64 位十六进制插件 secret 密钥 |
-| `MOTRIX_ARIA2_RPC_LISTEN_ALL` | `false` | 显式开启带鉴权、面向所有接口的 aria2 RPC listener；Docker 端口发布仍需单独配置 |
-| `MOTRIX_TORRENT_BODY_LIMIT_MIB` | `8` | 种子 JSON 请求上限，单位 MiB，取值为 2–64 的整数；同步用于受管 aria2 RPC，重启后生效 |
-| `MOTRIX_WEB_BIND_IP` | Compose：`0.0.0.0` | 发布 Web 8080 端口的宿主地址；通过 `MOTRIX_BIND_IP` fallback |
-| `MOTRIX_MDXP_BIND_IP` | Compose：`0.0.0.0` | 发布 MDXP 16801 端口的宿主地址；通过 `MOTRIX_BIND_IP` fallback |
-| `MOTRIX_BIND_IP` | Compose：`0.0.0.0` | 向后兼容的共享宿主发布 fallback |
-| `MOTRIX_MDXP_HOST` | runtime：`127.0.0.1`；Compose：`0.0.0.0` | 容器内 MDXP listener，不是宿主发布地址 |
-| `MOTRIX_MDXP_PORT` | `16801` | MDXP 监听端口；`0` 表示不使用固定发布端口 |
-| `MOTRIX_PUBLIC_URL` | 未设置 | 显式设置的外部可访问 Web 审批 URL，不是 MDXP URL；不会默认为 localhost |
-| `MOTRIX_REMOTE_EXTENSION_ENABLED` | `false` | 显式开启浏览器扩展使用的四条远程 MBP1 路由 |
-| `MOTRIX_REMOTE_EXTENSION_PUBLIC_URL` | 未设置 | Motrix Extension 中应填写的准确 WS/WSS Server 地址 |
-| `MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP` | `false` | 在可信局域网显式接受 operator 凭据和管理流量暴露风险；不可信网络绝不能开启 |
-| `MOTRIX_FFMPEG_PATH` | 自动探测 | 可选的 FFmpeg 绝对路径 |
-| `MOTRIX_HOST_LANGUAGE` | 系统设置 | Server/插件语言覆盖值 |
+| `KAROX_DATA_DIR` | `/data` | 必须为可写绝对路径 |
+| `KAROX_TEMP_DIR` | `/data/tmp` | 必须为可写绝对路径 |
+| `KAROX_DEFAULT_SAVE_DIR` | `/downloads` | 默认用户资源目录 |
+| `KAROX_ALLOWED_SAVE_DIRS` | `/downloads` | 以冒号分隔、由服务端强制执行的根目录 |
+| `KAROX_PLUGIN_DIR` | `/data/plugins` | 可写且持久化的用户插件根目录 |
+| `KAROX_BUILTIN_PLUGIN_DIR` | `/app/builtin-plugins` | 只读内置插件根目录 |
+| `KAROX_PLUGIN_IMPORT_DIRS` | 空 | 以冒号分隔的已挂载插件包根目录 |
+| `KAROX_PLUGIN_INSTALL_URLS` | 空 | 声明式启动插件来源 |
+| `KAROX_ALLOW_UNMANAGED_PLUGINS` | `false` | 允许没有安装来源记录的插件目录 |
+| `KAROX_OPERATOR_TOKEN` | 自动生成文件 | operator 控制面凭据 |
+| `KAROX_SECRETS_SEED` | 自动生成 lockbox | 64 位十六进制插件 secret 密钥 |
+| `KAROX_ARIA2_RPC_LISTEN_ALL` | `false` | 显式开启带鉴权、面向所有接口的 aria2 RPC listener；Docker 端口发布仍需单独配置 |
+| `KAROX_TORRENT_BODY_LIMIT_MIB` | `8` | 种子 JSON 请求上限，单位 MiB，取值为 2–64 的整数；同步用于受管 aria2 RPC，重启后生效 |
+| `KAROX_WEB_BIND_IP` | Compose：`0.0.0.0` | 发布 Web 8080 端口的宿主地址；通过 `KAROX_BIND_IP` fallback |
+| `KAROX_MDXP_BIND_IP` | Compose：`0.0.0.0` | 发布 MDXP 16801 端口的宿主地址；通过 `KAROX_BIND_IP` fallback |
+| `KAROX_BIND_IP` | Compose：`0.0.0.0` | 向后兼容的共享宿主发布 fallback |
+| `KAROX_MDXP_HOST` | runtime：`127.0.0.1`；Compose：`0.0.0.0` | 容器内 MDXP listener，不是宿主发布地址 |
+| `KAROX_MDXP_PORT` | `16801` | MDXP 监听端口；`0` 表示不使用固定发布端口 |
+| `KAROX_PUBLIC_URL` | 未设置 | 显式设置的外部可访问 Web 审批 URL，不是 MDXP URL；不会默认为 localhost |
+| `KAROX_REMOTE_EXTENSION_ENABLED` | `false` | 显式开启浏览器扩展使用的四条远程 MBP1 路由 |
+| `KAROX_REMOTE_EXTENSION_PUBLIC_URL` | 未设置 | KAROX Extension 中应填写的准确 WS/WSS Server 地址 |
+| `KAROX_ALLOW_INSECURE_OPERATOR_HTTP` | `false` | 在可信局域网显式接受 operator 凭据和管理流量暴露风险；不可信网络绝不能开启 |
+| `KAROX_FFMPEG_PATH` | 自动探测 | 可选的 FFmpeg 绝对路径 |
+| `KAROX_HOST_LANGUAGE` | 系统设置 | Server/插件语言覆盖值 |
 | `LOG_LEVEL` | `info` | 输出到容器 stdout 的 Pino 日志级别 |
 
-`MOTRIX_ARIA2_BIN`（`/app/bin/aria2c`）、`MOTRIX_EXTRA_DIR` 和
-`MOTRIX_RENDERER_DIR` 由官方镜像固定。只有自定义镜像同时提供对应 artifact
+`KAROX_ARIA2_BIN`（`/app/bin/aria2c`）、`KAROX_EXTRA_DIR` 和
+`KAROX_RENDERER_DIR` 由官方镜像固定。只有自定义镜像同时提供对应 artifact
 时才应覆盖它们。
+
+### 已弃用的 `MOTRIX_*` 名称
+
+上表中的每个变量也接受 `MOTRIX_<NAME>` 写法（例如 `MOTRIX_PUBLIC_URL`），使现有部署
+仍能启动。解析规则如下：
+
+- `KAROX_<NAME>` 设置为非空值时使用它；否则使用 `MOTRIX_<NAME>`。空值视为未设置。
+- 启动时，Server 会为每个正在提供值的 `MOTRIX_*` 变量输出一条警告
+  （`MOTRIX_X is deprecated; use KAROX_X instead`），只记录名称，不记录值。
+- Docker Compose 是例外：仓库的 Compose 文件只插值 `KAROX_*`，请在 shell、`.env`
+  文件或 NAS 项目环境中重命名变量。
+
+官方镜像预设了 `KAROX_DATA_DIR`、`KAROX_TEMP_DIR`、`KAROX_PLUGIN_DIR`、
+`KAROX_EXTRA_DIR`、`KAROX_ARIA2_BIN`、`KAROX_FINALIZE_FS_BIN`、
+`KAROX_DEFAULT_SAVE_DIR`、`KAROX_ALLOWED_SAVE_DIRS`、`KAROX_RENDERER_DIR` 和
+`KAROX_BUILTIN_PLUGIN_DIR`，使直接 `docker run` 也能配合 `/data` 与 `/downloads`
+卷工作。由于 `KAROX_*` 优先，只要镜像仍以不同的值预设对应的 `KAROX_*`，旧的
+`-e MOTRIX_DEFAULT_SAVE_DIR=/downloads/custom`（或这些变量中任何其他
+`MOTRIX_*` 设置）就会被**忽略**。Server 会记录
+`KAROX_X and MOTRIX_X are both set with different values; using KAROX_X`；看到该
+警告时，请在容器配置中把变量改为 `KAROX_*` 写法。

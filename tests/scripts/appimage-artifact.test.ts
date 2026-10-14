@@ -31,16 +31,16 @@ afterEach(async () => {
 describe('AppImage native update metadata', () => {
   it('uses latest for stable and latest-pre for beta, per architecture', () => {
     expect(nativeUpdateInformation('2.0.0', 'x64')).toBe(
-      'gh-releases-zsync|agalwood|Motrix|latest|Motrix-*-x86_64.AppImage.zsync'
+      'gh-releases-zsync|Karo-02|KAROX|latest|KAROX-*-x86_64.AppImage.zsync'
     )
     expect(nativeUpdateInformation('2.0.0-beta.23', 'arm64')).toBe(
-      'gh-releases-zsync|agalwood|Motrix|latest-pre|Motrix-*-arm64.AppImage.zsync'
+      'gh-releases-zsync|Karo-02|KAROX|latest-pre|KAROX-*-arm64.AppImage.zsync'
     )
     expect(expectedAppImageName('2.0.0', 'x64')).toBe(
-      'Motrix-2.0.0-x86_64.AppImage'
+      'KAROX-2.0.0-x86_64.AppImage'
     )
     expect(expectedZsyncName('2.0.0', 'arm64')).toBe(
-      'Motrix-2.0.0-arm64.AppImage.zsync'
+      'KAROX-2.0.0-arm64.AppImage.zsync'
     )
   })
 
@@ -95,7 +95,7 @@ describe('static AppImage runtime inspection', () => {
 
   it('writes update information into the fixed ELF section', async () => {
     const directory = await makeTempDir()
-    const file = path.join(directory, 'Motrix-2.0.0-x86_64.AppImage')
+    const file = path.join(directory, 'KAROX-2.0.0-x86_64.AppImage')
     await writeFile(file, makeRuntime())
     await chmod(file, 0o755)
     const update = nativeUpdateInformation('2.0.0', 'x64')
@@ -115,7 +115,7 @@ describe('static AppImage runtime inspection', () => {
 describe('embedded blockmap inspection', () => {
   it('validates and strips the electron-updater blockmap footer', async () => {
     const directory = await makeTempDir()
-    const file = path.join(directory, 'Motrix.AppImage')
+    const file = path.join(directory, 'KAROX.AppImage')
     const base = Buffer.from('complete AppImage bytes')
     const document = {
       version: '2',
@@ -143,7 +143,7 @@ describe('embedded blockmap inspection', () => {
 
   it('rejects malformed blockmap metadata', async () => {
     const directory = await makeTempDir()
-    const file = path.join(directory, 'Motrix.AppImage')
+    const file = path.join(directory, 'KAROX.AppImage')
     await writeFile(file, Buffer.from('not a blockmap\0\0\0\0'))
     await expect(inspectEmbeddedBlockmap(file)).rejects.toThrow(
       'Invalid embedded AppImage blockmap size'
@@ -154,7 +154,7 @@ describe('embedded blockmap inspection', () => {
 describe('zsync verification', () => {
   it('binds Filename, URL, Length, and SHA-1 to the final AppImage', async () => {
     const directory = await makeTempDir()
-    const appImagePath = path.join(directory, 'Motrix-2.0.0-x86_64.AppImage')
+    const appImagePath = path.join(directory, 'KAROX-2.0.0-x86_64.AppImage')
     const zsyncPath = `${appImagePath}.zsync`
     const content = Buffer.from('final AppImage including embedded blockmap')
     await writeFile(appImagePath, content)
@@ -173,7 +173,7 @@ describe('zsync verification', () => {
 
   it('accepts the current File-Hash form as well as legacy SHA-1', async () => {
     const directory = await makeTempDir()
-    const appImagePath = path.join(directory, 'Motrix-2.0.0-arm64.AppImage')
+    const appImagePath = path.join(directory, 'KAROX-2.0.0-arm64.AppImage')
     const zsyncPath = `${appImagePath}.zsync`
     const content = Buffer.from('arm64 AppImage')
     await writeFile(appImagePath, content)

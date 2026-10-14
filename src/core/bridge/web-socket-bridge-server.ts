@@ -115,7 +115,7 @@ export interface BridgeServerOptions {
    * from the request Host, because the approval UI is a DIFFERENT service from
    * this bridge: on the desktop it is the Electron renderer (no URL → omit), on
    * the server shell it is the Fastify web app on a different port (set via
-   * `MOTRIX_PUBLIC_URL`). When unset, `verificationUri` is omitted entirely
+   * `KAROX_PUBLIC_URL`). When unset, `verificationUri` is omitted entirely
    * rather than pointing the user at this bridge (which 404s `/`).
    */
   verificationUri?: string

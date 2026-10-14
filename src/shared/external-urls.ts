@@ -34,9 +34,10 @@ export const EXTERNAL_URLS = {
     repository: BRAND.urls.repository,
     releases: BRAND.urls.releases,
     issues: BRAND.urls.issues,
-    // Upstream credit: pairs with the package.json author shown beside it in
-    // the About dialog; both change together, not in this module alone.
-    author: 'https://github.com/agalwood/',
+    // Pairs with the package.json author shown beside it in the About dialog;
+    // both change together, not in this module alone. Upstream credit lives
+    // in LICENSE and `BRAND.attribution`.
+    author: BRAND.copyrightHolderUrl,
     // Third-party/compat: managed FFmpeg downloads come from this project.
     ffmpegStaticReleases:
       'https://github.com/motrixapp/ffmpeg-static/releases/latest',

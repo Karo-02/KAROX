@@ -28,7 +28,7 @@ import {
 //   5. Its native AppImage update information selects stable `latest` or beta
 //      `latest-pre`, and the matching per-architecture zsync is valid.
 //   6. The desktop entry embedded INSIDE the AppImage declares all three
-//      handler MimeTypes a browser needs (bittorrent, magnet, motrix:) — read
+//      handler MimeTypes a browser needs (bittorrent, magnet, karox:) — read
 //      out of the artifact, not from the source config.
 // The runtime self-integration (src/main/platform/appimage-integration.ts) is a
 // separate, user-scope mechanism.
@@ -38,7 +38,7 @@ const execFileAsync = promisify(execFile)
 export const REQUIRED_MIME_TYPES = [
   'application/x-bittorrent',
   'x-scheme-handler/magnet',
-  'x-scheme-handler/motrix',
+  'x-scheme-handler/karox',
 ]
 
 // ELF e_machine values (offset 18, little-endian u16).
@@ -89,7 +89,7 @@ async function defaultExtractMimeType(appImagePath) {
   if (offset == null) {
     throw new Error('Could not locate the squashfs image inside the AppImage')
   }
-  const dir = await mkdtemp(path.join(tmpdir(), 'motrix-appimage-verify-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'karox-appimage-verify-'))
   try {
     await execFileAsync('unsquashfs', [
       '-o',

@@ -11,15 +11,15 @@ import {
 } from './linux-default-apps'
 
 const NATIVE_ENTRY =
-  '[Desktop Entry]\nType=Application\nExec=/opt/Motrix/motrix %U\n'
+  '[Desktop Entry]\nType=Application\nExec=/opt/KAROX/karox %U\n'
 const PACKAGE_ENTRY =
-  '[Desktop Entry]\nType=Application\nExec=/app/bin/motrix %U\n'
+  '[Desktop Entry]\nType=Application\nExec=/app/bin/karox %U\n'
 
 describe('Linux default app integration', () => {
   it.each([
-    [{ APPIMAGE: '/apps/Motrix.AppImage' }, true, 'appimage'],
-    [{ FLATPAK_ID: 'app.motrix.native' }, true, 'flatpak'],
-    [{ SNAP: '/snap/motrix/current' }, true, 'snap'],
+    [{ APPIMAGE: '/apps/KAROX.AppImage' }, true, 'appimage'],
+    [{ FLATPAK_ID: 'io.github.Karo_02.KAROX' }, true, 'flatpak'],
+    [{ SNAP: '/snap/karox/current' }, true, 'snap'],
     [{}, true, 'native'],
     [{}, false, 'unknown'],
   ] as const)('detects package kind', (env, packaged, expected) => {
@@ -40,7 +40,7 @@ describe('Linux default app integration', () => {
       ok: true,
       id:
         mime === 'application/x-bittorrent'
-          ? 'motrix.desktop'
+          ? 'karox.desktop'
           : 'org.qbittorrent.qBittorrent.desktop',
     }))
 
@@ -50,9 +50,9 @@ describe('Linux default app integration', () => {
         packaged: true,
         env: {},
         home: '/home/u',
-        currentExecutable: '/opt/Motrix/motrix',
+        currentExecutable: '/opt/KAROX/karox',
         readDesktopFile: vi.fn(async (filePath) =>
-          filePath.endsWith('/motrix.desktop') ? NATIVE_ENTRY : null
+          filePath.endsWith('/karox.desktop') ? NATIVE_ENTRY : null
         ),
         queryDefault,
       })
@@ -70,13 +70,13 @@ describe('Linux default app integration', () => {
     const readDesktopFile = vi.fn(async () => PACKAGE_ENTRY)
     const queryDefault = vi.fn(async () => ({
       ok: true,
-      id: 'motrix-appimage.desktop',
+      id: 'karox-appimage.desktop',
     }))
     await expect(
       getLinuxDefaultAssociations({
         platform: 'linux',
         packaged: true,
-        env: { APPIMAGE: '/apps/Motrix.AppImage' },
+        env: { APPIMAGE: '/apps/KAROX.AppImage' },
         home: '/home/u',
         readDesktopFile,
         queryDefault,
@@ -93,12 +93,12 @@ describe('Linux default app integration', () => {
       getLinuxDefaultAssociations({
         platform: 'linux',
         packaged: true,
-        env: { FLATPAK_ID: 'app.motrix.native' },
+        env: { FLATPAK_ID: 'io.github.Karo_02.KAROX' },
         home: '/home/u',
         readDesktopFile,
         queryDefault: vi.fn(async () => ({
           ok: true,
-          id: 'app.motrix.native.desktop',
+          id: 'io.github.Karo_02.KAROX.desktop',
         })),
       })
     ).resolves.toMatchObject({
@@ -115,16 +115,16 @@ describe('Linux default app integration', () => {
         platform: 'linux',
         packaged: true,
         env: {
-          SNAP: '/snap/motrix/current',
-          SNAP_INSTANCE_NAME: 'motrix',
+          SNAP: '/snap/karox/current',
+          SNAP_INSTANCE_NAME: 'karox',
         },
         home: '/home/u',
         readDesktopFile: vi.fn(async (filePath) =>
-          filePath.endsWith('/meta/gui/motrix.desktop') ? PACKAGE_ENTRY : null
+          filePath.endsWith('/meta/gui/karox.desktop') ? PACKAGE_ENTRY : null
         ),
         queryDefault: vi.fn(async () => ({
           ok: true,
-          id: 'motrix_motrix.desktop',
+          id: 'karox_karox.desktop',
         })),
       })
     ).resolves.toMatchObject({
@@ -142,9 +142,9 @@ describe('Linux default app integration', () => {
         packaged: true,
         env: {},
         home: '/home/u',
-        currentExecutable: '/opt/Motrix/motrix',
+        currentExecutable: '/opt/KAROX/karox',
         readDesktopFile: vi.fn(async (filePath) =>
-          filePath.endsWith('/motrix.desktop') ? NATIVE_ENTRY : null
+          filePath.endsWith('/karox.desktop') ? NATIVE_ENTRY : null
         ),
         queryDefault: vi.fn(async () => ({ ok: false, id: null })),
       })
@@ -158,9 +158,9 @@ describe('Linux default app integration', () => {
       packaged: true,
       env: {},
       home: '/home/u',
-      currentExecutable: '/opt/Motrix/motrix',
+      currentExecutable: '/opt/KAROX/karox',
       readDesktopFile: vi.fn(async (filePath: string) =>
-        filePath.endsWith('/motrix.desktop') ? NATIVE_ENTRY : null
+        filePath.endsWith('/karox.desktop') ? NATIVE_ENTRY : null
       ),
       queryDefault: vi.fn(async (mime: string) => ({
         ok: true,
@@ -179,7 +179,7 @@ describe('Linux default app integration', () => {
       torrent: true,
     })
     expect(deps.setDefault).toHaveBeenCalledWith(
-      'motrix.desktop',
+      'karox.desktop',
       'application/x-bittorrent'
     )
   })
@@ -189,7 +189,7 @@ describe('Linux default app integration', () => {
       setLinuxDefaultTorrentHandler({
         platform: 'linux',
         packaged: true,
-        env: { APPIMAGE: '/apps/Motrix.AppImage' },
+        env: { APPIMAGE: '/apps/KAROX.AppImage' },
         home: '/home/u',
         readDesktopFile: vi.fn(async () => PACKAGE_ENTRY),
         queryDefault: vi.fn(async () => ({ ok: true, id: null })),
@@ -199,10 +199,10 @@ describe('Linux default app integration', () => {
 
   it('rejects a stale user desktop entry that shadows the native package', async () => {
     const readDesktopFile = vi.fn(async (filePath: string) => {
-      if (filePath === '/home/u/.local/share/applications/motrix.desktop') {
-        return '[Desktop Entry]\nType=Application\nExec=/old/Motrix.AppImage %U\n'
+      if (filePath === '/home/u/.local/share/applications/karox.desktop') {
+        return '[Desktop Entry]\nType=Application\nExec=/old/KAROX.AppImage %U\n'
       }
-      if (filePath === '/usr/share/applications/motrix.desktop') {
+      if (filePath === '/usr/share/applications/karox.desktop') {
         return NATIVE_ENTRY
       }
       return null
@@ -214,11 +214,11 @@ describe('Linux default app integration', () => {
         packaged: true,
         env: {},
         home: '/home/u',
-        currentExecutable: '/opt/Motrix/motrix',
+        currentExecutable: '/opt/KAROX/karox',
         readDesktopFile,
         queryDefault: vi.fn(async () => ({
           ok: true,
-          id: 'motrix.desktop',
+          id: 'karox.desktop',
         })),
       })
     ).resolves.toMatchObject({
@@ -228,26 +228,72 @@ describe('Linux default app integration', () => {
       magnet: false,
     })
     expect(readDesktopFile).not.toHaveBeenCalledWith(
-      '/usr/share/applications/motrix.desktop'
+      '/usr/share/applications/karox.desktop'
     )
   })
 
-  it('does not attribute a concurrent native Motrix default to Snap', async () => {
+  it.each([
+    ['native', {}, 'motrix.desktop'],
+    ['native', {}, 'motrix-turbo.desktop'],
+    [
+      'snap',
+      { SNAP: '/snap/karox/current', SNAP_INSTANCE_NAME: 'karox' },
+      'karox_motrix.desktop',
+    ],
+    [
+      'appimage',
+      { APPIMAGE: '/apps/KAROX.AppImage' },
+      'motrix-appimage.desktop',
+    ],
+  ] as const)(
+    'never claims a side-by-side Motrix %s desktop id (%#)',
+    async (_kind, env, motrixId) => {
+      const readDesktopFile = vi.fn(async (filePath: string) => {
+        if (filePath.endsWith(`/${motrixId}`)) {
+          return '[Desktop Entry]\nType=Application\nExec=/opt/KAROX/karox %U\n'
+        }
+        return null
+      })
+
+      const result = await getLinuxDefaultAssociations({
+        platform: 'linux',
+        packaged: true,
+        env,
+        home: '/home/u',
+        currentExecutable: '/opt/KAROX/karox',
+        readDesktopFile,
+        queryDefault: vi.fn(async () => ({ ok: true, id: motrixId })),
+      })
+
+      expect(result).toMatchObject({
+        registered: false,
+        torrent: false,
+        magnet: false,
+      })
+      expect(readDesktopFile).not.toHaveBeenCalledWith(
+        expect.stringMatching(
+          new RegExp(`/${motrixId.replaceAll('.', '\\.')}$`)
+        )
+      )
+    }
+  )
+
+  it('does not attribute a concurrent native KAROX default to Snap', async () => {
     await expect(
       getLinuxDefaultAssociations({
         platform: 'linux',
         packaged: true,
         env: {
-          SNAP: '/snap/motrix/current',
-          SNAP_INSTANCE_NAME: 'motrix',
+          SNAP: '/snap/karox/current',
+          SNAP_INSTANCE_NAME: 'karox',
         },
         home: '/home/u',
         readDesktopFile: vi.fn(async (filePath) =>
-          filePath.endsWith('/meta/gui/motrix.desktop') ? PACKAGE_ENTRY : null
+          filePath.endsWith('/meta/gui/karox.desktop') ? PACKAGE_ENTRY : null
         ),
         queryDefault: vi.fn(async () => ({
           ok: true,
-          id: 'motrix.desktop',
+          id: 'karox.desktop',
         })),
       })
     ).resolves.toMatchObject({

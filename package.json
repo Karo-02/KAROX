@@ -1,15 +1,15 @@
 {
-  "name": "motrix-turbo",
+  "name": "karox",
   "type": "module",
-  "productName": "Motrix",
-  "homepage": "https://motrix.app",
+  "productName": "KAROX",
+  "homepage": "https://github.com/Karo-02/KAROX",
   "version": "2.0.0-beta.46",
   "packageManager": "pnpm@12.8.1+sha512.f64ba907507f5ceafe06c8d38e6052d0179444580ec1279ddd5bfc11cb48aa8a2644b66598e07e761da84872a9fc57d5f902b87fa49d024198d558612aabbe45",
   "description": "A full-featured download manager",
   "keywords": [],
   "author": {
-    "name": "Dr_rOot",
-    "email": "agalwood.net@gmail.com"
+    "name": "Karo",
+    "url": "https://github.com/Karo-02"
   },
   "license": "MIT",
   "main": "dist/main/index.cjs",
@@ -86,7 +86,7 @@
     "fetch:engine": "node scripts/fetch-engine.mjs",
     "rebuild:for-node": "pnpm rebuild better-sqlite3",
     "rebuild:for-electron": "electron-rebuild --force --only better-sqlite3",
-    "pack:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --arm64 -c.mac.target=dir && codesign --force --deep --sign - release/mac-arm64/Motrix.app",
+    "pack:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --arm64 -c.mac.target=dir && codesign --force --deep --sign - release/mac-arm64/KAROX.app",
     "dist:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --arm64 --publish never",
     "release:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && pnpm exec electron-builder --mac --arm64 --publish never",
     "build:safari-bootstrap": "node packages/safari-bootstrap/build.mjs"

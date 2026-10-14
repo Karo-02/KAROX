@@ -2,14 +2,14 @@
 
 [简体中文](arch-linux.zh-CN.md)
 
-Omarchy uses Arch Linux packages and `pacman`. Motrix release builds include a
+Omarchy uses Arch Linux packages and `pacman`. KAROX release builds include a
 native `.pacman` package for `x64` (`x86_64`) and `arm64` (`aarch64`). Download it
-from the assets of a [GitHub release](https://github.com/agalwood/Motrix/releases)
-that includes this format. Older releases may only offer AppImage, DEB, and RPM.
+from the assets of a [GitHub release](https://github.com/Karo-02/KAROX/releases)
+that includes this format.
 
 The `.pacman` suffix is electron-builder’s name for a native Arch package. The
 archive uses Zstandard compression and contains Arch package metadata, just as
-a `.pkg.tar.zst` package does. Keep the published filename: Motrix’s application
+a `.pkg.tar.zst` package does. Keep the published filename: KAROX’s application
 updater selects the `.pacman` asset from the release manifest.
 
 ## Install
@@ -22,35 +22,36 @@ In the directory containing the download, replace the placeholders with its
 actual filename:
 
 ```bash
-sudo pacman -U ./Motrix-<version>-<arch>.pacman
-motrix
+sudo pacman -U ./KAROX-<version>-<arch>.pacman
+karox
 ```
 
-Pacman installs the application in `/opt/Motrix`, adds the `motrix` command,
-and installs the launcher, icons, and torrent/Magnet/Motrix URL handlers. The
+Pacman installs the application in `/opt/KAROX`, adds the `karox` command,
+and installs the launcher, icons, and torrent/Magnet/KAROX URL handlers. The
 package includes its own Electron runtime, aria2, and native helpers. Pacman
 resolves the declared system libraries; a separate system Electron package is
-not needed. Run Motrix as your normal user.
+not needed. Run KAROX as your normal user.
 
 For a system tray that requires AppIndicator support, install the optional
 `libayatana-appindicator` package. Browser extension pairing is configured in
-Motrix’s Integration settings after launch.
+KAROX’s Integration settings after launch.
 
 ## Update and remove
 
 Install a newer downloaded `.pacman` file using the same `pacman -U` command.
-The package also carries the metadata for Motrix’s application update flow.
+The package also carries the metadata for KAROX’s application update flow.
 Because a downloaded package is not a configured package repository, `pacman
--Syu` alone does not fetch newer Motrix releases.
+-Syu` alone does not fetch newer KAROX releases.
 
 ```bash
-sudo pacman -R motrix
+sudo pacman -R karox
 ```
 
 Removing the package removes the installed application and desktop entry.
 Your downloads and user configuration remain in your user directories.
-Existing AUR variants such as `motrix-bin` are declared as conflicts so pacman
-can resolve the transition instead of allowing overlapping installations.
+The package is named `karox` and declares no conflict with Motrix packages
+such as `motrix` or `motrix-bin`, so both applications can be installed side
+by side.
 
 ## Building and verification
 
@@ -73,5 +74,5 @@ reinstallation, and removal. It does not validate a full Omarchy/Hyprland GUI
 session; tray behavior, Wayland rendering, and browser pairing still need
 desktop testing. The ARM package does not run through that x86_64 install test.
 
-These artifacts are distributed through Motrix releases. This does not publish
-or update an AUR entry or add Motrix to Omarchy’s package repository.
+These artifacts are distributed through KAROX releases. This does not publish
+or update an AUR entry or add KAROX to Omarchy’s package repository.

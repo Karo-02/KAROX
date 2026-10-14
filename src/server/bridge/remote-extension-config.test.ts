@@ -7,12 +7,42 @@ import {
 } from './remote-extension-config'
 
 const enabledEnvironment = {
-  MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-  MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
-  MOTRIX_PUBLIC_URL: 'https://motrix.example/operator',
+  KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+  KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
+  KAROX_PUBLIC_URL: 'https://motrix.example/operator',
 }
 
 describe('parseRemoteExtensionConfig', () => {
+  it('reads the deprecated MOTRIX_* aliases and lets KAROX_ values win', () => {
+    const legacy = parseRemoteExtensionConfig({
+      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
+      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
+      MOTRIX_PUBLIC_URL: 'https://motrix.example/operator',
+    })
+    expect(legacy).toEqual(parseRemoteExtensionConfig(enabledEnvironment))
+
+    const mixed = parseRemoteExtensionConfig({
+      ...enabledEnvironment,
+      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://ignored.example',
+    })
+    expect(mixed).toEqual(parseRemoteExtensionConfig(enabledEnvironment))
+  })
+
+  it('reports invalid input with the KAROX_ variable name', () => {
+    expect(
+      parseRemoteExtensionConfig({
+        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
+        MOTRIX_PUBLIC_URL: 'https://motrix.example/operator',
+      })
+    ).toEqual({
+      status: 'invalid',
+      diagnostic: {
+        variable: 'KAROX_REMOTE_EXTENSION_PUBLIC_URL',
+        code: RemoteExtensionConfigDiagnosticCode.MissingUrl,
+      },
+    })
+  })
+
   it('issues ephemeral capabilities and rejects structural copies', () => {
     const parsed = parseRemoteExtensionConfig(enabledEnvironment)
 
@@ -25,11 +55,11 @@ describe('parseRemoteExtensionConfig', () => {
 
   it.each([
     {},
-    { MOTRIX_REMOTE_EXTENSION_ENABLED: '' },
-    { MOTRIX_REMOTE_EXTENSION_ENABLED: '  ' },
-    { MOTRIX_REMOTE_EXTENSION_ENABLED: 'false' },
-    { MOTRIX_REMOTE_EXTENSION_ENABLED: 'FALSE' },
-    { MOTRIX_REMOTE_EXTENSION_ENABLED: ' 0 ' },
+    { KAROX_REMOTE_EXTENSION_ENABLED: '' },
+    { KAROX_REMOTE_EXTENSION_ENABLED: '  ' },
+    { KAROX_REMOTE_EXTENSION_ENABLED: 'false' },
+    { KAROX_REMOTE_EXTENSION_ENABLED: 'FALSE' },
+    { KAROX_REMOTE_EXTENSION_ENABLED: ' 0 ' },
   ])('keeps the surface disabled for %j', (environment) => {
     expect(parseRemoteExtensionConfig(environment)).toEqual({
       status: 'disabled',
@@ -42,7 +72,7 @@ describe('parseRemoteExtensionConfig', () => {
       expect(
         parseRemoteExtensionConfig({
           ...enabledEnvironment,
-          MOTRIX_REMOTE_EXTENSION_ENABLED: enabled,
+          KAROX_REMOTE_EXTENSION_ENABLED: enabled,
         }).status
       ).toBe('enabled')
     }
@@ -52,7 +82,7 @@ describe('parseRemoteExtensionConfig', () => {
     expect(
       parseRemoteExtensionConfig({
         ...enabledEnvironment,
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'yes',
+        KAROX_REMOTE_EXTENSION_ENABLED: 'yes',
       })
     ).toEqual({
       status: 'invalid',
@@ -65,10 +95,10 @@ describe('parseRemoteExtensionConfig', () => {
 
   it.each([
     [
-      'MOTRIX_REMOTE_EXTENSION_PUBLIC_URL',
+      'KAROX_REMOTE_EXTENSION_PUBLIC_URL',
       RemoteExtensionEnvironmentVariable.PublicWebSocketUrl,
     ],
-    ['MOTRIX_PUBLIC_URL', RemoteExtensionEnvironmentVariable.PublicOperatorUrl],
+    ['KAROX_PUBLIC_URL', RemoteExtensionEnvironmentVariable.PublicOperatorUrl],
   ] as const)('requires %s when enabled', (key, variable) => {
     const environment = { ...enabledEnvironment }
     delete environment[key]
@@ -85,9 +115,9 @@ describe('parseRemoteExtensionConfig', () => {
   it('canonicalizes default ports, host casing, paths, and IPv6', () => {
     expect(
       parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'WSS://[2001:DB8::1]:443/bridge///',
-        MOTRIX_PUBLIC_URL: 'HTTPS://OPERATOR.Example:443/ui///',
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'WSS://[2001:DB8::1]:443/bridge///',
+        KAROX_PUBLIC_URL: 'HTTPS://OPERATOR.Example:443/ui///',
       })
     ).toEqual({
       status: 'enabled',
@@ -103,9 +133,9 @@ describe('parseRemoteExtensionConfig', () => {
   it('preserves non-default ports and an empty root prefix', () => {
     expect(
       parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: '1',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example:9443/',
-        MOTRIX_PUBLIC_URL: 'https://console.example:8443/',
+        KAROX_REMOTE_EXTENSION_ENABLED: '1',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example:9443/',
+        KAROX_PUBLIC_URL: 'https://console.example:8443/',
       })
     ).toEqual({
       status: 'enabled',
@@ -121,9 +151,9 @@ describe('parseRemoteExtensionConfig', () => {
   it('accepts and canonicalizes an explicit WS public endpoint', () => {
     expect(
       parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'WS://NAS.Local:80/bridge///',
-        MOTRIX_PUBLIC_URL: 'https://console.example/operator',
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'WS://NAS.Local:80/bridge///',
+        KAROX_PUBLIC_URL: 'https://console.example/operator',
       })
     ).toEqual({
       status: 'enabled',
@@ -141,10 +171,10 @@ describe('parseRemoteExtensionConfig', () => {
     (consent) => {
       expect(
         parseRemoteExtensionConfig({
-          MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-          MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
-          MOTRIX_PUBLIC_URL: 'HTTP://NAS.Local:80/admin///',
-          MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP: consent,
+          KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+          KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
+          KAROX_PUBLIC_URL: 'HTTP://NAS.Local:80/admin///',
+          KAROX_ALLOW_INSECURE_OPERATOR_HTTP: consent,
         })
       ).toEqual({
         status: 'enabled',
@@ -163,12 +193,12 @@ describe('parseRemoteExtensionConfig', () => {
     (consent) => {
       expect(
         parseRemoteExtensionConfig({
-          MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-          MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
-          MOTRIX_PUBLIC_URL: 'http://nas.local:8080',
+          KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+          KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
+          KAROX_PUBLIC_URL: 'http://nas.local:8080',
           ...(consent === undefined
             ? {}
-            : { MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP: consent }),
+            : { KAROX_ALLOW_INSECURE_OPERATOR_HTTP: consent }),
         })
       ).toEqual({
         status: 'invalid',
@@ -184,10 +214,10 @@ describe('parseRemoteExtensionConfig', () => {
   it('rejects an ambiguous insecure-HTTP consent flag', () => {
     expect(
       parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
-        MOTRIX_PUBLIC_URL: 'http://nas.local:8080',
-        MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP: 'yes',
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
+        KAROX_PUBLIC_URL: 'http://nas.local:8080',
+        KAROX_ALLOW_INSECURE_OPERATOR_HTTP: 'yes',
       })
     ).toEqual({
       status: 'invalid',
@@ -202,7 +232,7 @@ describe('parseRemoteExtensionConfig', () => {
     expect(
       parseRemoteExtensionConfig({
         ...enabledEnvironment,
-        MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP: 'false',
+        KAROX_ALLOW_INSECURE_OPERATOR_HTTP: 'false',
       }).status
     ).toBe('enabled')
   })
@@ -214,9 +244,9 @@ describe('parseRemoteExtensionConfig', () => {
     'rejects protocol substitution (%s, %s)',
     (publicWebSocketUrl, publicOperatorUrl) => {
       const result = parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: publicWebSocketUrl,
-        MOTRIX_PUBLIC_URL: publicOperatorUrl,
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: publicWebSocketUrl,
+        KAROX_PUBLIC_URL: publicOperatorUrl,
       })
       expect(result.status).toBe('invalid')
       if (result.status === 'invalid') {
@@ -252,7 +282,7 @@ describe('parseRemoteExtensionConfig', () => {
     expect(
       parseRemoteExtensionConfig({
         ...enabledEnvironment,
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: publicWebSocketUrl,
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: publicWebSocketUrl,
       }).status
     ).toBe('invalid')
   })
@@ -273,7 +303,7 @@ describe('parseRemoteExtensionConfig', () => {
     expect(
       parseRemoteExtensionConfig({
         ...enabledEnvironment,
-        MOTRIX_PUBLIC_URL: publicUrl,
+        KAROX_PUBLIC_URL: publicUrl,
       }).status
     ).toBe('invalid')
   })
@@ -282,7 +312,7 @@ describe('parseRemoteExtensionConfig', () => {
     const secretPath = `wss://motrix.example/${'secret'.repeat(700)}`
     const result = parseRemoteExtensionConfig({
       ...enabledEnvironment,
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: secretPath,
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: secretPath,
     })
 
     expect(result).toEqual({
@@ -298,7 +328,7 @@ describe('parseRemoteExtensionConfig', () => {
   it('rejects a canonical URL that expands beyond the length limit', () => {
     const result = parseRemoteExtensionConfig({
       ...enabledEnvironment,
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: `wss://motrix.example/${'界'.repeat(500)}`,
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: `wss://motrix.example/${'界'.repeat(500)}`,
     })
 
     expect(result).toEqual({
@@ -312,10 +342,10 @@ describe('parseRemoteExtensionConfig', () => {
 
   it('is byte-stable when canonical output is parsed again', () => {
     const first = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL:
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL:
         'WSS://B\u00dcCHER.example:443/bridge/\u8d44\u6e90///',
-      MOTRIX_PUBLIC_URL:
+      KAROX_PUBLIC_URL:
         'HTTPS://B\u00dcCHER.example:443/operator/\u9875\u9762///',
     })
     expect(first.status).toBe('enabled')
@@ -323,9 +353,9 @@ describe('parseRemoteExtensionConfig', () => {
 
     expect(
       parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: first.publicWebSocketBaseUrl,
-        MOTRIX_PUBLIC_URL: first.publicOperatorBaseUrl,
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: first.publicWebSocketBaseUrl,
+        KAROX_PUBLIC_URL: first.publicOperatorBaseUrl,
       })
     ).toEqual(first)
   })
@@ -333,7 +363,7 @@ describe('parseRemoteExtensionConfig', () => {
   it('never throws for malformed runtime input or hostile property access', () => {
     const wrongType = {
       ...enabledEnvironment,
-      MOTRIX_PUBLIC_URL: 42,
+      KAROX_PUBLIC_URL: 42,
     } as unknown as Record<string, string | undefined>
     expect(() => parseRemoteExtensionConfig(wrongType)).not.toThrow()
     expect(parseRemoteExtensionConfig(wrongType)).toEqual({
@@ -346,7 +376,7 @@ describe('parseRemoteExtensionConfig', () => {
 
     const hostile = Object.defineProperty(
       {},
-      'MOTRIX_REMOTE_EXTENSION_ENABLED',
+      'KAROX_REMOTE_EXTENSION_ENABLED',
       {
         get() {
           throw new Error('operator-secret')
@@ -368,7 +398,7 @@ describe('parseRemoteExtensionConfig', () => {
 
     expect(
       parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
         MOTRIX_REMOTE_EXTENSION_TOKEN: 'legacy-super-secret',
       })
     ).toEqual({
@@ -391,8 +421,8 @@ describe('parseRemoteExtensionConfig', () => {
 
   it('does not infer public authority from forwarded headers', () => {
     const missingExplicitAuthority = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_PUBLIC_URL: 'https://operator.example',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_PUBLIC_URL: 'https://operator.example',
       X_FORWARDED_HOST: 'attacker.example',
       X_FORWARDED_PROTO: 'wss',
     })

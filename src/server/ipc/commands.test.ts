@@ -619,7 +619,7 @@ describe('server Commands.UpdateSettings', () => {
       }
       await expect(
         policy.prepareSaveDir(path.join(temporary, 'outside'))
-      ).rejects.toThrow('outside MOTRIX_ALLOWED_SAVE_DIRS')
+      ).rejects.toThrow('outside KAROX_ALLOWED_SAVE_DIRS')
     } finally {
       await rm(temporary, { recursive: true, force: true })
     }
