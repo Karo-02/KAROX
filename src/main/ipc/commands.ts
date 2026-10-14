@@ -6,6 +6,10 @@ import {
   createCaptureHandlers,
   type DownloadCaptureCoordinator,
 } from '@core/capture/download-capture-coordinator'
+import {
+  createLinkBatchHandlers,
+  type LinkBatchHandlerDeps,
+} from '@core/capture/link-batch-handlers'
 import type { DnsFallbackConsumer } from '@core/engine/aria2/dns-fallback'
 import { dnsModeToAsyncDns } from '@core/engine/aria2/dns-fallback'
 import type { EngineAdapter } from '@core/engine/engine-adapter'
@@ -282,6 +286,14 @@ export interface CommandContext {
     DownloadCaptureCoordinator,
     'resolve' | 'listPending'
   >
+  /** Pending link batches (`ResolveLinkBatch`, `OfferLinkBatch`). */
+  linkBatch: LinkBatchHandlerDeps
+  /**
+   * Late-binds the `Commands.CreateTask` handler for link batch commits,
+   * so picked links take the same create path as the add-task form. Called
+   * synchronously by `registerCommandHandlers`.
+   */
+  bindCreateTask?: (createTask: (request: unknown) => Promise<unknown>) => void
   /** Told when the add-task window shows another view or is dismissed. */
   addTaskPresentation?: Pick<
     CaptureWindowPresenter,
@@ -763,6 +775,7 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
       evaluate: () => ctx.evaluateQueues?.(),
     }).commands,
     ...createCaptureHandlers(captureCoordinator).commands,
+    ...createLinkBatchHandlers(ctx.linkBatch).commands,
 
     [Commands.InstallCliTool]: async (payload: unknown) =>
       cliToolService.install(
@@ -2001,6 +2014,7 @@ export function registerCommandHandlers(ctx: CommandContext): () => void {
 
   const createTask = handlers[Commands.CreateTask]
   if (!createTask) throw new Error('CreateTask handler is not registered')
+  ctx.bindCreateTask?.(async (request) => createTask(request))
   const selectionTimeout = new MagnetSelectionTimeout({
     eventBus: ctx.eventBus,
     getSettings: () => ctx.settingsManager.getApp(),

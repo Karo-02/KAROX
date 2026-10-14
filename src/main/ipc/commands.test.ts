@@ -21,6 +21,7 @@ import {
   TaskType,
   TransitionPhase,
 } from '@shared/types/task'
+import { makeLinkBatchRuntime } from '@test-utils/link-batch'
 import { makeMediaMetaStoreStub } from '@test-utils/media-meta-store'
 import {
   makeCaptureCoordinatorStub,
@@ -2972,6 +2973,8 @@ describe('download queue and capture wiring', () => {
     Commands.SetTaskDescription,
     Commands.ResolveDownloadCapture,
     Commands.PickOpenPath,
+    Commands.ResolveLinkBatch,
+    Commands.OfferLinkBatch,
   ]
   let queues: ReturnType<typeof makeInMemoryQueueService> | null = null
 
@@ -3020,6 +3023,53 @@ describe('download queue and capture wiring', () => {
         action: 'cancel',
       })
     ).resolves.toEqual({ ok: false })
+  })
+
+  it('resolves an offered link batch through the link picker channels', async () => {
+    const ctx = queueCtx()
+    const createTask = vi.fn(async () => ({
+      outcome: 'created',
+      gid: 'g1',
+      taskId: 't1',
+    }))
+    const linkBatch = makeLinkBatchRuntime({
+      createTask,
+      queues: ctx.queueService,
+      presenter: { present: () => 'window' },
+    })
+    const handlers = buildCommandHandlers({
+      ...ctx,
+      linkBatch,
+    } as unknown as CommandContext)
+    const offered = (await handlers[Commands.OfferLinkBatch]?.({
+      origin: 'clipboard',
+      items: [{ url: 'https://example.com/a.zip' }],
+    })) as { ok: true; batchId: string }
+    expect(offered).toMatchObject({ ok: true, presented: 'window' })
+    await expect(
+      handlers[Commands.ResolveLinkBatch]?.({
+        batchId: offered.batchId,
+        action: 'start',
+        items: [{ itemId: '0' }],
+        queueId: 'main',
+        saveMode: 'queue-default',
+      })
+    ).resolves.toEqual({ ok: true, created: ['t1'], failed: [] })
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ queueId: 'main', start: true })
+    )
+  })
+
+  it('binds the CreateTask handler for link batch commits', () => {
+    ipcHandleMock.mockReset()
+    const bindCreateTask = vi.fn()
+    const dispose = registerCommandHandlers({
+      ...fakeCtx(),
+      bindCreateTask,
+    } as unknown as CommandContext)
+    expect(bindCreateTask).toHaveBeenCalledOnce()
+    expect(bindCreateTask.mock.calls[0]?.[0]).toBeTypeOf('function')
+    dispose()
   })
 
   it('resolves a pending capture through ResolveDownloadCapture', async () => {

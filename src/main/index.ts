@@ -6,6 +6,12 @@ import { createDownloadDirectories } from '@core/bridge-receiver/download-direct
 import { createBridgeCaptureGate } from '@core/capture/bridge-capture-gate'
 import { cancelCapturesBeforeShutdown } from '@core/capture/capture-bridge-shutdown'
 import { DownloadCaptureCoordinator } from '@core/capture/download-capture-coordinator'
+import {
+  createLinkBatchPresenterSlot,
+  LinkBatchCoordinator,
+} from '@core/capture/link-batch-coordinator'
+import { createKaroxLinkHandlers } from '@core/capture/link-batch-handlers'
+import { LinkBatchService } from '@core/capture/link-batch-service'
 import { Aria2SegmentClient } from '@core/download/aria2-segment-client'
 import { Aria2Adapter } from '@core/engine/aria2/aria2-adapter'
 import { Aria2ConfigBuilder } from '@core/engine/aria2/aria2-config-builder'
@@ -75,6 +81,7 @@ import { DownloadQueueService } from '@core/queue/queue-service'
 import type { DurableFinalizeRuntime } from '@core/session/durable-finalize-runtime'
 import { MotrixDatabase } from '@core/session/motrix-database'
 import { SessionManager } from '@core/session/session-manager'
+import { resolveDesktopDirectory } from '@core/settings/directory-preferences'
 import { SettingsManager } from '@core/settings/settings-manager'
 import { SpeedLimitController } from '@core/speed-limit/speed-limit-controller'
 import {
@@ -107,6 +114,7 @@ import {
 } from '@core/task/merge-engine-task'
 import { createFailureLogConsumer } from '@core/task/occurrences/log-consumer'
 import { OccurrenceDispatcher } from '@core/task/occurrences/occurrence-dispatcher'
+import { createProbeDownloadUrlHandler } from '@core/task/probe-download-url'
 import { shouldEvictFromEngine } from '@core/task/should-evict-from-engine'
 import { shouldSkipEngineCompletionFinalize } from '@core/task/should-skip-engine-completion-finalize'
 import { shouldTriggerTransitionSave } from '@core/task/should-trigger-transition-save'
@@ -548,6 +556,12 @@ let pendingDisclaimerGate: DisclaimerGate | null = null
 let queueRuntime: { dispose(): void } | null = null
 let captureCoordinator: DownloadCaptureCoordinator | null = null
 let capturePresenter: CaptureWindowPresenter | null = null
+let linkBatchCoordinator: LinkBatchCoordinator | null = null
+// Link picker presentation. Batches report `presented: 'window'` once a
+// picker window presenter is registered here; nothing registers one yet
+// (TODO: the link picker window package), so batches stay pending and
+// report 'no-client' until then.
+const linkPickerPresenters = createLinkBatchPresenterSlot()
 let clipboardMonitor: ClipboardMonitorHandle | null = null
 const mainProcessWork = new MainProcessWorkCoordinator()
 const pollingNotificationUnsubscribers: Array<() => void> = []
@@ -600,6 +614,7 @@ function performCleanup(): Promise<void> {
     capturePresenter?.dispose()
     capturePresenter = null
     captureCoordinator?.cancelAll()
+    linkBatchCoordinator?.cancelAll()
 
     // Removing existing handlers and gating bootstrap/IPC must happen in the
     // same turn. Awaiting the synchronous removal first would yield a microtask
@@ -2481,6 +2496,34 @@ async function initializeMainProcess(): Promise<void> {
       taskManager.getById(taskId)?.status === TaskStatus.MetadataReady,
   })
   capturePresenter = activeCapturePresenter
+  // Link batches (extension "download all links", multi-link paste). Picks
+  // are created through the Commands.CreateTask handler, bound once the
+  // command handlers are registered below.
+  let createTaskForLinkBatch: ((request: unknown) => Promise<unknown>) | null =
+    null
+  const activeLinkBatchCoordinator = new LinkBatchCoordinator({
+    emit: (channel, payload) => eventBus.emit(channel, payload),
+    presenter: linkPickerPresenters,
+  })
+  linkBatchCoordinator = activeLinkBatchCoordinator
+  const linkBatchService = new LinkBatchService({
+    coordinator: activeLinkBatchCoordinator,
+    createTask: async (request) => {
+      if (!createTaskForLinkBatch) throw new Error('task creation unavailable')
+      return createTaskForLinkBatch(request)
+    },
+    queues: queueService,
+    getDefaultSaveDir: () => settingsManager.getApp().defaultSaveDir,
+    resolveSaveDir: resolveDesktopDirectory,
+    getSettings: () => settingsManager.getApp().linkPicker,
+    probeUrl: createProbeDownloadUrlHandler({
+      getProxyOptions: () => getDirectResourceProxyOptions(),
+    }),
+  })
+  const linkBatch = {
+    coordinator: activeLinkBatchCoordinator,
+    service: linkBatchService,
+  }
   const confirmBrowserCapture = createBridgeCaptureGate({
     coordinator: activeCaptureCoordinator,
     isEnabled: () => settingsManager.getApp().confirmBrowserDownloads,
@@ -2777,7 +2820,10 @@ async function initializeMainProcess(): Promise<void> {
       // takes effect without a full app restart.
       bridgeSettings: settingsManager.get().bridge,
       // karox/capabilities mirrors the live clipboard settings.
-      karox: { getAppSettings: () => settingsManager.get().app },
+      karox: {
+        getAppSettings: () => settingsManager.get().app,
+        linkHandlers: createKaroxLinkHandlers(linkBatch),
+      },
       bridgeDataDirLockRecoveryAuthority,
       eventBus,
       createTaskDeps,
@@ -2854,9 +2900,15 @@ async function initializeMainProcess(): Promise<void> {
       pluginHost: pluginHost!,
       confirmCapture: confirmBrowserCapture,
     })
-    // A submit held for a capture decision settles before the listener stops.
+    // A submit held for a capture decision, and every link batch an
+    // extension offered, settle before the listener stops.
     return runtime
-      ? cancelCapturesBeforeShutdown(runtime, activeCaptureCoordinator)
+      ? cancelCapturesBeforeShutdown(runtime, {
+          cancelAll: () => {
+            activeCaptureCoordinator.cancelAll()
+            activeLinkBatchCoordinator.cancelAll({ source: 'extension' })
+          },
+        })
       : null
   }
   bridgeManager = new BridgeManager(
@@ -3021,6 +3073,10 @@ async function initializeMainProcess(): Promise<void> {
       queueTaskControls = controls
     },
     captureCoordinator: activeCaptureCoordinator,
+    linkBatch,
+    bindCreateTask: (createTask) => {
+      createTaskForLinkBatch = createTask
+    },
     addTaskPresentation: activeCapturePresenter,
   })
   const disposeQueryHandlers = registerQueryHandlers({
@@ -3054,6 +3110,7 @@ async function initializeMainProcess(): Promise<void> {
     updateManager,
     queueService,
     captureCoordinator: activeCaptureCoordinator,
+    linkBatch,
     getDirectResourceProxyOptions,
   })
   disposeIpcIngress = () => {

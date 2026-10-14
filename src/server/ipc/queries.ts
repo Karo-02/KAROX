@@ -4,6 +4,10 @@ import {
   createCaptureHandlers,
   type DownloadCaptureCoordinator,
 } from '@core/capture/download-capture-coordinator'
+import {
+  createLinkBatchHandlers,
+  type LinkBatchHandlerDeps,
+} from '@core/capture/link-batch-handlers'
 import type { EngineAdapter } from '@core/engine/engine-adapter'
 import type { EngineSupervisor } from '@core/engine/engine-supervisor'
 import { createGetEngineTaskOptionsHandler } from '@core/engine/get-engine-task-options'
@@ -154,6 +158,8 @@ export interface ServerQueryContext {
    * `ProbeDownloadUrl` takes the same route as the download would.
    */
   getDirectResourceProxyOptions: DirectResourceProxyOptionsProvider
+  /** Pending link batches (`ListPendingLinkBatches`, `ProbeLinkBatchItems`). */
+  linkBatch: LinkBatchHandlerDeps
 }
 
 export function buildServerQueryHandlers(
@@ -194,6 +200,7 @@ export function buildServerQueryHandlers(
   return {
     ...createQueueHandlers(ctx.queueService).queries,
     ...createCaptureHandlers(ctx.captureCoordinator).queries,
+    ...createLinkBatchHandlers(ctx.linkBatch).queries,
     [Queries.ProbeDownloadUrl]: createProbeDownloadUrlHandler({
       getProxyOptions: ctx.getDirectResourceProxyOptions,
     }),

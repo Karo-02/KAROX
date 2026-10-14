@@ -16,6 +16,12 @@ import { createDownloadDirectories } from '@core/bridge-receiver/download-direct
 import { createBridgeCaptureGate } from '@core/capture/bridge-capture-gate'
 import { cancelCapturesBeforeShutdown } from '@core/capture/capture-bridge-shutdown'
 import { DownloadCaptureCoordinator } from '@core/capture/download-capture-coordinator'
+import {
+  createEventClientPresenter,
+  LinkBatchCoordinator,
+} from '@core/capture/link-batch-coordinator'
+import { createKaroxLinkHandlers } from '@core/capture/link-batch-handlers'
+import { LinkBatchService } from '@core/capture/link-batch-service'
 import { Aria2SegmentClient } from '@core/download/aria2-segment-client'
 import { Aria2Adapter } from '@core/engine/aria2/aria2-adapter'
 import { Aria2ConfigBuilder } from '@core/engine/aria2/aria2-config-builder'
@@ -111,6 +117,7 @@ import {
 } from '@core/task/merge-engine-task'
 import { createFailureLogConsumer } from '@core/task/occurrences/log-consumer'
 import { OccurrenceDispatcher } from '@core/task/occurrences/occurrence-dispatcher'
+import { createProbeDownloadUrlHandler } from '@core/task/probe-download-url'
 import { shouldSkipEngineCompletionFinalize } from '@core/task/should-skip-engine-completion-finalize'
 import { slimTasksForBroadcast } from '@core/task/slim-task-for-broadcast'
 import { TaskManager } from '@core/task/task-manager'
@@ -167,6 +174,7 @@ import {
   parseTorrentBodyLimit,
 } from './environment'
 import { createApp } from './http/app'
+import { EventClientCounter } from './http/events'
 import { buildServerCommandHandlers } from './ipc/commands'
 import { buildServerQueryHandlers } from './ipc/queries'
 import { provisionOperatorToken } from './operator-token'
@@ -942,6 +950,36 @@ async function main() {
   const captureCoordinator = new DownloadCaptureCoordinator({
     emit: (channel, payload) => eventBus.emit(channel, payload),
   })
+  // Link batches (extension "download all links", web multi-link paste).
+  // Connected web UI tabs show the picker dialog from LinkBatchRequested.
+  const eventClients = new EventClientCounter()
+  const linkBatchCoordinator = new LinkBatchCoordinator({
+    emit: (channel, payload) => eventBus.emit(channel, payload),
+    presenter: createEventClientPresenter(() => eventClients.count()),
+  })
+  // Bound to the Commands.CreateTask handler once it is built below, so
+  // picked links take the same create path as the add-task form.
+  let createTaskForLinkBatch: ((request: unknown) => Promise<unknown>) | null =
+    null
+  const linkBatchService = new LinkBatchService({
+    coordinator: linkBatchCoordinator,
+    createTask: async (request) => {
+      if (!createTaskForLinkBatch) throw new Error('task creation unavailable')
+      return createTaskForLinkBatch(request)
+    },
+    queues: queueService,
+    getDefaultSaveDir: () => settingsManager.getApp().defaultSaveDir,
+    resolveSaveDir: async (dir) =>
+      (await downloadPathPolicy.authorizeDirectory(dir)).canonicalPath,
+    getSettings: () => settingsManager.getApp().linkPicker,
+    probeUrl: createProbeDownloadUrlHandler({
+      getProxyOptions: () => getDirectResourceProxyOptions(),
+    }),
+  })
+  const linkBatch = {
+    coordinator: linkBatchCoordinator,
+    service: linkBatchService,
+  }
   const confirmBrowserCapture = createBridgeCaptureGate({
     coordinator: captureCoordinator,
     isEnabled: () => settingsManager.getApp().confirmBrowserDownloads,
@@ -1275,9 +1313,11 @@ async function main() {
       queueTaskControls = controls
     },
     captureCoordinator,
+    linkBatch,
   })
   const createTask = commandHandlers[Commands.CreateTask]
   if (!createTask) throw new Error('CreateTask handler is not registered')
+  createTaskForLinkBatch = async (request) => createTask(request)
   const selectionTimeout = new MagnetSelectionTimeout({
     eventBus,
     getSettings: () => settingsManager.getApp(),
@@ -1325,6 +1365,7 @@ async function main() {
     environment: process.env,
     queueService,
     captureCoordinator,
+    linkBatch,
     getDirectResourceProxyOptions,
   })
 
@@ -1352,6 +1393,7 @@ async function main() {
     bridgeCommandHandlers: bridgeManager.bridgeCommandHandlers,
     bridgeQueryHandlers: bridgeManager.bridgeQueryHandlers,
     eventBus,
+    eventClients,
     pluginLogSource: pluginCapHost,
     rendererDir,
     operatorAuth: {
@@ -1435,8 +1477,10 @@ async function main() {
   // Startup itself is tracked below so a signal cannot race past cleanup and
   // publish a resource after its corresponding shutdown step has already run.
   shutdownActions.closeBridge = async () => {
-    // A submit held for a capture decision must not delay the bridge drain.
+    // A submit held for a capture decision must not delay the bridge drain;
+    // pending link batches settle (cancelled) before shutdown.
     captureCoordinator.cancelAll()
+    linkBatchCoordinator.cancelAll()
     await bridgeOwnershipSetup
     await bridgeManager.shutdown()
     bridgeRegistryReady = false
@@ -2035,7 +2079,10 @@ async function main() {
         remoteExtensionConfig,
         trustedExtensionRegistry,
         // karox/capabilities mirrors the live paste-capture file types.
-        karox: { getAppSettings: () => settingsManager.getApp() },
+        karox: {
+          getAppSettings: () => settingsManager.getApp(),
+          linkHandlers: createKaroxLinkHandlers(linkBatch),
+        },
         createExtensionReceiver: ({ bridgeBus }) =>
           new BridgeReceiver({
             mediaMetaStore,
@@ -2125,12 +2172,15 @@ async function main() {
       }
       log.info({ port: candidateBridgeRuntime.port }, 'MDXP bridge listening')
       logRemoteExtensionPairingReady(log, remoteExtensionConfig)
-      // A submit held for a capture decision settles before the listener
-      // stops (bridge disable, restart, or shutdown).
-      return cancelCapturesBeforeShutdown(
-        candidateBridgeRuntime,
-        captureCoordinator
-      )
+      // A submit held for a capture decision, and every link batch an
+      // extension offered, settle before the listener stops (bridge
+      // disable, restart, or shutdown).
+      return cancelCapturesBeforeShutdown(candidateBridgeRuntime, {
+        cancelAll: () => {
+          captureCoordinator.cancelAll()
+          linkBatchCoordinator.cancelAll({ source: 'extension' })
+        },
+      })
     }
 
     try {
