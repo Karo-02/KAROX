@@ -3,6 +3,7 @@ import type { QueueHostActions } from '@core/queue/queue-host-actions'
 import { QueueRepository } from '@core/queue/queue-repository'
 import { DownloadQueueService } from '@core/queue/queue-service'
 import { MotrixDatabase } from '@core/session/motrix-database'
+import type { BulkQueueControl } from '@core/task/actions/pause-all-tasks'
 import type { DownloadTask } from '@shared/types/task'
 import { vi } from 'vitest'
 
@@ -15,6 +16,16 @@ export function makeQueueServiceStub(): DownloadQueueService {
     isHeld: vi.fn(() => false),
     getEntry: vi.fn(() => null),
   } as unknown as DownloadQueueService
+}
+
+/** Queue control for Pause all / Resume all with no queues to stop. */
+export function makeQueueBulkControlStub(): BulkQueueControl {
+  return {
+    runExclusive: (operation) => operation(),
+    stopAllQueues: () => new Set(),
+    holdTask: vi.fn(async () => {}),
+    restartStoppedQueues: vi.fn(),
+  }
 }
 
 export function makeCaptureCoordinatorStub(): Pick<

@@ -1,7 +1,10 @@
 export { clearStoppedTasks } from './clear-stopped-tasks'
 export { type MoveDirection, moveTask } from './move-task'
 export {
+  type BulkQueueControl,
+  type BulkTaskActionDeps,
   type BulkTaskActionResult,
+  type BulkTaskActions,
   pauseAllTasks,
   runBulkTaskAction,
   toBulkTaskCommandResult,

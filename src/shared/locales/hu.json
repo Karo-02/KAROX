@@ -182,6 +182,7 @@
       "notFound": "Ez a sor már nem létezik.",
       "builtinImmutable": "A Fő sort nem lehet átnevezni vagy törölni.",
       "nameTaken": "Egy másik sor már használja ezt a nevet.",
+      "nameReserved": "Ez a név a fő sor számára foglalt.",
       "limitReached": "Elérted a sorok maximális számát.",
       "invalid": "A sor néhány beállítása érvénytelen.",
       "unsupportedAction": "Ez a művelet itt nem támogatott.",

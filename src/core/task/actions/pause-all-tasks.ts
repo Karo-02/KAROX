@@ -60,15 +60,59 @@ export function toBulkTaskCommandResult(
   }
 }
 
+/**
+ * The download queues' part in Pause all and Resume all
+ * (`createQueueBulkControl`). Without it the bulk actions ignore queues.
+ */
+export interface BulkQueueControl {
+  /**
+   * Runs `operation` while the queue scheduler is suspended: an evaluation
+   * already in flight finishes first, and none starts until `operation`
+   * settles, so no queue releases a task in between.
+   */
+  runExclusive<T>(operation: () => Promise<T>): Promise<T>
+  /**
+   * Stops every running queue (no completion, no post-actions) and returns
+   * the members queues had released to waiting. Returns their task ids.
+   */
+  stopAllQueues(): ReadonlySet<string>
+  /** Pauses a member its queue holds, without making it user-controlled. */
+  holdTask(taskId: string): Promise<void>
+  /** Restarts the queues Pause all stopped that still have work. */
+  restartStoppedQueues(): void
+}
+
+export interface BulkTaskActionDeps extends TaskActionDeps {
+  queueBulkControl?: BulkQueueControl
+}
+
+/** Pause all and Resume all bound to one shell's deps. */
+export interface BulkTaskActions {
+  pauseAll(): Promise<BulkTaskActionResult>
+  resumeAll(): Promise<BulkTaskActionResult>
+}
+
+/**
+ * Pause all: pauses every pausable task and stops every running download
+ * queue. With queue control, the queues are stopped first, inside the
+ * scheduler suspension, so none can release another task while the tasks
+ * are paused; the members they had released go back to waiting, keeping
+ * their positions, and are paused without becoming user-controlled.
+ */
 export async function pauseAllTasks(
-  deps: TaskActionDeps
+  deps: BulkTaskActionDeps
 ): Promise<BulkTaskActionResult> {
-  return runBulkTaskAction(
+  const queues = deps.queueBulkControl
+  const pausable = () =>
     deps.taskManager
       .getAll()
       .filter(canPause)
-      .map((task) => task.id),
-    deps,
-    pauseTask
-  )
+      .map((task) => task.id)
+  if (!queues) return runBulkTaskAction(pausable(), deps, pauseTask)
+  return queues.runExclusive(() => {
+    const held = queues.stopAllQueues()
+    return runBulkTaskAction(pausable(), deps, (taskId, taskDeps) =>
+      held.has(taskId) ? queues.holdTask(taskId) : pauseTask(taskId, taskDeps)
+    )
+  })
 }

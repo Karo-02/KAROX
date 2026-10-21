@@ -114,6 +114,37 @@ describe('DownloadQueueService definitions', () => {
     })
   })
 
+  it('reserves the Main queue’s label in every locale', async () => {
+    for (const name of [
+      'Main queue',
+      '  main QUEUE ',
+      'Ｍａｉｎ　ｑｕｅｕｅ',
+      'صف اصلی',
+      'Hauptwarteschlange',
+      '主队列',
+      'メインキュー',
+    ]) {
+      expect(await service.createQueue({ name })).toEqual({
+        ok: false,
+        code: 'nameReserved',
+      })
+    }
+    expect(service.listQueues().map((queue) => queue.id)).toEqual([
+      MAIN_QUEUE_ID,
+    ])
+    await expect(createQueue('Main queue 2')).resolves.toBe('queue-1')
+  })
+
+  it('rejects renaming a queue to the Main queue’s label', async () => {
+    const id = await createQueue('Night')
+    for (const name of ['main queue', 'Cola principal', 'Основная очередь']) {
+      expect(
+        await service.updateQueue({ queueId: id, patch: { name } })
+      ).toEqual({ ok: false, code: 'nameReserved' })
+    }
+    expect(service.getQueue(id)?.config.name).toBe('Night')
+  })
+
   it('enforces the queue limit', async () => {
     for (let index = 1; index < MAX_QUEUES; index++) {
       await createQueue(`Q${index}`)

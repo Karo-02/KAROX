@@ -179,6 +179,7 @@
       "notFound": "Antrean ini sudah tidak ada.",
       "builtinImmutable": "Antrean Utama tidak dapat diganti namanya atau dihapus.",
       "nameTaken": "Antrean lain sudah memakai nama ini.",
+      "nameReserved": "Nama ini dicadangkan untuk antrean utama.",
       "limitReached": "Anda telah mencapai jumlah antrean maksimum.",
       "invalid": "Beberapa pengaturan antrean tidak valid.",
       "unsupportedAction": "Tindakan ini tidak didukung di sini.",

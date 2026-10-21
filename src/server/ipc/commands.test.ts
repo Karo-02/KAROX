@@ -39,6 +39,7 @@ import { makeMediaMetaStoreStub } from '@test-utils/media-meta-store'
 import {
   makeCaptureCoordinatorStub,
   makeInMemoryQueueService,
+  makeQueueBulkControlStub,
   makeQueueServiceStub,
 } from '@test-utils/queue'
 import { makeDownloadTask } from '@test-utils/task'
@@ -206,6 +207,7 @@ function makeFakeCtx() {
       resolvePreferenceDirectory: vi.fn(async (value: string) => value),
     },
     queueService: makeQueueServiceStub(),
+    queueBulkControl: makeQueueBulkControlStub(),
     captureCoordinator: makeCaptureCoordinatorStub(),
   }
 }

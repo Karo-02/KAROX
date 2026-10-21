@@ -327,6 +327,7 @@
       "notFound": "Aquesta cua ja no existeix.",
       "builtinImmutable": "La cua principal no es pot canviar de nom ni suprimir.",
       "nameTaken": "Una altra cua ja utilitza aquest nom.",
+      "nameReserved": "Aquest nom està reservat per a la cua principal.",
       "limitReached": "Heu arribat al nombre màxim de cues.",
       "invalid": "Alguns paràmetres de la cua no són vàlids.",
       "unsupportedAction": "Aquesta acció no és compatible aquí.",

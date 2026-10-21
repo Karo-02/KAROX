@@ -73,6 +73,7 @@ import { PluginRuntimeStartupCoordinator } from '@core/plugin/runtime/startup-co
 import { PluginStateStore } from '@core/plugin/state/plugin-state-store'
 import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-policy'
 import { ProxyBridgeManager } from '@core/proxy/proxy-bridge-manager'
+import { createQueueBulkControl } from '@core/queue/queue-bulk-control'
 import type { QueueTaskControls } from '@core/queue/queue-host-actions'
 import { QueueMembershipSync } from '@core/queue/queue-membership-sync'
 import { QueueRepository } from '@core/queue/queue-repository'
@@ -1274,6 +1275,10 @@ async function main() {
     bindQueueTaskControls: (controls) => {
       queueTaskControls = controls
     },
+    queueBulkControl: createQueueBulkControl({
+      service: queueService,
+      scheduler: queueScheduler,
+    }),
     captureCoordinator,
   })
   const createTask = commandHandlers[Commands.CreateTask]
@@ -1418,18 +1423,14 @@ async function main() {
     operatorAuth: { source: operator.source },
   }))
 
+  const pauseAllHandler = commandHandlers[Commands.PauseAllTasks]
+  const resumeAllHandler = commandHandlers[Commands.ResumeAllTasks]
+  if (!pauseAllHandler || !resumeAllHandler) {
+    throw new Error('Pause all / Resume all handlers are not registered')
+  }
   registerTasksBulkRoutes(app, {
-    taskManager,
-    adapter,
-    eventBus,
-    log,
-    persistTask,
-    recordTransition: (input) =>
-      taskInspectorActivityRuntime.recordTransition(input),
-    runTaskMutation: (taskIds, operation) =>
-      taskInspectorActivityRuntime.runTaskMutation(taskIds, operation),
-    publishTaskUpdate,
-    publishTaskUpdateNow,
+    pauseAll: () => pauseAllHandler(),
+    resumeAll: () => resumeAllHandler(),
   })
 
   // Startup itself is tracked below so a signal cannot race past cleanup and

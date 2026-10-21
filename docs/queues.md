@@ -62,6 +62,14 @@ Power actions (exit, sleep, shut down) appear only in the desktop app, not the w
 
 The completion action runs only if at least one download actually completed in that queue. If the queue stopped before finishing, the action does not run.
 
+## Pause All and Resume All
+
+**Pause All** pauses every download and also stops every running queue, just like clicking **Stop** on it: the queue's completion action does not run. Downloads a queue was running go back to waiting and keep their place in the queue.
+
+**Resume All** resumes the other paused downloads and restarts the queues that the last **Pause All** stopped; each continues with its downloads in order. If you start or stop one of those queues yourself in the meantime, **Resume All** leaves it alone. Motrix remembers these queues only while it is running, so after a restart **Resume All** does not restart them. A queue's next scheduled start still starts it as usual.
+
+Pausing a single download is different: the queue keeps running and starts its next waiting download.
+
 ## Working with files in a queue
 
 From the **Files** tab of a queue, you can:
@@ -126,4 +134,5 @@ Single HTTP, HTTPS, or FTP deep links (links opened directly via `motrix://new-t
 - Streaming and media composition tasks (HLS playback, video/audio muxing) are queue members for reporting, but run independently of the queue's start/stop state.
 - Magnet links still resolving metadata count toward the active count but are never paused by the queue. Once metadata is available, the queue treats them as normal downloads.
 - The maximum number of queues is 32. Queue names can be up to 64 characters.
+- No other queue can use the Main queue's name in any of Motrix's languages (for example, "Main queue" or "主队列"), regardless of letter case, so the Main queue is never confused with another queue.
 - Each queue can limit downloads to a maximum of 32 simultaneous files.

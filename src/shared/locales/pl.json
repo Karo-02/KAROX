@@ -188,6 +188,7 @@
       "notFound": "Ta kolejka już nie istnieje.",
       "builtinImmutable": "Kolejki głównej nie można zmienić nazwy ani usunąć.",
       "nameTaken": "Inna kolejka już używa tej nazwy.",
+      "nameReserved": "Ta nazwa jest zarezerwowana dla kolejki głównej.",
       "limitReached": "Osiągnięto maksymalną liczbę kolejek.",
       "invalid": "Niektóre ustawienia kolejki są nieprawidłowe.",
       "unsupportedAction": "Ta akcja nie jest tutaj obsługiwana.",

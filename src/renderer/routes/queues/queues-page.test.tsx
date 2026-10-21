@@ -329,6 +329,42 @@ describe('QueuesPage', () => {
     ).toBeVisible()
   })
 
+  it('shows the localized error for the Main queue’s reserved name', async () => {
+    serve({ ok: false, error: { code: 'nameReserved' } })
+    renderPage()
+    await listItem('Main queue')
+    const u = user()
+    await u.click(screen.getByRole('button', { name: 'New queue' }))
+    const dialog = await screen.findByRole('dialog')
+    const name = within(dialog).getByLabelText('Name')
+    await u.type(name, 'Main queue')
+    await u.click(within(dialog).getByRole('button', { name: 'New queue' }))
+    expect(
+      await within(dialog).findByText(
+        'This name is reserved for the Main queue.'
+      )
+    ).toBeVisible()
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('shows the reserved-name error when renaming to the Main queue’s label', async () => {
+    serve({ ok: false, error: { code: 'nameReserved' } })
+    renderPage()
+    const u = user()
+    fireEvent.contextMenu(await listItem('Weekend'))
+    await u.click(await screen.findByRole('menuitem', { name: 'Rename' }))
+    const dialog = await screen.findByRole('dialog')
+    const name = within(dialog).getByLabelText('Name')
+    await u.clear(name)
+    await u.type(name, 'main queue')
+    await u.click(within(dialog).getByRole('button', { name: 'Apply' }))
+    expect(
+      await within(dialog).findByText(
+        'This name is reserved for the Main queue.'
+      )
+    ).toBeVisible()
+  })
+
   it('renames a queue from its context menu', async () => {
     serve()
     renderPage()

@@ -41,6 +41,7 @@ import { createSaveDownloadsSettingsHandler } from '@core/settings/downloads-set
 import { createSaveGeneralSettingsHandler } from '@core/settings/general-settings'
 import type { SettingsManager } from '@core/settings/settings-manager'
 import {
+  type BulkQueueControl,
   clearStoppedTasks,
   pauseAllTasks,
   pauseTask,
@@ -204,6 +205,8 @@ export interface ServerCommandContext {
    * user-controlled. Called synchronously during handler construction.
    */
   bindQueueTaskControls?: (controls: QueueTaskControls) => void
+  /** The queues' part in Pause all / Resume all (`createQueueBulkControl`). */
+  queueBulkControl: BulkQueueControl
   /** Pending browser captures (`ResolveDownloadCapture`). */
   captureCoordinator: Pick<
     DownloadCaptureCoordinator,
@@ -404,6 +407,11 @@ export function buildServerCommandHandlers(
     hold: (id) => pauseTask(id, queueControlDeps),
     retry: retryTask,
   })
+  // Pause all / Resume all also stop and restart the download queues.
+  const bulkTaskDeps = {
+    ...pauseResumeDeps,
+    queueBulkControl: ctx.queueBulkControl,
+  }
   /**
    * Queue placement for a magnet whose metadata MagnetTracker fetches; the
    * shared create path (and its admission) runs only once files are chosen.
@@ -725,10 +733,11 @@ export function buildServerCommandHandlers(
     [Commands.MoveTasks]: async (rawPayload: unknown) =>
       moveTasks(moveTasksPayloadSchema.parse(rawPayload), pauseResumeDeps),
 
+    // Also the bodies of the HTTP pause-all / resume-all routes.
     [Commands.PauseAllTasks]: async () =>
-      toBulkTaskCommandResult(await pauseAllTasks(pauseResumeDeps)),
+      toBulkTaskCommandResult(await pauseAllTasks(bulkTaskDeps)),
     [Commands.ResumeAllTasks]: async () =>
-      toBulkTaskCommandResult(await resumeAllTasks(pauseResumeDeps)),
+      toBulkTaskCommandResult(await resumeAllTasks(bulkTaskDeps)),
     [Commands.ClearStoppedTasks]: async (rawPayload: unknown) =>
       clearStoppedTasks(removeDeps, taskIdsPayloadSchema.parse(rawPayload)),
 

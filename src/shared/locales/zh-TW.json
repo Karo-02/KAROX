@@ -179,6 +179,7 @@
       "notFound": "此佇列已不存在。",
       "builtinImmutable": "主佇列無法重新命名或刪除。",
       "nameTaken": "已有其他佇列使用此名稱。",
+      "nameReserved": "此名稱保留給主佇列。",
       "limitReached": "已達到佇列數量上限。",
       "invalid": "部分佇列設定無效。",
       "unsupportedAction": "此處不支援該動作。",

@@ -9,6 +9,7 @@ import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-p
 import type { QueueTaskControls } from '@core/queue/queue-host-actions'
 import { noQueueHostCapabilities } from '@core/queue/queue-host-actions'
 import { SettingsManager } from '@core/settings/settings-manager'
+import type { BulkTaskActions } from '@core/task/actions'
 import { ErrorCode } from '@shared/errors'
 import { EXTERNAL_URLS } from '@shared/external-urls'
 import { Commands } from '@shared/protocol/commands'
@@ -25,6 +26,7 @@ import { makeMediaMetaStoreStub } from '@test-utils/media-meta-store'
 import {
   makeCaptureCoordinatorStub,
   makeInMemoryQueueService,
+  makeQueueBulkControlStub,
   makeQueueServiceStub,
 } from '@test-utils/queue'
 import { makeDownloadTask } from '@test-utils/task'
@@ -302,6 +304,7 @@ function fakeCtx() {
       }
     ),
     queueService: makeQueueServiceStub(),
+    queueBulkControl: makeQueueBulkControlStub(),
     captureCoordinator: makeCaptureCoordinatorStub(),
   }
   return { ...base, ...directTaskUpdatePublication(base) }
@@ -3020,6 +3023,33 @@ describe('download queue and capture wiring', () => {
         action: 'cancel',
       })
     ).resolves.toEqual({ ok: false })
+  })
+
+  it('runs Pause all / Resume all through queue control on every entry point', async () => {
+    const queueBulkControl = makeQueueBulkControlStub()
+    const runExclusive = vi.spyOn(queueBulkControl, 'runExclusive')
+    const stopAllQueues = vi.spyOn(queueBulkControl, 'stopAllQueues')
+    let bound: BulkTaskActions | null = null
+    const handlers = buildCommandHandlers({
+      ...fakeCtx(),
+      queueBulkControl,
+      bindBulkTaskActions: (actions: BulkTaskActions) => {
+        bound = actions
+      },
+    } as unknown as CommandContext)
+
+    await handlers[Commands.PauseAllTasks]?.()
+    expect(runExclusive).toHaveBeenCalledTimes(1)
+    expect(stopAllQueues).toHaveBeenCalledTimes(1)
+    await handlers[Commands.ResumeAllTasks]?.()
+    expect(queueBulkControl.restartStoppedQueues).toHaveBeenCalledTimes(1)
+
+    // The native menu and keyboard shortcuts run the same bound actions.
+    expect(bound).not.toBeNull()
+    await bound!.pauseAll()
+    await bound!.resumeAll()
+    expect(stopAllQueues).toHaveBeenCalledTimes(2)
+    expect(queueBulkControl.restartStoppedQueues).toHaveBeenCalledTimes(2)
   })
 
   it('resolves a pending capture through ResolveDownloadCapture', async () => {

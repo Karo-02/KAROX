@@ -86,6 +86,10 @@ export class QueueScheduler {
   private inFlight: Promise<void> | null = null
   private dirty = false
   private applying = false
+  /** `runExclusive` operations pending or running; evaluation waits. */
+  private suspensions = 0
+  /** Serializes `runExclusive` operations. */
+  private exclusiveTail: Promise<unknown> = Promise.resolve()
   private lastWall = 0
   private lastMonotonic = 0
   private unsubscribeService: (() => void) | null = null
@@ -188,6 +192,8 @@ export class QueueScheduler {
    *  A no-op before `start()` (startup restore may still be running). */
   evaluate(): Promise<void> {
     if (this.disposed || !this.active) return Promise.resolve()
+    // `runExclusive` evaluates once its operations settle.
+    if (this.suspensions > 0) return Promise.resolve()
     if (this.inFlight) {
       this.dirty = true
       return this.inFlight
@@ -202,13 +208,60 @@ export class QueueScheduler {
         } catch (err) {
           log.error({ err }, 'queue evaluation failed')
         }
-      } while (this.dirty && !this.disposed && passes < MAX_PASSES)
+      } while (
+        this.dirty &&
+        !this.disposed &&
+        this.suspensions === 0 &&
+        passes < MAX_PASSES
+      )
     }
     this.inFlight = this.detachedScope.runInAsyncScope(run).finally(() => {
       this.inFlight = null
       this.arm()
     })
     return this.inFlight
+  }
+
+  /**
+   * Runs `operation` with evaluation suspended. An evaluation already in
+   * flight finishes first (including the starts it issued); no plan is made
+   * or applied until `operation` settles, then the scheduler evaluates
+   * once. Operations run one at a time. Pause all and Resume all use this
+   * so no queue releases a task while they change queues and tasks.
+   */
+  runExclusive<T>(operation: () => Promise<T>): Promise<T> {
+    this.suspensions++
+    const run = async (): Promise<T> => {
+      while (this.inFlight) await this.inFlight
+      return operation()
+    }
+    const result = this.exclusiveTail.then(run, run)
+    this.exclusiveTail = result.then(
+      () => {},
+      () => {}
+    )
+    return result.finally(() => {
+      this.suspensions--
+      if (this.suspensions === 0) void this.evaluate()
+    })
+  }
+
+  /**
+   * Pauses a member its queue holds (`waiting`) outside a plan, as a `hold`
+   * action would: the pending start, if any, is dropped.
+   */
+  async holdTask(taskId: string): Promise<void> {
+    this.pendingStarts.delete(taskId)
+    await this.deps.controls.hold(taskId)
+  }
+
+  /**
+   * Forgets the pending starts of members held outside a plan. A start the
+   * engine accepted but whose status was never observed would otherwise
+   * occupy a queue slot until `PENDING_START_TIMEOUT_MS` after a restart.
+   */
+  forgetPendingStarts(taskIds: Iterable<string>): void {
+    for (const taskId of taskIds) this.pendingStarts.delete(taskId)
   }
 
   private readonly onSignal = (): void => {

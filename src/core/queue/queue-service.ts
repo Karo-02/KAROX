@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { getLogger } from '@core/logger'
 import type { QueueAdmission } from '@core/task/create-task-handler'
+import { isMainQueueLabel } from '@shared/constants/main-queue-labels'
 import { type EventChannel, Events } from '@shared/protocol/events'
 import {
   type CreateQueueRequest,
@@ -22,7 +23,11 @@ import {
 } from '@shared/schemas/download-queue'
 import { type DownloadTask, TaskStatus } from '@shared/types/task'
 import type { QueueHostActions } from './queue-host-actions'
-import { canBeQueueHeld, isActiveTask } from './queue-planner'
+import {
+  canBeQueueHeld,
+  isActiveTask,
+  queueHasStartableWork,
+} from './queue-planner'
 import type { DownloadQueueRecord, QueueRepository } from './queue-repository'
 import {
   computeNextStart,
@@ -80,6 +85,13 @@ export class DownloadQueueService implements QueueAdmission {
   private revision = 0
   private changedTimer: ReturnType<typeof setTimeout> | null = null
   private readonly listeners = new Set<(kind: QueueChangeKind) => void>()
+  /**
+   * Queues Pause all stopped and Resume all may restart. In memory only: an
+   * app restart forgets it, and the queues then follow their own startup
+   * and schedule settings. Any other start, stop, completion, or deletion of
+   * a queue removes it.
+   */
+  private readonly stoppedByPauseAll = new Set<string>()
   private readonly repository: QueueRepository
   private readonly now: () => number
 
@@ -142,6 +154,7 @@ export class DownloadQueueService implements QueueAdmission {
   ): Promise<QueueResult<DownloadQueueRecord>> {
     const queues = this.repository.listQueues()
     if (queues.length >= MAX_QUEUES) return fail('limitReached')
+    if (isMainQueueLabel(request.name)) return fail('nameReserved')
     if (this.isNameTaken(queues, request.name, null)) return fail('nameTaken')
     const config = await this.prepareConfig(
       { ...DEFAULT_QUEUE_CONFIG, ...request, name: request.name.trim() },
@@ -168,6 +181,9 @@ export class DownloadQueueService implements QueueAdmission {
     const { patch } = request
     if (queue.builtin && patch.name !== undefined) {
       return fail('builtinImmutable')
+    }
+    if (patch.name !== undefined && isMainQueueLabel(patch.name)) {
+      return fail('nameReserved')
     }
     if (
       patch.name !== undefined &&
@@ -210,6 +226,7 @@ export class DownloadQueueService implements QueueAdmission {
     const queue = this.repository.getQueue(queueId)
     if (!queue) return fail('notFound')
     if (queue.builtin) return fail('builtinImmutable')
+    this.stoppedByPauseAll.delete(queueId)
     try {
       if (this.repository.deleteQueueMovingEntries(queueId) === null) {
         return fail('notFound')
@@ -232,6 +249,7 @@ export class DownloadQueueService implements QueueAdmission {
   startQueue(queueId: string, by: QueueStartedBy, key?: string): QueueResult {
     const queue = this.repository.getQueue(queueId)
     if (!queue) return fail('notFound')
+    this.stoppedByPauseAll.delete(queueId)
     const now = this.now()
     const tasks = new Map(
       (this.deps.getTasks?.() ?? []).map((task) => [task.id, task])
@@ -278,10 +296,84 @@ export class DownloadQueueService implements QueueAdmission {
   stopQueue(queueId: string): QueueResult {
     const queue = this.repository.getQueue(queueId)
     if (!queue) return fail('notFound')
+    this.stoppedByPauseAll.delete(queueId)
     this.writeStopped(queue)
     log.info({ queueId }, 'queue stopped')
     this.changed('runtime')
     return ok()
+  }
+
+  /**
+   * Pause all's queue half: stops every running queue as the user's Stop
+   * would — no `QueueCompleted`, no post-actions — and remembers it for
+   * `restartPauseAllQueues`. Every released member that is live or paused
+   * goes back to `waiting`, keeping its position, so starting the queue
+   * again resumes it in order. Returns those members; the caller pauses
+   * them without marking them user-controlled.
+   */
+  stopAllQueuesForPauseAll(): Set<string> {
+    const tasks = new Map(
+      (this.deps.getTasks?.() ?? []).map((task) => [task.id, task])
+    )
+    const stopped: string[] = []
+    for (const queue of this.repository.listQueues()) {
+      if (!queue.runtime.running) continue
+      this.writeStopped(queue)
+      this.stoppedByPauseAll.add(queue.id)
+      stopped.push(queue.id)
+    }
+    // Stopped queues hold what they released (the scheduler would on its
+    // next pass); hold it now so Pause all does not mark it user-controlled.
+    const held = this.repository
+      .listEntries()
+      .filter((entry) => {
+        if (entry.state !== 'released') return false
+        const task = tasks.get(entry.taskId)
+        return (
+          task !== undefined &&
+          canBeQueueHeld(task) &&
+          (isActiveTask(task) || task.status === TaskStatus.Paused)
+        )
+      })
+      .map((entry) => entry.taskId)
+    this.repository.setEntryState(held, 'waiting')
+    if (stopped.length > 0 || held.length > 0) {
+      log.info(
+        { queues: stopped.length, held: held.length },
+        'queues stopped by pause all'
+      )
+      this.changed('runtime')
+    }
+    return new Set(held)
+  }
+
+  /**
+   * Resume all's queue half: restarts the queues Pause all stopped that
+   * still exist, are stopped, and have work, then forgets them all.
+   * Returns the restarted queue ids.
+   */
+  restartPauseAllQueues(): string[] {
+    const tasks = new Map(
+      (this.deps.getTasks?.() ?? []).map((task) => [task.id, task])
+    )
+    const restarted: string[] = []
+    for (const queueId of [...this.stoppedByPauseAll]) {
+      const queue = this.repository.getQueue(queueId)
+      if (
+        queue &&
+        !queue.runtime.running &&
+        queueHasStartableWork(
+          queue.config,
+          this.repository.listEntries(queueId),
+          tasks
+        ) &&
+        this.startQueue(queueId, 'user').ok
+      ) {
+        restarted.push(queueId)
+      }
+    }
+    this.stoppedByPauseAll.clear()
+    return restarted
   }
 
   /**
@@ -297,6 +389,7 @@ export class DownloadQueueService implements QueueAdmission {
     if (!queue?.runtime.running) {
       return { completed: false, postActions: Promise.resolve() }
     }
+    this.stoppedByPauseAll.delete(queueId)
     this.writeStopped(queue)
     log.info({ queueId, tasks: taskIds.length }, 'queue completed')
     this.changed('runtime')

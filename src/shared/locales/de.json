@@ -182,6 +182,7 @@
       "notFound": "Diese Warteschlange existiert nicht mehr.",
       "builtinImmutable": "Die Hauptwarteschlange kann weder umbenannt noch gelöscht werden.",
       "nameTaken": "Dieser Name wird bereits von einer anderen Warteschlange verwendet.",
+      "nameReserved": "Dieser Name ist für die Hauptwarteschlange reserviert.",
       "limitReached": "Die maximale Anzahl an Warteschlangen ist erreicht.",
       "invalid": "Einige Einstellungen der Warteschlange sind ungültig.",
       "unsupportedAction": "Diese Aktion wird hier nicht unterstützt.",
