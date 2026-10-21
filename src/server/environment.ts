@@ -1,3 +1,4 @@
+import { RuntimeEnv, runtimeEnvName } from '@shared/constants/runtime-env'
 import { torrentRpcBodyLimitSchema } from '@shared/schemas/torrent-request-limits'
 
 export function parseServerBoolean(
@@ -35,7 +36,7 @@ export function parseTorrentBodyLimit(value: string | undefined): number {
   )
   if (!parsed.success) {
     throw new Error(
-      'MOTRIX_TORRENT_BODY_LIMIT_MIB must be an integer between 2 and 64'
+      `${runtimeEnvName(RuntimeEnv.TORRENT_BODY_LIMIT_MIB)} must be an integer between 2 and 64`
     )
   }
   return parsed.data

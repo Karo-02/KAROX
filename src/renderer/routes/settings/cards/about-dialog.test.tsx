@@ -70,7 +70,7 @@ describe('<AboutDialog>', () => {
     expect(
       screen.getByRole('link', { name: packageJson.author.name })
     ).toHaveAttribute('href', EXTERNAL_URLS.github.author)
-    expect(screen.queryByText(packageJson.author.email)).not.toBeInTheDocument()
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull()
     expect(
       screen.getByText(`${packageJson.license} License`)
     ).toBeInTheDocument()

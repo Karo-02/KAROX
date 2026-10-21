@@ -1,5 +1,7 @@
 import type { PluginInstaller } from '@core/plugin/install/plugin-installer'
 import { parseAllowlist } from '@core/plugin/install/server-ack'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import type { GrantsMap } from '@shared/types/plugin-install'
 import type { ServerPluginInstallService } from './install-service'
 
@@ -8,9 +10,7 @@ export interface BootstrapInstallResult {
   rejected: Array<{ source: string; reason: string }>
 }
 
-export interface ServerBootstrapEnv {
-  MOTRIX_PLUGIN_INSTALL_URLS?: string
-}
+export type ServerBootstrapEnv = Readonly<Record<string, string | undefined>>
 
 function installPayload(source: string): unknown {
   if (source.startsWith('github:')) {
@@ -37,7 +37,9 @@ export async function serverBootstrapInstall(
 ): Promise<BootstrapInstallResult> {
   const accepted: string[] = []
   const rejected: BootstrapInstallResult['rejected'] = []
-  for (const source of parseAllowlist(env.MOTRIX_PLUGIN_INSTALL_URLS)) {
+  for (const source of parseAllowlist(
+    resolveEnvAlias(env, RuntimeEnv.PLUGIN_INSTALL_URLS).value
+  )) {
     try {
       const staged = await service.stage(installPayload(source))
       if (staged.committed && staged.pluginId) {

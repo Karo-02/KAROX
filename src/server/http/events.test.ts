@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { Events } from '@shared/protocol/events'
 import { describe, expect, it } from 'vitest'
-import { bindEventBroadcaster } from './events'
+import { bindEventBroadcaster, EventClientCounter } from './events'
 
 describe('bindEventBroadcaster', () => {
   it('forwards eventBus emissions to registered sockets', () => {
@@ -53,4 +53,21 @@ it('unregisters a socket after an asynchronous send failure', () => {
   fail?.(new Error('write failed'))
   expect(broadcaster.count()).toBe(0)
   expect(terminated).toBe(true)
+})
+
+it('counts only eligible event clients through a late-bound counter', () => {
+  const bus = new EventEmitter()
+  const counter = new EventClientCounter()
+  expect(counter.count()).toBe(0)
+  const broadcaster = bindEventBroadcaster(bus as never)
+  counter.attach(broadcaster.eligibleCount)
+  let eligible = true
+  const socket = { send: () => {} }
+  broadcaster.register(socket, () => eligible)
+  broadcaster.register({ send: () => {} })
+  expect(counter.count()).toBe(2)
+  eligible = false
+  expect(counter.count()).toBe(1)
+  broadcaster.unregister(socket)
+  expect(counter.count()).toBe(1)
 })

@@ -28,6 +28,8 @@ import {
 import { LibsodiumSecretStore } from '@core/plugin/secret-store-libsodium'
 import type { SettingsManager } from '@core/settings/settings-manager'
 import type { SupportedLocale } from '@shared/constants/locales'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import type Database from 'better-sqlite3'
 import { resolveElectronFfmpegEnvPath } from './ffmpeg-detect-electron'
 import { ElectronNotifyHost } from './notify-electron'
@@ -107,7 +109,7 @@ export async function createElectronCapabilityHost(
   const notify = new ElectronNotifyHost()
   const secrets = await LibsodiumSecretStore.create({
     userDataDir: opts.userDataDir,
-    envSeed: process.env.MOTRIX_SECRETS_SEED,
+    envSeed: resolveEnvAlias(process.env, RuntimeEnv.SECRETS_SEED).value,
   })
   const ffmpegLocation = await locateFfmpeg(
     {

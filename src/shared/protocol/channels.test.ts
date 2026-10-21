@@ -62,4 +62,22 @@ describe('protocol channels', () => {
       DownloadCaptureSettled: 'event:downloadCaptureSettled',
     })
   })
+
+  it('names the link picker channels', () => {
+    expect({
+      ResolveLinkBatch: Commands.ResolveLinkBatch,
+      OfferLinkBatch: Commands.OfferLinkBatch,
+      ListPendingLinkBatches: Queries.ListPendingLinkBatches,
+      ProbeLinkBatchItems: Queries.ProbeLinkBatchItems,
+      LinkBatchRequested: Events.LinkBatchRequested,
+      LinkBatchSettled: Events.LinkBatchSettled,
+    }).toEqual({
+      ResolveLinkBatch: 'command:resolveLinkBatch',
+      OfferLinkBatch: 'command:offerLinkBatch',
+      ListPendingLinkBatches: 'query:listPendingLinkBatches',
+      ProbeLinkBatchItems: 'query:probeLinkBatchItems',
+      LinkBatchRequested: 'event:linkBatchRequested',
+      LinkBatchSettled: 'event:linkBatchSettled',
+    })
+  })
 })

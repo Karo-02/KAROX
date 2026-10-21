@@ -135,6 +135,12 @@ export const Commands = {
   // Download capture (@shared/schemas/download-capture.ts): the user's
   // decision on a pending browser capture.
   ResolveDownloadCapture: 'command:resolveDownloadCapture',
+  // Link picker (@shared/schemas/link-batch.ts). ResolveLinkBatchRequest ->
+  // ResolveLinkBatchResult: the user's picks for a pending batch.
+  ResolveLinkBatch: 'command:resolveLinkBatch',
+  // OfferLinkBatchRequest -> OfferLinkBatchResult: a renderer-originated
+  // batch (several pasted links); never carries cookies or headers.
+  OfferLinkBatch: 'command:offerLinkBatch',
   // {kind: 'file' | 'directory'} -> absolute path or null. Hosts without a
   // native picker return null.
   PickOpenPath: 'command:pickOpenPath',

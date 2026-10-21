@@ -201,7 +201,7 @@ Unauthenticated, replayable, **a hint and never a trust decision**. Response
 (`Cache-Control: no-store`):
 
 ```json
-{ "app": "motrix-bridge", "apiVersion": 1,
+{ "app": "motrix-bridge", "product": "karox", "apiVersion": 1,
   "instanceId": "<persisted per-install UUID>", "appVersion": "2.0.0-beta.20",
   "runtime": "electron" | "server",
   "extensionPairing": { "protocol": "mbp1", "versions": [1] },
@@ -217,6 +217,12 @@ upgrade requirement, but remain unauthenticated hints: they MUST NOT select a
 legacy downgrade, grant trust, or replace post-authentication capability
 confirmation. Extensions MUST commit a port pin only after a
 mutually-authenticated MBP1 session on that port.
+
+`product` names the application behind the bridge (`"karox"`; see §15). An
+extension MAY use it to skip instances of another product during discovery,
+but it is as unauthenticated as every other field here. `app` stays
+`"motrix-bridge"`: it is the protocol identifier bound into the transcript
+(§6.4), not a product name.
 
 ### 4.2 `POST /nonce`
 
@@ -1310,6 +1316,46 @@ inputs.
    minimum-version browser build matrix (Chrome 120, Firefox 121) before
    Phase-A release; they are cited from vendor documentation, not from this
    repository's own evidence.
+
+---
+
+## 15. KAROX product profile
+
+KAROX runs MBP1 and MDXP unchanged. Its product-specific additions are hints
+and an extra method namespace; none of them alters a transcript, key, frame,
+or error vocabulary defined above.
+
+- **Discovery.** `GET /discovery` adds `"product": "karox"` (§4.1). Protocol
+  identifiers keep their MBP1 names: `app: "motrix-bridge"`, the
+  `X-Motrix-Bridge` header, the `MBP1/...` labels, and the `motrix-bridge.v1`
+  subprotocol.
+- **Initialization.** `motrix/initialize` returns `server.name: "karox"`. The
+  method name and the rest of the MDXP result are unchanged.
+- **`karox/*` methods.** After `motrix/initialized`, a KAROX-aware extension
+  calls `karox/capabilities`; `MethodNotFound` means the server is not KAROX.
+  The methods travel inside the §10 envelope of an authenticated extension
+  WebSocket only. They are never agent-facing, so unary `POST /mdxp` refuses
+  them. Their schemas are published in `packages/bridge-protocol`
+  (`@karox/bridge-protocol`).
+
+| Method | Kind | Summary |
+|---|---|---|
+| `karox/capabilities` | request, no params | `{ kxp, product, appVersion, runtime, features: { linkOffer, linksAdd }, clipboardMonitor, captureFileTypes, limits }` |
+| `karox/capabilitiesChanged` | notification, app → extension | The same payload, sent when the clipboard settings change |
+| `karox/links/offer` | request | Up to 2000 links for the app's link picker; returns `{ batchId, presented }` immediately |
+| `karox/links/settled` | notification, app → extension | Best-effort outcome of an offer: `added`, `cancelled`, or `expired` |
+| `karox/links/add` | request | Up to 50 links added without the picker; returns `{ created, failed }` |
+
+`kxp` is an integer protocol version that only grows additively; a breaking
+change uses new method names, served alongside the old ones for one release.
+`features` reports exactly the methods this server registered, and
+`clipboardMonitor` is `active` or `off` on the desktop app and `unavailable`
+on the server edition. `offerId` and `addId` are retransmit keys: a repeat
+from the same extension returns the first result instead of acting twice.
+Payloads over the published limits (URL length, item count, cookie hosts) fail
+with `InvalidParams`. A saturated app refuses an offer with MDXP
+`RateLimited` and `data.appCode: "karox.busy"`; the extension may retry with
+the same id.
 
 ---
 

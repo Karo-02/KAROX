@@ -26,8 +26,8 @@ export const BRAND = {
   productName: 'KAROX',
   /** Reverse-DNS application identifier for the rebranded app. */
   appId: 'com.karox.app',
-  /** Application identifier used by Motrix installs; kept for migration and OS registrations. */
-  legacyAppId: 'app.motrix.native',
+  /** Flatpak application id, the single source for Flatpak file names and runtime detection. */
+  flatpakId: 'io.github.Karo_02.KAROX',
   /** Primary deep-link URL scheme, without the trailing colon. */
   scheme: 'karox',
   /** Retired deep-link schemes, accepted on ingress only for compatibility; never registered or emitted. */
@@ -44,14 +44,14 @@ export const BRAND = {
   copyrightHolder: 'Karo',
   /** Public profile of the copyright holder. */
   copyrightHolderUrl: 'https://github.com/Karo-02',
-  /** Suffix intended for new partial downloads; nothing reads it yet (`INCOMPLETE_SUFFIX` is still `.motrix`). */
+  /** Suffix of new partial downloads (`INCOMPLETE_SUFFIX`). */
   partialSuffix: '.karox',
-  /** Partial-download suffix written by Motrix, to stay recognized once `partialSuffix` is adopted. */
+  /** Partial-download suffix written by Motrix; still recognized when resuming, finalizing, and cleaning up. */
   legacyPartialSuffix: '.motrix',
   /**
-   * Update and release source, the single place to swap it. TODO(rebrand):
-   * nothing reads it yet; the updater still uses the electron-builder
-   * `publish` feed until the release package wires it here.
+   * Update and release source, the single place to swap it. The desktop
+   * updater applies it at startup (`UpdateManager` feed); the electron-builder
+   * `publish` entries mirror it and brand-parity.test.ts keeps them aligned.
    */
   updates: {
     provider: 'github',

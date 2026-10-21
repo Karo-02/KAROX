@@ -11,23 +11,23 @@ const ROOT = process.cwd()
 const require = createRequire(import.meta.url)
 const parseYaml = require('js-yaml').load as (source: string) => unknown
 const interpolation = (value: string) => ['$', `{${value}}`].join('')
-const IMAGE = interpolation('MOTRIX_IMAGE:-motrixapp/motrix-server:latest')
-const LEGACY_BIND_IP = interpolation('MOTRIX_BIND_IP:-0.0.0.0')
-const WEB_BIND_IP = interpolation(`MOTRIX_WEB_BIND_IP:-${LEGACY_BIND_IP}`)
-const MDXP_BIND_IP = interpolation(`MOTRIX_MDXP_BIND_IP:-${LEGACY_BIND_IP}`)
-const HTTP_PORT = interpolation('MOTRIX_HTTP_PORT:-8080')
-const MDXP_PORT = interpolation('MOTRIX_MDXP_PUBLIC_PORT:-16801')
-const PUBLIC_URL = interpolation('MOTRIX_PUBLIC_URL:-')
+const IMAGE = interpolation('KAROX_IMAGE:-ghcr.io/karo-02/karox-server:latest')
+const LEGACY_BIND_IP = interpolation('KAROX_BIND_IP:-0.0.0.0')
+const WEB_BIND_IP = interpolation(`KAROX_WEB_BIND_IP:-${LEGACY_BIND_IP}`)
+const MDXP_BIND_IP = interpolation(`KAROX_MDXP_BIND_IP:-${LEGACY_BIND_IP}`)
+const HTTP_PORT = interpolation('KAROX_HTTP_PORT:-8080')
+const MDXP_PORT = interpolation('KAROX_MDXP_PUBLIC_PORT:-16801')
+const PUBLIC_URL = interpolation('KAROX_PUBLIC_URL:-')
 const REMOTE_EXTENSION_ENABLED = interpolation(
-  'MOTRIX_REMOTE_EXTENSION_ENABLED:-false'
+  'KAROX_REMOTE_EXTENSION_ENABLED:-false'
 )
 const REMOTE_EXTENSION_PUBLIC_URL = interpolation(
-  'MOTRIX_REMOTE_EXTENSION_PUBLIC_URL:-'
+  'KAROX_REMOTE_EXTENSION_PUBLIC_URL:-'
 )
 const ALLOW_INSECURE_OPERATOR_HTTP = interpolation(
-  'MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP:-false'
+  'KAROX_ALLOW_INSECURE_OPERATOR_HTTP:-false'
 )
-const ARIA2_RPC_LISTEN_ALL = interpolation('MOTRIX_ARIA2_RPC_LISTEN_ALL:-false')
+const ARIA2_RPC_LISTEN_ALL = interpolation('KAROX_ARIA2_RPC_LISTEN_ALL:-false')
 
 function record(value: unknown, label: string): LooseRecord {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
@@ -67,21 +67,21 @@ describe('NAS-importable Compose contract', () => {
         `${MDXP_BIND_IP}:${MDXP_PORT}:16801`,
       ])
       expect(service.environment).toEqual({
-        MOTRIX_ALLOWED_SAVE_DIRS: '/downloads',
-        MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP: ALLOW_INSECURE_OPERATOR_HTTP,
-        MOTRIX_ARIA2_RPC_LISTEN_ALL: ARIA2_RPC_LISTEN_ALL,
-        MOTRIX_TORRENT_BODY_LIMIT_MIB: interpolation(
-          'MOTRIX_TORRENT_BODY_LIMIT_MIB:-8'
+        KAROX_ALLOWED_SAVE_DIRS: '/downloads',
+        KAROX_ALLOW_INSECURE_OPERATOR_HTTP: ALLOW_INSECURE_OPERATOR_HTTP,
+        KAROX_ARIA2_RPC_LISTEN_ALL: ARIA2_RPC_LISTEN_ALL,
+        KAROX_TORRENT_BODY_LIMIT_MIB: interpolation(
+          'KAROX_TORRENT_BODY_LIMIT_MIB:-8'
         ),
-        MOTRIX_DATA_DIR: '/data',
-        MOTRIX_DEFAULT_SAVE_DIR: '/downloads',
-        MOTRIX_MDXP_HOST: '0.0.0.0',
-        MOTRIX_MDXP_PORT: 16801,
-        MOTRIX_PLUGIN_DIR: '/data/plugins',
-        MOTRIX_PUBLIC_URL: PUBLIC_URL,
-        MOTRIX_REMOTE_EXTENSION_ENABLED: REMOTE_EXTENSION_ENABLED,
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: REMOTE_EXTENSION_PUBLIC_URL,
-        MOTRIX_TEMP_DIR: '/data/tmp',
+        KAROX_DATA_DIR: '/data',
+        KAROX_DEFAULT_SAVE_DIR: '/downloads',
+        KAROX_MDXP_HOST: '0.0.0.0',
+        KAROX_MDXP_PORT: 16801,
+        KAROX_PLUGIN_DIR: '/data/plugins',
+        KAROX_PUBLIC_URL: PUBLIC_URL,
+        KAROX_REMOTE_EXTENSION_ENABLED: REMOTE_EXTENSION_ENABLED,
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: REMOTE_EXTENSION_PUBLIC_URL,
+        KAROX_TEMP_DIR: '/data/tmp',
       })
     }
   )
@@ -89,10 +89,10 @@ describe('NAS-importable Compose contract', () => {
   it('uses two independent relative bind mounts in the NAS project', async () => {
     const service = server(await compose('compose.yaml'))
     expect(service.user).toBe(
-      `${interpolation('MOTRIX_UID:-1000')}:${interpolation('MOTRIX_GID:-1000')}`
+      `${interpolation('KAROX_UID:-1000')}:${interpolation('KAROX_GID:-1000')}`
     )
     expect(service.volumes).toEqual([
-      './motrix-data:/data',
+      './karox-data:/data',
       './downloads:/downloads',
     ])
   })
@@ -102,23 +102,39 @@ describe('NAS-importable Compose contract', () => {
     const service = server(document)
     expect(service.user).toBe('1000:1000')
     expect(service.volumes).toEqual([
-      'motrix-data:/data',
-      'motrix-downloads:/downloads',
+      'karox-data:/data',
+      'karox-downloads:/downloads',
     ])
     expect(document.volumes).toEqual({
-      'motrix-data': null,
-      'motrix-downloads': null,
+      'karox-data': null,
+      'karox-downloads': null,
     })
   })
+
+  it.each([
+    'compose.yaml',
+    'compose.named-volumes.yaml',
+    'compose.reverse-proxy.env',
+  ])(
+    '%s uses KAROX_ names only and the KAROX project identity',
+    async (file) => {
+      const source = await readFile(path.join(ROOT, file), 'utf8')
+
+      expect(source).not.toMatch(/motrix/i)
+      if (file.endsWith('.yaml')) {
+        expect(source).toMatch(/^name: karox$/m)
+      }
+    }
+  )
 
   it('offers a host reverse-proxy environment without changing container listeners', async () => {
     const environment = await readFile(
       path.join(ROOT, 'compose.reverse-proxy.env'),
       'utf8'
     )
-    expect(environment).toContain('MOTRIX_WEB_BIND_IP=127.0.0.1')
-    expect(environment).toContain('MOTRIX_MDXP_BIND_IP=127.0.0.1')
-    expect(environment).not.toContain('MOTRIX_MDXP_HOST=127.0.0.1')
-    expect(environment).not.toMatch(/^MOTRIX_PUBLIC_URL=/m)
+    expect(environment).toContain('KAROX_WEB_BIND_IP=127.0.0.1')
+    expect(environment).toContain('KAROX_MDXP_BIND_IP=127.0.0.1')
+    expect(environment).not.toContain('KAROX_MDXP_HOST=127.0.0.1')
+    expect(environment).not.toMatch(/^KAROX_PUBLIC_URL=/m)
   })
 })

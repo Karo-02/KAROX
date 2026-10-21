@@ -18,16 +18,16 @@ describe('logRemoteExtensionPairingReady', () => {
     (_transport, configuredAddress, expectedAddress) => {
       const log = logger()
       const config = parseRemoteExtensionConfig({
-        MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-        MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: configuredAddress,
-        MOTRIX_PUBLIC_URL: 'https://operator.example',
+        KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+        KAROX_REMOTE_EXTENSION_PUBLIC_URL: configuredAddress,
+        KAROX_PUBLIC_URL: 'https://operator.example',
       })
 
       logRemoteExtensionPairingReady(log, config)
 
       expect(log.info).toHaveBeenCalledWith(
         { extensionServerAddress: expectedAddress },
-        `Motrix Extension pairing ready. Enter this Server address in the Extension: ${expectedAddress}`
+        `KAROX Extension pairing ready. Enter this Server address in the Extension: ${expectedAddress}`
       )
       expect(log.warn).not.toHaveBeenCalled()
     }
@@ -36,28 +36,28 @@ describe('logRemoteExtensionPairingReady', () => {
   it('warns when the operator explicitly accepts HTTP on a trusted network', () => {
     const log = logger()
     const config = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
-      MOTRIX_PUBLIC_URL: 'http://nas.local:8080',
-      MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP: 'true',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'ws://nas.local:16801',
+      KAROX_PUBLIC_URL: 'http://nas.local:8080',
+      KAROX_ALLOW_INSECURE_OPERATOR_HTTP: 'true',
     })
 
     logRemoteExtensionPairingReady(log, config)
 
     expect(log.warn).toHaveBeenCalledWith(
       { operatorTransport: 'http' },
-      'Motrix operator UI uses HTTP. The operator token, pairing codes, session cookies, and administrator traffic are not protected by TLS. Use only on a trusted network; HTTPS is recommended.'
+      'KAROX operator UI uses HTTP. The operator token, pairing codes, session cookies, and administrator traffic are not protected by TLS. Use only on a trusted network; HTTPS is recommended.'
     )
     expect(log.info).toHaveBeenCalledWith(
       { extensionServerAddress: 'ws://nas.local:16801' },
-      'Motrix Extension pairing ready. Enter this Server address in the Extension: ws://nas.local:16801'
+      'KAROX Extension pairing ready. Enter this Server address in the Extension: ws://nas.local:16801'
     )
   })
 
   it.each([
     parseRemoteExtensionConfig({}),
     parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
     }),
   ])('does not advertise a disabled or invalid surface', (config) => {
     const log = logger()

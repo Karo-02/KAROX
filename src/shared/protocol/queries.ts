@@ -100,6 +100,11 @@ export const Queries = {
   ProbeDownloadUrl: 'query:probeDownloadUrl',
   // Returns DownloadCaptureRequest[] in arrival order.
   ListPendingDownloadCaptures: 'query:listPendingDownloadCaptures',
+  // Link picker (@shared/schemas/link-batch.ts). Returns LinkBatchRequest[]
+  // in arrival order; refetch after reconnect.
+  ListPendingLinkBatches: 'query:listPendingLinkBatches',
+  // ProbeLinkBatchItemsRequest -> ProbeLinkBatchItemsResult.
+  ProbeLinkBatchItems: 'query:probeLinkBatchItems',
 } as const
 
 export type QueryChannel = (typeof Queries)[keyof typeof Queries]

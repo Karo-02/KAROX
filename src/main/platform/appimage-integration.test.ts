@@ -9,6 +9,7 @@ import {
   desktopEntryFilePath,
   enableSystemIntegration,
   execTargetsAppImage,
+  ICON_NAME,
   type IntegrationFs,
   type IntegrationRecord,
   type IntegrationStore,
@@ -110,7 +111,7 @@ function createFakeFs(
 
 function syncFakeDefaultsFromMimeApps(xdg: FakeXdg, content: string): void {
   for (const mime of [
-    'x-scheme-handler/motrix',
+    'x-scheme-handler/karox',
     'application/x-bittorrent',
     'x-scheme-handler/magnet',
   ]) {
@@ -184,7 +185,7 @@ function createFakeXdg(
 
 const APPIMAGE = '/home/u/Applications/Motrix-2.0.0-x86_64.AppImage'
 const HOME = '/home/u'
-const ICON_SOURCE = '/opt/resources/icons/motrix-appimage-256.png'
+const ICON_SOURCE = '/opt/resources/icons/karox-appimage-256.png'
 
 function baseDeps(overrides: {
   store: IntegrationStore
@@ -231,7 +232,7 @@ describe('isSafeAppImagePath', () => {
 
 describe('isSafeDesktopId', () => {
   it('accepts a flat *.desktop basename', () => {
-    expect(isSafeDesktopId('motrix-appimage.desktop')).toBe(true)
+    expect(isSafeDesktopId('karox-appimage.desktop')).toBe(true)
     expect(isSafeDesktopId('org.mozilla.firefox.desktop')).toBe(true)
   })
 
@@ -250,11 +251,11 @@ describe('removeDesktopIdFromMimeApps', () => {
     const source = [
       '# keep',
       '[Default Applications]',
-      'x-scheme-handler/magnet=motrix-appimage.desktop;firefox.desktop;',
+      'x-scheme-handler/magnet=karox-appimage.desktop;firefox.desktop;',
       'application/pdf=org.pwmt.zathura.desktop;',
       '',
       '[Added Associations]',
-      'x-scheme-handler/magnet=motrix-appimage.desktop;',
+      'x-scheme-handler/magnet=karox-appimage.desktop;',
       '',
     ].join('\n')
 
@@ -267,7 +268,7 @@ describe('removeDesktopIdFromMimeApps', () => {
     ).toEqual({
       changed: true,
       content: source.replace(
-        'x-scheme-handler/magnet=motrix-appimage.desktop;firefox.desktop;',
+        'x-scheme-handler/magnet=karox-appimage.desktop;firefox.desktop;',
         'x-scheme-handler/magnet=firefox.desktop;'
       ),
     })
@@ -342,10 +343,10 @@ describe('resolveXdgDataHome', () => {
   it('derives desktop and icon paths under the data home', () => {
     const dataHome = '/custom/share'
     expect(desktopEntryFilePath(dataHome)).toBe(
-      '/custom/share/applications/motrix-appimage.desktop'
+      '/custom/share/applications/karox-appimage.desktop'
     )
     expect(iconFilePath(dataHome)).toBe(
-      '/custom/share/icons/hicolor/256x256/apps/motrix-appimage.png'
+      '/custom/share/icons/hicolor/256x256/apps/karox-appimage.png'
     )
   })
 })
@@ -360,16 +361,42 @@ describe('buildDesktopEntry', () => {
     const mime = entry.get('MimeType') ?? ''
     expect(mime).toContain('application/x-bittorrent')
     expect(mime).toContain('x-scheme-handler/magnet')
-    expect(mime).toContain('x-scheme-handler/motrix')
+    expect(mime).toContain('x-scheme-handler/karox')
   })
 
   it('carries the ownership marker, install id, icon, and window class', () => {
     const entry = parseDesktopEntry(content)
     expect(entry.get(OWNERSHIP_MARKER_KEY)).toBe(OWNERSHIP_MARKER_VALUE)
     expect(entry.get(OWNERSHIP_ID_KEY)).toBe(TEST_INSTALL_ID)
-    expect(entry.get('Icon')).toBe('motrix-appimage')
-    expect(entry.get('StartupWMClass')).toBe('Motrix')
+    expect(entry.get('Icon')).toBe('karox-appimage')
+    expect(entry.get('StartupWMClass')).toBe('KAROX')
     expect(isOwnedBySelf(entry, TEST_INSTALL_ID)).toBe(true)
+  })
+
+  it('uses KAROX-specific ids that never match a side-by-side Motrix', () => {
+    expect(DESKTOP_ENTRY_ID).toBe('karox-appimage.desktop')
+    expect(ICON_NAME).toBe('karox-appimage')
+    expect(OWNERSHIP_MARKER_KEY).toBe('X-KAROX-Integration')
+    expect(OWNERSHIP_ID_KEY).toBe('X-KAROX-Integration-Id')
+    const motrixEntry = parseDesktopEntry(
+      [
+        '[Desktop Entry]',
+        'Type=Application',
+        `Exec=${APPIMAGE} %U`,
+        'X-Motrix-Integration=appimage',
+        `X-Motrix-Integration-Id=${TEST_INSTALL_ID}`,
+        '',
+      ].join('\n')
+    )
+    expect(isOwnedBySelf(motrixEntry, TEST_INSTALL_ID)).toBe(false)
+    expect(
+      classifyDefaultHandler({
+        handlerId: 'motrix-appimage.desktop',
+        resolvedEntry: motrixEntry,
+        appImagePath: APPIMAGE,
+        installId: TEST_INSTALL_ID,
+      })
+    ).toBe('external')
   })
 
   it('points Exec at the AppImage and appends the %U field code literally', () => {
@@ -562,14 +589,14 @@ describe('parseIntegrationRecord', () => {
     const parsed = parseIntegrationRecord({
       decision: 'accepted',
       owner: 'weird',
-      desktopId: 'motrix-appimage.desktop',
+      desktopId: 'karox-appimage.desktop',
       status: 'nope',
       nmConsent: 'accepted',
       installId: 'keep-me',
     })
     expect(parsed.decision).toBe('accepted')
     expect(parsed.owner).toBe(null)
-    expect(parsed.desktopId).toBe('motrix-appimage.desktop')
+    expect(parsed.desktopId).toBe('karox-appimage.desktop')
     expect(parsed.status).toBe(null)
     expect(parsed.nmConsent).toBe('accepted')
     expect(parsed.installId).toBe('keep-me')
@@ -601,7 +628,7 @@ describe('runStartupIntegration', () => {
     const fs = createFakeFs({
       [`${dataHome}/applications/other.desktop`]: EXTERNAL_ENTRY,
     })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': 'other.desktop' })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': 'other.desktop' })
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.writeText).not.toHaveBeenCalled()
     expect(store.record.owner).toBe('external')
@@ -631,7 +658,7 @@ describe('runStartupIntegration', () => {
       [`${dataHome}/applications/thirdparty.desktop`]: EXTERNAL_ENTRY,
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': 'thirdparty.desktop',
+      'x-scheme-handler/karox': 'thirdparty.desktop',
     })
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     expect(store.record.decision).toBe('accepted')
@@ -653,7 +680,7 @@ describe('runStartupIntegration', () => {
         '[Desktop Entry]\nType=Application\nExec=/usr/bin/transmission %f\n',
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': 'firefox.desktop',
+      'x-scheme-handler/karox': 'firefox.desktop',
       'application/x-bittorrent': 'transmission.desktop',
     })
     const prompt = vi.fn(async () => true)
@@ -664,7 +691,7 @@ describe('runStartupIntegration', () => {
     const desktopPath = desktopEntryFilePath(dataHome)
     const iconPath = iconFilePath(dataHome)
     // desktop file + icon written
-    expect(fs.files.get(desktopPath)).toContain('X-Motrix-Integration=appimage')
+    expect(fs.files.get(desktopPath)).toContain('X-KAROX-Integration=appimage')
     expect(fs.files.get(iconPath)).toBe('PNGDATA')
 
     // previous handler recorded before override
@@ -696,7 +723,7 @@ describe('runStartupIntegration', () => {
     expect(dbIndex).toBeGreaterThanOrEqual(0)
     expect(setIndex).toBeGreaterThan(dbIndex)
     // default was verified by re-query afterwards
-    expect(xdg.defaults.get('x-scheme-handler/motrix')).toBe(DESKTOP_ENTRY_ID)
+    expect(xdg.defaults.get('x-scheme-handler/karox')).toBe(DESKTOP_ENTRY_ID)
     expect(xdg.defaults.get('application/x-bittorrent')).toBe(DESKTOP_ENTRY_ID)
   })
 
@@ -787,7 +814,7 @@ describe('runStartupIntegration', () => {
     // handler a prior Electron registration left dangling). It must not be
     // captured as the previous handler, or removal would restore a dead default.
     const fs = createFakeFs({ [ICON_SOURCE]: 'PNGDATA' })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': 'ghost.desktop' })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': 'ghost.desktop' })
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     expect(store.record.previousSchemeHandler).toBe(null)
   })
@@ -825,7 +852,7 @@ describe('runStartupIntegration', () => {
         '[Desktop Entry]\nType=Application\nExec=/usr/bin/qbittorrent %u\n',
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': DESKTOP_ENTRY_ID,
+      'x-scheme-handler/karox': DESKTOP_ENTRY_ID,
       'x-scheme-handler/magnet': 'qbittorrent.desktop',
     })
     await runStartupIntegration(
@@ -872,7 +899,7 @@ describe('runStartupIntegration', () => {
       [ICON_SOURCE]: 'PNGDATA',
     })
     // Desktop is current (ok), but magnet default is not ours yet.
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     await runStartupIntegration(
       baseDeps({ store, fs, xdg, getMagnetEnabled: () => true })
     )
@@ -899,7 +926,7 @@ describe('runStartupIntegration', () => {
     })
     // Both defaults currently ours; magnet setting is now off → magnet reverts.
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': DESKTOP_ENTRY_ID,
+      'x-scheme-handler/karox': DESKTOP_ENTRY_ID,
       'x-scheme-handler/magnet': DESKTOP_ENTRY_ID,
     })
     await runStartupIntegration(
@@ -907,7 +934,7 @@ describe('runStartupIntegration', () => {
     )
     expect(xdg.defaults.get('x-scheme-handler/magnet')).toBe('firefox.desktop')
     // the scheme default stays ours
-    expect(xdg.defaults.get('x-scheme-handler/motrix')).toBe(DESKTOP_ENTRY_ID)
+    expect(xdg.defaults.get('x-scheme-handler/karox')).toBe(DESKTOP_ENTRY_ID)
   })
 
   it('clears an owned magnet default when there was no previous handler', async () => {
@@ -922,7 +949,7 @@ describe('runStartupIntegration', () => {
       installId: TEST_INSTALL_ID,
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': DESKTOP_ENTRY_ID,
+      'x-scheme-handler/karox': DESKTOP_ENTRY_ID,
       'x-scheme-handler/magnet': DESKTOP_ENTRY_ID,
     })
     const fs = createFakeFs(
@@ -930,13 +957,13 @@ describe('runStartupIntegration', () => {
         [desktopPath]: ownedEntry(APPIMAGE),
         [ICON_SOURCE]: 'PNGDATA',
         [mimeAppsPath]:
-          '[Default Applications]\nx-scheme-handler/magnet=motrix-appimage.desktop;\n',
+          '[Default Applications]\nx-scheme-handler/magnet=karox-appimage.desktop;\n',
       },
       new Set(),
       (filePath, content) => {
         if (filePath === mimeAppsPath) {
           syncFakeDefaultsFromMimeApps(xdg, content)
-          xdg.defaults.set('x-scheme-handler/motrix', DESKTOP_ENTRY_ID)
+          xdg.defaults.set('x-scheme-handler/karox', DESKTOP_ENTRY_ID)
         }
       }
     )
@@ -948,7 +975,7 @@ describe('runStartupIntegration', () => {
     expect(xdg.defaults.has('x-scheme-handler/magnet')).toBe(false)
     expect(store.record.status).toBe('healthy')
     expect(fs.files.get(mimeAppsPath)).not.toContain(
-      'x-scheme-handler/magnet=motrix-appimage.desktop;'
+      'x-scheme-handler/magnet=karox-appimage.desktop;'
     )
   })
 
@@ -966,7 +993,7 @@ describe('runStartupIntegration', () => {
       [ICON_SOURCE]: 'PNGDATA',
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': DESKTOP_ENTRY_ID,
+      'x-scheme-handler/karox': DESKTOP_ENTRY_ID,
       'x-scheme-handler/magnet': DESKTOP_ENTRY_ID,
     })
 
@@ -1067,7 +1094,7 @@ describe('runStartupIntegration', () => {
       installId: TEST_INSTALL_ID,
     })
     const fs = createFakeFs({ [desktopPath]: stale, [ICON_SOURCE]: 'PNGDATA' })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     expect(
       execTargetsAppImage(
@@ -1093,7 +1120,7 @@ describe('runStartupIntegration', () => {
       [desktopPath]: foreign,
       [ICON_SOURCE]: 'PNGDATA',
     })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.files.get(desktopPath)).toBe(foreign) // untouched
     expect(store.record.status).toBe('failed')
@@ -1114,7 +1141,7 @@ describe('runStartupIntegration', () => {
       [desktopPath]: current,
       [ICON_SOURCE]: 'PNGDATA',
     })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.writeText).not.toHaveBeenCalled()
   })
@@ -1132,7 +1159,7 @@ describe('runStartupIntegration', () => {
     await runStartupIntegration(baseDeps({ store, fs, xdg }))
     const dataHome = '/home/u/.local/share'
     expect(fs.files.get(desktopEntryFilePath(dataHome))).toContain(
-      'X-Motrix-Integration=appimage'
+      'X-KAROX-Integration=appimage'
     )
     expect(store.record.status).toBe('healthy')
   })
@@ -1169,7 +1196,7 @@ describe('inspectSystemIntegration', () => {
       [iconPath]: 'PNGDATA',
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': DESKTOP_ENTRY_ID,
+      'x-scheme-handler/karox': DESKTOP_ENTRY_ID,
       'application/x-bittorrent': DESKTOP_ENTRY_ID,
     })
     const deps = baseDeps({ store, fs, xdg, getMagnetEnabled: () => false })
@@ -1195,7 +1222,7 @@ describe('removeSystemIntegration', () => {
       status: 'healthy',
     })
     const fs = createFakeFs()
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': 'motrix.desktop' })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': 'motrix.desktop' })
     const next = await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     expect(next.decision).toBe('accepted')
     expect(next.owner).toBe('external')
@@ -1228,13 +1255,13 @@ describe('removeSystemIntegration', () => {
         '[Desktop Entry]\nType=Application\nExec=/usr/bin/transmission %f\n',
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': DESKTOP_ENTRY_ID,
+      'x-scheme-handler/karox': DESKTOP_ENTRY_ID,
       'application/x-bittorrent': DESKTOP_ENTRY_ID,
     })
     await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.files.has(desktopPath)).toBe(false)
     expect(fs.files.has(iconPath)).toBe(false)
-    expect(xdg.defaults.get('x-scheme-handler/motrix')).toBe('firefox.desktop')
+    expect(xdg.defaults.get('x-scheme-handler/karox')).toBe('firefox.desktop')
     expect(xdg.defaults.get('application/x-bittorrent')).toBe(
       'transmission.desktop'
     )
@@ -1256,7 +1283,7 @@ describe('removeSystemIntegration', () => {
       iconSha256: sha256Hex('PNGDATA'),
     })
     const xdg = createFakeXdg({
-      'x-scheme-handler/motrix': DESKTOP_ENTRY_ID,
+      'x-scheme-handler/karox': DESKTOP_ENTRY_ID,
       'application/x-bittorrent': DESKTOP_ENTRY_ID,
       'x-scheme-handler/magnet': DESKTOP_ENTRY_ID,
     })
@@ -1266,9 +1293,9 @@ describe('removeSystemIntegration', () => {
         [iconPath]: 'PNGDATA',
         [mimeAppsPath]: [
           '[Default Applications]',
-          'x-scheme-handler/motrix=motrix-appimage.desktop;',
-          'application/x-bittorrent=motrix-appimage.desktop;',
-          'x-scheme-handler/magnet=motrix-appimage.desktop;',
+          'x-scheme-handler/karox=karox-appimage.desktop;',
+          'application/x-bittorrent=karox-appimage.desktop;',
+          'x-scheme-handler/magnet=karox-appimage.desktop;',
           '',
         ].join('\n'),
       },
@@ -1301,10 +1328,10 @@ describe('removeSystemIntegration', () => {
     const fs = createFakeFs({
       [desktopPath]: ownedEntry(APPIMAGE),
     })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': 'chromium.desktop' })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': 'chromium.desktop' })
     await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     // still chromium — we must not clobber a handler the user re-pointed
-    expect(xdg.defaults.get('x-scheme-handler/motrix')).toBe('chromium.desktop')
+    expect(xdg.defaults.get('x-scheme-handler/karox')).toBe('chromium.desktop')
   })
 
   it('only deletes a desktop file that is verifiably ours', async () => {
@@ -1320,7 +1347,7 @@ describe('removeSystemIntegration', () => {
       previousSchemeHandler: 'firefox.desktop',
     })
     const fs = createFakeFs({ [desktopPath]: foreign })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': 'firefox.desktop' })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': 'firefox.desktop' })
     await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.files.has(desktopPath)).toBe(true)
   })
@@ -1341,7 +1368,7 @@ describe('removeSystemIntegration', () => {
       [desktopPath]: ownedEntry(APPIMAGE),
       [iconPath]: 'USER-REPLACED-THIS',
     })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.files.has(iconPath)).toBe(true) // preserved
   })
@@ -1365,7 +1392,7 @@ describe('removeSystemIntegration', () => {
     })
     // The `default` command fails, so the restore cannot be verified.
     const xdg = createFakeXdg(
-      { 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID },
+      { 'x-scheme-handler/karox': DESKTOP_ENTRY_ID },
       { setReturnsCode: 1 }
     )
     const next = await removeSystemIntegration(baseDeps({ store, fs, xdg }))
@@ -1390,7 +1417,7 @@ describe('removeSystemIntegration', () => {
     // The `query default` command itself fails — we cannot confirm the default
     // is no longer ours, so deletion must be blocked.
     const xdg = createFakeXdg(
-      { 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID },
+      { 'x-scheme-handler/karox': DESKTOP_ENTRY_ID },
       { queryReturnsCode: 1 }
     )
     const next = await removeSystemIntegration(baseDeps({ store, fs, xdg }))
@@ -1411,7 +1438,7 @@ describe('removeSystemIntegration', () => {
       previousSchemeHandler: 'gone.desktop',
     })
     const fs = createFakeFs({ [desktopPath]: ownedEntry(APPIMAGE) })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     const next = await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     // must not restore to a dead handler, and must not delete our own desktop
     expect(fs.files.has(desktopPath)).toBe(true)
@@ -1435,7 +1462,7 @@ describe('removeSystemIntegration', () => {
       [`${dataHome}/applications/broken.desktop`]:
         '[Desktop Entry]\nType=Application\nHidden=true\nExec=/x\n',
     })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     const next = await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.files.has(desktopPath)).toBe(true)
     expect(next.status).toBe('failed')
@@ -1453,7 +1480,7 @@ describe('removeSystemIntegration', () => {
       previousSchemeHandler: null,
     })
     const fs = createFakeFs({ [desktopPath]: ownedEntry(APPIMAGE) })
-    const xdg = createFakeXdg({ 'x-scheme-handler/motrix': DESKTOP_ENTRY_ID })
+    const xdg = createFakeXdg({ 'x-scheme-handler/karox': DESKTOP_ENTRY_ID })
     const next = await removeSystemIntegration(baseDeps({ store, fs, xdg }))
     expect(fs.files.has(desktopPath)).toBe(true)
     expect(next.status).toBe('failed')

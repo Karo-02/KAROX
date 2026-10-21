@@ -14,13 +14,30 @@ describe('provisionOperatorToken', () => {
     await rm(dir, { recursive: true, force: true })
   })
 
-  it('uses MOTRIX_OPERATOR_TOKEN when set, writing no file', async () => {
+  it('uses KAROX_OPERATOR_TOKEN when set, writing no file', async () => {
     const r = await provisionOperatorToken({
       dataDir: dir,
-      env: { MOTRIX_OPERATOR_TOKEN: 'explicit-token' },
+      env: { KAROX_OPERATOR_TOKEN: 'explicit-token' },
     })
     expect(r).toEqual({ token: 'explicit-token', source: 'env' })
     await expect(stat(join(dir, 'operator-token'))).rejects.toThrow()
+  })
+
+  it('accepts the deprecated MOTRIX_OPERATOR_TOKEN alias; KAROX_ wins', async () => {
+    const legacy = await provisionOperatorToken({
+      dataDir: dir,
+      env: { MOTRIX_OPERATOR_TOKEN: 'legacy-token' },
+    })
+    expect(legacy).toEqual({ token: 'legacy-token', source: 'env' })
+
+    const both = await provisionOperatorToken({
+      dataDir: dir,
+      env: {
+        MOTRIX_OPERATOR_TOKEN: 'legacy-token',
+        KAROX_OPERATOR_TOKEN: 'new',
+      },
+    })
+    expect(both.token).toBe('new')
   })
 
   it('mints a token and writes it host-readable at 0600 (independent of the bridge)', async () => {

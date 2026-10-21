@@ -2,20 +2,21 @@ import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { parseStrictSemVer } from './release-metadata.mjs'
 
+// GHCR is the only registry; Docker Hub publication was dropped with the KAROX
+// rebrand.
 export const CONTAINER_REPOSITORIES = Object.freeze({
-  dockerHub: 'docker.io/motrixapp/motrix-server',
-  ghcr: 'ghcr.io/agalwood/motrix-server',
+  ghcr: 'ghcr.io/karo-02/karox-server',
 })
 
 export const CONTAINER_LABELS = Object.freeze({
   'org.opencontainers.image.description':
-    'Motrix Server web download manager for persistent NAS deployments',
+    'KAROX Server web download manager for persistent NAS deployments',
   'org.opencontainers.image.documentation':
-    'https://github.com/agalwood/Motrix/blob/main/docs/docker-server.md',
+    'https://github.com/Karo-02/KAROX/blob/main/docs/docker-server.md',
   'org.opencontainers.image.licenses': 'MIT',
-  'org.opencontainers.image.source': 'https://github.com/agalwood/Motrix',
-  'org.opencontainers.image.title': 'Motrix Server',
-  'org.opencontainers.image.url': 'https://motrix.app',
+  'org.opencontainers.image.source': 'https://github.com/Karo-02/KAROX',
+  'org.opencontainers.image.title': 'KAROX Server',
+  'org.opencontainers.image.url': 'https://github.com/Karo-02/KAROX',
 })
 
 const GIT_REVISION_PATTERN = /^[0-9a-f]{40}$/
@@ -87,7 +88,7 @@ function parseArgs(argv) {
 function appendOutput(target, key, value) {
   const text = String(value)
   if (text.includes('\n')) {
-    const delimiter = 'MOTRIX_CONTAINER_OUTPUT'
+    const delimiter = 'KAROX_CONTAINER_OUTPUT'
     if (text.includes(delimiter)) {
       throw new Error(`${key} contains the GitHub output delimiter`)
     }
@@ -115,11 +116,6 @@ function main() {
     version: metadata.version,
   })
   appendOutput(options.githubOutput, 'container_version', metadata.version)
-  appendOutput(
-    options.githubOutput,
-    'container_dockerhub_repository',
-    CONTAINER_REPOSITORIES.dockerHub
-  )
   appendOutput(
     options.githubOutput,
     'container_ghcr_repository',

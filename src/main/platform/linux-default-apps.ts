@@ -2,12 +2,14 @@ import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { promisify } from 'node:util'
+import { BRAND } from '@shared/brand'
 import type {
   LinuxDefaultAssociations,
   LinuxPackageKind,
 } from '@shared/types/linux-default-apps'
 import { app } from 'electron'
 import {
+  DESKTOP_ENTRY_ID,
   isUsableHandlerEntry,
   parseDesktopEntry,
   parseExecValue,
@@ -18,7 +20,12 @@ const execFileAsync = promisify(execFile)
 const TORRENT_MIME = 'application/x-bittorrent'
 const MAGNET_MIME = 'x-scheme-handler/magnet'
 const COMMAND_TIMEOUT_MS = 5_000
-const NATIVE_DESKTOP_IDS = ['motrix.desktop', 'motrix-turbo.desktop'] as const
+// The Linux executable name (electron-builder `linux.executableName`) and the
+// Snap name/app are all the lowercase scheme. Only these ids are KAROX's own;
+// a side-by-side Motrix (`motrix.desktop`, `motrix_motrix.desktop`,
+// `motrix-appimage.desktop`) must never be read, claimed, or rewritten.
+const LINUX_APP_NAME = BRAND.scheme
+const NATIVE_DESKTOP_ID = `${LINUX_APP_NAME}.desktop`
 
 interface LinuxDefaultAppsDeps {
   platform?: NodeJS.Platform
@@ -54,7 +61,7 @@ function desktopCandidates(
   packageKind: LinuxPackageKind,
   env: NodeJS.ProcessEnv
 ): string[] {
-  if (packageKind === 'appimage') return ['motrix-appimage.desktop']
+  if (packageKind === 'appimage') return [DESKTOP_ENTRY_ID]
   if (packageKind === 'flatpak') {
     const id = safeDesktopId(
       env.FLATPAK_ID ? `${env.FLATPAK_ID}.desktop` : undefined
@@ -62,16 +69,11 @@ function desktopCandidates(
     return id ? [id] : []
   }
   if (packageKind === 'snap') {
-    const instance = env.SNAP_INSTANCE_NAME ?? env.SNAP_NAME ?? 'motrix'
-    return [
-      `${instance}_motrix.desktop`,
-      `${instance}_motrix-turbo.desktop`,
-    ].flatMap((id) => {
-      const safe = safeDesktopId(id)
-      return safe ? [safe] : []
-    })
+    const instance = env.SNAP_INSTANCE_NAME ?? env.SNAP_NAME ?? LINUX_APP_NAME
+    const id = safeDesktopId(`${instance}_${NATIVE_DESKTOP_ID}`)
+    return id ? [id] : []
   }
-  if (packageKind === 'native') return [...NATIVE_DESKTOP_IDS]
+  if (packageKind === 'native') return [NATIVE_DESKTOP_ID]
   return []
 }
 
@@ -181,10 +183,7 @@ async function resolveInstalledDesktopIds(
   // export. Map each source basename to only its instance-prefixed export id;
   // native deb/rpm ids must never be attributed to the Snap.
   if (packageKind === 'snap' && env.SNAP && path.isAbsolute(env.SNAP)) {
-    const sourceToExport = new Map([
-      ['motrix.desktop', candidates[0]],
-      ['motrix-turbo.desktop', candidates[1]],
-    ])
+    const sourceToExport = new Map([[NATIVE_DESKTOP_ID, candidates[0]]])
     for (const [sourceId, exportId] of sourceToExport) {
       if (!exportId || installed.includes(exportId)) continue
       const content = await readDesktopFile(

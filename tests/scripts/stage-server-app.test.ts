@@ -164,7 +164,7 @@ function fixtureContract() {
         source: 'dist/server',
         destination: 'dist/server',
         type: 'directory',
-        entry: ['index.mjs', 'motrix-admin.mjs'],
+        entry: ['index.mjs', 'karox-admin.mjs', 'motrix-admin.mjs'],
         scanExternals: true,
       },
     ],
@@ -231,8 +231,13 @@ async function createFixture(): Promise<string> {
   )
   await writeFixtureFile(
     root,
-    'dist/server/motrix-admin.mjs',
+    'dist/server/karox-admin.mjs',
     'import path from "node:path"; export default path.sep;\n'
+  )
+  await writeFixtureFile(
+    root,
+    'dist/server/motrix-admin.mjs',
+    "import './karox-admin.mjs'\n"
   )
   await writeFixtureFile(
     root,
@@ -348,8 +353,13 @@ async function addBetterSqliteFixture(root: string): Promise<void> {
   )
   await writeFixtureFile(
     root,
-    'dist/server/motrix-admin.mjs',
+    'dist/server/karox-admin.mjs',
     'import path from "node:path"; export default path.sep;\n'
+  )
+  await writeFixtureFile(
+    root,
+    'dist/server/motrix-admin.mjs',
+    "import './karox-admin.mjs'\n"
   )
 }
 

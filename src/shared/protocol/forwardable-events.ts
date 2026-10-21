@@ -59,6 +59,8 @@ export const ForwardableEvents = [
   Events.QueueCompleted,
   Events.DownloadCaptureRequested,
   Events.DownloadCaptureSettled,
+  Events.LinkBatchRequested,
+  Events.LinkBatchSettled,
   // Bridge approval events (Spec 7b) — forwarded so the web renderer's pairing
   // toast + paired-client list work on the server shell, same as Electron IPC.
   BridgeEvents.PairRequested,

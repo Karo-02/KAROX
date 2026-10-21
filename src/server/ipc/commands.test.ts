@@ -35,6 +35,7 @@ import {
   TaskType,
   TransitionPhase,
 } from '@shared/types/task'
+import { makeLinkBatchRuntime, makeLinkBatchStub } from '@test-utils/link-batch'
 import { makeMediaMetaStoreStub } from '@test-utils/media-meta-store'
 import {
   makeCaptureCoordinatorStub,
@@ -209,6 +210,7 @@ function makeFakeCtx() {
     queueService: makeQueueServiceStub(),
     queueBulkControl: makeQueueBulkControlStub(),
     captureCoordinator: makeCaptureCoordinatorStub(),
+    linkBatch: makeLinkBatchStub(),
   }
 }
 
@@ -619,7 +621,7 @@ describe('server Commands.UpdateSettings', () => {
       }
       await expect(
         policy.prepareSaveDir(path.join(temporary, 'outside'))
-      ).rejects.toThrow('outside MOTRIX_ALLOWED_SAVE_DIRS')
+      ).rejects.toThrow('outside KAROX_ALLOWED_SAVE_DIRS')
     } finally {
       await rm(temporary, { recursive: true, force: true })
     }
@@ -2022,12 +2024,69 @@ describe('buildServerCommandHandlers — download queues and captures', () => {
     Commands.SetTaskDescription,
     Commands.ResolveDownloadCapture,
     Commands.PickOpenPath,
+    Commands.ResolveLinkBatch,
+    Commands.OfferLinkBatch,
   ]
   let queues: ReturnType<typeof makeInMemoryQueueService> | null = null
 
   afterEach(() => {
     queues?.close()
     queues = null
+  })
+
+  it('offers and resolves a link batch into held tasks of a queue', async () => {
+    const ctx = queueCtx()
+    const createTask = vi.fn(async () => ({
+      outcome: 'created',
+      gid: 'g1',
+      taskId: 't1',
+    }))
+    const linkBatch = makeLinkBatchRuntime({
+      createTask,
+      queues: ctx.queueService,
+      presenter: { present: () => 'web-dialog' },
+    })
+    const handlers = buildServerCommandHandlers({
+      ...ctx,
+      linkBatch,
+    } as unknown as ServerCommandContext)
+    const offered = (await handlers[Commands.OfferLinkBatch]?.({
+      origin: 'clipboard',
+      items: [
+        { url: 'https://example.com/a.zip' },
+        { url: 'https://example.com/b.zip' },
+      ],
+    })) as { ok: true; batchId: string; presented: string }
+    expect(offered).toMatchObject({ ok: true, presented: 'web-dialog' })
+    expect(linkBatch.events[0]?.[0]).toBe(Events.LinkBatchRequested)
+    await expect(
+      handlers[Commands.ResolveLinkBatch]?.({
+        batchId: offered.batchId,
+        action: 'later',
+        items: [{ itemId: '1' }],
+        queueId: 'main',
+        saveMode: 'queue-default',
+      })
+    ).resolves.toEqual({ ok: true, created: ['t1'], failed: [] })
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'http',
+        uris: ['https://example.com/b.zip'],
+        queueId: 'main',
+        start: false,
+        saveDir: '/downloads',
+      })
+    )
+    expect(linkBatch.events.at(-1)).toEqual([
+      Events.LinkBatchSettled,
+      { batchId: offered.batchId, outcome: 'added', created: 1, failed: 0 },
+    ])
+    await expect(
+      handlers[Commands.ResolveLinkBatch]?.({
+        batchId: offered.batchId,
+        action: 'cancel',
+      })
+    ).resolves.toEqual({ ok: false, error: { code: 'notFound' } })
   })
 
   function queueCtx() {

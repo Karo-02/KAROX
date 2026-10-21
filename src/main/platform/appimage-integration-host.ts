@@ -12,6 +12,7 @@ import {
   type CommandResult,
   DEFAULT_INTEGRATION_RECORD,
   enableSystemIntegration,
+  ICON_NAME,
   type IntegrationFs,
   type IntegrationRecord,
   type IntegrationStore,
@@ -29,7 +30,8 @@ import {
 const execFileAsync = promisify(execFile)
 
 const INTEGRATION_FILE = 'appimage-integration.json'
-const ICON_RESOURCE = path.join('icons', 'motrix-appimage-256.png')
+// Staged by electron-builder.json linux.extraResources; keep both names aligned.
+const ICON_RESOURCE = path.join('icons', `${ICON_NAME}-256.png`)
 const COMMAND_TIMEOUT_MS = 10_000
 
 function createFileIntegrationStore(filePath: string): IntegrationStore {

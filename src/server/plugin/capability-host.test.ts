@@ -78,14 +78,14 @@ describe('createServerCapabilityHost', () => {
     pluginsDir = makeTmpDir()
     // Inject a deterministic seed so LibsodiumSecretStore initializes without
     // reading/writing the lockbox file.
-    process.env.MOTRIX_SECRETS_SEED = TEST_SEED
+    process.env.KAROX_SECRETS_SEED = TEST_SEED
   })
 
   afterEach(() => {
     db.close()
     rmSync(userDataDir, { recursive: true, force: true })
     rmSync(pluginsDir, { recursive: true, force: true })
-    delete process.env.MOTRIX_SECRETS_SEED
+    delete process.env.KAROX_SECRETS_SEED
   })
 
   it('returns a CapabilityHost with http as HttpCapabilityHost', async () => {
@@ -120,7 +120,7 @@ describe('createServerCapabilityHost', () => {
     expect(host.notify.available).toBe(false)
   })
 
-  it('secrets.available() is true when MOTRIX_SECRETS_SEED is set', async () => {
+  it('secrets.available() is true when KAROX_SECRETS_SEED is set', async () => {
     const host = await createServerCapabilityHost({
       appVersion: '2.0.0',
       hostLanguage: 'en-US',

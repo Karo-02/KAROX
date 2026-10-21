@@ -8,6 +8,7 @@ import {
   DEFAULT_BYTE_UNIT_PREFERENCE,
 } from './byte-unit-system'
 import { DirectoryPreferencesSchema } from './directory-preferences'
+import { linkBatchSaveModeSchema } from './link-batch'
 import { languagePreferenceSchema } from './locale'
 import { settingsInputObject } from './settings-input'
 import { sidebarColorSchema } from './sidebar-color'
@@ -32,6 +33,21 @@ export const magnetFileSelectionTimeoutSecondsSchema = z
 /** Lowercase file extension without the dot, as typed in settings. */
 export const CAPTURE_FILE_TYPE_PATTERN = /^[a-z0-9]{1,10}$/
 export const MAX_CAPTURE_FILE_TYPES = 200
+
+/** Link picker filters and folder choice, remembered between batches. */
+export const linkPickerSettingsSchema = z.object({
+  /** Hide web pages (html/php/... or no extension). */
+  hideHtml: z.boolean().catch(true),
+  /** Hide images rendered on the page. */
+  hideImages: z.boolean().catch(false),
+  /** Hide repeated links (same URL without fragment). */
+  hideDuplicates: z.boolean().catch(true),
+  /** Use a link's text as the task description. */
+  linkTextAsDescription: z.boolean().catch(false),
+  saveMode: linkBatchSaveModeSchema.catch('queue-default'),
+})
+
+export type LinkPickerSettings = z.infer<typeof linkPickerSettingsSchema>
 
 export const appSettingsSchema = z.object({
   launchAtStartup: z.boolean().catch(false),
@@ -62,6 +78,9 @@ export const appSettingsSchema = z.object({
     .max(MAX_CAPTURE_FILE_TYPES)
     .catch(() => [...DEFAULT_CAPTURE_FILE_TYPES]),
   confirmBrowserDownloads: z.boolean().catch(false),
+  linkPicker: linkPickerSettingsSchema.catch(() =>
+    linkPickerSettingsSchema.parse({})
+  ),
   protocols: z
     .object({
       magnet: z.boolean().catch(true),
@@ -97,4 +116,5 @@ export const appSettingsInputSchema = settingsInputObject(
   protocols: settingsInputObject(
     appSettingsSchema.shape.protocols.removeCatch()
   ),
+  linkPicker: settingsInputObject(linkPickerSettingsSchema),
 })

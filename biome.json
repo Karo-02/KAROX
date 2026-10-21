@@ -95,6 +95,34 @@
       }
     },
     {
+      "includes": ["packages/extension/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "browser": "Import extensionBrowser from @/shared/browser.",
+                  "chrome": "Import nativeBrowser from @/shared/browser for native event protocols."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/extension/**/components/ui/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": [
         "**/*.test.{ts,tsx}",
         "**/*.spec.{ts,tsx}",
@@ -109,6 +137,22 @@
           },
           "suspicious": {
             "noExplicitAny": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/extension/**/*.test.{ts,tsx}",
+        "packages/extension/**/*.spec.{ts,tsx}",
+        "packages/extension/**/test/**",
+        "packages/extension/**/__tests__/**",
+        "packages/extension/**/tests/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off"
           }
         }
       }

@@ -47,18 +47,11 @@ function inspectedImage(snapshot, repository, revision, version) {
 }
 
 export function resolveContainerPublicationState({
-  dockerHubSnapshot,
   ghcrSnapshot,
   revision,
   version,
 }) {
   resolveContainerReleaseMetadata(version)
-  const dockerHub = inspectedImage(
-    dockerHubSnapshot,
-    CONTAINER_REPOSITORIES.dockerHub,
-    revision,
-    version
-  )
   const ghcr = inspectedImage(
     ghcrSnapshot,
     CONTAINER_REPOSITORIES.ghcr,
@@ -66,33 +59,10 @@ export function resolveContainerPublicationState({
     version
   )
 
-  if (!dockerHub && !ghcr) {
-    return { action: 'build', digest: '', copySource: '', copyTarget: '' }
+  if (!ghcr) {
+    return { action: 'build', digest: '' }
   }
-  if (dockerHub && ghcr) {
-    if (dockerHub.digest !== ghcr.digest) {
-      throw new Error(
-        `Immutable container tags disagree: ${dockerHub.digest} != ${ghcr.digest}`
-      )
-    }
-    return {
-      action: 'resume',
-      digest: dockerHub.digest,
-      copySource: '',
-      copyTarget: '',
-    }
-  }
-
-  const existing = dockerHub ?? ghcr
-  const missingRepository = dockerHub
-    ? CONTAINER_REPOSITORIES.ghcr
-    : CONTAINER_REPOSITORIES.dockerHub
-  return {
-    action: 'copy',
-    digest: existing.digest,
-    copySource: `${existing.repository}@${existing.digest}`,
-    copyTarget: `${missingRepository}:${version}`,
-  }
+  return { action: 'resume', digest: ghcr.digest }
 }
 
 function parseArgs(argv) {
@@ -102,7 +72,6 @@ function parseArgs(argv) {
     const value = argv[index + 1]
     if (
       ![
-        '--docker-hub-snapshot',
         '--ghcr-snapshot',
         '--version',
         '--revision',
@@ -114,8 +83,7 @@ function parseArgs(argv) {
     if (!value || value.startsWith('--')) {
       throw new Error(`${argument} requires a value`)
     }
-    if (argument === '--docker-hub-snapshot') options.dockerHubSnapshot = value
-    else if (argument === '--ghcr-snapshot') options.ghcrSnapshot = value
+    if (argument === '--ghcr-snapshot') options.ghcrSnapshot = value
     else if (argument === '--github-output') options.githubOutput = value
     else options[argument.slice(2)] = value
     index += 1
@@ -133,16 +101,10 @@ function appendOutput(target, key, value) {
 
 function main() {
   const options = parseArgs(process.argv.slice(2))
-  for (const key of [
-    'dockerHubSnapshot',
-    'ghcrSnapshot',
-    'version',
-    'revision',
-  ]) {
+  for (const key of ['ghcrSnapshot', 'version', 'revision']) {
     if (!options[key]) throw new Error(`${key} is required`)
   }
   const state = resolveContainerPublicationState({
-    dockerHubSnapshot: readSnapshot(options.dockerHubSnapshot),
     ghcrSnapshot: readSnapshot(options.ghcrSnapshot),
     revision: options.revision,
     version: options.version,
@@ -153,8 +115,6 @@ function main() {
   }
   appendOutput(options.githubOutput, 'publication_action', state.action)
   appendOutput(options.githubOutput, 'publication_digest', state.digest)
-  appendOutput(options.githubOutput, 'copy_source', state.copySource)
-  appendOutput(options.githubOutput, 'copy_target', state.copyTarget)
 }
 
 if (

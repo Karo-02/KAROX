@@ -90,7 +90,7 @@ import {
 } from './direct-resource-validator'
 import type { FinalNamePicker } from './final-name-picker'
 import { findPathOverrun } from './path-length'
-import { toTempPath } from './paths'
+import { toIncompletePath } from './paths'
 import {
   admitDownloadSources,
   admitHttpSource,
@@ -535,7 +535,9 @@ async function handleCreateTaskUnderAdmission(
 
   const taskType = deriveTaskType(req)
   let finalPath = path.join(effectiveSaveDir, finalName)
-  let diskPath = isTorrentLikeType(taskType) ? finalPath : toTempPath(finalPath)
+  let diskPath = isTorrentLikeType(taskType)
+    ? finalPath
+    : toIncompletePath(finalPath)
   // Anchor "now" early so the hook DTO's requestedAt and the persisted
   // task row share a clock — they are written in the same SQLite
   // transaction when plugin metadata is staged.
@@ -660,7 +662,8 @@ async function handleCreateTaskUnderAdmission(
 
     const params: CreateDownloadParams = {
       uris: [...req.uris],
-      // applyPathOverrides HTTP equivalent: dir = saveDir, out = <name>.motrix
+      // applyPathOverrides HTTP equivalent: dir = saveDir,
+      // out = <name><INCOMPLETE_SUFFIX>
       saveDir: effectiveSaveDir,
       filename: `${finalName}${INCOMPLETE_SUFFIX}`,
       performanceProfile: engineSettings.performanceProfile,
@@ -679,7 +682,7 @@ async function handleCreateTaskUnderAdmission(
       finalName = await pickHttpFinalName(nextDesiredName)
       currentHttpDesiredName = nextDesiredName
       finalPath = path.join(effectiveSaveDir, finalName)
-      diskPath = toTempPath(finalPath)
+      diskPath = toIncompletePath(finalPath)
       params.filename = `${finalName}${INCOMPLETE_SUFFIX}`
     }
 

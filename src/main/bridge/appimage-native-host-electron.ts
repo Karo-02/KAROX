@@ -1,5 +1,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import { app } from 'electron'
 import { AppImageNativeHost } from './appimage-native-host'
 import { resolveBridgeDataDir } from './snap-environment'
@@ -17,7 +19,7 @@ export function getAppImageNativeHost(): AppImageNativeHost | null {
     userDataDir: app.getPath('userData'),
     bridgeDataDir: resolveBridgeDataDir(
       app.getPath('userData'),
-      process.env.MOTRIX_BRIDGE_DATA_DIR
+      resolveEnvAlias(process.env, RuntimeEnv.BRIDGE_DATA_DIR).value
     ),
     arch: process.arch,
   })

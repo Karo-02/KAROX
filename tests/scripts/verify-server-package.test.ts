@@ -93,7 +93,7 @@ function fixtureContract() {
         source: 'dist/server',
         destination: 'dist/server',
         type: 'directory',
-        entry: ['index.mjs', 'motrix-admin.mjs'],
+        entry: ['index.mjs', 'karox-admin.mjs', 'motrix-admin.mjs'],
         scanExternals: true,
       },
     ],
@@ -159,8 +159,13 @@ async function createStagedFixture(
   )
   await writeFixtureFile(
     root,
-    'dist/server/motrix-admin.mjs',
+    'dist/server/karox-admin.mjs',
     'import path from "node:path"; export default path.sep;\n'
+  )
+  await writeFixtureFile(
+    root,
+    'dist/server/motrix-admin.mjs',
+    "import './karox-admin.mjs'\n"
   )
   await writeFixtureFile(
     root,
@@ -313,6 +318,13 @@ describe('verifyServerPackage', () => {
   it('rejects a missing operator CLI bundle', async () => {
     const fixture = await createStagedFixture()
     await rm(path.join(fixture.stageRoot, 'dist/server/motrix-admin.mjs'))
+
+    await expect(verifyFixture(fixture)).rejects.toThrow()
+  })
+
+  it('rejects a missing karox-admin CLI bundle', async () => {
+    const fixture = await createStagedFixture()
+    await rm(path.join(fixture.stageRoot, 'dist/server/karox-admin.mjs'))
 
     await expect(verifyFixture(fixture)).rejects.toThrow()
   })

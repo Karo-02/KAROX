@@ -48,7 +48,7 @@ describe('serverBootstrapInstall', () => {
       service as never,
       installer as never,
       {
-        MOTRIX_PLUGIN_INSTALL_URLS:
+        KAROX_PLUGIN_INSTALL_URLS:
           'github:acme/widget,registry:acme.registry,https://example.com/widget.moext',
       }
     )
@@ -93,7 +93,7 @@ describe('serverBootstrapInstall', () => {
 
     await expect(
       serverBootstrapInstall(service as never, installer as never, {
-        MOTRIX_PLUGIN_INSTALL_URLS:
+        KAROX_PLUGIN_INSTALL_URLS:
           '["https://bad.example/a.moext","https://good.example/b.moext"]',
       })
     ).resolves.toEqual({

@@ -80,9 +80,9 @@ async function createFixture(): Promise<{
       "const http = require('node:http')",
       "const fs = require('node:fs')",
       "const path = require('node:path')",
-      'const token = process.env.MOTRIX_OPERATOR_TOKEN',
-      'fs.mkdirSync(process.env.MOTRIX_DATA_DIR, { recursive: true })',
-      "fs.writeFileSync(path.join(process.env.MOTRIX_DATA_DIR, 'motrix.db'), Buffer.alloc(64, 1))",
+      'const token = process.env.KAROX_OPERATOR_TOKEN',
+      'fs.mkdirSync(process.env.KAROX_DATA_DIR, { recursive: true })',
+      "fs.writeFileSync(path.join(process.env.KAROX_DATA_DIR, 'motrix.db'), Buffer.alloc(64, 1))",
       'const server = http.createServer((request, response) => {',
       "  response.setHeader('content-type', 'application/json')",
       "  if (request.url === '/healthz') { response.end('{\"ok\":true}'); return }",
@@ -97,8 +97,8 @@ async function createFixture(): Promise<{
   )
   await writeFixtureFile(
     stageRoot,
-    'dist/server/motrix-admin.mjs',
-    "console.log('motrix-admin pairing pending')\n"
+    'dist/server/karox-admin.mjs',
+    "console.log('karox-admin pairing pending')\n"
   )
   await writeFixtureFile(
     stageRoot,

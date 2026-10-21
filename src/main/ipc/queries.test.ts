@@ -14,6 +14,7 @@ import {
   EngineState,
 } from '@shared/types/engine'
 import { generalSettingsSnapshot } from '@test-utils/general-settings'
+import { makeLinkBatchRuntime } from '@test-utils/link-batch'
 import { makeInMemoryQueueService } from '@test-utils/queue'
 import { makeTaskInspectorActivitySnapshot } from '@test-utils/task-inspector-activity'
 import { ipcMain } from 'electron'
@@ -878,11 +879,16 @@ describe('download queue and capture queries', () => {
         sizeBytes: null,
         queueId: 'main',
       })
+      const linkBatch = makeLinkBatchRuntime({
+        createTask: vi.fn(),
+        queues: queues.service,
+      })
       const handlers = buildQueryHandlers({
         settingsManager: { get: vi.fn() },
         userDataDir: '/data',
         queueService: queues.service,
         captureCoordinator: coordinator,
+        linkBatch,
         getDirectResourceProxyOptions: () => null,
       } as unknown as QueryContext)
 
@@ -905,6 +911,45 @@ describe('download queue and capture queries', () => {
         handlers[Queries.ListPendingDownloadCaptures]?.()
       ).resolves.toMatchObject([{ url: 'https://example.com/a.zip' }])
       coordinator.cancelAll()
+      const offered = linkBatch.coordinator.offer(
+        {
+          origin: 'page',
+          items: [{ url: 'https://example.com/a.zip', kind: 'link' }],
+          userAgent: 'Private-UA',
+          cookies: [
+            {
+              host: 'example.com',
+              cookies: [
+                {
+                  name: 'sid',
+                  value: 'private-cookie',
+                  domain: 'example.com',
+                  path: '/',
+                  secure: false,
+                },
+              ],
+            },
+          ],
+        },
+        { kind: 'renderer' }
+      )
+      if (!offered.ok) throw new Error('offer refused')
+      const pending = await handlers[Queries.ListPendingLinkBatches]?.()
+      expect(pending).toMatchObject([
+        {
+          batchId: offered.batchId,
+          items: [{ itemId: '0', filename: 'a.zip' }],
+        },
+      ])
+      expect(JSON.stringify(pending)).not.toContain('private-cookie')
+      expect(JSON.stringify(pending)).not.toContain('Private-UA')
+      await expect(
+        handlers[Queries.ProbeLinkBatchItems]?.({
+          batchId: offered.batchId,
+          itemIds: ['0'],
+        })
+      ).resolves.toEqual([{ itemId: '0', sizeBytes: null, filename: null }])
+      linkBatch.coordinator.cancelAll()
     } finally {
       queues.close()
     }

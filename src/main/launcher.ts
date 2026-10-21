@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import type { BridgeDataDirLockRecoveryAuthority } from '@core/bridge/bridge-data-dir-lock'
 import { getLogger } from '@core/logger'
+import { BRAND } from '@shared/brand'
 import {
   MAX_APP_DEEP_LINK_BYTES,
   MAX_PENDING_PROTOCOL_URLS,
@@ -20,8 +21,16 @@ export interface LauncherHandle {
   flushDeferred: () => void
 }
 
-// mo: is ingress-only so stale OS associations get a retirement notice.
-const INGRESS_SCHEMES = ['http:', 'https:', 'ftp:', 'magnet:', 'motrix:', 'mo:']
+// Legacy schemes are ingress-only: motrix: still routes, and mo: gets a
+// retirement notice for stale OS associations. Neither is registered or emitted.
+const INGRESS_SCHEMES = [
+  'http:',
+  'https:',
+  'ftp:',
+  'magnet:',
+  `${BRAND.scheme}:`,
+  ...BRAND.legacySchemes.map((scheme) => `${scheme}:`),
+]
 
 function extractUrlFromArgv(argv: string[]): string | undefined {
   for (let i = 1; i < argv.length; i++) {
@@ -94,7 +103,7 @@ export function setupLauncher(callbacks: LauncherCallbacks): LauncherHandle {
       new TextEncoder().encode(url).length > MAX_APP_DEEP_LINK_BYTES
     ) {
       // Preserve a bounded invalid request so the user receives feedback.
-      url = 'motrix://invalid/#'
+      url = `${BRAND.scheme}://invalid/#`
     }
     if (flushed) {
       callbacks.onProtocolUrl(url)

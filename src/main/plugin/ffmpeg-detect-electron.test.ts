@@ -19,7 +19,10 @@ vi.mock('@core/plugin/capabilities/ffmpeg-detect', () => ({
 // Import after mock is registered.
 import { detectInOrder } from '@core/plugin/capabilities/ffmpeg-detect'
 import type { SettingsManager } from '../../core/settings/settings-manager'
-import { makeElectronFfmpegDetect } from './ffmpeg-detect-electron'
+import {
+  makeElectronFfmpegDetect,
+  resolveElectronFfmpegEnvPath,
+} from './ffmpeg-detect-electron'
 
 const mockedDetectInOrder = vi.mocked(detectInOrder)
 
@@ -84,6 +87,42 @@ describe('makeElectronFfmpegDetect', () => {
     expect(arg.userDataBinariesDir).toBe(
       path.join('/var/data/Motrix', 'binaries')
     )
+  })
+
+  it('reads KAROX_FFMPEG_BIN and KAROX_FFMPEG_PATH, preferring BIN', () => {
+    expect(resolveElectronFfmpegEnvPath({ KAROX_FFMPEG_BIN: '/k/bin' })).toBe(
+      '/k/bin'
+    )
+    expect(resolveElectronFfmpegEnvPath({ KAROX_FFMPEG_PATH: '/k/path' })).toBe(
+      '/k/path'
+    )
+    expect(
+      resolveElectronFfmpegEnvPath({
+        KAROX_FFMPEG_BIN: '/k/bin',
+        KAROX_FFMPEG_PATH: '/k/path',
+        MOTRIX_FFMPEG_BIN: '/m/bin',
+      })
+    ).toBe('/k/bin')
+  })
+
+  it('lets a deprecated BIN alias win over a KAROX_FFMPEG_PATH fallback', () => {
+    expect(
+      resolveElectronFfmpegEnvPath({
+        MOTRIX_FFMPEG_BIN: '/m/bin',
+        KAROX_FFMPEG_PATH: '/k/path',
+      })
+    ).toBe('/m/bin')
+  })
+
+  it('skips empty values instead of returning them', () => {
+    expect(
+      resolveElectronFfmpegEnvPath({
+        KAROX_FFMPEG_BIN: '',
+        MOTRIX_FFMPEG_BIN: '',
+        KAROX_FFMPEG_PATH: '/k/path',
+      })
+    ).toBe('/k/path')
+    expect(resolveElectronFfmpegEnvPath({ KAROX_FFMPEG_BIN: '' })).toBeNull()
   })
 
   it('reads MOTRIX_FFMPEG_BIN into envPath', async () => {

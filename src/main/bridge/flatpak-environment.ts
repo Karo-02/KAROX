@@ -1,6 +1,12 @@
+import { BRAND } from '@shared/brand'
 import type { Platform } from './native-messaging-installer'
 
-export const MOTRIX_FLATPAK_ID = 'app.motrix.native'
+/**
+ * The KAROX Flatpak application id. Flatpak file names, the manifest
+ * `app-id`, and runtime detection all derive from `BRAND.flatpakId`; a
+ * side-by-side Motrix Flatpak (`app.motrix.native`) is never treated as ours.
+ */
+export const KAROX_FLATPAK_ID = BRAND.flatpakId
 
 export interface FlatpakEnvironmentOptions {
   platform: Platform
@@ -20,6 +26,6 @@ export function isPackagedLinuxFlatpak(
   return (
     options.platform === 'linux' &&
     options.isPackaged &&
-    options.env.FLATPAK_ID === MOTRIX_FLATPAK_ID
+    options.env.FLATPAK_ID === KAROX_FLATPAK_ID
   )
 }

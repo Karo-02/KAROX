@@ -1,11 +1,11 @@
 import { mkdir, open, realpath, rm, stat, unlink } from 'node:fs/promises'
 import path from 'node:path'
+import { RuntimeEnv, runtimeEnvName } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 
-interface ServerPluginDirectoryEnvironment {
-  MOTRIX_PLUGIN_DIR?: string
-  MOTRIX_BUILTIN_PLUGIN_DIR?: string
-  MOTRIX_PLUGIN_IMPORT_DIRS?: string
-}
+type ServerPluginDirectoryEnvironment = Readonly<
+  Record<string, string | undefined>
+>
 
 function absolutePath(value: string, label: string): string {
   const trimmed = value.trim()
@@ -41,7 +41,10 @@ async function resolveImportRoots(raw: string | undefined): Promise<string[]> {
   const roots: string[] = []
   for (const value of raw.split(path.delimiter)) {
     if (!value.trim()) continue
-    const configured = absolutePath(value, 'MOTRIX_PLUGIN_IMPORT_DIRS entry')
+    const configured = absolutePath(
+      value,
+      `${runtimeEnvName(RuntimeEnv.PLUGIN_IMPORT_DIRS)} entry`
+    )
     const info = await stat(configured).catch((cause) => {
       throw new Error(`Plugin import directory is unavailable: ${configured}`, {
         cause,
@@ -63,9 +66,12 @@ export async function resolveServerPluginsDir(
   builtinDir: string
   pluginImportRoots: readonly string[]
 }> {
+  const configuredPluginsDir = resolveEnvAlias(env, RuntimeEnv.PLUGIN_DIR).value
   const pluginsDir = absolutePath(
-    env.MOTRIX_PLUGIN_DIR ?? path.join(userDataDir, 'plugins'),
-    env.MOTRIX_PLUGIN_DIR ? 'MOTRIX_PLUGIN_DIR' : 'Server plugin directory'
+    configuredPluginsDir ?? path.join(userDataDir, 'plugins'),
+    configuredPluginsDir
+      ? runtimeEnvName(RuntimeEnv.PLUGIN_DIR)
+      : 'Server plugin directory'
   )
   await requireWritableDirectory(pluginsDir)
   await Promise.all(
@@ -76,14 +82,18 @@ export async function resolveServerPluginsDir(
     })
   )
   await requireWritableDirectory(path.join(pluginsDir, '_logs'))
+  const configuredBuiltinDir = resolveEnvAlias(
+    env,
+    RuntimeEnv.BUILTIN_PLUGIN_DIR
+  ).value
   const builtinDir = absolutePath(
-    env.MOTRIX_BUILTIN_PLUGIN_DIR ?? path.join(userDataDir, 'builtin-plugins'),
-    env.MOTRIX_BUILTIN_PLUGIN_DIR
-      ? 'MOTRIX_BUILTIN_PLUGIN_DIR'
+    configuredBuiltinDir ?? path.join(userDataDir, 'builtin-plugins'),
+    configuredBuiltinDir
+      ? runtimeEnvName(RuntimeEnv.BUILTIN_PLUGIN_DIR)
       : 'Server builtin plugin directory'
   )
   const pluginImportRoots = await resolveImportRoots(
-    env.MOTRIX_PLUGIN_IMPORT_DIRS
+    resolveEnvAlias(env, RuntimeEnv.PLUGIN_IMPORT_DIRS).value
   )
   return { pluginsDir, builtinDir, pluginImportRoots }
 }

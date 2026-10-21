@@ -2,6 +2,10 @@ import {
   createCaptureHandlers,
   type DownloadCaptureCoordinator,
 } from '@core/capture/download-capture-coordinator'
+import {
+  createLinkBatchHandlers,
+  type LinkBatchHandlerDeps,
+} from '@core/capture/link-batch-handlers'
 import type { Aria2RpcClient } from '@core/engine/aria2/aria2-rpc-client'
 import type { DnsFallbackConsumer } from '@core/engine/aria2/dns-fallback'
 import { dnsModeToAsyncDns } from '@core/engine/aria2/dns-fallback'
@@ -212,6 +216,8 @@ export interface ServerCommandContext {
     DownloadCaptureCoordinator,
     'resolve' | 'listPending'
   >
+  /** Pending link batches (`ResolveLinkBatch`, `OfferLinkBatch`). */
+  linkBatch: LinkBatchHandlerDeps
 }
 
 export function buildServerCommandHandlers(
@@ -504,6 +510,7 @@ export function buildServerCommandHandlers(
       evaluate: () => ctx.evaluateQueues?.(),
     }).commands,
     ...createCaptureHandlers(captureCoordinator).commands,
+    ...createLinkBatchHandlers(ctx.linkBatch).commands,
     // The browser host has no native picker; the renderer offers a typed path.
     [Commands.PickOpenPath]: async () => null,
 

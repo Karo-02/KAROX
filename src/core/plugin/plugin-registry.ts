@@ -62,7 +62,7 @@ export interface IndexedPlugin {
   executableDigest?: string
   state: PluginStateRecord
   /**
-   * True when this entry was loaded from MOTRIX_PLUGIN_DEV_PATH. Dev plugins
+   * True when this entry was loaded from KAROX_PLUGIN_DEV_PATH. Dev plugins
    * bypass the installer + consent flow (spec §7 L2418-2431) and surface a
    * distinct `PluginSource.type === 'dev'` in PluginListDTO so the renderer
    * can render a "Dev mode" badge.
@@ -280,7 +280,7 @@ export class PluginRegistry {
         } catch (e: unknown) {
           log.warn(
             { err: e, devPath },
-            'MOTRIX_PLUGIN_DEV_PATH: failed to load dev plugin manifest'
+            'KAROX_PLUGIN_DEV_PATH: failed to load dev plugin manifest'
           )
         }
       }

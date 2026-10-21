@@ -7,6 +7,11 @@ import { load } from 'js-yaml'
 import { verifyZsyncFile } from './appimage-artifact.mjs'
 import { parseStrictSemVer } from './release-metadata.mjs'
 
+// electron-builder names every updater asset `${productName}-...` (deb uses
+// `${productName}_...`). brand-parity.test.ts keeps this equal to the builder
+// productName so a feed can never point a KAROX install at Motrix assets.
+export const UPDATE_ASSET_PRODUCT_NAME = 'KAROX'
+
 const MANIFEST_PLATFORMS = [
   { suffix: '', legacyExtension: '.exe', requiredExtensions: ['.exe'] },
   { suffix: '-mac', legacyExtension: '.zip', requiredExtensions: ['.zip'] },
@@ -189,6 +194,14 @@ function parseFile(manifestName, index, value) {
   const size = value.size
   if (typeof url !== 'string' || !isSafeFlatName(url)) {
     throw new Error(`${manifestName}: files[${index}].url is not a safe name`)
+  }
+  if (
+    !url.startsWith(`${UPDATE_ASSET_PRODUCT_NAME}-`) &&
+    !url.startsWith(`${UPDATE_ASSET_PRODUCT_NAME}_`)
+  ) {
+    throw new Error(
+      `${manifestName}: files[${index}].url must be a ${UPDATE_ASSET_PRODUCT_NAME} asset`
+    )
   }
   if (typeof sha512 !== 'string' || !isSha512(sha512)) {
     throw new Error(`${manifestName}: files[${index}].sha512 is invalid`)

@@ -306,13 +306,14 @@ export async function verifyServerPackage(options) {
     return `${actualRoots.length} runtime roots match the contract`
   })
   await check('operator-cli', async () => {
-    const bundle = await lstat(
-      path.join(stageRoot, 'dist/server/motrix-admin.mjs')
-    )
-    if (!bundle.isFile()) {
-      throw new Error('dist/server/motrix-admin.mjs is not a regular file')
+    // `motrix-admin.mjs` is the compatibility wrapper for the pre-KAROX name.
+    for (const name of ['karox-admin.mjs', 'motrix-admin.mjs']) {
+      const bundle = await lstat(path.join(stageRoot, 'dist/server', name))
+      if (!bundle.isFile()) {
+        throw new Error(`dist/server/${name} is not a regular file`)
+      }
     }
-    return 'operator CLI bundle is present'
+    return 'operator CLI bundle and compatibility wrapper are present'
   })
   await check('artifact-tree', async () => {
     tree = await walkStage(stageRoot)

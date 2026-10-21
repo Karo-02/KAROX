@@ -22,7 +22,7 @@ describe('verifyUpdateArtifacts', () => {
       verifyUpdateArtifacts({ directory: fixture, version: '2.0.0' })
     ).resolves.toEqual({
       manifests: ['latest-mac.yml'],
-      assets: ['Motrix-2.0.0-arm64.zip'],
+      assets: ['KAROX-2.0.0-arm64.zip'],
     })
   })
 
@@ -32,11 +32,11 @@ describe('verifyUpdateArtifacts', () => {
     const rpm = Buffer.from('signed Linux arm64 rpm')
     const appImage = Buffer.from('signed Linux arm64 AppImage')
     const pacman = Buffer.from('Linux arm64 pacman')
-    const pacmanName = 'Motrix-2.0.0-aarch64.pacman'
+    const pacmanName = 'KAROX-2.0.0-aarch64.pacman'
     await writeFile(path.join(fixture, pacmanName), pacman)
-    const debName = 'Motrix_2.0.0_arm64.deb'
-    const rpmName = 'Motrix-2.0.0.aarch64.rpm'
-    const appImageName = 'Motrix-2.0.0-arm64.AppImage'
+    const debName = 'KAROX_2.0.0_arm64.deb'
+    const rpmName = 'KAROX-2.0.0.aarch64.rpm'
+    const appImageName = 'KAROX-2.0.0-arm64.AppImage'
     await writeFile(path.join(fixture, debName), deb)
     await writeFile(path.join(fixture, rpmName), rpm)
     await writeFile(path.join(fixture, appImageName), appImage)
@@ -89,7 +89,7 @@ describe('verifyUpdateArtifacts', () => {
     const fixture = await makeTempDir()
     const version = '2.1.0-beta.1'
     const asset = Buffer.from('signed beta macOS zip')
-    const name = `Motrix-${version}-arm64.zip`
+    const name = `KAROX-${version}-arm64.zip`
     await writeFile(path.join(fixture, name), asset)
     const content = manifest(
       [{ name, content: asset }],
@@ -143,8 +143,8 @@ describe('verifyUpdateArtifacts', () => {
     await writeFile(
       path.join(missing, 'latest.yml'),
       manifest(
-        [{ name: 'missing.exe', content: Buffer.from('missing') }],
-        'missing.exe'
+        [{ name: 'KAROX-missing.exe', content: Buffer.from('missing') }],
+        'KAROX-missing.exe'
       )
     )
     await expect(
@@ -152,15 +152,37 @@ describe('verifyUpdateArtifacts', () => {
     ).rejects.toThrow('referenced asset is missing')
   })
 
-  it('rejects size and checksum mismatches', async () => {
+  it('rejects a manifest that references a non-KAROX asset', async () => {
     const fixture = await makeTempDir()
     const asset = Buffer.from('asset')
-    await writeFile(path.join(fixture, 'Motrix.exe'), asset)
+    await writeFile(path.join(fixture, 'Motrix-Setup-2.0.0.exe'), asset)
     await writeFile(
       path.join(fixture, 'latest.yml'),
       manifest(
-        [{ name: 'Motrix.exe', content: asset, size: asset.length + 1 }],
-        'Motrix.exe'
+        [{ name: 'Motrix-Setup-2.0.0.exe', content: asset }],
+        'Motrix-Setup-2.0.0.exe'
+      )
+    )
+    await expect(
+      verifyUpdateArtifacts({ directory: fixture, version: '2.0.0' })
+    ).rejects.toThrow('must be a KAROX asset')
+  })
+
+  it('rejects size and checksum mismatches', async () => {
+    const fixture = await makeTempDir()
+    const asset = Buffer.from('asset')
+    await writeFile(path.join(fixture, 'KAROX-Setup-2.0.0.exe'), asset)
+    await writeFile(
+      path.join(fixture, 'latest.yml'),
+      manifest(
+        [
+          {
+            name: 'KAROX-Setup-2.0.0.exe',
+            content: asset,
+            size: asset.length + 1,
+          },
+        ],
+        'KAROX-Setup-2.0.0.exe'
       )
     )
     await expect(
@@ -172,12 +194,12 @@ describe('verifyUpdateArtifacts', () => {
       manifest(
         [
           {
-            name: 'Motrix.exe',
+            name: 'KAROX-Setup-2.0.0.exe',
             content: Buffer.from('different'),
             size: asset.length,
           },
         ],
-        'Motrix.exe'
+        'KAROX-Setup-2.0.0.exe'
       )
     )
     await expect(
@@ -189,8 +211,8 @@ describe('verifyUpdateArtifacts', () => {
     const fixture = await makeTempDir()
     const deb = Buffer.from('deb')
     const rpm = Buffer.from('rpm')
-    const debName = 'Motrix_2.0.0_amd64.deb'
-    const rpmName = 'Motrix-2.0.0.x86_64.rpm'
+    const debName = 'KAROX_2.0.0_amd64.deb'
+    const rpmName = 'KAROX-2.0.0.x86_64.rpm'
     await writeFile(path.join(fixture, debName), deb)
     await writeFile(path.join(fixture, rpmName), rpm)
     await writeFile(
@@ -227,7 +249,7 @@ describe('verifyUpdateArtifacts', () => {
   it('requires deb, rpm, and AppImage entries in Linux update manifests', async () => {
     const fixture = await makeTempDir()
     const deb = Buffer.from('deb only')
-    const debName = 'Motrix_2.0.0_amd64.deb'
+    const debName = 'KAROX_2.0.0_amd64.deb'
     await writeFile(path.join(fixture, debName), deb)
     await writeFile(
       path.join(fixture, 'latest-linux.yml'),
@@ -240,7 +262,7 @@ describe('verifyUpdateArtifacts', () => {
 
     // With deb + rpm but no AppImage, the AppImage requirement is what fails.
     const rpm = Buffer.from('rpm')
-    const rpmName = 'Motrix-2.0.0.x86_64.rpm'
+    const rpmName = 'KAROX-2.0.0.x86_64.rpm'
     await writeFile(path.join(fixture, rpmName), rpm)
     await writeFile(
       path.join(fixture, 'latest-linux.yml'),
@@ -261,7 +283,7 @@ describe('verifyUpdateArtifacts', () => {
 async function createFixture() {
   const fixture = await makeTempDir()
   const asset = Buffer.from('signed macOS zip')
-  const name = 'Motrix-2.0.0-arm64.zip'
+  const name = 'KAROX-2.0.0-arm64.zip'
   await writeFile(path.join(fixture, name), asset)
   await writeFile(
     path.join(fixture, 'latest-mac.yml'),

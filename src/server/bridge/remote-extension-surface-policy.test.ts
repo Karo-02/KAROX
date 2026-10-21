@@ -3,9 +3,9 @@ import { parseRemoteExtensionConfig } from './remote-extension-config'
 import { RemoteExtensionSurfacePolicy } from './remote-extension-surface-policy'
 
 const config = parseRemoteExtensionConfig({
-  MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-  MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
-  MOTRIX_PUBLIC_URL: 'https://motrix.example',
+  KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+  KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
+  KAROX_PUBLIC_URL: 'https://motrix.example',
 })
 const nonce = (prefix: string) => `${prefix.repeat(21)}Q`
 

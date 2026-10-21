@@ -37,11 +37,15 @@ describe('release version contract', () => {
       'process.env.MOTRIX_APP_VERSION ?? packageJson.version'
     )
 
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
+    const metainfo = read('flatpak/io.github.Karo_02.KAROX.metainfo.xml')
     const latestRelease =
       /<release version="([^"]+)" date="(\d{4}-\d{2}-\d{2})">/.exec(metainfo)
     expect(latestRelease?.[1]).toBe(packageVersion)
     expect(latestRelease?.[2]).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    // KAROX starts its own AppStream history; inherited Motrix release
+    // entries are intentionally not carried forward.
+    expect(metainfo.match(/<release /g)).toHaveLength(1)
+    expect(metainfo).not.toMatch(/Motrix Turbo/u)
   })
 
   it('advertises only the current release in both READMEs', () => {
@@ -172,15 +176,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta8Metainfo =
-      /<release version="2\.0\.0-beta\.8"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const beta7Metainfo =
-      /<release version="2\.0\.0-beta\.7"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
 
     expect(english).toContain(
       'https://github.com/agalwood/Motrix/blob/v2.0.0-beta.9/docs/release-notes/2.0.0-beta.8.zh-CN.md'
@@ -262,19 +257,10 @@ describe('release version contract', () => {
       chinese,
       read('docs/release-notes/2.0.0-beta.7.md'),
       read('docs/release-notes/2.0.0-beta.7.zh-CN.md'),
-      beta8Metainfo,
-      beta7Metainfo,
     ]) {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(metainfo).toContain(
-      '<release version="2.0.0-beta.8" date="2026-08-16">'
-    )
-    expect(metainfo).toContain('Unsigned Windows Builder')
-    expect(metainfo).toContain(
-      'amd64 Snap upload required personal-files allow-installation review'
-    )
   })
 
   it('records beta.9 as an unpublished finalization attempt', () => {
@@ -286,12 +272,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta9Metainfo =
-      /<release version="2\.0\.0-beta\.9"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta9Metainfo = beta9Metainfo.replace(/\s+/g, ' ')
 
     expect(english).toContain(
       'https://github.com/agalwood/Motrix/blob/v2.0.0-beta.10/docs/release-notes/2.0.0-beta.9.zh-CN.md'
@@ -338,21 +318,6 @@ describe('release version contract', () => {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(metainfo).toContain(
-      '<release version="2.0.0-beta.9" date="2026-08-16">'
-    )
-    expect(beta9Metainfo).toContain('All five desktop builds')
-    expect(normalizedBeta9Metainfo).toContain(
-      'Intel macOS finalization stopped in the signing runtime'
-    )
-    expect(normalizedBeta9Metainfo).toContain(
-      'The prerelease Snap workflow stopped after source validation'
-    )
-    expect(normalizedBeta9Metainfo).toContain(
-      'external distribution remained zero'
-    )
-    expect(beta9Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta9Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('records beta.10 as an unpublished assembly attempt', () => {
@@ -364,12 +329,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta10Metainfo =
-      /<release version="2\.0\.0-beta\.10"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta10Metainfo = beta10Metainfo.replace(/\s+/g, ' ')
 
     expect(english).toContain(
       'https://github.com/agalwood/Motrix/blob/v2.0.0-beta.11/docs/release-notes/2.0.0-beta.10.zh-CN.md'
@@ -415,20 +374,6 @@ describe('release version contract', () => {
       'GitHub Release、R2 更新数据源以及 Docker Hub/GHCR 容器发布均未执行'
     )
     expect(normalizedChinese).toContain('外部分发 为零')
-    expect(metainfo).toContain(
-      '<release version="2.0.0-beta.10" date="2026-08-16">'
-    )
-    expect(normalizedBeta10Metainfo).toContain(
-      'All five desktop builds and all three Finalize jobs succeeded'
-    )
-    expect(normalizedBeta10Metainfo).toContain(
-      'Assembly rejected the real macOS updater manifest shape'
-    )
-    expect(normalizedBeta10Metainfo).toContain(
-      'external distribution remained zero'
-    )
-    expect(beta10Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta10Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('records beta.11 as an unpublished Linux manifest assembly attempt', () => {
@@ -436,12 +381,6 @@ describe('release version contract', () => {
     const chinese = read('docs/release-notes/2.0.0-beta.11.zh-CN.md')
     const normalizedEnglish = english.replace(/\s+/g, ' ')
     const normalizedChinese = chinese.replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta11Metainfo =
-      /<release version="2\.0\.0-beta\.11"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta11Metainfo = beta11Metainfo.replace(/\s+/g, ' ')
 
     expect(english).toContain(
       'https://github.com/agalwood/Motrix/blob/v2.0.0-beta.12/docs/release-notes/2.0.0-beta.11.zh-CN.md'
@@ -478,20 +417,6 @@ describe('release version contract', () => {
       'GitHub Release、R2 更新数据源以及 Docker Hub/GHCR 容器发布均未执行'
     )
     expect(normalizedChinese).toContain('外部分发 为零')
-    expect(metainfo).toContain(
-      '<release version="2.0.0-beta.11" date="2026-08-16">'
-    )
-    expect(normalizedBeta11Metainfo).toContain(
-      'All five desktop builds and all three Finalize jobs succeeded'
-    )
-    expect(normalizedBeta11Metainfo).toContain(
-      'a metadata-identical duplicate RPM entry'
-    )
-    expect(normalizedBeta11Metainfo).toContain(
-      'external distribution remained zero'
-    )
-    expect(beta11Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta11Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('records beta.12 canonical manifest recovery and public outcome', () => {
@@ -499,12 +424,6 @@ describe('release version contract', () => {
     const chinese = read('docs/release-notes/2.0.0-beta.12.zh-CN.md')
     const normalizedEnglish = english.replace(/\s+/g, ' ')
     const normalizedChinese = chinese.replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta12Metainfo =
-      /<release version="2\.0\.0-beta\.12"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta12Metainfo = beta12Metainfo.replace(/\s+/g, ' ')
 
     expect(normalizedEnglish).toContain(
       'Validates every source updater manifest against the exact allowlisted basenames, file sizes, and SHA-512 values'
@@ -575,20 +494,6 @@ describe('release version contract', () => {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(metainfo).toContain(
-      '<release version="2.0.0-beta.12" date="2026-08-16">'
-    )
-    expect(normalizedBeta12Metainfo).toContain(
-      'All five desktop builds, all three Finalize jobs, assembly, the GitHub prerelease, and the R2 update feed completed'
-    )
-    expect(normalizedBeta12Metainfo).toContain(
-      'Immutable amd64/arm64 Server images were published to Docker Hub and GHCR'
-    )
-    expect(normalizedBeta12Metainfo).toContain(
-      'The overall workflow remained unsuccessful because its final anonymous provenance check expected an obsolete builder URL'
-    )
-    expect(beta12Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta12Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('ships beta.17 Docker Hub metadata recovery without weakening native gates', () => {
@@ -600,12 +505,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta17Metainfo =
-      /<release version="2\.0\.0-beta\.17"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta17Metainfo = beta17Metainfo.replace(/\s+/g, ' ')
 
     expect(normalizedEnglish).toContain(
       'Removes Docker Hub repository-description mutation from the release workflow'
@@ -668,14 +567,6 @@ describe('release version contract', () => {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(normalizedBeta17Metainfo).toContain(
-      'Docker Hub repository-description mutation is no longer part of the artifact release authority'
-    )
-    expect(normalizedBeta17Metainfo).toContain(
-      'hands the verified digest directly to the native public runtime matrix'
-    )
-    expect(beta17Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta17Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('records beta.16 signed indexes and incomplete final runtime matrix', () => {
@@ -687,12 +578,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta16Metainfo =
-      /<release version="2\.0\.0-beta\.16"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta16Metainfo = beta16Metainfo.replace(/\s+/g, ' ')
 
     expect(normalizedEnglish).toContain(
       'Motrix 2.0.0-beta.16 was partially distributed'
@@ -752,14 +637,6 @@ describe('release version contract', () => {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(normalizedBeta16Metainfo).toContain(
-      'matching Docker Hub/GHCR index, provenance, SBOM, and anonymous signature checks completed'
-    )
-    expect(normalizedBeta16Metainfo).toContain(
-      'repository-description request returned HTTP 403, so the final native public runtime matrix was skipped'
-    )
-    expect(beta16Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta16Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('records beta.15 desktop/feed success and two fail-closed native container checks', () => {
@@ -771,12 +648,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta15Metainfo =
-      /<release version="2\.0\.0-beta\.15"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta15Metainfo = beta15Metainfo.replace(/\s+/g, ' ')
 
     expect(normalizedEnglish).toContain(
       'Motrix 2.0.0-beta.15 was partially distributed'
@@ -832,14 +703,6 @@ describe('release version contract', () => {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(normalizedBeta15Metainfo).toContain(
-      'Both arm64 registry smokes passed before metadata validation rejected Docker Buildx'
-    )
-    expect(normalizedBeta15Metainfo).toContain(
-      'No beta.15 container tag or final index was published or signed, and stable aliases remained unchanged'
-    )
-    expect(beta15Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta15Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('records beta.14 desktop/feed success and fail-closed native container smoke', () => {
@@ -851,12 +714,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta14Metainfo =
-      /<release version="2\.0\.0-beta\.14"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta14Metainfo = beta14Metainfo.replace(/\s+/g, ' ')
 
     expect(normalizedEnglish).toContain('was partially distributed')
     expect(normalizedEnglish).toContain(
@@ -908,14 +765,6 @@ describe('release version contract', () => {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(normalizedBeta14Metainfo).toContain(
-      'The GitHub prerelease and R2 update feed completed'
-    )
-    expect(normalizedBeta14Metainfo).toContain(
-      'No beta.14 container tag, final index, signature, public provenance or SBOM verification, or final runtime smoke completed'
-    )
-    expect(beta14Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta14Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('records beta.13 desktop/feed success and incomplete container publication', () => {
@@ -927,12 +776,6 @@ describe('release version contract', () => {
     const normalizedChinese = chinese
       .replace(/^>\s?/gm, '')
       .replace(/\s+/g, ' ')
-    const metainfo = read('flatpak/app.motrix.native.metainfo.xml')
-    const beta13Metainfo =
-      /<release version="2\.0\.0-beta\.13"[\s\S]*?<\/release>/.exec(
-        metainfo
-      )?.[0] ?? ''
-    const normalizedBeta13Metainfo = beta13Metainfo.replace(/\s+/g, ' ')
 
     expect(normalizedEnglish).toContain(
       'Motrix 2.0.0-beta.13 was partially distributed'
@@ -991,20 +834,6 @@ describe('release version contract', () => {
       expect(source).not.toMatch(restrictedPublicLanguage)
       expect(source).not.toMatch(secretLikeIdentifier)
     }
-    expect(metainfo).toContain(
-      '<release version="2.0.0-beta.13" date="2026-08-16">'
-    )
-    expect(normalizedBeta13Metainfo).toContain(
-      'All desktop builds, Finalize jobs, assembly, the GitHub prerelease, and the R2 update feed completed'
-    )
-    expect(normalizedBeta13Metainfo).toContain(
-      'no beta.13 container tag, signature, public artifact verification, or runtime smoke completed'
-    )
-    expect(normalizedBeta13Metainfo).toContain(
-      'Windows packages were published unsigned'
-    )
-    expect(beta13Metainfo).not.toMatch(restrictedPublicLanguage)
-    expect(beta13Metainfo).not.toMatch(secretLikeIdentifier)
   })
 
   it('preserves beta.6 Snap recovery and canceled release history', () => {

@@ -1,15 +1,15 @@
 {
-  "name": "motrix-turbo",
+  "name": "karox",
   "type": "module",
-  "productName": "Motrix",
-  "homepage": "https://motrix.app",
+  "productName": "KAROX",
+  "homepage": "https://github.com/Karo-02/KAROX",
   "version": "2.0.0-beta.46",
   "packageManager": "pnpm@12.8.1+sha512.f64ba907507f5ceafe06c8d38e6052d0179444580ec1279ddd5bfc11cb48aa8a2644b66598e07e761da84872a9fc57d5f902b87fa49d024198d558612aabbe45",
   "description": "A full-featured download manager",
   "keywords": [],
   "author": {
-    "name": "Dr_rOot",
-    "email": "agalwood.net@gmail.com"
+    "name": "Karo",
+    "url": "https://github.com/Karo-02"
   },
   "license": "MIT",
   "main": "dist/main/index.cjs",
@@ -41,6 +41,9 @@
     "build:mac-arm64": "pnpm run build:builtin && pnpm run build:native-host -- --platform darwin --arch arm64 && pnpm run build:finalize-fs -- --platform darwin --arch arm64 && pnpm run build:safari-bootstrap -- --arch arm64 && pnpm run build:electron",
     "prestart:server": "node scripts/ensure-native-abi.mjs node",
     "start:server": "MOTRIX_SKIP_ELECTRON_REBUILD=1 node dist/server/index.mjs",
+    "build:extension": "pnpm --filter @karox/extension build",
+    "test:extension": "pnpm --filter @karox/extension test && pnpm --filter @karox/extension test:scripts",
+    "typecheck:extension": "pnpm --filter @karox/extension typecheck",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:file-names": "node scripts/check-file-names.mjs",
     "check:flatpak": "node scripts/verify-flatpak-packaging.mjs",
@@ -83,7 +86,7 @@
     "fetch:engine": "node scripts/fetch-engine.mjs",
     "rebuild:for-node": "pnpm rebuild better-sqlite3",
     "rebuild:for-electron": "electron-rebuild --force --only better-sqlite3",
-    "pack:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --arm64 -c.mac.target=dir && codesign --force --deep --sign - release/mac-arm64/Motrix.app",
+    "pack:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --arm64 -c.mac.target=dir && codesign --force --deep --sign - release/mac-arm64/KAROX.app",
     "dist:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --arm64 --publish never",
     "release:mac": "pnpm run check:third-party-notices && pnpm run build:mac-arm64 && pnpm run stage:electron -- --platform darwin --arch arm64 && pnpm exec electron-builder --mac --arm64 --publish never",
     "build:safari-bootstrap": "node packages/safari-bootstrap/build.mjs"
@@ -92,6 +95,7 @@
     "@biomejs/biome": "^2.5.14",
     "@electron/notarize": "^3.1.1",
     "@electron/rebuild": "^4.2.0",
+    "@karox/bridge-protocol": "workspace:*",
     "@motrix/cli": "^0.5.0",
     "@motrix/plugin-api": "2.1.0",
     "@motrix/plugin-api-2-0": "npm:@motrix/plugin-api@2.1.0",

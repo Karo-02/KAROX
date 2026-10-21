@@ -10,6 +10,7 @@ import type { QueueTaskControls } from '@core/queue/queue-host-actions'
 import { noQueueHostCapabilities } from '@core/queue/queue-host-actions'
 import { SettingsManager } from '@core/settings/settings-manager'
 import type { BulkTaskActions } from '@core/task/actions'
+import { BRAND } from '@shared/brand'
 import { ErrorCode } from '@shared/errors'
 import { EXTERNAL_URLS } from '@shared/external-urls'
 import { Commands } from '@shared/protocol/commands'
@@ -22,6 +23,7 @@ import {
   TaskType,
   TransitionPhase,
 } from '@shared/types/task'
+import { makeLinkBatchRuntime } from '@test-utils/link-batch'
 import { makeMediaMetaStoreStub } from '@test-utils/media-meta-store'
 import {
   makeCaptureCoordinatorStub,
@@ -962,6 +964,7 @@ describe('buildCommandHandlers', () => {
       channel: 'stable',
       isWindowsPackage: true,
       supported: true,
+      feed: BRAND.updates,
       loadUpdater,
       getManagedMessage: () => 'Updates come from the installation source',
     })
@@ -2975,6 +2978,8 @@ describe('download queue and capture wiring', () => {
     Commands.SetTaskDescription,
     Commands.ResolveDownloadCapture,
     Commands.PickOpenPath,
+    Commands.ResolveLinkBatch,
+    Commands.OfferLinkBatch,
   ]
   let queues: ReturnType<typeof makeInMemoryQueueService> | null = null
 
@@ -3050,6 +3055,53 @@ describe('download queue and capture wiring', () => {
     await bound!.resumeAll()
     expect(stopAllQueues).toHaveBeenCalledTimes(2)
     expect(queueBulkControl.restartStoppedQueues).toHaveBeenCalledTimes(2)
+  })
+
+  it('resolves an offered link batch through the link picker channels', async () => {
+    const ctx = queueCtx()
+    const createTask = vi.fn(async () => ({
+      outcome: 'created',
+      gid: 'g1',
+      taskId: 't1',
+    }))
+    const linkBatch = makeLinkBatchRuntime({
+      createTask,
+      queues: ctx.queueService,
+      presenter: { present: () => 'window' },
+    })
+    const handlers = buildCommandHandlers({
+      ...ctx,
+      linkBatch,
+    } as unknown as CommandContext)
+    const offered = (await handlers[Commands.OfferLinkBatch]?.({
+      origin: 'clipboard',
+      items: [{ url: 'https://example.com/a.zip' }],
+    })) as { ok: true; batchId: string }
+    expect(offered).toMatchObject({ ok: true, presented: 'window' })
+    await expect(
+      handlers[Commands.ResolveLinkBatch]?.({
+        batchId: offered.batchId,
+        action: 'start',
+        items: [{ itemId: '0' }],
+        queueId: 'main',
+        saveMode: 'queue-default',
+      })
+    ).resolves.toEqual({ ok: true, created: ['t1'], failed: [] })
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ queueId: 'main', start: true })
+    )
+  })
+
+  it('binds the CreateTask handler for link batch commits', () => {
+    ipcHandleMock.mockReset()
+    const bindCreateTask = vi.fn()
+    const dispose = registerCommandHandlers({
+      ...fakeCtx(),
+      bindCreateTask,
+    } as unknown as CommandContext)
+    expect(bindCreateTask).toHaveBeenCalledOnce()
+    expect(bindCreateTask.mock.calls[0]?.[0]).toBeTypeOf('function')
+    dispose()
   })
 
   it('resolves a pending capture through ResolveDownloadCapture', async () => {

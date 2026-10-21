@@ -61,7 +61,7 @@ export function PluginDetailPage() {
   const detail = usePluginDetail(id)
   const platform = usePlatformServices()
   const isElectron = platform.kind === 'electron'
-  // Deeplinks (motrix://plugins/<id>) mount this sibling route directly, so
+  // Deeplinks (karox://plugins/<id>) mount this sibling route directly, so
   // PluginsPage — the only other caller — never runs. Trigger the update scan
   // here too so the "Update to vX" affordance appears on cold-start deeplinks.
   // Cache-backed on both shells, mirroring PluginsPage. Server scans only the
@@ -87,7 +87,7 @@ export function PluginDetailPage() {
   }, [searchParams])
 
   // Not-installed ids fall back to the registry-backed view (the landing
-  // surface of motrix://plugins/<id>). Only when the id is in neither the
+  // surface of karox://plugins/<id>). Only when the id is in neither the
   // installed list nor the registry do we bounce to the list with a toast.
   const { checked: registryChecked, entry: registryEntry } =
     useRegistryEntry(id)

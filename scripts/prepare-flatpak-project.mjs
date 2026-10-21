@@ -22,9 +22,9 @@ function requireValue(argv, index, flag) {
 
 export function parseArgs(argv) {
   const options = {
-    manifest: 'flatpak/app.motrix.native.yml',
-    output: 'flatpak/app.motrix.native.ci.yml',
-    archive: 'flatpak/motrix-source.tar.gz',
+    manifest: 'flatpak/io.github.Karo_02.KAROX.yml',
+    output: 'flatpak/io.github.Karo_02.KAROX.ci.yml',
+    archive: 'flatpak/karox-source.tar.gz',
     ref: 'HEAD',
     version: '',
     'github-output': '',
@@ -137,7 +137,7 @@ export async function prepareFlatpakProject(options, repoRoot = process.cwd()) {
     )
   }
   const metainfo = await readFile(
-    path.join(repoRoot, 'flatpak/app.motrix.native.metainfo.xml'),
+    path.join(repoRoot, 'flatpak/io.github.Karo_02.KAROX.metainfo.xml'),
     'utf8'
   )
   if (

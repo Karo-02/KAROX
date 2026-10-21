@@ -3,6 +3,7 @@ import { basename, extname } from 'node:path'
 import { getLogger } from '@core/logger'
 import type { SettingsManager } from '@core/settings/settings-manager'
 import type { TorrentParser } from '@core/torrent/torrent-parser'
+import { BRAND } from '@shared/brand'
 import { parseAppDeepLink } from '@shared/lib/app-deep-link'
 import { Events } from '@shared/protocol/events'
 import type { AddTaskUrlParams } from '@shared/schemas/add-task'
@@ -21,7 +22,7 @@ export interface ProtocolManagerDeps {
   torrentParser: TorrentParser
   // When running as a packaged Linux AppImage, the AppImage desktop
   // self-integration (src/main/platform/appimage-integration.ts) owns the
-  // `motrix:`/`magnet:` scheme defaults via a user-scope `.desktop` file. In
+  // `karox:`/`magnet:` scheme defaults via a user-scope `.desktop` file. In
   // that environment we must NOT also call Electron's
   // `setAsDefaultProtocolClient`, which writes its own competing desktop entry
   // and mutates the XDG default — that would race the integration's
@@ -38,11 +39,11 @@ export interface ProtocolManagerDeps {
   // payloads (parsed torrent meta, queue size updates) that can't be
   // encoded as AddTaskUrlParams.
   deliverToAddTask: (channel: string, payload: unknown) => void
-  // motrix://plugins/<id> — navigate the main window to a plugin's
+  // karox://plugins/<id> — navigate the main window to a plugin's
   // marketplace detail route. Navigation-only by contract: the deeplink must
   // never carry or trigger an install (.claude/rules/plugin-registry.md).
   onOpenPluginDetail: (pluginId: string) => void
-  // motrix://tasks/<id> — open the existing task inspector, without changing it.
+  // karox://tasks/<id> — open the existing task inspector, without changing it.
   onOpenTaskDetail: (taskId: string) => void
 }
 
@@ -184,11 +185,10 @@ export function createProtocolManager(deps: ProtocolManagerDeps) {
 
       const magnetEnabled = deps.settingsManager.getApp().protocols.magnet
       try {
-        // Remove only an association that still points to this installation.
-        if (app.isDefaultProtocolClient('mo')) {
-          app.removeAsDefaultProtocolClient('mo')
-        }
-        app.setAsDefaultProtocolClient('motrix')
+        // Legacy schemes (`motrix`, `mo`) are ingress-only. `motrix` belongs
+        // to an independently installed Motrix, so it is never registered or
+        // unregistered here.
+        app.setAsDefaultProtocolClient(BRAND.scheme)
         if (magnetEnabled) {
           app.setAsDefaultProtocolClient('magnet')
         } else {

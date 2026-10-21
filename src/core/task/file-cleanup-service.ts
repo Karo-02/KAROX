@@ -24,8 +24,8 @@ export class FileCleanupServiceImpl implements FileCleanupService {
     // Remove the data file or container directory
     await this.fs.removePathRecursive(diskPath)
 
-    // For HTTP/FTP tasks that still have a .motrix suffix,
-    // also remove the aria2 sidecar sitting next to it.
+    // For HTTP/FTP tasks that still have an incomplete suffix (`.karox`, or
+    // `.motrix` from Motrix), also remove the aria2 sidecar next to it.
     // Direct single-file BT has an adjacent control file too.
     // BT container directories keep their sidecars inside and are
     // gone via recursive removal.

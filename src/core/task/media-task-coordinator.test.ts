@@ -237,8 +237,8 @@ const baseJob = (): MediaJob => ({
 
 describe('MediaTaskCoordinator.start', () => {
   // The coordinator touches the real fs: mkdir for temp subdirs + saveDir,
-  // writeFile for the `.motrix` placeholder reservation, and rename for the
-  // finalize `.motrix` → final move. Stub all three to no-ops so tests don't
+  // writeFile for the `.karox` placeholder reservation, and rename for the
+  // finalize `.karox` → final move. Stub all three to no-ops so tests don't
   // touch the real filesystem (a fake saveDir like '/save' doesn't exist).
   let mkdirSpy: ReturnType<typeof vi.spyOn>
   beforeEach(() => {
@@ -482,7 +482,7 @@ describe('MediaTaskCoordinator.start', () => {
     expect(deps.mediaMetaStore.remove).toHaveBeenCalledWith(
       '/metadata/media/stable-task-id/files.json'
     )
-    expect(unlink).toHaveBeenCalledWith('/save/video.mp4.motrix')
+    expect(unlink).toHaveBeenCalledWith('/save/video.mp4.karox')
     expect(taskManager.getAll()).toEqual([])
   })
 
@@ -894,7 +894,7 @@ describe('MediaTaskCoordinator.start', () => {
     expect(deps.mediaMetaStore.remove).toHaveBeenCalledWith(
       '/metadata/media/stable-task-id/files.json'
     )
-    expect(unlink).toHaveBeenCalledWith('/save/video.mp4.motrix')
+    expect(unlink).toHaveBeenCalledWith('/save/video.mp4.karox')
   })
 
   it('cancel writes the terminal occurrence with cause "user-cancel" (not "media") and dispatches it', async () => {
@@ -1438,14 +1438,14 @@ describe('MediaTaskCoordinator.start', () => {
 })
 
 // ---------------------------------------------------------------------------
-// .motrix placeholder contract — media tasks mirror the HTTP task lifecycle:
-// reserve `<finalName>.motrix` in saveDir at start (atomic wx create, re-pick
+// .karox placeholder contract — media tasks mirror the HTTP task lifecycle:
+// reserve `<finalName>.karox` in saveDir at start (atomic wx create, re-pick
 // on EEXIST), keep diskPath on the temp path while in flight, mux INTO the
 // placeholder, and rename to finalPath before flipping to Completed.
 // ---------------------------------------------------------------------------
 
-describe('MediaTaskCoordinator .motrix placeholder contract', () => {
-  const TEMP = '/save/video.mp4.motrix'
+describe('MediaTaskCoordinator .karox placeholder contract', () => {
+  const TEMP = '/save/video.mp4.karox'
   const FINAL = '/save/video.mp4'
 
   let mkdirSpy: ReturnType<typeof vi.spyOn>
@@ -1475,7 +1475,7 @@ describe('MediaTaskCoordinator .motrix placeholder contract', () => {
     vi.restoreAllMocks()
   })
 
-  it('reserves the slot: creates the .motrix placeholder with wx before downloading', async () => {
+  it('reserves the slot: creates the .karox placeholder with wx before downloading', async () => {
     const { deps, downloaderFakes } = makeDeps()
     await new MediaTaskCoordinator(deps).start(baseJob())
 
@@ -1546,7 +1546,7 @@ describe('MediaTaskCoordinator .motrix placeholder contract', () => {
       output: string
       format?: string
     }
-    expect(jobArg.output).toBe('/save/video.mkv.motrix')
+    expect(jobArg.output).toBe('/save/video.mkv.karox')
     expect(jobArg.format).toBe('matroska')
   })
 
@@ -1583,7 +1583,7 @@ describe('MediaTaskCoordinator .motrix placeholder contract', () => {
 
     expect(pickName).toHaveBeenCalledWith('/save', 'video.mp4')
     expect(writeFileSpy).toHaveBeenLastCalledWith(
-      '/save/video (1).mp4.motrix',
+      '/save/video (1).mp4.karox',
       '',
       { flag: 'wx' }
     )
@@ -1593,9 +1593,9 @@ describe('MediaTaskCoordinator .motrix placeholder contract', () => {
     expect(task?.finalPath).toBe('/save/video (1).mp4')
     expect(task?.diskPath).toBe('/save/video (1).mp4')
     const jobArg = ffmpegFakes[0]?.run.mock.calls[0]?.[0] as { output: string }
-    expect(jobArg.output).toBe('/save/video (1).mp4.motrix')
+    expect(jobArg.output).toBe('/save/video (1).mp4.karox')
     expect(renameSpy).toHaveBeenCalledWith(
-      '/save/video (1).mp4.motrix',
+      '/save/video (1).mp4.karox',
       '/save/video (1).mp4'
     )
   })
@@ -1617,7 +1617,7 @@ describe('MediaTaskCoordinator .motrix placeholder contract', () => {
     const task = taskManager.getById('stable-task-id')
     expect(task?.finalName).toBe('video (1).mp4')
     expect(renameSpy).toHaveBeenCalledWith(
-      '/save/video (1).mp4.motrix',
+      '/save/video (1).mp4.karox',
       '/save/video (1).mp4'
     )
   })

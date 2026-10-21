@@ -15,8 +15,7 @@ describe('public Docker Server documentation', () => {
       const document = await text(file)
 
       for (const required of [
-        'docker.io/motrixapp/motrix-server',
-        'ghcr.io/agalwood/motrix-server',
+        'ghcr.io/karo-02/karox-server',
         'linux/amd64',
         'linux/arm64',
         'stable',
@@ -26,18 +25,18 @@ describe('public Docker Server documentation', () => {
         'compose.reverse-proxy.env',
         '/data',
         '/downloads',
-        'MOTRIX_UID',
-        'MOTRIX_GID',
+        'KAROX_UID',
+        'KAROX_GID',
         'operator-token',
-        'motrix-admin pairing approve ABCD-EFGH',
-        'MOTRIX_PUBLIC_URL',
-        'MOTRIX_REMOTE_EXTENSION_ENABLED',
-        'MOTRIX_REMOTE_EXTENSION_PUBLIC_URL',
-        'MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP',
-        'MOTRIX_WEB_BIND_IP',
-        'MOTRIX_MDXP_BIND_IP',
-        'MOTRIX_BIND_IP',
-        'MOTRIX_ARIA2_RPC_LISTEN_ALL',
+        'karox-admin pairing approve ABCD-EFGH',
+        'KAROX_PUBLIC_URL',
+        'KAROX_REMOTE_EXTENSION_ENABLED',
+        'KAROX_REMOTE_EXTENSION_PUBLIC_URL',
+        'KAROX_ALLOW_INSECURE_OPERATOR_HTTP',
+        'KAROX_WEB_BIND_IP',
+        'KAROX_MDXP_BIND_IP',
+        'KAROX_BIND_IP',
+        'KAROX_ARIA2_RPC_LISTEN_ALL',
         '.motrix-server-bridge-owner.json',
         'binding-insecure-mode',
         'docker compose down',
@@ -54,6 +53,20 @@ describe('public Docker Server documentation', () => {
         expect(document, `${file} must mention ${required}`).toContain(required)
       }
       expect(document).not.toContain('docker compose up --build')
+      expect(document).not.toContain('docker.io')
+      expect(document).not.toContain('motrixapp/motrix-server')
+      expect(document).toContain('MOTRIX_')
+      expect(document).toContain('motrix-admin')
+      expect(document).toContain(
+        file.endsWith('zh-CN.md')
+          ? '#已弃用的-motrix_-名称'
+          : '#deprecated-motrix_-names'
+      )
+      expect(document).toContain(
+        file.endsWith('zh-CN.md')
+          ? '从 Motrix Server 迁移'
+          : 'Migrating from Motrix Server'
+      )
     }
   )
 

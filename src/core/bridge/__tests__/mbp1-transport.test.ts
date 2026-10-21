@@ -211,7 +211,9 @@ describe('MBP1 HTTP surfaces', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(await res.json()).toEqual({
+      // The protocol id is unchanged; `product` is the KAROX routing hint.
       app: 'motrix-bridge',
+      product: 'karox',
       apiVersion: 1,
       instanceId: INSTANCE_ID,
       appVersion: APP_VERSION,
@@ -834,7 +836,7 @@ describe('§6 first pair over the wire', () => {
       initializeParams(OFFICIAL_ID)
     )
 
-    expect(result.server.name).toBe('motrix')
+    expect(result.server.name).toBe('karox')
     // The token mint is gone: extensions never receive one again.
     expect(result.pairToken).toBeUndefined()
 
@@ -1061,7 +1063,7 @@ describe('§6 first pair over the wire', () => {
     }>(hs.wire, channel)
     expect(response.error).toBeUndefined()
     expect(response.id).toBe(7)
-    expect(response.result?.server.name).toBe('motrix')
+    expect(response.result?.server.name).toBe('karox')
 
     hs.wire.ws.close()
   })
@@ -1602,7 +1604,7 @@ describe('§8 reconnect over the wire', () => {
       initializeParams(OFFICIAL_ID)
     )
 
-    expect(result.server.name).toBe('motrix')
+    expect(result.server.name).toBe('karox')
     expect(h.server.getSession(`chromium:${OFFICIAL_ID}`)).toBeDefined()
     expect(h.authenticated.map(({ credentialId }) => credentialId)).toEqual([
       paired.credential.credentialId,

@@ -1,5 +1,6 @@
 import { mkdir, open, stat, unlink } from 'node:fs/promises'
 import path from 'node:path'
+import { RuntimeEnv, runtimeEnvName } from '@shared/constants/runtime-env'
 
 export interface ServerRuntimeDirectoryOptions {
   dataDir: string
@@ -48,10 +49,15 @@ async function requireWritableDirectory(dir: string, label: string) {
 export async function prepareServerRuntimeDirectories(
   options: ServerRuntimeDirectoryOptions
 ): Promise<ServerRuntimeDirectories> {
-  const dataDir = absolutePath(options.dataDir, 'MOTRIX_DATA_DIR')
+  const dataDir = absolutePath(
+    options.dataDir,
+    runtimeEnvName(RuntimeEnv.DATA_DIR)
+  )
   const tempDir = absolutePath(
     options.tempDirValue?.trim() || path.join(dataDir, 'tmp'),
-    options.tempDirValue?.trim() ? 'MOTRIX_TEMP_DIR' : 'Server temp directory'
+    options.tempDirValue?.trim()
+      ? runtimeEnvName(RuntimeEnv.TEMP_DIR)
+      : 'Server temp directory'
   )
   const torrentsDir = path.join(dataDir, 'torrents')
   const homeDir = path.join(dataDir, 'home')

@@ -230,9 +230,9 @@ export async function launchMotrix(
     env: {
       ...process.env,
       ...opts.extraEnv,
-      MOTRIX_USER_DATA: opts.userDataDir,
-      MOTRIX_RPC_PORT: String(opts.rpcPort),
-      MOTRIX_DEFAULT_SAVE_DIR: saveDir,
+      KAROX_USER_DATA: opts.userDataDir,
+      KAROX_RPC_PORT: String(opts.rpcPort),
+      KAROX_DEFAULT_SAVE_DIR: saveDir,
       // Force production paths in renderer (no Vite dev server).
       NODE_ENV: 'test',
     },

@@ -13,7 +13,7 @@ import {
 
 const VERSION = '2.0.0'
 const FULL_MIME =
-  'application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/motrix;'
+  'application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/karox;'
 const tempDirs: string[] = []
 
 // ELF e_machine for the arch, plus the ELF + AppImage type-2 magic bytes.
@@ -79,10 +79,10 @@ async function makeDir(files: string[], addZsync = true) {
 describe('expectedAppImageName', () => {
   it('maps x64 to x86_64 and arm64 to arm64', () => {
     expect(expectedAppImageName(VERSION, 'x64')).toBe(
-      'Motrix-2.0.0-x86_64.AppImage'
+      'KAROX-2.0.0-x86_64.AppImage'
     )
     expect(expectedAppImageName(VERSION, 'arm64')).toBe(
-      'Motrix-2.0.0-arm64.AppImage'
+      'KAROX-2.0.0-arm64.AppImage'
     )
   })
 
@@ -103,7 +103,7 @@ describe('assertDesktopMimeTypes', () => {
       assertDesktopMimeTypes(
         'application/x-bittorrent;x-scheme-handler/magnet;'
       )
-    ).toThrow('x-scheme-handler/motrix')
+    ).toThrow('x-scheme-handler/karox')
   })
 
   it('rejects an empty value', () => {
@@ -142,9 +142,9 @@ describe('assertAppImageHeader', () => {
 describe('verifyAppimageArtifact', () => {
   it('accepts exactly one correctly named, valid AppImage', async () => {
     const dir = await makeDir([
-      'Motrix-2.0.0-x86_64.AppImage',
-      'Motrix-2.0.0-x86_64.AppImage.blockmap',
-      'Motrix_2.0.0_amd64.deb',
+      'KAROX-2.0.0-x86_64.AppImage',
+      'KAROX-2.0.0-x86_64.AppImage.blockmap',
+      'KAROX_2.0.0_amd64.deb',
     ])
     await expect(
       verifyAppimageArtifact({
@@ -154,13 +154,13 @@ describe('verifyAppimageArtifact', () => {
         ...ports(),
       })
     ).resolves.toEqual({
-      appImage: 'Motrix-2.0.0-x86_64.AppImage',
-      zsync: 'Motrix-2.0.0-x86_64.AppImage.zsync',
+      appImage: 'KAROX-2.0.0-x86_64.AppImage',
+      zsync: 'KAROX-2.0.0-x86_64.AppImage.zsync',
     })
   })
 
   it('requires the architecture-specific zsync sidecar', async () => {
-    const dir = await makeDir(['Motrix-2.0.0-x86_64.AppImage'], false)
+    const dir = await makeDir(['KAROX-2.0.0-x86_64.AppImage'], false)
     await expect(
       verifyAppimageArtifact({
         directory: dir,
@@ -172,7 +172,7 @@ describe('verifyAppimageArtifact', () => {
   })
 
   it('rejects a missing AppImage', async () => {
-    const dir = await makeDir(['Motrix_2.0.0_amd64.deb'])
+    const dir = await makeDir(['KAROX_2.0.0_amd64.deb'])
     await expect(
       verifyAppimageArtifact({
         directory: dir,
@@ -185,8 +185,8 @@ describe('verifyAppimageArtifact', () => {
 
   it('rejects more than one AppImage for a single architecture', async () => {
     const dir = await makeDir([
-      'Motrix-2.0.0-x86_64.AppImage',
-      'Motrix-2.0.0-arm64.AppImage',
+      'KAROX-2.0.0-x86_64.AppImage',
+      'KAROX-2.0.0-arm64.AppImage',
     ])
     await expect(
       verifyAppimageArtifact({
@@ -199,7 +199,7 @@ describe('verifyAppimageArtifact', () => {
   })
 
   it('rejects a wrong-arch AppImage name', async () => {
-    const dir = await makeDir(['Motrix-2.0.0-arm64.AppImage'])
+    const dir = await makeDir(['KAROX-2.0.0-arm64.AppImage'])
     await expect(
       verifyAppimageArtifact({
         directory: dir,
@@ -211,7 +211,7 @@ describe('verifyAppimageArtifact', () => {
   })
 
   it('rejects a non-regular file', async () => {
-    const dir = await makeDir(['Motrix-2.0.0-x86_64.AppImage'])
+    const dir = await makeDir(['KAROX-2.0.0-x86_64.AppImage'])
     await expect(
       verifyAppimageArtifact({
         directory: dir,
@@ -223,7 +223,7 @@ describe('verifyAppimageArtifact', () => {
   })
 
   it('rejects a non-executable AppImage', async () => {
-    const dir = await makeDir(['Motrix-2.0.0-x86_64.AppImage'])
+    const dir = await makeDir(['KAROX-2.0.0-x86_64.AppImage'])
     await expect(
       verifyAppimageArtifact({
         directory: dir,
@@ -235,7 +235,7 @@ describe('verifyAppimageArtifact', () => {
   })
 
   it('rejects an artifact whose header is not a valid AppImage', async () => {
-    const dir = await makeDir(['Motrix-2.0.0-x86_64.AppImage'])
+    const dir = await makeDir(['KAROX-2.0.0-x86_64.AppImage'])
     await expect(
       verifyAppimageArtifact({
         directory: dir,
@@ -247,7 +247,7 @@ describe('verifyAppimageArtifact', () => {
   })
 
   it('rejects when the embedded desktop entry omits a handler', async () => {
-    const dir = await makeDir(['Motrix-2.0.0-x86_64.AppImage'])
+    const dir = await makeDir(['KAROX-2.0.0-x86_64.AppImage'])
     await expect(
       verifyAppimageArtifact({
         directory: dir,
