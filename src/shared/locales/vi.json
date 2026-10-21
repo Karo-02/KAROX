@@ -179,6 +179,7 @@
       "notFound": "Hàng đợi này không còn tồn tại.",
       "builtinImmutable": "Không thể đổi tên hoặc xóa Hàng đợi chính.",
       "nameTaken": "Một hàng đợi khác đã dùng tên này.",
+      "nameReserved": "Tên này được dành riêng cho hàng đợi chính.",
       "limitReached": "Bạn đã đạt số hàng đợi tối đa.",
       "invalid": "Một số cài đặt của hàng đợi không hợp lệ.",
       "unsupportedAction": "Thao tác này không được hỗ trợ ở đây.",

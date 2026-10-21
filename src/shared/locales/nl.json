@@ -325,6 +325,7 @@
       "notFound": "Deze wachtrij bestaat niet meer.",
       "builtinImmutable": "De hoofdwachtrij kan niet worden hernoemd of verwijderd.",
       "nameTaken": "Een andere wachtrij gebruikt deze naam al.",
+      "nameReserved": "Deze naam is gereserveerd voor de hoofdwachtrij.",
       "limitReached": "Het maximale aantal wachtrijen is bereikt.",
       "invalid": "Sommige instellingen van de wachtrij zijn ongeldig.",
       "unsupportedAction": "Deze actie wordt hier niet ondersteund.",

@@ -327,6 +327,7 @@
       "notFound": "Această coadă nu mai există.",
       "builtinImmutable": "Coada principală nu poate fi redenumită sau ștearsă.",
       "nameTaken": "O altă coadă folosește deja acest nume.",
+      "nameReserved": "Acest nume este rezervat pentru coada principală.",
       "limitReached": "Ai atins numărul maxim de cozi.",
       "invalid": "Unele setări ale cozii nu sunt valide.",
       "unsupportedAction": "Această acțiune nu este acceptată aici.",

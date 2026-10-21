@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { getLogger } from '@core/logger'
 import type { QueueAdmission } from '@core/task/create-task-handler'
+import { isMainQueueLabel } from '@shared/constants/main-queue-labels'
 import { type EventChannel, Events } from '@shared/protocol/events'
 import {
   type CreateQueueRequest,
@@ -153,6 +154,7 @@ export class DownloadQueueService implements QueueAdmission {
   ): Promise<QueueResult<DownloadQueueRecord>> {
     const queues = this.repository.listQueues()
     if (queues.length >= MAX_QUEUES) return fail('limitReached')
+    if (isMainQueueLabel(request.name)) return fail('nameReserved')
     if (this.isNameTaken(queues, request.name, null)) return fail('nameTaken')
     const config = await this.prepareConfig(
       { ...DEFAULT_QUEUE_CONFIG, ...request, name: request.name.trim() },
@@ -179,6 +181,9 @@ export class DownloadQueueService implements QueueAdmission {
     const { patch } = request
     if (queue.builtin && patch.name !== undefined) {
       return fail('builtinImmutable')
+    }
+    if (patch.name !== undefined && isMainQueueLabel(patch.name)) {
+      return fail('nameReserved')
     }
     if (
       patch.name !== undefined &&

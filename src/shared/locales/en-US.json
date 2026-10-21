@@ -182,6 +182,7 @@
       "notFound": "This queue no longer exists.",
       "builtinImmutable": "The Main queue can’t be renamed or deleted.",
       "nameTaken": "Another queue already uses this name.",
+      "nameReserved": "This name is reserved for the Main queue.",
       "limitReached": "You’ve reached the maximum number of queues.",
       "invalid": "Some queue settings are not valid.",
       "unsupportedAction": "This action isn’t supported here.",

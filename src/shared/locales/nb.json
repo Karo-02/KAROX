@@ -325,6 +325,7 @@
       "notFound": "Denne køen finnes ikke lenger.",
       "builtinImmutable": "Hovedkøen kan ikke gis nytt navn eller slettes.",
       "nameTaken": "En annen kø bruker allerede dette navnet.",
+      "nameReserved": "Dette navnet er reservert for hovedkøen.",
       "limitReached": "Du har nådd maksimalt antall køer.",
       "invalid": "Noen innstillinger for køen er ugyldige.",
       "unsupportedAction": "Denne handlingen støttes ikke her.",

@@ -182,6 +182,7 @@
       "notFound": "Bu kuyruk artık yok.",
       "builtinImmutable": "Ana kuyruk yeniden adlandırılamaz veya silinemez.",
       "nameTaken": "Başka bir kuyruk bu adı zaten kullanıyor.",
+      "nameReserved": "Bu ad ana kuyruk için ayrılmıştır.",
       "limitReached": "Kuyruk sayısı üst sınırına ulaştınız.",
       "invalid": "Bazı kuyruk ayarları geçersiz.",
       "unsupportedAction": "Bu eylem burada desteklenmiyor.",

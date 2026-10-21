@@ -185,6 +185,7 @@
       "notFound": "Esta cola ya no existe.",
       "builtinImmutable": "La cola principal no se puede renombrar ni eliminar.",
       "nameTaken": "Otra cola ya usa este nombre.",
+      "nameReserved": "Este nombre está reservado para la cola principal.",
       "limitReached": "Has alcanzado el número máximo de colas.",
       "invalid": "Algunos ajustes de la cola no son válidos.",
       "unsupportedAction": "Esta acción no es compatible aquí.",

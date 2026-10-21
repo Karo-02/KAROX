@@ -222,6 +222,8 @@ export const queueErrorCodeSchema = z.enum([
   'notFound',
   'builtinImmutable',
   'nameTaken',
+  /** The name is the Main queue's label in a shipped locale. */
+  'nameReserved',
   'limitReached',
   'invalid',
   'unsupportedAction',

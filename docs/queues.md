@@ -134,4 +134,5 @@ Single HTTP, HTTPS, or FTP deep links (links opened directly via `motrix://new-t
 - Streaming and media composition tasks (HLS playback, video/audio muxing) are queue members for reporting, but run independently of the queue's start/stop state.
 - Magnet links still resolving metadata count toward the active count but are never paused by the queue. Once metadata is available, the queue treats them as normal downloads.
 - The maximum number of queues is 32. Queue names can be up to 64 characters.
+- No other queue can use the Main queue's name in any of Motrix's languages (for example, "Main queue" or "主队列"), regardless of letter case, so the Main queue is never confused with another queue.
 - Each queue can limit downloads to a maximum of 32 simultaneous files.

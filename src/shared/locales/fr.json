@@ -327,6 +327,7 @@
       "notFound": "Cette file n’existe plus.",
       "builtinImmutable": "La file principale ne peut être ni renommée ni supprimée.",
       "nameTaken": "Une autre file porte déjà ce nom.",
+      "nameReserved": "Ce nom est réservé à la file principale.",
       "limitReached": "Le nombre maximal de files est atteint.",
       "invalid": "Certains paramètres de la file ne sont pas valides.",
       "unsupportedAction": "Cette action n’est pas prise en charge ici.",

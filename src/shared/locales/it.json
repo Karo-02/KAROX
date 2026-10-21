@@ -185,6 +185,7 @@
       "notFound": "Questa coda non esiste più.",
       "builtinImmutable": "La coda principale non può essere rinominata né eliminata.",
       "nameTaken": "Un’altra coda usa già questo nome.",
+      "nameReserved": "Questo nome è riservato alla coda principale.",
       "limitReached": "Hai raggiunto il numero massimo di code.",
       "invalid": "Alcune impostazioni della coda non sono valide.",
       "unsupportedAction": "Questa azione non è supportata qui.",

@@ -179,6 +179,7 @@
       "notFound": "该队列已不存在。",
       "builtinImmutable": "主队列无法重命名或删除。",
       "nameTaken": "已有其他队列使用此名称。",
+      "nameReserved": "此名称为主队列保留。",
       "limitReached": "已达到队列数量上限。",
       "invalid": "部分队列设置无效。",
       "unsupportedAction": "此处不支持该操作。",

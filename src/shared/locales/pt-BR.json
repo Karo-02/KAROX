@@ -185,6 +185,7 @@
       "notFound": "Esta fila não existe mais.",
       "builtinImmutable": "A fila principal não pode ser renomeada nem excluída.",
       "nameTaken": "Outra fila já usa este nome.",
+      "nameReserved": "Este nome é reservado para a fila principal.",
       "limitReached": "Você atingiu o número máximo de filas.",
       "invalid": "Algumas configurações da fila são inválidas.",
       "unsupportedAction": "Esta ação não é compatível aqui.",
