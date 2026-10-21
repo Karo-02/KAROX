@@ -2842,6 +2842,7 @@
       "createdPartial": "أُضيف: {{ok}} · فشل: {{failed}}",
       "dlLimit": "حد سرعة التنزيل",
       "downloadAllTorrents": "تنزيل الكل ({{count}})",
+      "downloadAllTorrentsLater": "تنزيل الكل لاحقًا ({{count}})",
       "downloadAndContinue": "التنزيل والمتابعة",
       "dropTorrent": "أفلت ملف .torrent هنا أو انقر لاختياره",
       "duplicate": {

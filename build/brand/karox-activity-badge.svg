@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>KAROX activity badge</title>
+  <!-- Activity badge laid over the colourful (Windows) tray icon while
+       downloads are in progress. A dark ring separates the dot from the tile. -->
+  <circle cx="25" cy="25" r="7" fill="#0A0C13"/>
+  <circle cx="25" cy="25" r="5" fill="#3CF0D8"/>
+</svg>

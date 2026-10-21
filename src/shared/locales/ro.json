@@ -2776,6 +2776,7 @@
       "createdPartial": "Adăugate: {{ok}} · Eșuate: {{failed}}",
       "dlLimit": "Limită descărcare",
       "downloadAllTorrents": "Descarcă tot ({{count}})",
+      "downloadAllTorrentsLater": "Descarcă tot mai târziu ({{count}})",
       "downloadAndContinue": "Descarcă și continuă",
       "dropTorrent": "Trage un fișier .torrent aici sau apasă pentru a-l selecta",
       "duplicate": {

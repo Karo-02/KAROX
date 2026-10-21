@@ -6,6 +6,7 @@ import {
   formValuesToTaskCreateRequest,
   formValuesToTaskCreateRequests,
   taskCreateRequestSchema,
+  torrentBatchCreateOptionsSchema,
   urlParamsToFormDefaults,
 } from './add-task'
 
@@ -600,6 +601,41 @@ describe('queue placement on task creation', () => {
         { start: true }
       )
     ).toMatchObject({ type: 'bt', queueId: 'night', start: true })
+  })
+
+  it('accepts the create-request queue fields on a torrent batch', () => {
+    const base = { selectedFiles: [0], saveDir: '/d' }
+    expect(torrentBatchCreateOptionsSchema.parse(base)).toMatchObject({
+      start: true,
+    })
+    expect(torrentBatchCreateOptionsSchema.parse(base)).not.toHaveProperty(
+      'queueId'
+    )
+    expect(
+      torrentBatchCreateOptionsSchema.parse({
+        ...base,
+        queueId: 'night',
+        start: false,
+        description: 'Season 1',
+      })
+    ).toMatchObject({ queueId: 'night', start: false, description: 'Season 1' })
+  })
+
+  it('rejects invalid queue fields on a torrent batch', () => {
+    for (const invalid of [
+      { queueId: '' },
+      { queueId: 'q'.repeat(65) },
+      { start: 'false' },
+      { description: 'x'.repeat(4097) },
+    ]) {
+      expect(
+        torrentBatchCreateOptionsSchema.safeParse({
+          selectedFiles: [0],
+          saveDir: '/d',
+          ...invalid,
+        }).success
+      ).toBe(false)
+    }
   })
 
   it('omits queue fields when the form has none', () => {

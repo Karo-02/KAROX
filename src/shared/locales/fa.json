@@ -2754,6 +2754,7 @@
       "createdPartial": "{{ok}} اضافه شد · {{failed}} ناموفق",
       "dlLimit": "حد سرعت دانلود",
       "downloadAllTorrents": "دانلود همه ({{count}})",
+      "downloadAllTorrentsLater": "دانلود همه بعداً ({{count}})",
       "downloadAndContinue": "دانلود و ادامه",
       "dropTorrent": "فایل .torrent را اینجا رها کنید یا برای انتخاب کلیک کنید",
       "duplicate": {

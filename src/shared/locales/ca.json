@@ -2776,6 +2776,7 @@
       "createdPartial": "Afegides: {{ok}} · Fallides: {{failed}}",
       "dlLimit": "Límit de baixada",
       "downloadAllTorrents": "Baixar-los tots ({{count}})",
+      "downloadAllTorrentsLater": "Baixa'ls tots més tard ({{count}})",
       "downloadAndContinue": "Baixar i continuar",
       "dropTorrent": "Deixeu anar un fitxer .torrent aquí o feu clic per seleccionar-lo",
       "duplicate": {

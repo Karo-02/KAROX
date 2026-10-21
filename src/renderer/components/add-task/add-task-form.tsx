@@ -494,110 +494,127 @@ export function AddTaskForm({
     onCancel()
   }, [advanceTorrentQueue, hasNextQueuedTorrent, onCancel])
 
-  const handleDownloadAllTorrents = useCallback(async () => {
-    if (!hasNextQueuedTorrent()) return
-    setBatchSubmitting(true)
-    try {
-      const parsedValues = addTaskFormSchema.safeParse(form.getValues())
-      if (!parsedValues.success) return
-      const values = parsedValues.data
-      if (values.tab !== 'torrent' || values.source !== 'file') return
-      const currentRequest = formValuesToTaskCreateRequests(values)[0]
-      if (currentRequest?.type !== 'bt') return
+  const handleDownloadAllTorrents = useCallback(
+    async (action: SubmitAction = 'start') => {
+      if (!hasNextQueuedTorrent()) return
+      setBatchSubmitting(true)
+      try {
+        const parsedValues = addTaskFormSchema.safeParse(form.getValues())
+        if (!parsedValues.success) return
+        const values = parsedValues.data
+        if (values.tab !== 'torrent' || values.source !== 'file') return
+        const currentRequest = formValuesToTaskCreateRequests(
+          values,
+          action === 'later' ? { start: false } : undefined
+        )[0]
+        if (currentRequest?.type !== 'bt') return
+        // Every torrent of the batch is placed like the current one.
+        const placement = {
+          ...(currentRequest.queueId === undefined
+            ? {}
+            : { queueId: currentRequest.queueId }),
+          ...(currentRequest.start === undefined
+            ? {}
+            : { start: currentRequest.start }),
+          ...(currentRequest.description === undefined
+            ? {}
+            : { description: currentRequest.description }),
+        }
 
-      let result: TorrentBatchCreateResult
-      if (localTorrentQueue) {
-        const requests: TaskCreateRequest[] = [
-          currentRequest,
-          ...localTorrentQueue.files
-            .slice(localTorrentQueue.currentIndex + 1)
-            .map((torrent) => ({
-              type: 'bt' as const,
-              payload: {
-                kind: 'torrent-base64' as const,
-                base64: torrent.base64,
-              },
-              selectedFiles: torrent.meta.files.map((file) => file.index),
-              saveDir: values.saveDir,
-              dlLimit: values.dlLimit,
-              ulLimit: values.ulLimit,
-              seedRatio: values.seedRatio,
-              displayName: torrent.meta.name,
-              ...(values.queueId === undefined
-                ? {}
-                : { queueId: values.queueId }),
-            })),
-        ]
-        let succeeded = 0
-        let failed = 0
-        let firstTaskId: string | null = null
-        for (const request of requests) {
-          try {
-            const created = (await transport.invoke(
-              Commands.CreateTask,
-              request
-            )) as TaskCreateCommandResult
-            if (
-              created.outcome === 'conflict' ||
-              created.outcome === 'invalid-source'
-            ) {
+        let result: TorrentBatchCreateResult
+        if (localTorrentQueue) {
+          const requests: TaskCreateRequest[] = [
+            currentRequest,
+            ...localTorrentQueue.files
+              .slice(localTorrentQueue.currentIndex + 1)
+              .map((torrent) => ({
+                type: 'bt' as const,
+                payload: {
+                  kind: 'torrent-base64' as const,
+                  base64: torrent.base64,
+                },
+                selectedFiles: torrent.meta.files.map((file) => file.index),
+                saveDir: values.saveDir,
+                dlLimit: values.dlLimit,
+                ulLimit: values.ulLimit,
+                seedRatio: values.seedRatio,
+                displayName: torrent.meta.name,
+                ...placement,
+              })),
+          ]
+          let succeeded = 0
+          let failed = 0
+          let firstTaskId: string | null = null
+          for (const request of requests) {
+            try {
+              const created = (await transport.invoke(
+                Commands.CreateTask,
+                request
+              )) as TaskCreateCommandResult
+              if (
+                created.outcome === 'conflict' ||
+                created.outcome === 'invalid-source'
+              ) {
+                failed += 1
+                continue
+              }
+              invalidateTaskList()
+              succeeded += 1
+              firstTaskId ??= created.taskId ?? created.gid
+            } catch (error) {
+              console.error(error)
               failed += 1
-              continue
             }
+          }
+          result = {
+            total: requests.length,
+            succeeded,
+            failed,
+            firstTaskId,
+          }
+        } else {
+          const options: TorrentBatchCreateOptions = {
+            selectedFiles: values.selectedFiles,
+            saveDir: currentRequest.saveDir,
+            dlLimit: currentRequest.dlLimit,
+            ulLimit: currentRequest.ulLimit,
+            seedRatio: currentRequest.seedRatio,
+            ...placement,
+          }
+          result = (await transport.invoke(
+            Commands.DownloadAllTorrents,
+            options
+          )) as TorrentBatchCreateResult
+          if (result.succeeded > 0) {
             invalidateTaskList()
-            succeeded += 1
-            firstTaskId ??= created.taskId ?? created.gid
-          } catch (error) {
-            console.error(error)
-            failed += 1
           }
         }
-        result = {
-          total: requests.length,
-          succeeded,
-          failed,
-          firstTaskId,
-        }
-      } else {
-        const options: TorrentBatchCreateOptions = {
-          selectedFiles: values.selectedFiles,
-          saveDir: currentRequest.saveDir,
-          dlLimit: currentRequest.dlLimit,
-          ulLimit: currentRequest.ulLimit,
-          seedRatio: currentRequest.seedRatio,
-        }
-        result = (await transport.invoke(
-          Commands.DownloadAllTorrents,
-          options
-        )) as TorrentBatchCreateResult
+        setLocalTorrentQueue(null)
+        setTorrentQueue(null)
         if (result.succeeded > 0) {
-          invalidateTaskList()
-        }
-      }
-      setLocalTorrentQueue(null)
-      setTorrentQueue(null)
-      if (result.succeeded > 0) {
-        if (result.failed > 0) {
-          platform.notify('warn', 'task.add.createdPartial', {
-            ok: result.succeeded,
-            failed: result.failed,
-          })
+          if (result.failed > 0) {
+            platform.notify('warn', 'task.add.createdPartial', {
+              ok: result.succeeded,
+              failed: result.failed,
+            })
+          } else {
+            platform.notify('info', 'task.add.batchCreated', {
+              count: result.succeeded,
+            })
+          }
+          if (result.firstTaskId) onSubmitSuccess?.(result.firstTaskId)
         } else {
-          platform.notify('info', 'task.add.batchCreated', {
-            count: result.succeeded,
-          })
+          platform.notify('error', 'task.add.createFailed')
         }
-        if (result.firstTaskId) onSubmitSuccess?.(result.firstTaskId)
-      } else {
+      } catch (error) {
+        console.error(error)
         platform.notify('error', 'task.add.createFailed')
+      } finally {
+        setBatchSubmitting(false)
       }
-    } catch (error) {
-      console.error(error)
-      platform.notify('error', 'task.add.createFailed')
-    } finally {
-      setBatchSubmitting(false)
-    }
-  }, [form, hasNextQueuedTorrent, localTorrentQueue, onSubmitSuccess, platform])
+    },
+    [form, hasNextQueuedTorrent, localTorrentQueue, onSubmitSuccess, platform]
+  )
 
   /** Bookkeeping that follows a task the user just created. */
   const finishCreate = useCallback(
@@ -1098,7 +1115,7 @@ function FooterActionsBridge({
   torrentQueue,
 }: {
   onCancel: () => void
-  onDownloadAll: () => void
+  onDownloadAll: (action: SubmitAction) => void
   onSubmit: (action: SubmitAction) => void
   submitting: boolean
   torrentQueue: TorrentQueueState | null

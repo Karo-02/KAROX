@@ -1143,6 +1143,7 @@
       "torrentQueueProgress": "トレント {{current}} / {{total}}",
       "downloadAndContinue": "ダウンロードして続行",
       "downloadAllTorrents": "すべてダウンロード（{{count}} 件）",
+      "downloadAllTorrentsLater": "すべてあとでダウンロード（{{count}} 件）",
       "skipTorrent": "スキップ",
       "queueAdvanceFailed": "次のトレントを開けませんでした。",
       "duplicate": {

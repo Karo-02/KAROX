@@ -2754,6 +2754,7 @@
       "createdPartial": "{{ok}} toegevoegd · {{failed}} mislukt",
       "dlLimit": "Downloadlimiet",
       "downloadAllTorrents": "Alles downloaden ({{count}})",
+      "downloadAllTorrentsLater": "Alles later downloaden ({{count}})",
       "downloadAndContinue": "Downloaden en doorgaan",
       "dropTorrent": "Sleep hier een .torrent-bestand naartoe of klik om er een te kiezen",
       "duplicate": {

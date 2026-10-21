@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 380" width="540" height="380">
+  <title>KAROX disk image background</title>
+  <!-- macOS DMG window background (540 x 380 pt, rendered at 1x and 2x).
+       Finder centres the app icon at (130, 230) and the Applications link at
+       (410, 230), as configured under "dmg" in electron-builder.json. The
+       arrow between them repeats the K construction: streaks and a chevron. -->
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181C29"/>
+      <stop offset="1" stop-color="#0A0C13"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="270" cy="236" r="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="top-light" cx="270" cy="-40" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#2F80FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trail" x1="222" y1="0" x2="296" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2F80FF"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="280" y1="206" x2="320" y2="254" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-60%" width="160%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <g id="arrow">
+      <path d="M238 220H290M222 230H290M238 240H290" stroke="url(#trail)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M294 212L312 230L294 248" fill="none" stroke="url(#accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect width="540" height="380" fill="url(#backdrop)"/>
+  <rect width="540" height="380" fill="url(#top-light)"/>
+  <rect width="540" height="380" fill="url(#halo)"/>
+  <image href="karox-wordmark.svg" x="214" y="62" width="112" height="25.29"/>
+  <use href="#arrow" opacity=".6" filter="url(#glow)"/>
+  <use href="#arrow"/>
+</svg>

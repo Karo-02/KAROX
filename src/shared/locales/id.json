@@ -1143,6 +1143,7 @@
       "torrentQueueProgress": "Torrent {{current}} dari {{total}}",
       "downloadAndContinue": "Unduh dan lanjutkan",
       "downloadAllTorrents": "Unduh semua ({{count}})",
+      "downloadAllTorrentsLater": "Unduh semua nanti ({{count}})",
       "skipTorrent": "Lewati",
       "queueAdvanceFailed": "Torrent berikutnya tidak dapat dibuka.",
       "duplicate": {

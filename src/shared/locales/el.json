@@ -2754,6 +2754,7 @@
       "createdPartial": "Προστέθηκαν: {{ok}} · Απέτυχαν: {{failed}}",
       "dlLimit": "Όριο λήψης",
       "downloadAllTorrents": "Λήψη όλων ({{count}})",
+      "downloadAllTorrentsLater": "Λήψη όλων αργότερα ({{count}})",
       "downloadAndContinue": "Λήψη και συνέχεια",
       "dropTorrent": "Σύρετε ένα αρχείο .torrent εδώ ή κάντε κλικ για επιλογή",
       "duplicate": {

@@ -43,23 +43,23 @@ const TRUSTED_INPUT_SHA256 = Object.freeze({
   'electron-builder.signing.json':
     'd2905182ec98ea058e1384c024359e299f6077b195693dd528f2e6b72e742a19',
   'signing-build-resources/256x256.png':
-    '044d3b64a14aa512ca41469372d1ad630557daaeb2cb4e709d34f2d3c57d4c3b',
+    '82ed4fae86086841ad0e6dc589649a233638b415f635243fc0864f35baa20597',
   'signing-build-resources/background.tiff':
-    'f15290fe1a059a6b262466445fd24a63eabf0e2a4f734f9812dfe8ac0b9609c1',
+    '5680f3be1beb242fc76d638502cc7c56c1658faf919bcacca2c4498d73c99407',
   'signing-build-resources/entitlements.mac.plist':
     '7520c54bdda9880a65e607a1539269ec69d60d97e54da36879d6ea089fb219dd',
   'signing-build-resources/icon.icns':
-    'f9ff86f32c2110b21d71a49a346f4186c4ef2cf1aed3884eca9704cb77fb4ed7',
+    'd74ecde056e3b5032323787e763dd3c4130843c5043bf126b1d67cd0cab6a2e9',
   'signing-build-resources/icon.ico':
-    'a71d20d0ca732e27b445e3f09a0cd22cb356620929416e790d005dfff9c4e5a7',
+    'f34e2af2d1c3dde4a2610deab0c23eddee16f82c88dbac786d30a08cd1c450c8',
   'signing-build-resources/installerHeader.bmp':
-    '1fec8201191e832831f93c5dbaca1a1941b17c72d29ede4ddbba0a721b58d3a5',
+    '42aec74b61e0b727bf319e3b903579301665a44cd3836763c755a3ffe3d468d0',
   'signing-build-resources/installerSidebar.bmp':
-    '510391ad03a2df0a83d2daaeacfc4d2a25b85166f701843d44d85b221df14ec0',
+    '5d8f31c9fbbe8b399e5148be42fe4e408b909149fc2f998a5806238131d4d25e',
   'signing-build-resources/torrent.icns':
-    '1c8e042a7d4391fa241b4411badbe4a7393a8ad8429679838bf43b25ab29425f',
+    '31f8c95db9cdbc39fdd2005fe72d66ac85075ff0d6143c12318048bfc18898cc',
   'signing-build-resources/torrent.ico':
-    '7743ad382011e30236e91322164f0ebd20c283e634db44c36f314aa2abf2f5a8',
+    '1401d2e09c04bb5020d557f37218ff81fdefb337e2205ac8bd2c595d35ee8599',
   'signing-policy/installer.nsh':
     '33874b474fb9ee173950babee212a9bb0efe4bb0c8ddee451593531129dee27a',
   'signing-tool/package.json':

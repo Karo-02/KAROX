@@ -715,6 +715,82 @@ describe('AddTaskForm', () => {
     }
   )
 
+  it.each([
+    { button: 'Download All (2)', held: undefined },
+    { button: 'Download All Later (2)', held: false },
+  ])(
+    'places every local batch torrent in the selected queue via $button',
+    async ({ button, held }) => {
+      const user = userEvent.setup()
+      const { transport } = await import('@renderer/lib/transport')
+      vi.mocked(readTorrentFile).mockImplementation(async (file) => {
+        const isAlpha = file.name.startsWith('alpha')
+        return {
+          name: file.name,
+          base64: isAlpha ? 'YWxwaGE=' : 'YmV0YQ==',
+          meta: {
+            name: isAlpha ? 'alpha.bin' : 'beta.bin',
+            infoHash: isAlpha ? 'a'.repeat(40) : 'b'.repeat(40),
+            totalSize: 1,
+            comment: '',
+            isPrivate: false,
+            files: [{ index: 0, path: 'f.bin', size: 1, extension: 'bin' }],
+          },
+        }
+      })
+      vi.mocked(transport.invoke).mockImplementation(async (channel) => {
+        if (channel === 'query:getSettings') {
+          return { app: { defaultSaveDir: '/d' } }
+        }
+        if (channel === 'command:createTask') {
+          return { outcome: 'created', gid: 'g', taskId: 't' }
+        }
+        return {}
+      })
+      const { container } = renderForm(
+        {
+          defaultValues: {
+            tab: 'torrent',
+            saveDir: '/d',
+            queueId: 'night',
+            description: 'Season 1',
+          },
+        },
+        { ...mockServices, kind: 'web' as const }
+      )
+      fireEvent.change(
+        container.querySelector('input[type="file"]') as HTMLInputElement,
+        {
+          target: {
+            files: [
+              new File(['alpha'], 'alpha.torrent'),
+              new File(['beta'], 'beta.torrent'),
+            ],
+          },
+        }
+      )
+      expect(await screen.findByText('Torrent 1 of 2')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: button }))
+
+      const placement = {
+        queueId: 'night',
+        description: 'Season 1',
+        ...(held === undefined ? {} : { start: held }),
+      }
+      for (const base64 of ['YWxwaGE=', 'YmV0YQ==']) {
+        await waitFor(() =>
+          expect(transport.invoke).toHaveBeenCalledWith(
+            'command:createTask',
+            expect.objectContaining({
+              payload: { kind: 'torrent-base64', base64 },
+              ...placement,
+            })
+          )
+        )
+      }
+    }
+  )
+
   it.each([2, 1, 0])(
     'closes App batch only if at least one torrent is accepted (%s)',
     async (succeeded) => {
@@ -790,6 +866,102 @@ describe('AddTaskForm', () => {
       }
     }
   )
+
+  it.each([
+    {
+      button: 'Download All (2)',
+      placement: { queueId: 'night', description: 'Season 1' },
+    },
+    {
+      button: 'Download All Later (2)',
+      placement: { queueId: 'night', start: false, description: 'Season 1' },
+    },
+  ])(
+    'sends the selected queue to an App batch via $button',
+    async ({ button, placement }) => {
+      const user = userEvent.setup()
+      const { transport } = await import('@renderer/lib/transport')
+      vi.mocked(transport.invoke).mockImplementation(async (channel) => {
+        if (channel === 'query:getSettings') {
+          return { app: { defaultSaveDir: '/default' } }
+        }
+        if (channel === 'command:downloadAllTorrents') {
+          return { total: 2, succeeded: 2, failed: 0, firstTaskId: 'first' }
+        }
+        return {}
+      })
+      renderForm({
+        subscribeEvents: true,
+        defaultValues: {
+          tab: 'torrent',
+          source: 'file',
+          base64: 'dG9ycmVudA==',
+          torrentMeta: {
+            name: 'current.bin',
+            infoHash: 'a'.repeat(40),
+            totalSize: 1,
+            files: [{ index: 0, path: 'keep.bin', size: 1, extension: '.bin' }],
+          },
+          selectedFiles: [0],
+          saveDir: '/custom',
+          queueId: 'night',
+          description: 'Season 1',
+        },
+      })
+
+      const queueListener = vi
+        .mocked(transport.on)
+        .mock.calls.find(
+          ([channel]) => channel === Events.TorrentQueueSizeChanged
+        )?.[1]
+      act(() => queueListener?.({ queueTotal: 2 }))
+      await user.click(await screen.findByRole('button', { name: button }))
+
+      await waitFor(() =>
+        expect(transport.invoke).toHaveBeenCalledWith(
+          'command:downloadAllTorrents',
+          { selectedFiles: [0], saveDir: '/custom', ...placement }
+        )
+      )
+    }
+  )
+
+  it('hides the held batch action when the submit cannot be held', async () => {
+    const { transport } = await import('@renderer/lib/transport')
+    vi.mocked(transport.invoke).mockImplementation(async (channel) =>
+      channel === 'query:getSettings' ? { app: { defaultSaveDir: '/d' } } : {}
+    )
+    renderForm({
+      subscribeEvents: true,
+      defaultValues: {
+        tab: 'torrent',
+        source: 'file',
+        base64: 'dG9ycmVudA==',
+        torrentMeta: {
+          name: 'current.bin',
+          infoHash: 'a'.repeat(40),
+          totalSize: 1,
+          files: [{ index: 0, path: 'keep.bin', size: 1, extension: '.bin' }],
+        },
+        selectedFiles: [0],
+        saveDir: '/d',
+        existingTaskId: 'resolving-task',
+      },
+    })
+    const queueListener = vi
+      .mocked(transport.on)
+      .mock.calls.find(
+        ([channel]) => channel === Events.TorrentQueueSizeChanged
+      )?.[1]
+    act(() => queueListener?.({ queueTotal: 2 }))
+
+    expect(
+      await screen.findByRole('button', { name: 'Download All (2)' })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Download All Later (2)' })
+    ).not.toBeInTheDocument()
+  })
 
   it('closes an external queue when the shell reports no valid next torrent', async () => {
     const onCancel = vi.fn()

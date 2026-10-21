@@ -1143,6 +1143,7 @@
       "torrentQueueProgress": "Torrent {{current}} / {{total}}",
       "downloadAndContinue": "下載並繼續",
       "downloadAllTorrents": "全部下載（{{count}}）",
+      "downloadAllTorrentsLater": "稍後全部下載（{{count}}）",
       "skipTorrent": "略過",
       "queueAdvanceFailed": "無法開啟下一個 Torrent。",
       "duplicate": {

@@ -1173,6 +1173,7 @@
       "torrentQueueProgress": "Torrent {{current}} di {{total}}",
       "downloadAndContinue": "Scarica e continua",
       "downloadAllTorrents": "Scarica tutti ({{count}})",
+      "downloadAllTorrentsLater": "Scarica tutti più tardi ({{count}})",
       "skipTorrent": "Salta",
       "queueAdvanceFailed": "Impossibile aprire il torrent successivo.",
       "duplicate": {

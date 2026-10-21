@@ -214,9 +214,12 @@ export const torrentBatchCreateOptionsSchema = z.object({
   dlLimit: z.number().int().nonnegative().optional(),
   ulLimit: z.number().int().nonnegative().optional(),
   seedRatio: z.number().nonnegative().optional(),
+  // The same placement fields a single create request carries; every torrent
+  // in the batch goes to this queue, held when `start` is `false`.
+  ...queueRequestFields,
 })
 
-export type TorrentBatchCreateOptions = z.infer<
+export type TorrentBatchCreateOptions = z.input<
   typeof torrentBatchCreateOptionsSchema
 >
 
