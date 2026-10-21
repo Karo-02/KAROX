@@ -67,6 +67,7 @@ import { PluginStateStore } from '@core/plugin/state/plugin-state-store'
 import { BuiltinUpdater } from '@core/plugin/update/builtin-updater'
 import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-policy'
 import { ProxyBridgeManager } from '@core/proxy/proxy-bridge-manager'
+import { createQueueBulkControl } from '@core/queue/queue-bulk-control'
 import type { QueueTaskControls } from '@core/queue/queue-host-actions'
 import { QueueMembershipSync } from '@core/queue/queue-membership-sync'
 import { QueueRepository } from '@core/queue/queue-repository'
@@ -84,6 +85,7 @@ import {
   TransferStatsRuntime,
 } from '@core/stats'
 import {
+  type BulkTaskActions,
   pauseTask as pauseTaskAction,
   reAddTask as reAddTaskAction,
   resumeTask as resumeTaskAction,
@@ -2506,7 +2508,18 @@ async function initializeMainProcess(): Promise<void> {
   const menuRegistry = new MenuRegistry()
   const keybindingRegistry = new KeybindingRegistry()
 
+  // Bound by registerCommandHandlers to the Commands.PauseAllTasks /
+  // ResumeAllTasks actions, so the native menu and shortcuts share them.
+  let bulkTaskActions: BulkTaskActions | null = null
   const commandDeps: CommandDeps = {
+    pauseAllTasks: () =>
+      bulkTaskActions
+        ? bulkTaskActions.pauseAll()
+        : Promise.reject(new Error('Pause all is not bound')),
+    resumeAllTasks: () =>
+      bulkTaskActions
+        ? bulkTaskActions.resumeAll()
+        : Promise.reject(new Error('Resume all is not bound')),
     taskManager,
     settingsManager,
     adapter,
@@ -2978,6 +2991,13 @@ async function initializeMainProcess(): Promise<void> {
     evaluateQueues: () => void queueScheduler.evaluate(),
     bindQueueTaskControls: (controls) => {
       queueTaskControls = controls
+    },
+    queueBulkControl: createQueueBulkControl({
+      service: queueService,
+      scheduler: queueScheduler,
+    }),
+    bindBulkTaskActions: (actions) => {
+      bulkTaskActions = actions
     },
     captureCoordinator: activeCaptureCoordinator,
     addTaskPresentation: activeCapturePresenter,

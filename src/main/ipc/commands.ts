@@ -55,6 +55,8 @@ import { createSaveDownloadsSettingsHandler } from '@core/settings/downloads-set
 import { createSaveGeneralSettingsHandler } from '@core/settings/general-settings'
 import type { SettingsManager } from '@core/settings/settings-manager'
 import {
+  type BulkQueueControl,
+  type BulkTaskActions,
   clearStoppedTasks,
   pauseAllTasks,
   pauseTask,
@@ -277,6 +279,14 @@ export interface CommandContext {
    * user-controlled. Called synchronously during handler construction.
    */
   bindQueueTaskControls?: (controls: QueueTaskControls) => void
+  /** The queues' part in Pause all / Resume all (`createQueueBulkControl`). */
+  queueBulkControl: BulkQueueControl
+  /**
+   * Late-binds Pause all / Resume all with the deps of their command
+   * channels, for the native menu and keyboard shortcuts. Called
+   * synchronously during handler construction.
+   */
+  bindBulkTaskActions?: (actions: BulkTaskActions) => void
   /** Pending browser captures (`ResolveDownloadCapture`). */
   captureCoordinator: Pick<
     DownloadCaptureCoordinator,
@@ -535,6 +545,17 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
     hold: (id) => pauseTask(id, queueControlDeps),
     retry: retryTask,
   })
+  // Every Pause all / Resume all entry point (command channels, native menu,
+  // keyboard shortcuts) runs these, so queues stop and restart alike.
+  const bulkTaskDeps = {
+    ...pauseResumeDeps,
+    queueBulkControl: ctx.queueBulkControl,
+  }
+  const bulkTaskActions: BulkTaskActions = {
+    pauseAll: () => pauseAllTasks(bulkTaskDeps),
+    resumeAll: () => resumeAllTasks(bulkTaskDeps),
+  }
+  ctx.bindBulkTaskActions?.(bulkTaskActions)
   /**
    * Queue placement for a magnet whose metadata MagnetTracker fetches; the
    * shared create path (and its admission) runs only once files are chosen.
@@ -842,9 +863,9 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
       moveTasks(moveTasksPayloadSchema.parse(rawPayload), pauseResumeDeps),
 
     [Commands.PauseAllTasks]: async () =>
-      toBulkTaskCommandResult(await pauseAllTasks(pauseResumeDeps)),
+      toBulkTaskCommandResult(await bulkTaskActions.pauseAll()),
     [Commands.ResumeAllTasks]: async () =>
-      toBulkTaskCommandResult(await resumeAllTasks(pauseResumeDeps)),
+      toBulkTaskCommandResult(await bulkTaskActions.resumeAll()),
     [Commands.ClearStoppedTasks]: async (rawPayload: unknown) =>
       clearStoppedTasks(removeDeps, taskIdsPayloadSchema.parse(rawPayload)),
 

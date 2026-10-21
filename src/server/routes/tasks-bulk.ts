@@ -1,12 +1,13 @@
-import type { EngineAdapter } from '@core/engine/engine-adapter'
-import type { Logger } from '@core/logger'
-import type { TaskActionDeps } from '@core/task/actions'
-import { pauseAllTasks, resumeAllTasks } from '@core/task/actions'
 import type { FastifyInstance } from 'fastify'
 
-export interface TasksBulkDeps extends TaskActionDeps {
-  adapter: EngineAdapter
-  log: Logger
+/**
+ * Pause all / Resume all for the HTTP routes. The server binds these to the
+ * `Commands.PauseAllTasks` / `Commands.ResumeAllTasks` handlers, so the
+ * routes also stop and restart download queues exactly like the UI.
+ */
+export interface TasksBulkDeps {
+  pauseAll: () => Promise<unknown>
+  resumeAll: () => Promise<unknown>
 }
 
 export function registerTasksBulkRoutes(
@@ -14,12 +15,12 @@ export function registerTasksBulkRoutes(
   deps: TasksBulkDeps
 ): void {
   app.post('/api/tasks/pause-all', async (_req, reply) => {
-    await pauseAllTasks(deps)
+    await deps.pauseAll()
     reply.send({ ok: true })
   })
 
   app.post('/api/tasks/resume-all', async (_req, reply) => {
-    await resumeAllTasks(deps)
+    await deps.resumeAll()
     reply.send({ ok: true })
   })
 }

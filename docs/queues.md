@@ -62,6 +62,14 @@ Power actions (exit, sleep, shut down) appear only in the desktop app, not the w
 
 The completion action runs only if at least one download actually completed in that queue. If the queue stopped before finishing, the action does not run.
 
+## Pause All and Resume All
+
+**Pause All** pauses every download and also stops every running queue, just like clicking **Stop** on it: the queue's completion action does not run. Downloads a queue was running go back to waiting and keep their place in the queue.
+
+**Resume All** resumes the other paused downloads and restarts the queues that the last **Pause All** stopped; each continues with its downloads in order. If you start or stop one of those queues yourself in the meantime, **Resume All** leaves it alone. Motrix remembers these queues only while it is running, so after a restart **Resume All** does not restart them. A queue's next scheduled start still starts it as usual.
+
+Pausing a single download is different: the queue keeps running and starts its next waiting download.
+
 ## Working with files in a queue
 
 From the **Files** tab of a queue, you can:

@@ -160,6 +160,26 @@ export function queueHasOpenWork(
   })
 }
 
+/**
+ * Whether starting a stopped queue would give it anything to do: a member
+ * the start would hold and the queue can release (paused), or a failure it
+ * can retry. Mirrors what `DownloadQueueService.startQueue` holds.
+ */
+export function queueHasStartableWork(
+  config: DownloadQueueConfig,
+  members: readonly QueueEntry[],
+  tasks: ReadonlyMap<string, DownloadTask>
+): boolean {
+  return members.some((entry) => {
+    const task = tasks.get(entry.taskId)
+    if (!task || !canBeQueueHeld(task) || isActiveTask(task)) return false
+    return (
+      task.status === TaskStatus.Paused ||
+      (task.status === TaskStatus.Error && config.retries > 0)
+    )
+  })
+}
+
 /** Plans one tick. Queues that change running state are planned again on
  *  the next tick, after the scheduler persisted the transition. */
 export function planQueueTick(input: QueuePlanInput): QueueAction[] {

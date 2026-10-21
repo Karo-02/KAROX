@@ -20,6 +20,12 @@ import type { WindowManager } from '../window/window-manager'
 import type { WhenExpr } from './when'
 
 export interface CommandDeps {
+  /**
+   * Pause all / Resume all: the same actions as `Commands.PauseAllTasks` /
+   * `Commands.ResumeAllTasks`, including stopping and restarting queues.
+   */
+  pauseAllTasks: () => Promise<unknown>
+  resumeAllTasks: () => Promise<unknown>
   taskManager: TaskManager
   settingsManager: SettingsManager
   adapter: EngineAdapter

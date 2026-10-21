@@ -238,6 +238,58 @@ describe('QueueScheduler run processing', () => {
     expect(contexts).toEqual([undefined, undefined])
   })
 
+  it('plans nothing while an exclusive operation runs, then evaluates once', async () => {
+    const id = makeQueue({ maxConcurrent: 1 })
+    addTask('a')
+    addTask('b')
+    service.assign('a', { queueId: id, state: 'waiting' })
+    service.assign('b', { queueId: id, state: 'waiting' })
+    const running = makeScheduler()
+    await running.start()
+
+    const order: string[] = []
+    const first = running.runExclusive(async () => {
+      service.startQueue(id, 'user')
+      eventBus.emit(Events.TaskUpdated, [])
+      await vi.advanceTimersByTimeAsync(QUEUE_TICK_MS)
+      await running.evaluate()
+      order.push('first')
+    })
+    const second = running.runExclusive(async () => {
+      order.push('second')
+      return 'done'
+    })
+    expect(controls.start).not.toHaveBeenCalled()
+
+    await first
+    expect(await second).toBe('done')
+    await running.evaluate()
+
+    expect(order).toEqual(['first', 'second'])
+    expect(controls.start.mock.calls).toEqual([['a']])
+  })
+
+  it('holds a task outside a plan and forgets its pending start', async () => {
+    const id = makeQueue({ maxConcurrent: 1 })
+    addTask('a')
+    service.assign('a', { queueId: id, state: 'waiting' })
+    // The start is accepted, but its status is not observed yet.
+    controls.start.mockImplementation(async () => {})
+    const running = makeScheduler()
+    await running.start()
+    service.startQueue(id, 'user')
+    await running.evaluate()
+    expect(controls.start).toHaveBeenCalledTimes(1)
+
+    service.setEntryStates(['a'], 'waiting')
+    await running.holdTask('a')
+    await running.evaluate()
+
+    expect(controls.hold).toHaveBeenCalledWith('a')
+    // No longer counted as a pending start: the slot is free again.
+    expect(controls.start).toHaveBeenCalledTimes(2)
+  })
+
   it('resumes a queue persisted as running after a restart', async () => {
     const id = makeQueue({ maxConcurrent: 1 })
     addTask('a')
