@@ -99,12 +99,12 @@ pub fn validate_browser_caller(
 
     if args.len() == 2 {
         let manifest_path = PathBuf::from(&args[0]);
-        let expected_manifest = paths
+        // Firefox passes the manifest it resolved, which is either host name's.
+        let known_manifest = paths
             .manifests
             .iter()
-            .find(|target| target.family == ManifestFamily::Firefox)
-            .map(|target| &target.path);
-        if !manifest_path.is_absolute() || Some(&manifest_path) != expected_manifest {
+            .any(|target| target.family == ManifestFamily::Firefox && target.path == manifest_path);
+        if !manifest_path.is_absolute() || !known_manifest {
             return Err(CompanionError::new("unexpected Firefox manifest path"));
         }
         let extension_id = args[1]

@@ -42,7 +42,8 @@ export const KAROX_HOST_NAME = 'app.karox.bridge'
 export type NativeMessagingHostName =
   | typeof SHARED_HOST_NAME
   | typeof KAROX_HOST_NAME
-const HOST_NAMES: readonly NativeMessagingHostName[] = [
+/** Every host name KAROX registers, shared name first. */
+export const HOST_NAMES: readonly NativeMessagingHostName[] = [
   SHARED_HOST_NAME,
   KAROX_HOST_NAME,
 ]
@@ -81,7 +82,7 @@ export interface RegistryQuery {
   view: RegistryView
 }
 
-const MANIFEST_DESCRIPTIONS: Record<NativeMessagingHostName, string> = {
+export const MANIFEST_DESCRIPTIONS: Record<NativeMessagingHostName, string> = {
   [SHARED_HOST_NAME]: 'Motrix browser download bridge',
   [KAROX_HOST_NAME]: `${BRAND.productName} browser download bridge`,
 }
@@ -473,8 +474,7 @@ export class NativeMessagingInstaller {
 
   async syncManifests(args: SyncArgs): Promise<NativeMessagingSyncResult> {
     if (this.opts.appImage) {
-      // TODO(rebrand): the AppImage receipt format (at most four manifests)
-      // carries only the shared host; register `app.karox.bridge` there too.
+      // The AppImage host registers both names itself (see its receipt notes).
       await this.opts.appImage.sync(args)
       return { failures: [] }
     }

@@ -16,7 +16,12 @@ import {
   AppImageNativeHost,
   type AppImageNativeHostOptions,
 } from './appimage-native-host'
-import { computeManifestPaths } from './native-messaging-installer'
+import {
+  computeManifestPaths,
+  KAROX_HOST_NAME,
+  type NativeMessagingHostName,
+  SHARED_HOST_NAME,
+} from './native-messaging-installer'
 
 const ids = { chromium: ['a'.repeat(32)], firefox: ['test@motrix.app'] }
 let root: string
@@ -53,7 +58,9 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 const configPath = () => join(host.directory, 'appimage.json')
-const paths = () => Object.values(computeManifestPaths('linux', root))
+const paths = (hostName: NativeMessagingHostName = SHARED_HOST_NAME) =>
+  Object.values(computeManifestPaths('linux', root, undefined, {}, hostName))
+const karoxPaths = () => paths(KAROX_HOST_NAME)
 
 describe('AppImage Native Host installation', () => {
   it('requires explicit consent, installs a stable copy, and keeps it across refreshes', async () => {
@@ -75,6 +82,105 @@ describe('AppImage Native Host installation', () => {
     )
     await rm(options.sourceHostPath)
     expect(await host.inspect()).toMatchObject({ healthy: true })
+  })
+
+  it('registers both host names with one shared allowlist and a version 2 receipt', async () => {
+    await host.configure('enable', ids, true)
+    const receipt = JSON.parse(await readFile(configPath(), 'utf8'))
+    expect(receipt.schemaVersion).toBe(2)
+    expect(receipt.manifests).toHaveLength(8)
+    for (const [name, list] of [
+      [SHARED_HOST_NAME, paths()],
+      [KAROX_HOST_NAME, karoxPaths()],
+    ] as const) {
+      expect(list).toHaveLength(4)
+      for (const path of list) {
+        const manifest = JSON.parse(await readFile(path, 'utf8'))
+        expect(manifest.name).toBe(name)
+        expect(manifest.path).toBe(host.hostPath)
+        expect(manifest.allowed_origins ?? manifest.allowed_extensions).toEqual(
+          path.includes('.mozilla')
+            ? ids.firefox
+            : [`chrome-extension://${ids.chromium[0]}/`]
+        )
+      }
+    }
+    await host.suspend()
+    for (const path of [...paths(), ...karoxPaths()])
+      await expect(readFile(path)).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('upgrades a version 1 receipt that recorded only the shared host', async () => {
+    await host.configure('enable', ids, true)
+    const receipt = JSON.parse(await readFile(configPath(), 'utf8'))
+    const shared = new Set(paths())
+    for (const path of karoxPaths()) await rm(path)
+    await writeFile(
+      configPath(),
+      JSON.stringify({
+        ...receipt,
+        schemaVersion: 1,
+        manifests: receipt.manifests.filter((m: { path: string }) =>
+          shared.has(m.path)
+        ),
+      }),
+      { mode: 0o600 }
+    )
+    expect(await host.inspect()).toMatchObject({ healthy: true })
+    await host.sync(ids)
+    expect(JSON.parse(await readFile(configPath(), 'utf8'))).toMatchObject({
+      schemaVersion: 2,
+    })
+    for (const path of karoxPaths())
+      expect(JSON.parse(await readFile(path, 'utf8')).name).toBe(
+        KAROX_HOST_NAME
+      )
+  })
+
+  it('rejects a version 1 receipt with more manifests than that format allows', async () => {
+    await host.configure('enable', ids, true)
+    const receipt = JSON.parse(await readFile(configPath(), 'utf8'))
+    await writeFile(
+      configPath(),
+      JSON.stringify({ ...receipt, schemaVersion: 1 }),
+      { mode: 0o600 }
+    )
+    expect(await host.inspect()).toMatchObject({
+      healthy: false,
+      issue: 'invalid',
+    })
+  })
+
+  it('always replaces its own host name but never a foreign shared manifest', async () => {
+    const own = karoxPaths()[0]
+    await mkdir(dirname(own), { recursive: true })
+    await writeFile(own, '{"path":"/stale/karox"}', { mode: 0o600 })
+    expect(await host.configure('enable', ids, true)).toMatchObject({
+      healthy: true,
+    })
+    expect(JSON.parse(await readFile(own, 'utf8')).path).toBe(host.hostPath)
+
+    const shared = paths()[1]
+    await host.suspend()
+    await mkdir(dirname(shared), { recursive: true })
+    await writeFile(shared, '{"path":"/motrix/host"}', { mode: 0o600 })
+    expect(await host.configure('enable', ids, true)).toMatchObject({
+      issue: 'conflict',
+    })
+    expect(await readFile(shared, 'utf8')).toBe('{"path":"/motrix/host"}')
+  })
+
+  it('treats a system-wide registration of either name as a conflict', async () => {
+    const system = join(root, 'system')
+    await mkdir(system, { recursive: true })
+    await writeFile(join(system, `${KAROX_HOST_NAME}.json`), '{}')
+    const guarded = new AppImageNativeHost({
+      ...options,
+      systemManifestRoots: [system],
+    })
+    expect(await guarded.configure('enable', ids, true)).toMatchObject({
+      issue: 'conflict',
+    })
   })
 
   it('stops wake on disable and removal, but only removal revokes consent', async () => {

@@ -127,7 +127,7 @@ fn resolves_xdg_and_documented_fallback_paths() {
         fallback.config,
         home.join(".config/karox/native-messaging/flatpak-companion.json")
     );
-    assert_eq!(fallback.manifests.len(), 4);
+    assert_eq!(fallback.manifests.len(), 8);
     assert_eq!(
         fallback
             .manifests
@@ -135,8 +135,26 @@ fn resolves_xdg_and_documented_fallback_paths() {
             .filter(|target| target.family == ManifestFamily::Firefox)
             .map(|target| target.path.clone())
             .collect::<Vec<_>>(),
-        vec![home.join(".mozilla/native-messaging-hosts/app.motrix.bridge.json")]
+        vec![
+            home.join(".mozilla/native-messaging-hosts/app.motrix.bridge.json"),
+            home.join(".mozilla/native-messaging-hosts/app.karox.bridge.json"),
+        ]
     );
+    // Each host name gets its own file in every browser directory, shared name
+    // first, and only the shared name is treated as possibly foreign.
+    for host_name in ["app.motrix.bridge", "app.karox.bridge"] {
+        let targets: Vec<_> = fallback
+            .manifests
+            .iter()
+            .filter(|target| target.host_name == host_name)
+            .collect();
+        assert_eq!(targets.len(), 4, "{host_name}");
+        assert!(targets.iter().all(|target| {
+            target.path.file_name() == Some(OsStr::new(&format!("{host_name}.json")))
+                && target.is_shared_host() == (host_name == "app.motrix.bridge")
+        }));
+    }
+    assert!(fallback.manifests[..4].iter().all(|t| t.is_shared_host()));
 
     let explicit = explicit_paths(&temp);
     assert!(explicit.binary.starts_with(temp.path.join("data")));
@@ -147,7 +165,7 @@ fn resolves_xdg_and_documented_fallback_paths() {
             .iter()
             .filter(|target| target.family == ManifestFamily::Chromium)
             .count(),
-        3
+        6
     );
 
     let empty_xdg = resolve_companion_paths(&home, Some(OsStr::new("")), Some(OsStr::new("")))
@@ -248,6 +266,31 @@ fn validates_exact_browser_caller_shapes_before_broker_access() {
             extension_id: FIREFOX_ID.into()
         }
     );
+    // Firefox resolves the KAROX host name to its own manifest file.
+    let karox_firefox_manifest = paths
+        .manifests
+        .iter()
+        .find(|target| {
+            target.family == ManifestFamily::Firefox && target.host_name == "app.karox.bridge"
+        })
+        .expect("KAROX Firefox target")
+        .path
+        .clone();
+    assert_ne!(karox_firefox_manifest, firefox_manifest);
+    assert_eq!(
+        validate_browser_caller(
+            &[
+                karox_firefox_manifest.into_os_string(),
+                OsString::from(KAROX_FIREFOX_ID),
+            ],
+            &allowlist,
+            &paths,
+        )
+        .expect("KAROX Firefox caller"),
+        BrowserCaller::Firefox {
+            extension_id: KAROX_FIREFOX_ID.into()
+        }
+    );
     assert!(
         validate_browser_caller(
             &[
@@ -311,7 +354,15 @@ fn install_writes_binary_config_and_all_browser_manifests() {
             &fs::read(&target.path).unwrap_or_else(|_| panic!("read {}", target.path.display())),
         )
         .expect("parse manifest");
-        assert_eq!(manifest["name"], "app.motrix.bridge");
+        assert_eq!(manifest["name"], target.host_name);
+        assert_eq!(
+            manifest["description"],
+            if target.is_shared_host() {
+                "Motrix browser download bridge"
+            } else {
+                "KAROX browser download bridge"
+            }
+        );
         assert_eq!(manifest["path"], paths.binary.to_string_lossy().as_ref());
         assert_eq!(manifest["type"], "stdio");
         match target.family {
@@ -539,6 +590,85 @@ fn install_refuses_unowned_files_unless_force_is_explicit() {
         fs::read(&second_paths.binary).expect("preserved foreign binary"),
         b"foreign-binary"
     );
+}
+
+#[test]
+fn install_replaces_a_stale_karox_manifest_but_never_a_foreign_shared_one() {
+    let temp = TempDir::new("karox-policy");
+    let paths = explicit_paths(&temp);
+    let source = temp.path.join("source-companion");
+    let flatpak = temp.path.join("bin/flatpak");
+    make_executable(&source, b"companion");
+    make_executable(&flatpak, b"flatpak");
+    let allowlist = embedded_allowlist().expect("embedded allowlist");
+
+    // An unrelated file at an `app.karox.bridge` path is KAROX's to replace.
+    let karox = paths
+        .manifests
+        .iter()
+        .find(|target| !target.is_shared_host())
+        .expect("KAROX target");
+    fs::create_dir_all(karox.path.parent().expect("manifest parent")).expect("create parent");
+    fs::write(
+        &karox.path,
+        br#"{"name":"org.example.foreign","path":"/x"}"#,
+    )
+    .expect("write stale KAROX manifest");
+    install_companion(&paths, &source, &flatpak, &allowlist, false)
+        .expect("install over a stale KAROX manifest");
+    let installed: Value =
+        serde_json::from_slice(&fs::read(&karox.path).expect("read")).expect("parse");
+    assert_eq!(installed["name"], "app.karox.bridge");
+    assert!(companion_status(&paths, &allowlist).installed);
+
+    // The same kind of file at a shared-name path is another program's: refuse,
+    // leave it, and (as before) install nothing else.
+    let other = TempDir::new("shared-policy");
+    let other_paths = explicit_paths(&other);
+    let shared = other_paths
+        .manifests
+        .iter()
+        .find(|target| target.is_shared_host())
+        .expect("shared target");
+    fs::create_dir_all(shared.path.parent().expect("manifest parent")).expect("create parent");
+    let foreign = br#"{"name":"app.motrix.bridge","path":"/motrix/host"}"#;
+    fs::write(&shared.path, foreign).expect("write Motrix manifest");
+    assert!(install_companion(&other_paths, &source, &flatpak, &allowlist, false).is_err());
+    assert_eq!(fs::read(&shared.path).expect("preserved"), foreign);
+    assert!(!other_paths.binary.exists());
+    for target in other_paths.manifests.iter().filter(|t| !t.is_shared_host()) {
+        assert!(!target.path.exists(), "partial KAROX manifest written");
+    }
+}
+
+#[test]
+fn uninstall_keeps_a_karox_manifest_that_no_longer_points_at_the_companion() {
+    let temp = TempDir::new("karox-uninstall");
+    let paths = explicit_paths(&temp);
+    let source = temp.path.join("source-companion");
+    let flatpak = temp.path.join("bin/flatpak");
+    make_executable(&source, b"companion");
+    make_executable(&flatpak, b"flatpak");
+    let allowlist = embedded_allowlist().expect("embedded allowlist");
+    install_companion(&paths, &source, &flatpak, &allowlist, false).expect("install");
+
+    let karox: Vec<_> = paths
+        .manifests
+        .iter()
+        .filter(|target| !target.is_shared_host())
+        .collect();
+    assert_eq!(karox.len(), 4);
+    fs::write(
+        &karox[0].path,
+        br#"{"name":"app.karox.bridge","path":"/elsewhere"}"#,
+    )
+    .expect("repoint one KAROX manifest");
+    uninstall_companion(&paths).expect("uninstall");
+
+    assert!(karox[0].path.exists(), "repointed manifest was removed");
+    for target in paths.manifests.iter().filter(|t| t.path != karox[0].path) {
+        assert!(!target.path.exists(), "owned manifest was preserved");
+    }
 }
 
 #[test]

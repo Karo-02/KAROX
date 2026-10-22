@@ -205,17 +205,24 @@ fn install_uses_private_modes_even_with_a_permissive_umask() {
             .join("config/karox/native-messaging/flatpak-companion.json"),
         0o600,
     );
-    for manifest in [
-        temp.path
-            .join("config/google-chrome/NativeMessagingHosts/app.motrix.bridge.json"),
-        temp.path
-            .join("config/chromium/NativeMessagingHosts/app.motrix.bridge.json"),
-        temp.path
-            .join("config/microsoft-edge/NativeMessagingHosts/app.motrix.bridge.json"),
-        temp.path
-            .join("home/.mozilla/native-messaging-hosts/app.motrix.bridge.json"),
-    ] {
-        assert_mode(&manifest, 0o600);
+    for host_name in ["app.motrix.bridge", "app.karox.bridge"] {
+        let file = format!("{host_name}.json");
+        for manifest in [
+            temp.path
+                .join("config/google-chrome/NativeMessagingHosts")
+                .join(&file),
+            temp.path
+                .join("config/chromium/NativeMessagingHosts")
+                .join(&file),
+            temp.path
+                .join("config/microsoft-edge/NativeMessagingHosts")
+                .join(&file),
+            temp.path
+                .join("home/.mozilla/native-messaging-hosts")
+                .join(&file),
+        ] {
+            assert_mode(&manifest, 0o600);
+        }
     }
 }
 
