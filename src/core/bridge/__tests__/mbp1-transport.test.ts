@@ -2176,7 +2176,14 @@ async function grind(
 
 describe('startOnFirstFree', () => {
   it('exposes the §4 candidate range', () => {
-    expect(BRIDGE_CANDIDATE_PORTS).toEqual([16802, 16803, 16804, 16805, 16806])
+    expect(BRIDGE_CANDIDATE_PORTS).toEqual([16812, 16813, 16814, 16815, 16816])
+  })
+
+  it('keeps the candidate range clear of a side-by-side Motrix bridge', () => {
+    const motrixCandidatePorts = [16802, 16803, 16804, 16805, 16806]
+    for (const port of BRIDGE_CANDIDATE_PORTS) {
+      expect(motrixCandidatePorts).not.toContain(port)
+    }
   })
 
   it('takes the first free candidate and skips an occupied one', async () => {
@@ -2213,7 +2220,7 @@ describe('startOnFirstFree', () => {
       // An address this host does not own: every candidate would fail the same
       // way, and silently landing on an ephemeral port would hide it.
       await expect(
-        h.startOnFirstFree('192.0.2.1', [16802])
+        h.startOnFirstFree('192.0.2.1', [16812])
       ).rejects.toMatchObject({
         code: expect.stringMatching(/EADDRNOTAVAIL|EACCES/),
       })
@@ -2232,7 +2239,7 @@ describe('startOnFirstFree', () => {
       localToken: '',
     })
     try {
-      await expect(h.startOnFirstFree('0.0.0.0', [16802])).rejects.toThrow(
+      await expect(h.startOnFirstFree('0.0.0.0', [16812])).rejects.toThrow(
         /non-loopback|token/i
       )
     } finally {

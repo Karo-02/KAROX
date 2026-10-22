@@ -2061,7 +2061,7 @@
         },
         "degradedPort": {
           "title": "Most działa na porcie awaryjnym",
-          "description": "Porty 16802–16806 były niedostępne, więc most używa portu {{port}}. Rozszerzenia przeglądarki nie znajdą go przez sprawdzanie standardowego zakresu — sparuj przez native messaging lub ustaw stały port. CLI i natywny host Motrix pozostają bez zmian."
+          "description": "Porty 16812–16816 były niedostępne, więc most używa portu {{port}}. Rozszerzenia przeglądarki nie znajdą go przez sprawdzanie standardowego zakresu — sparuj przez native messaging lub ustaw stały port. CLI i natywny host Motrix pozostają bez zmian."
         },
         "pairingStateDegraded": {
           "title": "Dostęp rozszerzeń jest tymczasowo zamknięty",

@@ -2029,7 +2029,7 @@
         },
         "degradedPort": {
           "title": "Köprü alternatif bir bağlantı noktasında çalışıyor",
-          "description": "16802–16806 bağlantı noktaları kullanılamadığı için köprü {{port}} bağlantı noktasını kullanıyor. Tarayıcı uzantıları standart aralığı tarayarak köprüyü bulamaz. Yerel mesajlaşma ile eşleştirin veya sabit bir bağlantı noktası ayarlayın. Motrix CLI ve yerel mesajlaşma bileşeni etkilenmez."
+          "description": "16812–16816 bağlantı noktaları kullanılamadığı için köprü {{port}} bağlantı noktasını kullanıyor. Tarayıcı uzantıları standart aralığı tarayarak köprüyü bulamaz. Yerel mesajlaşma ile eşleştirin veya sabit bir bağlantı noktası ayarlayın. Motrix CLI ve yerel mesajlaşma bileşeni etkilenmez."
         },
         "pairingStateDegraded": {
           "title": "Uzantı erişimi geçici olarak kapalı",

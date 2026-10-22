@@ -2029,7 +2029,7 @@
         },
         "degradedPort": {
           "title": "A kapcsolati híd tartalék porton fut",
-          "description": "A 16802–16806 portok nem voltak elérhetők, ezért a kapcsolati híd a(z) {{port}} portot használja. A böngészőbővítmények a szokásos porttartomány ellenőrzésével nem találják meg — párosíts natív üzenetküldéssel, vagy állíts be rögzített portot. A Motrix parancssori felületét és a natív közvetítőprogramot ez nem érinti."
+          "description": "A 16812–16816 portok nem voltak elérhetők, ezért a kapcsolati híd a(z) {{port}} portot használja. A böngészőbővítmények a szokásos porttartomány ellenőrzésével nem találják meg — párosíts natív üzenetküldéssel, vagy állíts be rögzített portot. A Motrix parancssori felületét és a natív közvetítőprogramot ez nem érinti."
         },
         "pairingStateDegraded": {
           "title": "A bővítmények hozzáférése ideiglenesen le van tiltva",

@@ -2045,7 +2045,7 @@
         },
         "degradedPort": {
           "title": "El puente usa un puerto alternativo",
-          "description": "Los puertos 16802–16806 no estaban disponibles, por lo que el puente usa el puerto {{port}}. Las extensiones del navegador no lo encontrarán al buscar en el intervalo estándar. Vincula mediante mensajería nativa o establece un puerto fijo. La CLI de Motrix y el host nativo no se ven afectados."
+          "description": "Los puertos 16812–16816 no estaban disponibles, por lo que el puente usa el puerto {{port}}. Las extensiones del navegador no lo encontrarán al buscar en el intervalo estándar. Vincula mediante mensajería nativa o establece un puerto fijo. La CLI de Motrix y el host nativo no se ven afectados."
         },
         "pairingStateDegraded": {
           "title": "El acceso de las extensiones está cerrado temporalmente",

@@ -2354,7 +2354,7 @@
           "labelPlaceholder": "Label (optioneel)"
         },
         "degradedPort": {
-          "description": "Poorten 16802–16806 waren niet beschikbaar, daarom gebruikt de bridge poort {{port}}. Browserextensies vinden deze niet door het standaardbereik af te zoeken — koppel via native messaging of stel een vaste poort in. De Motrix-CLI en native host blijven ongewijzigd werken.",
+          "description": "Poorten 16812–16816 waren niet beschikbaar, daarom gebruikt de bridge poort {{port}}. Browserextensies vinden deze niet door het standaardbereik af te zoeken — koppel via native messaging of stel een vaste poort in. De Motrix-CLI en native host blijven ongewijzigd werken.",
           "title": "Bridge gebruikt een uitwijkpoort"
         },
         "disconnecting": "Verbinding verbreken…",

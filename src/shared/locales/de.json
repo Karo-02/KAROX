@@ -2029,7 +2029,7 @@
         },
         "degradedPort": {
           "title": "Bridge verwendet einen Ausweichport",
-          "description": "Die Ports 16802–16806 waren nicht verfügbar, daher verwendet die Bridge Port {{port}}. Browsererweiterungen können sie durch Prüfen des Standardbereichs nicht finden. Koppeln Sie über Native Messaging oder legen Sie einen festen Port fest. Die Motrix-CLI und der native Host sind nicht betroffen."
+          "description": "Die Ports 16812–16816 waren nicht verfügbar, daher verwendet die Bridge Port {{port}}. Browsererweiterungen können sie durch Prüfen des Standardbereichs nicht finden. Koppeln Sie über Native Messaging oder legen Sie einen festen Port fest. Die Motrix-CLI und der native Host sind nicht betroffen."
         },
         "pairingStateDegraded": {
           "title": "Zugriff für Erweiterungen vorübergehend gesperrt",

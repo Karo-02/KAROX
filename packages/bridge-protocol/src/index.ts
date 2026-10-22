@@ -13,4 +13,5 @@ export {
   KaroxErrorAppCodes,
   makeKaroxBusyError,
 } from './errors'
+export { BRIDGE_CANDIDATE_PORTS } from './ports'
 export * from './schemas'

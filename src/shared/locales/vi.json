@@ -2013,7 +2013,7 @@
         },
         "degradedPort": {
           "title": "Cầu nối đang chạy trên cổng dự phòng",
-          "description": "Các cổng 16802–16806 không khả dụng nên cầu nối dùng cổng {{port}}. Tiện ích mở rộng trình duyệt sẽ không tìm thấy bằng cách dò dải cổng tiêu chuẩn — hãy ghép đôi qua native messaging hoặc đặt cổng cố định. Motrix CLI và native host không bị ảnh hưởng."
+          "description": "Các cổng 16812–16816 không khả dụng nên cầu nối dùng cổng {{port}}. Tiện ích mở rộng trình duyệt sẽ không tìm thấy bằng cách dò dải cổng tiêu chuẩn — hãy ghép đôi qua native messaging hoặc đặt cổng cố định. Motrix CLI và native host không bị ảnh hưởng."
         },
         "pairingStateDegraded": {
           "title": "Tạm thời đóng quyền truy cập của tiện ích mở rộng",

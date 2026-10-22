@@ -2045,7 +2045,7 @@
         },
         "degradedPort": {
           "title": "Ponte de comunicação usando uma porta alternativa",
-          "description": "As portas de 16802 a 16806 estavam indisponíveis, por isso a ponte está usando a porta {{port}}. As extensões de navegador não a encontrarão ao procurar no intervalo padrão — faça o pareamento via mensagens nativas ou defina uma porta fixa. A CLI e o host nativo do Motrix não são afetados."
+          "description": "As portas de 16812 a 16816 estavam indisponíveis, por isso a ponte está usando a porta {{port}}. As extensões de navegador não a encontrarão ao procurar no intervalo padrão — faça o pareamento via mensagens nativas ou defina uma porta fixa. A CLI e o host nativo do Motrix não são afetados."
         },
         "pairingStateDegraded": {
           "title": "O acesso das extensões está temporariamente fechado",

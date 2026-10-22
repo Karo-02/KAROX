@@ -96,8 +96,11 @@ carries only its nine-code vocabulary (`unsupportedVersion`, `busy`,
 `rateLimited`, `codeMismatch`, `expired`, `aborted`, `authFailed`,
 `protocolViolation`, `pairingFailed`) and never a step-identifying detail.
 
-The bridge tries the candidate port range 16802–16806 in order and falls back
+The bridge tries the candidate port range 16812–16816 in order and falls back
 to an ephemeral port, reported as `degraded`, once every candidate is taken.
+The range is `BRIDGE_CANDIDATE_PORTS` in `@karox/bridge-protocol`, shared
+with the extension's sweep; it stays clear of Motrix's 16802–16806 so a
+side-by-side Motrix never contends for it.
 `bridge.fixedPort` pins a single port instead and is applied by restarting the
 runtime. `endpoint.json` stays the authoritative discovery record for both the
 CLI and the Native Messaging host regardless of which port was chosen. The

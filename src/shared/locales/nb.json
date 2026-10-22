@@ -2354,7 +2354,7 @@
           "labelPlaceholder": "Etikett (valgfritt)"
         },
         "degradedPort": {
-          "description": "Portene 16802–16806 var utilgjengelige, så broen tok i bruk port {{port}}. Nettleserutvidelser finner den ikke ved å søke i standardområdet — koble sammen via native messaging, eller angi en fast port. Motrix CLI og den lokale native messaging-verten påvirkes ikke.",
+          "description": "Portene 16812–16816 var utilgjengelige, så broen tok i bruk port {{port}}. Nettleserutvidelser finner den ikke ved å søke i standardområdet — koble sammen via native messaging, eller angi en fast port. Motrix CLI og den lokale native messaging-verten påvirkes ikke.",
           "title": "Broen kjører på en reserveport"
         },
         "disconnecting": "Kobler fra…",

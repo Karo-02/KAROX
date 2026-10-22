@@ -34,7 +34,7 @@ secure channel sits **below** MDXP.
 The Native-Messaging (NM) era authenticated the server implicitly: the
 WebSocket port came from `endpoint.json`, an owner-only (0600) file, so
 connecting to that port proved the peer was the user's own KAROX. Fixed
-candidate ports (16802–16806) remove that proof. MBP1 replaces it with:
+candidate ports (16812–16816) remove that proof. MBP1 replaces it with:
 
 1. **First pair** — a code-entry balanced PAKE (SPAKE2, [RFC 9382]) whose
    password is a short-lived pairing code **displayed by KAROX and typed by
@@ -167,10 +167,14 @@ model MUST re-open the cryptographic review.
 ## 4. Transport surfaces and ingress demultiplexing
 
 The Desktop bridge listens on loopback, on the first free port of the candidate
-range **16802–16806** (falling back to an ephemeral port). The remote Server
-profile exposes the same four logical surfaces behind an explicit disabled-by-
-default feature bundle and a public WS/WSS authority (§4.4). Four surfaces are
-relevant to MBP1:
+range **16812–16816** (falling back to an ephemeral port). The range is
+KAROX's own: Motrix binds 16802–16806, so a side-by-side Motrix never contends
+for a KAROX candidate port, and the KAROX extension sweeps only 16812–16816.
+Extensions that sweep the Motrix range, including the official Motrix
+extension, reach KAROX only through Native Messaging, which reports the real
+port from `endpoint.json`. The remote Server profile exposes the same four
+logical surfaces behind an explicit disabled-by-default feature bundle and a
+public WS/WSS authority (§4.4). Four surfaces are relevant to MBP1:
 
 | Surface | Method | Auth | Purpose |
 |---|---|---|---|
