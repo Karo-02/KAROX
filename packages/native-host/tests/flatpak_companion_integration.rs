@@ -140,6 +140,25 @@ fn browser_wire(allow_launch: bool) -> Vec<u8> {
 }
 
 fn run_browser(installed: &Path, temp: &TempDir, origin: &str, wire: &[u8]) -> Output {
+    spawn_browser(installed, temp, origin, wire, false)
+}
+
+/// Runs a caller the companion must refuse. The companion validates its
+/// argv before it reads stdin, so it may exit and close the pipe before the
+/// frame is written; that broken pipe is the expected rejection, not a test
+/// failure. The caller still asserts the exit status, stdout and that Flatpak
+/// was never reached.
+fn run_rejected_browser(installed: &Path, temp: &TempDir, origin: &str, wire: &[u8]) -> Output {
+    spawn_browser(installed, temp, origin, wire, true)
+}
+
+fn spawn_browser(
+    installed: &Path,
+    temp: &TempDir,
+    origin: &str,
+    wire: &[u8],
+    may_close_stdin_early: bool,
+) -> Output {
     let mut child = command_with_home(installed, temp)
         .arg(origin)
         .stdin(Stdio::piped())
@@ -148,17 +167,19 @@ fn run_browser(installed: &Path, temp: &TempDir, origin: &str, wire: &[u8]) -> O
         .spawn()
         .expect("spawn installed companion");
     let mut stdin = child.stdin.take().expect("companion stdin");
-    if let Err(error) = stdin.write_all(wire) {
-        drop(stdin);
-        let output = child.wait_with_output().expect("wait for failed companion");
-        panic!(
+    let written = stdin.write_all(wire);
+    drop(stdin);
+    let output = child.wait_with_output().expect("wait for companion");
+    match written {
+        Ok(()) => {}
+        Err(error) if may_close_stdin_early && error.kind() == std::io::ErrorKind::BrokenPipe => {}
+        Err(error) => panic!(
             "write browser frame: {error}; status: {}; stderr: {}",
             output.status,
             String::from_utf8_lossy(&output.stderr)
-        );
+        ),
     }
-    drop(stdin);
-    child.wait_with_output().expect("wait for companion")
+    output
 }
 
 fn decode_only_browser_frame(stdout: &[u8]) -> Value {
@@ -284,7 +305,7 @@ fn installed_companion_validates_caller_and_reencodes_broker_output() {
     );
     assert_eq!(fs::read(&invoked).expect("invocation marker"), b"xx");
 
-    let rejected = run_browser(
+    let rejected = run_rejected_browser(
         &installed,
         &temp,
         "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/",
@@ -292,6 +313,11 @@ fn installed_companion_validates_caller_and_reencodes_broker_output() {
     );
     assert!(!rejected.status.success());
     assert!(rejected.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&rejected.stderr).contains("Chromium caller is not allowlisted"),
+        "untrusted caller must be refused by caller validation: {}",
+        String::from_utf8_lossy(&rejected.stderr)
+    );
     assert_eq!(
         fs::read(&invoked).expect("unchanged invocation marker"),
         b"xx",

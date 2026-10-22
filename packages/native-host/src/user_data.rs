@@ -260,16 +260,15 @@ mod tests {
 
     #[cfg(unix)]
     use super::resolve_flatpak_bridge_data_dir;
+    use super::resolve_native_host_user_data_dir_from_optional_home;
+    #[cfg(unix)]
+    use super::resolve_native_host_user_data_dir_with_override;
     #[cfg(unix)]
     use super::{DEVELOPMENT_HOST_CONFIG_NAME, read_development_bridge_data_dir};
     use super::{
         NativeHostPlatform, bridge_endpoint_path, endpoint_path, env_alias,
         resolve_bridge_data_dir, resolve_native_host_bridge_data_dir,
         resolve_native_host_user_data_dir,
-    };
-    use super::{
-        resolve_native_host_user_data_dir_from_optional_home,
-        resolve_native_host_user_data_dir_with_override,
     };
 
     #[cfg(unix)]
@@ -308,6 +307,10 @@ mod tests {
         );
     }
 
+    // `NativeHostPlatform::Linux` only runs on a Unix host, where a leading
+    // `/` is absolute. On Windows `Path::is_absolute` needs a drive or UNC
+    // prefix, so `/data/xdg-config` would correctly be rejected there.
+    #[cfg(unix)]
     #[test]
     fn linux_profile_follows_an_absolute_xdg_config_home_like_electron_app_data() {
         assert_eq!(
