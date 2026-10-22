@@ -141,8 +141,10 @@ export async function verifyUpdateArtifacts({
   }
 }
 
+// The GitHub provider publishes one channel per release: stable releases
+// carry only latest*.yml and beta releases only beta*.yml.
 function expectedManifestNames(channel, platformSet) {
-  const prefixes = channel === 'stable' ? ['latest', 'beta'] : ['beta']
+  const prefixes = channel === 'stable' ? ['latest'] : ['beta']
   const platforms = MANIFEST_PLATFORMS.filter(
     (platform) => platformSet.macos || !platform.macos
   )
@@ -290,7 +292,10 @@ function readArg(name) {
   return index >= 0 ? process.argv[index + 1] : undefined
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   const directory = path.resolve(readArg('--dir') ?? 'release')
   const version =
     readArg('--version') ?? process.env.GITHUB_REF_NAME?.replace(/^v/, '')

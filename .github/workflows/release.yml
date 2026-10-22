@@ -968,7 +968,7 @@ jobs:
           EXPECTED_COMMIT: ${{ github.sha }}
           EXPECTED_PLATFORM: ${{ matrix.platform }}
           # Updated only after reviewing the verifier source itself.
-          VERIFIER_SHA256: 80c0e3ad6fc60f8ea9fc0c28de14f0ad57e5762d53580d2474c13ceebadf7bdf
+          VERIFIER_SHA256: ad272bd0ea8713f751cf8421f68d0dea640f2b24d8cf26386e03cb281c4ec31e
         run: |
           const crypto = require('node:crypto')
           const fs = require('node:fs')
@@ -2407,9 +2407,9 @@ jobs:
           manifests=(release/latest*.yml release/beta*.yml)
           case "${RELEASE_CHANNEL}:${RELEASE_PLATFORM_SET}" in
             beta:full) expected_count=4; expected_mac=1 ;;
-            stable:full) expected_count=8; expected_mac=2 ;;
+            stable:full) expected_count=4; expected_mac=1 ;;
             beta:without-macos) expected_count=3; expected_mac=0 ;;
-            stable:without-macos) expected_count=6; expected_mac=0 ;;
+            stable:without-macos) expected_count=3; expected_mac=0 ;;
             *)
               echo "Unsupported release channel/platform set: ${RELEASE_CHANNEL}/${RELEASE_PLATFORM_SET}" >&2
               exit 1

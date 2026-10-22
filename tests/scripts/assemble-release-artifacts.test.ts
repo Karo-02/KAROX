@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
   access,
@@ -12,10 +13,15 @@ import {
 } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { promisify } from 'node:util'
 import { dump, load } from 'js-yaml'
 import { afterEach, describe, expect, it } from 'vitest'
 import { assembleReleaseArtifacts } from '../../scripts/assemble-release-artifacts.mjs'
 import { verifyUpdateArtifacts } from '../../scripts/verify-update-artifacts.mjs'
+import {
+  loadReleaseInputsFixture,
+  materializeReleaseInputs,
+} from './fixtures/materialize-release-inputs.mjs'
 
 const VERSION = '2.0.0'
 const tempDirs: string[] = []
@@ -43,7 +49,7 @@ describe('assembleReleaseArtifacts', () => {
       'linux-arm64',
       'win32-x64',
     ])
-    expect(result.manifests).toHaveLength(8)
+    expect(result.manifests).toHaveLength(4)
     expect(await readdir(fixture.output)).toEqual(
       expect.arrayContaining([
         'KAROX-2.0.0-arm64.AppImage',
@@ -60,10 +66,6 @@ describe('assembleReleaseArtifacts', () => {
         'Motrix-Native-Host-2.0.0-linux-x64.tar.gz',
         'KAROX_2.0.0_amd64.deb',
         'KAROX_2.0.0_arm64.deb',
-        'beta-linux-arm64.yml',
-        'beta-linux.yml',
-        'beta-mac.yml',
-        'beta.yml',
         'latest-linux-arm64.yml',
         'latest-linux.yml',
         'latest-mac.yml',
@@ -89,12 +91,7 @@ describe('assembleReleaseArtifacts', () => {
     expect(macManifest.path).toBe(fixture.names.macX64Zip)
     expect(macManifest.sha512).toBe(macManifest.files[0].sha512)
 
-    for (const manifestName of [
-      'latest-linux.yml',
-      'beta-linux.yml',
-      'latest-linux-arm64.yml',
-      'beta-linux-arm64.yml',
-    ]) {
+    for (const manifestName of ['latest-linux.yml', 'latest-linux-arm64.yml']) {
       const linuxManifest = load(
         await readFile(path.join(fixture.output, manifestName), 'utf8')
       ) as { files: Array<{ url: string }> }
@@ -119,12 +116,11 @@ describe('assembleReleaseArtifacts', () => {
         'latest-mac.yml',
         'latest-linux.yml',
         'latest-linux-arm64.yml',
-        'beta.yml',
-        'beta-mac.yml',
-        'beta-linux.yml',
-        'beta-linux-arm64.yml',
       ],
     })
+    expect(
+      (await readdir(fixture.output)).some((name) => name.startsWith('beta'))
+    ).toBe(false)
     await expect(access(fixture.paths.macArm64Zip)).resolves.toBeUndefined()
   })
 
@@ -142,9 +138,6 @@ describe('assembleReleaseArtifacts', () => {
     expect(result.platformSet).toBe('without-macos')
     expect(result.targets).toEqual(['linux-x64', 'linux-arm64', 'win32-x64'])
     expect(result.manifests.sort()).toEqual([
-      'beta-linux-arm64.yml',
-      'beta-linux.yml',
-      'beta.yml',
       'latest-linux-arm64.yml',
       'latest-linux.yml',
       'latest.yml',
@@ -169,14 +162,7 @@ describe('assembleReleaseArtifacts', () => {
         platformSet: 'without-macos',
       })
     ).resolves.toMatchObject({
-      manifests: [
-        'latest.yml',
-        'latest-linux.yml',
-        'latest-linux-arm64.yml',
-        'beta.yml',
-        'beta-linux.yml',
-        'beta-linux-arm64.yml',
-      ],
+      manifests: ['latest.yml', 'latest-linux.yml', 'latest-linux-arm64.yml'],
     })
     // The reduced bundle can never pass the full-set gate.
     await expect(
@@ -185,22 +171,13 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
         requireAll: true,
       })
-    ).rejects.toThrow(
-      'Missing required update manifests: latest-mac.yml, beta-mac.yml'
-    )
+    ).rejects.toThrow('Missing required update manifests: latest-mac.yml')
   })
 
   it('publishes a three-manifest beta set without macOS', async () => {
     const version = '2.1.0-beta.1'
     const fixture = await createFixture(version)
     await removeDarwinInputs(fixture.input)
-    for (const manifestName of [
-      'release-input-linux-x64/release/latest-linux.yml',
-      'release-input-linux-arm64/release/latest-linux-arm64.yml',
-      'release-input-win32-x64/release/latest.yml',
-    ]) {
-      await unlink(path.join(fixture.input, manifestName))
-    }
 
     const result = await assembleReleaseArtifacts({
       inputDirectory: fixture.input,
@@ -313,7 +290,7 @@ describe('assembleReleaseArtifacts', () => {
   it('rejects conflicting duplicate Linux manifest entries', async () => {
     const fixture = await createFixture()
     await writeManifest(
-      fixture.paths.linuxX64BetaManifest,
+      fixture.paths.linuxX64Manifest,
       VERSION,
       [
         {
@@ -339,7 +316,7 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
       })
     ).rejects.toThrow(
-      `linux-x64/beta-linux.yml: duplicate manifest asset ${fixture.names.linuxX64Rpm} has conflicting metadata`
+      `linux-x64/latest-linux.yml: duplicate manifest asset ${fixture.names.linuxX64Rpm} has conflicting metadata`
     )
   })
 
@@ -400,24 +377,6 @@ describe('assembleReleaseArtifacts', () => {
   it('publishes beta manifests without creating stable channel metadata', async () => {
     const version = '2.1.0-beta.1'
     const fixture = await createFixture(version)
-    for (const target of [
-      'darwin-arm64',
-      'darwin-x64',
-      'linux-x64',
-      'linux-arm64',
-      'win32-x64',
-    ]) {
-      const directory = path.join(
-        fixture.input,
-        `release-input-${target}`,
-        'release'
-      )
-      for (const name of await readdir(directory)) {
-        if (name.startsWith('latest') && name.endsWith('.yml')) {
-          await unlink(path.join(directory, name))
-        }
-      }
-    }
 
     const result = await assembleReleaseArtifacts({
       inputDirectory: fixture.input,
@@ -578,7 +537,7 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
       })
     ).rejects.toThrow(
-      'unexpected update manifest latest-linux.yml; expected latest-linux-arm64.yml, beta-linux-arm64.yml'
+      'unexpected update manifest latest-linux.yml; expected latest-linux-arm64.yml'
     )
   })
 
@@ -841,12 +800,154 @@ describe('assembleReleaseArtifacts', () => {
   })
 })
 
+// Inputs recorded from the v1.0.0 tag run, whose assembly failed because a
+// GitHub-provider stable build emits only latest*.yml manifests.
+describe('assembleReleaseArtifacts with the recorded v1.0.0 inputs', () => {
+  const ROOT = path.resolve(import.meta.dirname, '../..')
+  const recordedAssets = [
+    'KAROX-1.0.0-aarch64.flatpak',
+    'KAROX-1.0.0-aarch64.pacman',
+    'KAROX-1.0.0-arm64.AppImage',
+    'KAROX-1.0.0-arm64.AppImage.zsync',
+    'KAROX-1.0.0-win.zip',
+    'KAROX-1.0.0-x64.pacman',
+    'KAROX-1.0.0-x86_64.AppImage',
+    'KAROX-1.0.0-x86_64.AppImage.zsync',
+    'KAROX-1.0.0-x86_64.flatpak',
+    'KAROX-1.0.0.aarch64.rpm',
+    'KAROX-1.0.0.x86_64.rpm',
+    'KAROX-Setup-1.0.0.exe',
+    'KAROX-Setup-1.0.0.exe.blockmap',
+    'KAROX_1.0.0_amd64.deb',
+    'KAROX_1.0.0_arm64.deb',
+    'Motrix-Native-Host-1.0.0-linux-arm64.tar.gz',
+    'Motrix-Native-Host-1.0.0-linux-x64.tar.gz',
+  ]
+
+  async function recordedInputs() {
+    const fixture = await loadReleaseInputsFixture('release-inputs-v1.0.0.json')
+    expect(fixture).toMatchObject({
+      version: '1.0.0',
+      channel: 'stable',
+      platformSet: 'without-macos',
+    })
+    const root = await mkdtemp(path.join(os.tmpdir(), 'karox-v1-inputs-'))
+    tempDirs.push(root)
+    const input = path.join(root, 'release-input')
+    await materializeReleaseInputs(fixture, input)
+    return { fixture, input, output: path.join(root, 'release') }
+  }
+
+  it('assembles and fully verifies the stable without-macos release', async () => {
+    const { fixture, input, output } = await recordedInputs()
+
+    const result = await assembleReleaseArtifacts({
+      inputDirectory: input,
+      outputDirectory: output,
+      version: fixture.version,
+      channel: fixture.channel,
+      platformSet: fixture.platformSet,
+    })
+
+    expect(result.targets).toEqual(['linux-x64', 'linux-arm64', 'win32-x64'])
+    expect(result.manifests.sort()).toEqual([
+      'latest-linux-arm64.yml',
+      'latest-linux.yml',
+      'latest.yml',
+    ])
+    expect(result.assets.sort()).toEqual(recordedAssets)
+    expect((await readdir(output)).sort()).toEqual(
+      [...recordedAssets, ...result.manifests].sort()
+    )
+    await expect(
+      verifyUpdateArtifacts({
+        directory: output,
+        version: fixture.version,
+        channel: fixture.channel,
+        requireAll: true,
+        platformSet: fixture.platformSet,
+      })
+    ).resolves.toMatchObject({
+      manifests: ['latest.yml', 'latest-linux.yml', 'latest-linux-arm64.yml'],
+    })
+  })
+
+  it('passes the workflow assemble and verify commands', async () => {
+    const { fixture, input, output } = await recordedInputs()
+    const run = promisify(execFile)
+    const shared = [
+      '--version',
+      fixture.version,
+      '--channel',
+      fixture.channel,
+      '--platform-set',
+      fixture.platformSet,
+    ]
+
+    const assembled = await run(
+      process.execPath,
+      [
+        'scripts/assemble-release-artifacts.mjs',
+        '--input',
+        input,
+        '--output',
+        output,
+        ...shared,
+      ],
+      { cwd: ROOT }
+    )
+    expect(assembled.stdout).toContain(
+      'Assembled 17 release asset(s) and 3 update manifest(s) for the without-macos platform set'
+    )
+    const verified = await run(
+      process.execPath,
+      [
+        'scripts/verify-update-artifacts.mjs',
+        '--dir',
+        output,
+        ...shared,
+        '--require-all',
+      ],
+      { cwd: ROOT }
+    )
+    expect(verified.stdout).toContain(
+      'Verified 3 update manifest(s) and 11 asset(s) for the without-macos platform set'
+    )
+  })
+
+  it('rejects a stray beta manifest in stable inputs', async () => {
+    const { fixture, input, output } = await recordedInputs()
+    const linuxX64 = path.join(input, 'release-input-linux-x64')
+    await writeFile(
+      path.join(linuxX64, 'beta-linux.yml'),
+      await readFile(path.join(linuxX64, 'latest-linux.yml'))
+    )
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: input,
+        outputDirectory: output,
+        version: fixture.version,
+        channel: fixture.channel,
+        platformSet: fixture.platformSet,
+      })
+    ).rejects.toThrow(
+      'linux-x64: unexpected update manifest beta-linux.yml; expected latest-linux.yml'
+    )
+    await expect(access(output)).rejects.toThrow()
+  })
+})
+
 async function createFixture(version = VERSION) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'motrix-release-inputs-'))
   tempDirs.push(root)
   const input = path.join(root, 'input')
   const output = path.join(root, 'output')
   await mkdir(input)
+  // electron-builder's GitHub provider emits update metadata for the build's
+  // own channel only: latest*.yml for stable, beta*.yml for beta.
+  const channel = version.includes('-beta.') ? 'beta' : 'stable'
+  const manifestPrefix = channel === 'stable' ? 'latest' : 'beta'
 
   const names = {
     linuxArm64Flatpak: `KAROX-${version}-aarch64.flatpak`,
@@ -903,19 +1004,9 @@ async function createFixture(version = VERSION) {
     names.macArm64Zip,
     contents.macArm64Zip
   )
-  const macArm64Manifest = path.join(darwinArm64, 'latest-mac.yml')
+  const macArm64Manifest = path.join(darwinArm64, `${manifestPrefix}-mac.yml`)
   await writeManifest(
     macArm64Manifest,
-    version,
-    [
-      { name: names.macArm64Zip, content: contents.macArm64Zip },
-      { name: names.macArm64Dmg, content: contents.macArm64Dmg },
-      { name: names.macArm64Dmg, content: contents.macArm64Dmg },
-    ],
-    names.macArm64Zip
-  )
-  await writeManifest(
-    path.join(darwinArm64, 'beta-mac.yml'),
     version,
     [
       { name: names.macArm64Zip, content: contents.macArm64Zip },
@@ -929,17 +1020,7 @@ async function createFixture(version = VERSION) {
   await writeAsset(darwinX64, names.macX64Dmg, contents.macX64Dmg)
   await writeAsset(darwinX64, names.macX64Zip, contents.macX64Zip)
   await writeManifest(
-    path.join(darwinX64, 'latest-mac.yml'),
-    version,
-    [
-      { name: names.macX64Zip, content: contents.macX64Zip },
-      { name: names.macX64Dmg, content: contents.macX64Dmg },
-      { name: names.macX64Dmg, content: contents.macX64Dmg },
-    ],
-    names.macX64Zip
-  )
-  await writeManifest(
-    path.join(darwinX64, 'beta-mac.yml'),
+    path.join(darwinX64, `${manifestPrefix}-mac.yml`),
     version,
     [
       { name: names.macX64Zip, content: contents.macX64Zip },
@@ -981,22 +1062,9 @@ async function createFixture(version = VERSION) {
     names.linuxX64Zsync,
     contents.linuxX64Zsync
   )
-  const linuxX64Manifest = path.join(linuxX64, 'latest-linux.yml')
-  const linuxX64BetaManifest = path.join(linuxX64, 'beta-linux.yml')
+  const linuxX64Manifest = path.join(linuxX64, `${manifestPrefix}-linux.yml`)
   await writeManifest(
     linuxX64Manifest,
-    version,
-    [
-      { name: names.linuxX64Deb, content: contents.linuxX64Deb },
-      { name: names.linuxX64Rpm, content: contents.linuxX64Rpm },
-      { name: names.linuxX64AppImage, content: contents.linuxX64AppImage },
-      { name: names.linuxX64Pacman, content: contents.linuxX64Pacman },
-      { name: names.linuxX64Rpm, content: contents.linuxX64Rpm },
-    ],
-    names.linuxX64AppImage
-  )
-  await writeManifest(
-    linuxX64BetaManifest,
     version,
     [
       { name: names.linuxX64Deb, content: contents.linuxX64Deb },
@@ -1044,21 +1112,12 @@ async function createFixture(version = VERSION) {
     names.linuxArm64Zsync,
     contents.linuxArm64Zsync
   )
-  const linuxArm64Manifest = path.join(linuxArm64, 'latest-linux-arm64.yml')
-  await writeManifest(
-    linuxArm64Manifest,
-    version,
-    [
-      { name: names.linuxArm64Deb, content: contents.linuxArm64Deb },
-      { name: names.linuxArm64Rpm, content: contents.linuxArm64Rpm },
-      { name: names.linuxArm64AppImage, content: contents.linuxArm64AppImage },
-      { name: names.linuxArm64Pacman, content: contents.linuxArm64Pacman },
-      { name: names.linuxArm64Rpm, content: contents.linuxArm64Rpm },
-    ],
-    names.linuxArm64AppImage
+  const linuxArm64Manifest = path.join(
+    linuxArm64,
+    `${manifestPrefix}-linux-arm64.yml`
   )
   await writeManifest(
-    path.join(linuxArm64, 'beta-linux-arm64.yml'),
+    linuxArm64Manifest,
     version,
     [
       { name: names.linuxArm64Deb, content: contents.linuxArm64Deb },
@@ -1073,15 +1132,9 @@ async function createFixture(version = VERSION) {
   const windows = await makeTarget(input, 'win32-x64')
   await writeAsset(windows, names.windowsExe, contents.windowsExe)
   const windowsZip = await writeAsset(windows, `KAROX-${version}-win.zip`)
-  const windowsManifest = path.join(windows, 'latest.yml')
+  const windowsManifest = path.join(windows, `${manifestPrefix}.yml`)
   await writeManifest(
     windowsManifest,
-    version,
-    [{ name: names.windowsExe, content: contents.windowsExe }],
-    names.windowsExe
-  )
-  await writeManifest(
-    path.join(windows, 'beta.yml'),
     version,
     [{ name: names.windowsExe, content: contents.windowsExe }],
     names.windowsExe
@@ -1107,7 +1160,6 @@ async function createFixture(version = VERSION) {
       linuxX64Companion: linuxX64Companion.path,
       linuxX64AppImage: linuxX64AppImage.path,
       linuxX64Zsync: linuxX64Zsync.path,
-      linuxX64BetaManifest,
       linuxX64Manifest,
       macArm64Manifest,
       macArm64Zip: macArm64Zip.path,

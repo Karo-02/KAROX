@@ -195,7 +195,6 @@
   "npmRebuild": true,
   "beforeBuild": "./scripts/before-build-use-staged-dependencies.mjs",
   "detectUpdateChannel": true,
-  "generateUpdatesFilesForAllChannels": true,
   "publish": {
     "provider": "github",
     "owner": "Karo-02",

@@ -312,7 +312,6 @@
   "beforeBuild": "./scripts/before-build-use-staged-dependencies.mjs",
   "artifactBuildCompleted": "./scripts/finalize-appimage-artifact.mjs",
   "detectUpdateChannel": true,
-  "generateUpdatesFilesForAllChannels": true,
   "publish": {
     "provider": "github",
     "owner": "Karo-02",

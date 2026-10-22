@@ -306,9 +306,14 @@ async function assertInputTargetsMatchPlatformSet(inputRoot, platformSet) {
   }
 }
 
+// electron-builder's GitHub provider writes update metadata for the build's
+// own channel only (computeChannelNames ignores
+// generateUpdatesFilesForAllChannels for it): a stable build emits latest*.yml
+// and a beta build beta*.yml. Each target must supply exactly that manifest;
+// collectTargetFiles rejects a manifest of the other channel.
 function targetManifestNames(target, channel) {
   return channel === 'stable'
-    ? [target.manifestName, target.betaManifestName]
+    ? [target.manifestName]
     : [target.betaManifestName]
 }
 
@@ -672,7 +677,10 @@ function readArg(name) {
   return index >= 0 ? process.argv[index + 1] : undefined
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   const inputDirectory = path.resolve(readArg('--input') ?? '.')
   const outputDirectory = path.resolve(readArg('--output') ?? 'release')
   const version =

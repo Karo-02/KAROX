@@ -1301,13 +1301,13 @@ describe('release workflow publication contract', () => {
       'beta:full) expected_count=4; expected_mac=1'
     )
     expect(verificationCommand).toContain(
-      'stable:full) expected_count=8; expected_mac=2'
+      'stable:full) expected_count=4; expected_mac=1'
     )
     expect(verificationCommand).toContain(
       'beta:without-macos) expected_count=3; expected_mac=0'
     )
     expect(verificationCommand).toContain(
-      'stable:without-macos) expected_count=6; expected_mac=0'
+      'stable:without-macos) expected_count=3; expected_mac=0'
     )
     expect(verificationCommand).toContain('mac_manifests=(release/*-mac.yml)')
     expect(stringField(environment, 'RELEASE_PLATFORM_SET')).toBe(
