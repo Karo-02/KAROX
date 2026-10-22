@@ -6,15 +6,12 @@ import {
   CONTAINER_REPOSITORIES,
 } from '../../scripts/container-release-metadata.mjs'
 // @ts-expect-error -- JavaScript release script intentionally has no declarations
-import {
-  verifyContainerArtifact,
-  verifyContainerPublication,
-} from '../../scripts/verify-container-publication.mjs'
+import { verifyContainerPublication } from '../../scripts/verify-container-publication.mjs'
 
 const VERSION = '2.3.4'
 const REVISION = 'a'.repeat(40)
 const BUILDER_RUN_ID =
-  'https://github.com/agalwood/Motrix/actions/runs/31925284912'
+  'https://github.com/Karo-02/KAROX/actions/runs/31925284912'
 const MAXIMUM_BUILDER_ATTEMPT = 3
 const INDEX_DIGEST = `sha256:${'b'.repeat(64)}`
 const AMD64_DIGEST = `sha256:${'c'.repeat(64)}`
@@ -142,7 +139,7 @@ function currentProvenance(options?: {
           buildkit_metadata: {
             vcs: {
               revision: options?.revision ?? REVISION,
-              source: 'https://github.com/agalwood/Motrix.git',
+              source: 'https://github.com/Karo-02/KAROX.git',
             },
           },
         },
@@ -168,7 +165,6 @@ function artifact(overrides: Record<string, unknown> = {}) {
 function verify(
   overrides: {
     builderRunId?: string
-    dockerHub?: ReturnType<typeof artifact>
     ghcr?: ReturnType<typeof artifact>
     maximumBuilderAttempt?: number
     platformMetadata?: Record<string, unknown>
@@ -176,7 +172,6 @@ function verify(
 ) {
   return verifyContainerPublication({
     builderRunId: overrides.builderRunId ?? BUILDER_RUN_ID,
-    dockerHub: overrides.dockerHub ?? artifact(),
     ghcr: overrides.ghcr ?? artifact(),
     maximumBuilderAttempt:
       overrides.maximumBuilderAttempt ?? MAXIMUM_BUILDER_ATTEMPT,
@@ -187,14 +182,10 @@ function verify(
 }
 
 describe('container publication verifier', () => {
-  it('accepts identical dual-registry indexes with both attestations', () => {
+  it('accepts a GHCR index with both attestations', () => {
     expect(verify()).toEqual({
       digest: INDEX_DIGEST,
       platforms: ['linux/amd64', 'linux/arm64'],
-      dockerHub: {
-        'linux/amd64': AMD64_DIGEST,
-        'linux/arm64': ARM64_DIGEST,
-      },
       ghcr: {
         'linux/amd64': AMD64_DIGEST,
         'linux/arm64': ARM64_DIGEST,
@@ -206,15 +197,10 @@ describe('container publication verifier', () => {
 
   it('accepts current SLSA provenance and verifies the GitHub builder', () => {
     const current = artifact({ provenance: currentProvenance() })
-    expect(
-      verify({
-        dockerHub: current,
-        ghcr: current,
-      }).provenance
-    ).toBe('SLSA BuildKit')
+    expect(verify({ ghcr: current }).provenance).toBe('SLSA BuildKit')
   })
 
-  it('verifies a recovery source before it is copied to the missing registry', () => {
+  it('verifies the raw index bytes against the immutable digest', () => {
     const rawIndex = Buffer.from(JSON.stringify(index()))
     const rawDigest = `sha256:${createHash('sha256').update(rawIndex).digest('hex')}`
     const source = artifact({
@@ -224,35 +210,21 @@ describe('container publication verifier', () => {
         manifest: { digest: rawDigest },
       },
     })
-    expect(
-      verifyContainerArtifact({
-        artifact: source,
-        builderRunId: BUILDER_RUN_ID,
-        maximumBuilderAttempt: MAXIMUM_BUILDER_ATTEMPT,
-        repository: CONTAINER_REPOSITORIES.dockerHub,
-        revision: REVISION,
-        version: VERSION,
-      }).digest
-    ).toBe(rawDigest)
+    expect(verify({ ghcr: source }).digest).toBe(rawDigest)
   })
 
-  it('rejects recovery when raw index bytes do not match the immutable digest', () => {
+  it('rejects raw index bytes that do not match the immutable digest', () => {
     const rawIndex = Buffer.from(JSON.stringify(index()))
     const rawDigest = `sha256:${createHash('sha256').update(rawIndex).digest('hex')}`
     expect(() =>
-      verifyContainerArtifact({
-        artifact: artifact({
+      verify({
+        ghcr: artifact({
           indexBytes: Buffer.concat([rawIndex, Buffer.from(' ')]),
           inspect: {
             ...inspect(),
             manifest: { digest: rawDigest },
           },
         }),
-        builderRunId: BUILDER_RUN_ID,
-        maximumBuilderAttempt: MAXIMUM_BUILDER_ATTEMPT,
-        repository: CONTAINER_REPOSITORIES.ghcr,
-        revision: REVISION,
-        version: VERSION,
       })
     ).toThrow(/raw index digest conflicts/)
   })
@@ -313,7 +285,6 @@ describe('container publication verifier', () => {
   ])('rejects a conflicting current SLSA %s', (_, document, error) => {
     expect(() =>
       verify({
-        dockerHub: artifact({ provenance: document }),
         ghcr: artifact({ provenance: document }),
       })
     ).toThrow(error)
@@ -349,23 +320,8 @@ describe('container publication verifier', () => {
       artifact({ index: index({ unexpectedPlatform: true }) }),
       /unexpected image platform/,
     ],
-  ])('rejects %s', (_, dockerHub, error) => {
-    expect(() => verify({ dockerHub })).toThrow(error)
-  })
-
-  it('rejects a registry digest divergence before attestation checks', () => {
-    const ghcrInspect = inspect()
-    ghcrInspect.manifest.digest = `sha256:${'0'.repeat(64)}`
-    expect(() => verify({ ghcr: artifact({ inspect: ghcrInspect }) })).toThrow(
-      /Immutable container tags disagree/
-    )
-  })
-
-  it('rejects cross-registry platform manifest divergence', () => {
-    const divergent = artifact({
-      index: index({ amd64Digest: `sha256:${'4'.repeat(64)}` }),
-    })
-    expect(() => verify({ ghcr: divergent })).toThrow(/disagree across/)
+  ])('rejects %s', (_, ghcr, error) => {
+    expect(() => verify({ ghcr })).toThrow(error)
   })
 
   it('rejects a final manifest that differs from native build metadata', () => {
@@ -398,8 +354,7 @@ describe('container publication verifier', () => {
 
   it('keeps the expected public registry coordinates in the verified labels', () => {
     expect(CONTAINER_REPOSITORIES).toEqual({
-      dockerHub: 'docker.io/motrixapp/motrix-server',
-      ghcr: 'ghcr.io/agalwood/motrix-server',
+      ghcr: 'ghcr.io/karo-02/karox-server',
     })
   })
 })

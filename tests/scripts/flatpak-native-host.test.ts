@@ -23,7 +23,7 @@ const require = createRequire(import.meta.url)
 const parseYaml = require('js-yaml').load as (source: string) => FlatpakManifest
 const root = process.cwd()
 const manifest = parseYaml(
-  readFileSync(path.join(root, 'flatpak/app.motrix.native.yml'), 'utf8')
+  readFileSync(path.join(root, 'flatpak/io.github.Karo_02.KAROX.yml'), 'utf8')
 )
 const workflow = readFileSync(
   path.join(root, '.github/workflows/flatpak.yml'),
@@ -48,7 +48,7 @@ describe('Flatpak native-host boundary', () => {
     const remove = commands.indexOf(
       'rm "$unpacked/resources/bin/motrix-native-host"'
     )
-    const copy = commands.indexOf('cp -a "$unpacked" "$FLATPAK_DEST/motrix"')
+    const copy = commands.indexOf('cp -a "$unpacked" "$FLATPAK_DEST/karox"')
     expect(remove).toBeGreaterThanOrEqual(0)
     expect(copy).toBeGreaterThan(remove)
     expect(
@@ -109,7 +109,7 @@ describe('Flatpak native-host boundary', () => {
     expect(workflow).toContain('"$installed_companion" status')
     expect(workflow).toContain('"$installed_companion" uninstall')
     expect(workflow).toContain(
-      `bridge_dir="\${XDG_CONFIG_HOME:?}/motrix/bridge"`
+      `bridge_dir="\${XDG_CONFIG_HOME:?}/KAROX/bridge"`
     )
     expect(workflow).toContain(
       'chrome-extension://lggbokfckofcgjndaboioakcmincinpo/'

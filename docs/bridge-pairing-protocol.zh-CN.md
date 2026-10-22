@@ -1,8 +1,8 @@
-# Motrix Bridge 配对协议 — MBP1
+# KAROX Bridge 配对协议 — MBP1
 
 规范性文档，版本 1（`protocolVersion = 1`）。
 
-本文档定义 Motrix 浏览器扩展与 Motrix bridge server 之间配对与认证的 wire
+本文档定义 KAROX 浏览器扩展（以及仍被接受的官方 Motrix 扩展）与 KAROX bridge server 之间配对与认证的 wire
 契约，并把所有密码学参数钉死到字节级。**MUST**、**MUST NOT**、**SHOULD**、
 **MAY** 按 RFC 2119 / RFC 8174 的含义使用。
 
@@ -21,11 +21,11 @@ MBP1 安全信道位于 MDXP **之下**。
 
 Native Messaging（NM）时代对 server 的认证是隐式的：WebSocket 端口来自
 `endpoint.json`——一个 owner-only（0600）文件——因此连上这个端口就证明对端是
-用户自己的 Motrix。固定候选端口（16802–16806）移除了这一证明。MBP1 以下列
+用户自己的 KAROX。固定候选端口（16812–16816）移除了这一证明。MBP1 以下列
 机制替代：
 
 1. **首次配对** — code-entry 平衡 PAKE（SPAKE2，[RFC 9382]），其口令是一个
-   短时效配对码，**由 Motrix 显示、由用户手动输入进扩展**。假 server 没有
+   短时效配对码，**由 KAROX 显示、由用户手动输入进扩展**。假 server 没有
    对话框也没有配对码，用户无从输入：首次配对在构造上即 fail closed。
 2. **重连** — 基于长期对称凭据（`mutualKey`）的双向 challenge–response。
    bearer token 绝不出现在网络或 URL 中。
@@ -35,18 +35,18 @@ Native Messaging（NM）时代对 server 的认证是隐式的：WebSocket 端�
    一次性 ticket，证明调用方*是哪一个*扩展，支撑审批对话框中的
    `official / attested-non-official / unverified` 三态身份显示。
 
-角色分配：**扩展是 A 方**（发起方，使用点 *M*），**Motrix bridge server 是
+角色分配：**扩展是 A 方**（发起方，使用点 *M*），**KAROX bridge server 是
 B 方**（应答方，使用点 *N*），与 [RFC 9382] §3.1 的规定一致。
 
 ### 1.1 MBP1 不防御什么
 
-明示边界以免读者高估保证。不在范围内：同 UID 本地代码（可 `ptrace` Motrix、
+明示边界以免读者高估保证。不在范围内：同 UID 本地代码（可 `ptrace` KAROX、
 读取 `storage.local`）、root 或具备 raw-socket / eBPF 能力的代码、共享 X11
 输入注入、被攻破的浏览器。MBP1 必须挡住的攻击者是**共宿主机的不同 UID
 用户**：其可以抢占 loopback 候选端口并主动连接或中继，但无法读取其他 UID 的
 0600 文件，也无法被动截获其他 UID 已建立的 loopback 流。
 
-**透明中继**（抢占端口、把一场 PAKE 会话逐帧转发给真正的 Motrix）会建立一条
+**透明中继**（抢占端口、把一场 PAKE 会话逐帧转发给真正的 KAROX）会建立一条
 它自己无法读取的端到端密钥。AEAD 信道使其得不到明文、无法伪造、无法篡改；
 剩余的——存在于路径中、可见流量大小与时序、成为扩展 pin 的端口——是 loopback
 端口抢占的固有残留，如实记录，不声称已关闭。
@@ -119,12 +119,16 @@ constant-time。独立审查已在 MBP1 的逐会话 threat model 下评估并�
 
 ## 4. 传输面与入口 demultiplexing
 
-bridge server 监听 loopback，绑定候选段 **16802–16806** 中第一个空闲端口
-（全占用时降级 ephemeral 端口）。与 MBP1 相关的四个面：
+bridge server 监听 loopback，绑定候选段 **16812–16816** 中第一个空闲端口
+（全占用时降级 ephemeral 端口）。该端口段为 KAROX 专用：Motrix 绑定
+16802–16806，因此并行安装的 Motrix 不会与 KAROX 争用候选端口，KAROX 扩展也只
+扫描 16812–16816。扫描 Motrix 端口段的扩展（包括官方 Motrix 扩展）只能通过
+Native Messaging 连接 KAROX，由它从 `endpoint.json` 报告实际端口。与 MBP1
+相关的四个面：
 
 | 面 | 方法 | 认证 | 用途 |
 |---|---|---|---|
-| `/discovery` | `GET` | 无 | 探测 hint：这里有没有 Motrix、是哪个实例？ |
+| `/discovery` | `GET` | 无 | 探测 hint：这里有没有 KAROX、是哪个实例？ |
 | `/nonce` | `POST` + 自定义头 | 无 | 一次性配对 nonce 签发 |
 | `/pair` | WS upgrade，`?nonce=` | MBP1 首次配对 | code-entry PAKE 配对 |
 | `/v1` | WS upgrade，URL 无凭据 | MBP1 重连 | challenge–response 会话 |
@@ -149,7 +153,7 @@ pre-authentication 表中；它们绝不进入 live-session map，也不能驱�
 （`Cache-Control: no-store`）：
 
 ```json
-{ "app": "motrix-bridge", "apiVersion": 1,
+{ "app": "motrix-bridge", "product": "karox", "apiVersion": 1,
   "instanceId": "<persisted per-install UUID>", "appVersion": "2.0.0-beta.20",
   "runtime": "electron",
   "extensionPairing": { "protocol": "mbp1", "versions": [1] },
@@ -160,6 +164,10 @@ pre-authentication 表中；它们绝不进入 live-session map，也不能驱�
 配对前停止并解释升级要求，但仍只是未认证 hint：MUST NOT 据此选择 legacy
 降级、授予信任或代替认证后的 capability 确认。扩展 MUST 只在该端口上完成
 双向认证的 MBP1 会话之后才提交端口 pin。
+
+`product` 表示 bridge 背后的应用（`"karox"`；见 §15）。扩展 MAY 在发现阶段
+据此跳过其他产品的实例，但它与这里的其他字段一样未经认证。`app` 保持
+`"motrix-bridge"`：它是绑定进 transcript（§6.4）的协议标识，而不是产品名。
 
 ### 4.2 `POST /nonce`
 
@@ -191,7 +199,7 @@ token + 反向代理模型，不在 MBP1 范围内。）
 
 | 状态 | 条件 | UI |
 |---|---|---|
-| `official` | 已证明的调用方身份——Chromium 的 verified `Origin` host，或有效 NM attestation ticket（§9）内的 `callerId`——出现在不可变 allowlist `src/shared/config/native-messaging-extensions.json` 中 | 可展示 Motrix 品牌 |
+| `official` | 已证明的调用方身份——Chromium 的 verified `Origin` host，或有效 NM attestation ticket（§9）内的 `callerId`——出现在不可变 allowlist `src/shared/config/native-messaging-extensions.json` 中 | 可展示官方品牌 |
 | `attested-non-official` | 有效 ticket 证明了确切的调用方 ID，但该 ID 不在 allowlist 中 | 展示原始已证明 ID，无品牌 |
 | `unverified` | 无任何 attestation：不带 ticket 的任何 Firefox `/pair`（`moz-extension://<UUID>` origin 无法映射到 Gecko ID）、候选段扫描到的对端 | 警示样式，展示原始 claimed ID |
 
@@ -221,13 +229,13 @@ token + 反向代理模型，不在 MBP1 范围内。）
 `protocolViolation` 中止连接。
 
 ```
-extension (A)                                Motrix (B)
+extension (A)                                KAROX (B)
     |                                            |
     |-- pairHello ------------------------------>|  校验 nonce、origin、
     |                                            |  ticket；排队审批对话框
     |<------------------------------- pairAccept |  （对话框显示配对码）
     |                                            |
-    |            用户在 Motrix 窗口读取配对码     |
+    |            用户在 KAROX 窗口读取配对码     |
     |            用户在扩展中输入配对码           |
     |                                            |
     |-- pakeA {pA} ----------------------------->|
@@ -306,7 +314,7 @@ RFC 推荐的 MHF；每次尝试只需计算一次，同时也彻底封死在配
 
 ### 6.3 SPAKE2 计算
 
-按 [RFC 9382] §3.3，A = 扩展，B = Motrix：
+按 [RFC 9382] §3.3，A = 扩展，B = KAROX：
 
 - A 以**拒绝采样**（[RFC 9382] §7）从 `[1, ℓ)` 均匀抽取 `x`：抽 32 个
   CSPRNG 字节按大端解释，值为 0 或 ≥ ℓ 时重抽。`X = x·P`，`pA = w·M + X`。
@@ -523,7 +531,7 @@ WebSocket 会重置 worker 空闲计时器（见附录 B）；即便 worker 仍�
   （32 个符号；排除 `I`、`L`、`O`、`U`）。
 - **长度**：8 个符号 = 恰好 40 bit，取自 5 个 CSPRNG 字节：将 40 bit 按
   大端切成 8 组、每组 5 bit，逐组索引字母表。
-- **展示**：大写、按 `XXXX-XXXX` 分组，**只**显示在 Motrix 审批对话框中。
+- **展示**：大写、按 `XXXX-XXXX` 分组，**只**显示在 KAROX 审批对话框中。
   配对码即 PAKE 口令：MUST 绝不以任何形式经任何网络信道传输，MUST 绝不
   写入日志。
 - **输入规范化**（扩展侧，本地校验之前）：去掉 ASCII 连字符与空格；转
@@ -568,7 +576,7 @@ WebSocket 会重置 worker 空闲计时器（见附录 B）；即便 worker 仍�
   重连失败子计数器 MAY 额外存在，但与本全局首配计数器分离、绝不替代它。
   两个客户端限制（每会话 ≤3 轮、本条全局 backoff）都与 server 报告的任何
   `attemptsRemaining` 无关地成立。
-- 该计数器是进程生命周期状态；能重启 Motrix 的同 UID 攻击者不在威胁模型
+- 该计数器是进程生命周期状态；能重启 KAROX 的同 UID 攻击者不在威胁模型
   内（§1.1）。40 bit 码空间、每会话 3 次尝试加上述锁定表，在线猜测者的
   成功概率约为 `3·k / 2^40`（`k` 为会话数）——按上限每天不足约 700 个
   会话，即持续攻击每天约 2·10⁻⁹，且每个会话都需要受害者屏幕上一次新的
@@ -614,7 +622,7 @@ constant-time 验证。成功后回复：
 
 客户端 MUST 在**发送任何其他内容之前**验证 `reconnectAccept.mac`——假
 listener 重放 `/discovery` 数据得不到任何可用信息，且客户端 MUST 把验证
-失败视为“不是我的 Motrix”（清除端口 pin，回退到扫描 / 重新配对；绝不
+失败视为“不是我的 KAROX”（清除端口 pin，回退到扫描 / 重新配对；绝不
 静默重新信任）。
 
 失败行为：对未知 `credentialId` 与错误 MAC，server MUST 表现完全一致——
@@ -668,7 +676,7 @@ origin；Firefox：扩展 ID 参数）。NM host 读取它并铸造一张一次�
    用户、`LocalSystem` 与 `BUILTIN\Administrators` 授权，对无法证明无害的
    ACE 类型一律 fail closed），对记录端口做存活检查（TCP / `/discovery` 探测；
    未认证即足够——MBP1 客户端会在下游自行认证 server），必要时唤醒
-   Motrix，经 `POST /nonce` 取得新 nonce，铸造 ticket，然后应答：
+   KAROX，经 `POST /nonce` 取得新 nonce，铸造 ticket，然后应答：
    `{ "action": "requestPair", "protocolVersion": 1, "port": <n>,
    "nonce": "<...>", "nmTicket": { ... } }`。
 4. 扩展把 ticket 连同 `ticketBindingKey = bindingPub` 放进
@@ -936,6 +944,40 @@ aad       = "MBP1/env/v1"（ASCII，11 字节）
 3. 附录 B 中的事实在 Phase-A 发布前 MUST 对照实际最低版本浏览器构建矩阵
    （Chrome 120、Firefox 121）重新验证；它们引自厂商文档，而非本仓库自身
    的证据。
+
+---
+
+## 15. KAROX 产品 profile
+
+KAROX 原样运行 MBP1 与 MDXP。它的产品专属补充只是 hint 和一个额外的方法
+命名空间，不改变上文定义的任何 transcript、密钥、帧或错误词汇。
+
+- **发现。** `GET /discovery` 增加 `"product": "karox"`（§4.1）。协议标识
+  保留 MBP1 名称：`app: "motrix-bridge"`、`X-Motrix-Bridge` 头、`MBP1/...`
+  标签以及 `motrix-bridge.v1` 子协议。
+- **初始化。** `motrix/initialize` 返回 `server.name: "karox"`。方法名与
+  MDXP 结果的其余部分不变。
+- **`karox/*` 方法。** 支持 KAROX 的扩展在 `motrix/initialized` 之后调用
+  `karox/capabilities`；收到 `MethodNotFound` 即表示服务端不是 KAROX。这些
+  方法只在已认证扩展 WebSocket 的 §10 envelope 内传输，从不面向 agent，因此
+  一元 `POST /mdxp` 会拒绝它们。其 schema 发布在 `packages/bridge-protocol`
+  （`@karox/bridge-protocol`）。
+
+| 方法 | 类型 | 摘要 |
+|---|---|---|
+| `karox/capabilities` | 请求，无参数 | `{ kxp, product, appVersion, runtime, features: { linkOffer, linksAdd }, clipboardMonitor, captureFileTypes, limits }` |
+| `karox/capabilitiesChanged` | 通知，应用 → 扩展 | 相同负载，在剪贴板设置变化时发送 |
+| `karox/links/offer` | 请求 | 最多 2000 个链接交给应用的链接选择器；立即返回 `{ batchId, presented }` |
+| `karox/links/settled` | 通知，应用 → 扩展 | 尽力送达的 offer 结果：`added`、`cancelled` 或 `expired` |
+| `karox/links/add` | 请求 | 不经选择器直接添加最多 50 个链接；返回 `{ created, failed }` |
+
+`kxp` 是只做增量扩展的整数协议版本；破坏性变更使用新的方法名，并与旧方法
+同时提供一个版本周期。`features` 只报告本服务端实际注册的方法；
+`clipboardMonitor` 在桌面应用上为 `active` 或 `off`，在服务端版本上为
+`unavailable`。`offerId` 与 `addId` 是重传键：同一扩展的重复请求返回第一次
+的结果，而不会执行两次。超出已发布限制（URL 长度、条目数、cookie 主机数）
+的负载以 `InvalidParams` 失败。应用饱和时以 MDXP `RateLimited` 和
+`data.appCode: "karox.busy"` 拒绝 offer；扩展可以用同一个 id 重试。
 
 ---
 

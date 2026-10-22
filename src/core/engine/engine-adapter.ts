@@ -226,6 +226,16 @@ export interface EngineAdapter {
   ): Promise<void>
 
   /**
+   * Set a live task's download cap in bytes per second; zero removes it.
+   * Used by download queues to split a queue-wide limit across members.
+   * Optional so lightweight engine doubles need not implement it.
+   */
+  setTaskSpeedLimit?(
+    engineTaskId: string,
+    limit: { download: number }
+  ): Promise<void>
+
+  /**
    * Fetch piece state for an engine-backed download task.
    *
    * Returns `null` if the engine has no record of `engineTaskId`. Bitfield can

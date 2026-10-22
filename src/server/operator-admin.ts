@@ -5,7 +5,9 @@ import {
   resolveSupportedLocale,
   SUPPORTED_LOCALE_CODES,
 } from '@shared/constants/locales'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
 import { I18N_RESOURCES } from '@shared/i18n-resources'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import {
   BridgeCommands,
   BridgeQueries,
@@ -214,7 +216,10 @@ function defaultDependencies(
 }
 
 async function createTranslator(env: NodeJS.ProcessEnv): Promise<Translate> {
-  const locale = resolveSupportedLocale(env.MOTRIX_HOST_LANGUAGE, env.LANG)
+  const locale = resolveSupportedLocale(
+    resolveEnvAlias(env, RuntimeEnv.HOST_LANGUAGE).value,
+    env.LANG
+  )
   const instance = createInstance()
   await instance.init({
     resources: I18N_RESOURCES,
@@ -313,8 +318,11 @@ export function normalizeUserCode(input: string): string {
 async function readOperatorToken(
   deps: OperatorAdminDependencies
 ): Promise<string> {
-  const fromEnvironment = deps.env.MOTRIX_OPERATOR_TOKEN
-  if (typeof fromEnvironment === 'string' && fromEnvironment.length > 0) {
+  const fromEnvironment = resolveEnvAlias(
+    deps.env,
+    RuntimeEnv.OPERATOR_TOKEN
+  ).value
+  if (fromEnvironment !== undefined) {
     if (/[\r\n\0]/.test(fromEnvironment)) {
       throw new OperatorAdminError(
         OperatorAdminErrorKind.Credential,
@@ -324,7 +332,8 @@ async function readOperatorToken(
     return fromEnvironment
   }
 
-  const dataDir = deps.env.MOTRIX_DATA_DIR || DEFAULT_DATA_DIR
+  const dataDir =
+    resolveEnvAlias(deps.env, RuntimeEnv.DATA_DIR).value ?? DEFAULT_DATA_DIR
   if (!isAbsolute(dataDir)) {
     throw new OperatorAdminError(
       OperatorAdminErrorKind.Credential,
@@ -553,7 +562,7 @@ async function listPendingRequests(
         OperatorAdminErrorCode.PendingResponseInvalid
       )
     }
-    // `motrix-admin` is intentionally CLI-only: Extension pairing approval is
+    // `karox-admin` is intentionally CLI-only: Extension pairing approval is
     // code-entry in the browser, not an operator allow/deny action. Validate
     // the complete renderer-safe union first so a malformed Server response
     // still fails closed, then project only CLI rows. In particular, never

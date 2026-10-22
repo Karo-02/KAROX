@@ -39,6 +39,16 @@ Run every check that matches the change:
   `pnpm run check:schema-parity`.
 - Dependencies, bundled assets, or license metadata:
   `pnpm run check:third-party-notices`.
+- Browser extension (`packages/extension/**`): root `tsc` and `pnpm test` do
+  not cover it, so run
+  ```bash
+  pnpm run typecheck:extension
+  pnpm run test:extension
+  pnpm --filter @karox/extension build:chromium
+  pnpm --filter @karox/extension build:firefox
+  ```
+  and add `pnpm --filter @karox/extension build:webstore` when the manifest,
+  build variants, or store tooling change. See `extension.md`.
 - Native host Rust:
   ```bash
   cargo fmt --manifest-path packages/native-host/Cargo.toml --all -- --check

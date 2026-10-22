@@ -41,6 +41,10 @@ const RUST_SOURCES = Object.freeze({
 const FLATPAK_BUILDER_ACTION_COMMIT = '401fe28a8384095fc1531b9d320b292f0ee45adb'
 const FLATPAK_BUILDER_IMAGE =
   'ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08@sha256:e3d9fbd75c7e5ce6241fb9114f59dce2156315f5977b594ea75fc97c3d364dfa'
+// Must equal BRAND.flatpakId (src/shared/brand.ts); brand-parity.test.ts
+// checks the two stay aligned.
+export const FLATPAK_APP_ID = 'io.github.Karo_02.KAROX'
+const FLATPAK_MANIFEST = `flatpak/${FLATPAK_APP_ID}.yml`
 const FLATPAK_BROKER_COMMAND = 'motrix-native-host-broker'
 const FLATPAK_COMPANION_COMMAND = 'motrix-flatpak-native-host'
 const FLATPAK_COMPANION_SMOKE_ARCHIVE =
@@ -126,7 +130,7 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
     workflow,
     packageManifestText,
   ] = await Promise.all([
-    readFile(path.join(root, 'flatpak/app.motrix.native.yml'), 'utf8'),
+    readFile(path.join(root, FLATPAK_MANIFEST), 'utf8'),
     readFile(path.join(root, 'flatpak/generated-sources.json'), 'utf8'),
     readFile(path.join(root, 'flatpak/cargo-sources.json'), 'utf8'),
     readFile(path.join(root, 'packages/native-host/Cargo.lock'), 'utf8'),
@@ -151,7 +155,7 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
   // the workflow smoke-asserts its --version output, so any spot left
   // behind after a lock bump ships (or green-lights) the previous engine.
   for (const [label, text] of [
-    ['flatpak/app.motrix.native.yml', manifestSource],
+    [FLATPAK_MANIFEST, manifestSource],
     ['.github/workflows/flatpak.yml', workflow],
   ]) {
     for (const token of text.match(/\d+\.\d+\.\d+-motrix\.\d+/g) ?? []) {
@@ -164,6 +168,10 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
   }
 
   const manifest = record(yaml.load(manifestSource), 'manifest')
+  invariant(
+    manifest['app-id'] === FLATPAK_APP_ID && manifest.command === 'start-karox',
+    `manifest must declare app-id ${FLATPAK_APP_ID} and command start-karox`
+  )
   const modules = array(manifest.modules, 'modules')
   invariant(
     JSON.stringify(modules.map((module) => module.name)) ===
@@ -360,7 +368,7 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
     'rm "$unpacked/resources/bin/motrix-native-host"'
   )
   const copyUnpackedApp = motrixCommands.indexOf(
-    'cp -a "$unpacked" "$FLATPAK_DEST/motrix"'
+    'cp -a "$unpacked" "$FLATPAK_DEST/karox"'
   )
   invariant(
     stripBrowserHost >= 0 &&
@@ -407,13 +415,15 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
         ),
       ])
   )
-  const startWrapper = flatpakScripts.get('start-motrix.sh') ?? ''
+  const startWrapper = flatpakScripts.get('start-karox.sh') ?? ''
   const brokerWrapper =
     flatpakScripts.get('native-host-broker-flatpak.sh') ?? ''
   const flatpakBridgeExport =
-    /MOTRIX_BRIDGE_DATA_DIR="\$\{XDG_CONFIG_HOME:\?\}\/motrix\/bridge"/
+    /KAROX_BRIDGE_DATA_DIR="\$\{XDG_CONFIG_HOME:\?\}\/KAROX\/bridge"/
   invariant(
     flatpakBridgeExport.test(startWrapper) &&
+      !startWrapper.includes('MOTRIX_BRIDGE_DATA_DIR') &&
+      startWrapper.includes('exec zypak-wrapper /app/karox/karox') &&
       startWrapper.includes(
         'unset SNAP SNAP_NAME SNAP_INSTANCE_NAME SNAP_REAL_HOME'
       ) &&
@@ -580,7 +590,7 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
   )
   invariant(
     workflow.includes('scripts/prepare-flatpak-project.mjs') &&
-      workflow.includes('flatpak/app.motrix.native.ci.yml'),
+      workflow.includes(`flatpak/${FLATPAK_APP_ID}.ci.yml`),
     'workflow must build the checked-out application source'
   )
   invariant(
@@ -606,7 +616,7 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
       ) &&
       workflow.includes('"$installed_companion" status') &&
       workflow.includes('"$installed_companion" uninstall') &&
-      workflow.includes(`bridge_dir="\${XDG_CONFIG_HOME:?}/motrix/bridge"`) &&
+      workflow.includes(`bridge_dir="\${XDG_CONFIG_HOME:?}/KAROX/bridge"`) &&
       workflow.includes("self.path != '/discovery'") &&
       workflow.includes("self.path != '/nonce'") &&
       workflow.includes("self.headers.get('X-Motrix-Bridge') != '1'") &&

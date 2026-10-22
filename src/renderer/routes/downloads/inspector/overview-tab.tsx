@@ -1,5 +1,6 @@
 import { CopyButton } from '@renderer/components/desktop-kit/copy-button'
 import { ResetIcon, StatusErrorIcon } from '@renderer/components/icons'
+import { QueueGlyph } from '@renderer/components/queue/queue-icon'
 import {
   Alert,
   AlertAction,
@@ -13,9 +14,15 @@ import {
   TooltipTrigger,
 } from '@renderer/components/ui/tooltip'
 import { useByteFormat } from '@renderer/hooks/use-byte-format'
+import {
+  useQueueDisplayName,
+  useQueueEntry,
+  useQueueView,
+} from '@renderer/hooks/use-queues'
 import type { TaskInspectorActivitySnapshotCache } from '@renderer/hooks/use-task-inspector-activity'
 import { resolveFailureReason } from '@renderer/lib/failure-reason'
 import { formatDurationHMS, formatProgressPercent } from '@renderer/lib/format'
+import { MAIN_QUEUE_ID } from '@shared/schemas/download-queue'
 import type { DownloadTask } from '@shared/types/task'
 import { TaskStatus, TaskType } from '@shared/types/task'
 import { canAttemptRetry } from '@shared/types/task-actions'
@@ -31,6 +38,7 @@ import { StatusPill } from '../status-pill'
 import { getTaskEta, getTaskSpeed } from '../task-column-values'
 import { TaskTimestamp } from '../task-timestamp'
 import { SeedingDuration } from './seeding-duration'
+import { TaskDescriptionField } from './task-description-field'
 import { useTaskActions } from './use-task-actions'
 
 function Card({
@@ -68,6 +76,30 @@ function Row({
         value
       )}
     </div>
+  )
+}
+
+/** Read-only queue of a task; absent until the host reports queues. */
+function QueueRow({ taskId }: { taskId: string }) {
+  const { t } = useTranslation()
+  const entry = useQueueEntry(taskId)
+  const queue = useQueueView(entry?.queueId ?? MAIN_QUEUE_ID)
+  const displayName = useQueueDisplayName()
+  if (!queue) return null
+  return (
+    <Row
+      label={t('panel.downloads.queue.column')}
+      value={
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <QueueGlyph
+            icon={queue.config.icon}
+            className="size-3.5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <span className="truncate">{displayName(queue)}</span>
+        </span>
+      }
+    />
   )
 }
 
@@ -277,6 +309,7 @@ export function OverviewTab({
             label={t('panel.downloads.inspector.overview.type')}
             value={task.type.toUpperCase()}
           />
+          <QueueRow taskId={task.id} />
           {task.infoHash && (
             <Row
               label={t('panel.downloads.inspector.overview.infoHash')}
@@ -317,6 +350,7 @@ export function OverviewTab({
           )}
         </Card>
       </div>
+      <TaskDescriptionField key={task.id} taskId={task.id} />
     </div>
   )
 }

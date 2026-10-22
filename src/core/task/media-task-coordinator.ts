@@ -41,7 +41,7 @@ import type { CreateRequestReceipt } from './create-request-id'
 import type { MediaManifest, MediaMetaStore } from './media-meta-store'
 import { setMediaProgress } from './media-task-progress'
 import type { OccurrenceDispatcher } from './occurrences/occurrence-dispatcher'
-import { toTempPath } from './paths'
+import { toIncompletePath } from './paths'
 import { admitHttpSource } from './source-admission'
 import {
   applyTerminalStatusToTask,
@@ -101,7 +101,7 @@ export interface MediaCoordinatorDeps {
   now?: () => number
   /**
    * Collision-safe name picker (same FinalNamePicker the HTTP path uses).
-   * start() re-picks through this when the `.motrix` placeholder it tries to
+   * start() re-picks through this when the `.karox` placeholder it tries to
    * reserve already exists — the atomic wx create is the authoritative dedup,
    * because pickName ran seconds earlier (network round-trips sit between the
    * pipelines' pick and this start) and can be stale by now.
@@ -278,9 +278,9 @@ export class MediaTaskCoordinator {
     }
     const now = Date.now()
 
-    // Reserve the final name by creating the `.motrix` placeholder in saveDir —
-    // the same slot the HTTP path reserves via aria2's `out=<name>.motrix`.
-    // FinalNamePicker treats both `<name>` and `<name>.motrix` as taken, so a
+    // Reserve the final name by creating the `.karox` placeholder in saveDir —
+    // the same slot the HTTP path reserves via aria2's `out=<name>.karox`.
+    // FinalNamePicker treats `<name>` and its partials as taken, so a
     // concurrent submit of the same title dedups to `<name> (1)` instead of
     // silently sharing one finalPath. The wx flag makes check-and-create one
     // atomic syscall; on EEXIST (someone won the slot between the pipeline's
@@ -289,7 +289,7 @@ export class MediaTaskCoordinator {
     await fs.promises.mkdir(job.saveDir, { recursive: true })
     let finalName = job.finalName
     let finalPath = path.join(job.saveDir, finalName)
-    let diskPath = toTempPath(finalPath)
+    let diskPath = toIncompletePath(finalPath)
     const MAX_RESERVE_ATTEMPTS = 10
     for (let attempt = 0; ; attempt++) {
       let claimed = false
@@ -317,7 +317,7 @@ export class MediaTaskCoordinator {
       }
       finalName = await this.deps.pickName(job.saveDir, finalName)
       finalPath = path.join(job.saveDir, finalName)
-      diskPath = toTempPath(finalPath)
+      diskPath = toIncompletePath(finalPath)
     }
     if (finalName !== job.finalName) {
       log.info(
@@ -749,7 +749,7 @@ export class MediaTaskCoordinator {
           audioPath: audioAssembled,
           // Mux INTO the placeholder — the final name only appears on disk
           // once the file is complete (rename below). ffmpeg cannot infer a
-          // muxer from the `.motrix` extension, so pass it explicitly, derived
+          // muxer from the `.karox` extension, so pass it explicitly, derived
           // from the extension of the FINAL name.
           output: diskPath,
           format: muxerForOutputName(finalName),
@@ -801,7 +801,7 @@ export class MediaTaskCoordinator {
         () => this.persistFinalizationIntent(taskId)
       )
 
-      // Same-dir rename `.motrix` → final (atomic; mirrors finalizeHttp). Must
+      // Same-dir rename `.karox` → final (atomic; mirrors finalizeHttp). Must
       // land BEFORE the Completed flip: the bridge emits $/task/completed with
       // finalPath off that status change and the extension may open it at once.
       assertActive()

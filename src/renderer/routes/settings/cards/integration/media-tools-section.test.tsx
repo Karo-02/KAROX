@@ -41,6 +41,7 @@ function TestForm({
   const form = useSettingsForm<IntegrationFormValues>(integrationFormSchema, {
     app: {
       browserBridgeEnabled: false,
+      confirmBrowserDownloads: false,
       protocols: { magnet: false },
     },
     media: { ...DEFAULT_MEDIA_SETTINGS },
@@ -107,7 +108,7 @@ describe('MediaToolsSection', () => {
         await screen.findByRole('button', { name: 'Download FFmpeg' })
       )
       expect(transport.invoke).not.toHaveBeenCalledWith(Commands.InstallFfmpeg)
-      expect(screen.getByText(/Motrix build · GPL/)).toBeInTheDocument()
+      expect(screen.getByText(/KAROX build · GPL/)).toBeInTheDocument()
       fireEvent.click(
         screen.getByRole('button', { name: 'Download and verify' })
       )
@@ -186,7 +187,7 @@ describe('MediaToolsSection', () => {
       expect(
         screen.queryByText('Verified and installed.')
       ).not.toBeInTheDocument()
-      expect(screen.queryByText(/Motrix build · GPL/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/KAROX build · GPL/)).not.toBeInTheDocument()
     }
   )
 
@@ -263,7 +264,10 @@ describe('MediaToolsSection', () => {
     mockInstallStatus({ phase: 'idle', percent: null })
     render(<TestForm />)
     const manual = await screen.findByRole('link', { name: 'FFmpeg manual' })
-    expect(manual).toHaveAttribute('href', 'https://motrix.app/manual/ffmpeg/')
+    expect(manual).toHaveAttribute(
+      'href',
+      EXTERNAL_URLS.motrix.manual.ffmpeg.en
+    )
     expect(manual).toHaveAttribute('rel', 'noopener noreferrer')
     expect(manual).toHaveAttribute('target', '_blank')
     expect(
@@ -292,7 +296,7 @@ describe('MediaToolsSection', () => {
         })
         expect(manual).toHaveAttribute(
           'href',
-          'https://motrix.app/zh/manual/ffmpeg/'
+          EXTERNAL_URLS.motrix.manual.ffmpeg.zh
         )
         expect(
           screen.queryByRole('link', { name: 'FFmpeg manual' })
@@ -429,7 +433,7 @@ describe('MediaToolsSection', () => {
     )
     expect(
       screen.getByText(
-        'Restart Motrix for active plugins to detect the installation.'
+        'Restart KAROX for active plugins to detect the installation.'
       )
     ).toBeInTheDocument()
     expect(
@@ -461,7 +465,7 @@ describe('MediaToolsSection', () => {
     expect(screen.queryByText('Motrix static FFmpeg')).not.toBeInTheDocument()
   })
 
-  it('copies the complete Motrix data FFmpeg path when clicked', async () => {
+  it('copies the complete KAROX data FFmpeg path when clicked', async () => {
     const managedPath =
       '/Users/example/Library/Application Support/Motrix/binaries/ffmpeg-verified/releases/hash-darwin-arm64/ffmpeg'
     vi.mocked(transport.invoke).mockResolvedValue({
@@ -484,7 +488,7 @@ describe('MediaToolsSection', () => {
     )
     expect(screen.getByText(/Save to use this path/)).toBeVisible()
     const managedPathButton = await screen.findByRole('button', {
-      name: 'Copy Motrix FFmpeg path',
+      name: 'Copy KAROX FFmpeg path',
     })
     const managedRow = screen.getByTestId('candidate-row-userData')
     expect(within(managedRow).getByTitle(managedPath)).toHaveAttribute(
@@ -519,7 +523,7 @@ describe('MediaToolsSection', () => {
     )
     expect(within(row).getByText('Installed directory:')).toBeVisible()
     fireEvent.click(
-      within(row).getByRole('button', { name: 'Copy Motrix FFmpeg path' })
+      within(row).getByRole('button', { name: 'Copy KAROX FFmpeg path' })
     )
     await waitFor(() =>
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(directory)

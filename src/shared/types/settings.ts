@@ -1,5 +1,6 @@
 import type {
   FileDeletionMode,
+  LinkPickerSettings,
   NotificationBadgeStyle,
 } from '@shared/schemas/app-settings'
 import type { ByteUnitPreference } from '@shared/schemas/byte-unit-system'
@@ -242,6 +243,19 @@ export interface MotrixAppSettings {
    *  fills the URL field with any link(s) found — only when the field is
    *  empty. One-shot on open; never a background clipboard watcher. */
   autofillClipboardLinks: boolean
+  /** Whether copied magnet links, and copied links whose file type is in
+   *  `clipboardFileTypes`, should be offered for download. Default true.
+   *  No host clipboard monitor reads this yet. */
+  clipboardMonitoring: boolean
+  /** Lowercase file extensions, without the dot, that clipboard monitoring
+   *  treats as downloads. */
+  clipboardFileTypes: string[]
+  /** Whether browser-extension downloads should wait for the user's
+   *  confirmation before they are created. Default false. The bridge does
+   *  not read this yet. */
+  confirmBrowserDownloads: boolean
+  /** Link picker filters and folder choice (`linkPickerSettingsSchema`). */
+  linkPicker: LinkPickerSettings
   protocols: {
     magnet: boolean
   }

@@ -108,19 +108,36 @@ describe('createProtocolManager', () => {
 
   describe('register', () => {
     it.each([true, false])(
-      'removes mo only when this installation owns it: %s',
+      'never registers or unregisters the legacy motrix and mo schemes (defaults owned: %s)',
       (owned) => {
         mockIsDefault.mockImplementation((scheme: string) =>
-          scheme === 'mo' ? owned : true
+          scheme === 'magnet' ? true : owned
         )
         createProtocolManager({ ...makeDeps(), platform: 'darwin' }).register()
-        expect(mockSetAsDefault).not.toHaveBeenCalledWith('mo')
-        if (owned) expect(mockRemoveDefault).toHaveBeenCalledWith('mo')
-        else expect(mockRemoveDefault).not.toHaveBeenCalledWith('mo')
+        const touched = [
+          ...mockSetAsDefault.mock.calls,
+          ...mockRemoveDefault.mock.calls,
+          ...mockIsDefault.mock.calls,
+        ].map(([scheme]) => scheme)
+        expect(touched).not.toContain('motrix')
+        expect(touched).not.toContain('mo')
+        expect(mockRemoveDefault).not.toHaveBeenCalledWith('karox')
       }
     )
 
-    it('registers motrix and magnet when magnet is enabled', () => {
+    it('registers only karox and magnet when magnet is enabled and none else', () => {
+      createProtocolManager({
+        ...makeDeps(true),
+        platform: 'darwin',
+      }).register()
+      expect(mockSetAsDefault.mock.calls.map(([scheme]) => scheme)).toEqual([
+        'karox',
+        'magnet',
+      ])
+      expect(mockRemoveDefault).not.toHaveBeenCalled()
+    })
+
+    it('registers karox and magnet when magnet is enabled', () => {
       const {
         settingsManager,
         torrentParser,
@@ -145,7 +162,7 @@ describe('createProtocolManager', () => {
       })
       expect(pm.register()).toEqual({ magnetMatchesSetting: true })
 
-      expect(mockSetAsDefault).toHaveBeenCalledWith('motrix')
+      expect(mockSetAsDefault).toHaveBeenCalledWith('karox')
       expect(mockSetAsDefault).toHaveBeenCalledWith('magnet')
     })
 
@@ -174,7 +191,7 @@ describe('createProtocolManager', () => {
       })
       expect(pm.register()).toEqual({ magnetMatchesSetting: true })
 
-      expect(mockSetAsDefault).toHaveBeenCalledWith('motrix')
+      expect(mockSetAsDefault).toHaveBeenCalledWith('karox')
       expect(mockRemoveDefault).toHaveBeenCalledWith('magnet')
     })
 
@@ -302,10 +319,10 @@ describe('createProtocolManager', () => {
       const deps = makeDeps()
       const manager = createProtocolManager(deps)
       manager.handle(
-        'motrix://new-task?uri=https%3A%2F%2Fexample.com%2Fa%3Ftoken%3Dsecret-token'
+        'karox://new-task?uri=https%3A%2F%2Fexample.com%2Fa%3Ftoken%3Dsecret-token'
       )
       manager.handle(
-        'motrix://new-task?cookie=secret-cookie&authorization=secret-auth'
+        'karox://new-task?cookie=secret-cookie&authorization=secret-auth'
       )
       const logs = JSON.stringify([
         mockLogInfo.mock.calls,
@@ -318,10 +335,10 @@ describe('createProtocolManager', () => {
     })
 
     it.each([
-      ['motrix://task-list', '/downloads/active'],
-      ['motrix://downloads/completed', '/downloads/completed'],
-      ['motrix://preferences', '/settings'],
-      ['motrix://about', '/settings/about'],
+      ['karox://task-list', '/downloads/active'],
+      ['karox://downloads/completed', '/downloads/completed'],
+      ['karox://preferences', '/settings'],
+      ['karox://about', '/settings/about'],
     ])('dispatches safe navigation for %s', (url, route) => {
       const deps = makeDeps()
       createProtocolManager(deps).handle(url)
@@ -331,15 +348,26 @@ describe('createProtocolManager', () => {
     })
 
     it.each([
+      ['karox://task-list', '/downloads/active'],
+      ['motrix://task-list', '/downloads/active'],
+      ['MOTRIX://downloads/completed', '/downloads/completed'],
+    ])('treats %s identically to the primary scheme', (url, route) => {
+      const deps = makeDeps()
+      createProtocolManager(deps).handle(url)
+      expect(deps.onNavigate).toHaveBeenCalledExactlyOnceWith(route)
+      expect(deps.onNotice).not.toHaveBeenCalled()
+    })
+
+    it.each([
       ['mo://task-list', 'deprecatedScheme'],
-      ['motrix://pause-all-task', 'deprecatedCommand'],
-      ['motrix://resume-all-task', 'deprecatedCommand'],
-      ['motrix://reveal-in-folder?path=%2Ftmp%2Fa', 'deprecatedCommand'],
+      ['karox://pause-all-task', 'deprecatedCommand'],
+      ['karox://resume-all-task', 'deprecatedCommand'],
+      ['karox://reveal-in-folder?path=%2Ftmp%2Fa', 'deprecatedCommand'],
       [
-        'motrix://new-task?uri=https%3A%2F%2Fexample.com&silent=1',
+        'karox://new-task?uri=https%3A%2F%2Fexample.com&silent=1',
         'unsupportedParameters',
       ],
-      ['motrix://other', 'unsupportedCommand'],
+      ['karox://other', 'unsupportedCommand'],
     ])('reports %s without dispatching any action', (url, notice) => {
       const deps = makeDeps()
       createProtocolManager(deps).handle(url)
@@ -355,7 +383,7 @@ describe('createProtocolManager', () => {
 
     it('explains a legacy status fallback after navigation', () => {
       const deps = makeDeps()
-      createProtocolManager(deps).handle('motrix://task-list?status=waiting')
+      createProtocolManager(deps).handle('karox://task-list?status=waiting')
       expect(deps.onNavigate).toHaveBeenCalledWith('/downloads/active')
       expect(deps.onNotice).toHaveBeenCalledWith('waitingMerged')
     })
@@ -365,7 +393,7 @@ describe('createProtocolManager', () => {
       ['new-bt-task', 'torrent'],
     ])('opens an empty %s draft', (command, mode) => {
       const deps = makeDeps()
-      createProtocolManager(deps).handle(`motrix://${command}`)
+      createProtocolManager(deps).handle(`karox://${command}`)
       expect(deps.onOpenAddTask).toHaveBeenCalledExactlyOnceWith({ mode })
     })
 
@@ -374,7 +402,7 @@ describe('createProtocolManager', () => {
       (id) => {
         const deps = makeDeps()
         createProtocolManager(deps).handle(
-          `motrix://tasks/${encodeURIComponent(id)}`
+          `karox://tasks/${encodeURIComponent(id)}`
         )
         expect(deps.onOpenTaskDetail).toHaveBeenCalledExactlyOnceWith(id)
         expect(deps.onOpenAddTask).not.toHaveBeenCalled()
@@ -383,13 +411,13 @@ describe('createProtocolManager', () => {
     )
 
     it.each([
-      'motrix://tasks/',
-      'motrix://tasks/%20',
-      'motrix://tasks/%E0%A4%A',
-      'motrix://tasks/task-1?other=task-2',
-      'motrix://tasks/task-1#other',
-      'motrix://user@tasks/task-1',
-      `motrix://tasks/${'a'.repeat(1025)}`,
+      'karox://tasks/',
+      'karox://tasks/%20',
+      'karox://tasks/%E0%A4%A',
+      'karox://tasks/task-1?other=task-2',
+      'karox://tasks/task-1#other',
+      'karox://user@tasks/task-1',
+      `karox://tasks/${'a'.repeat(1025)}`,
     ])('does not navigate to a task for malformed deeplink %s', (url) => {
       const deps = makeDeps()
       createProtocolManager(deps).handle(url)
@@ -422,13 +450,13 @@ describe('createProtocolManager', () => {
       })
       pm.handle('magnet:?xt=urn:btih:abc123')
 
-      expect(onOpenAddTask).toHaveBeenCalledWith({
+      expect(onOpenAddTask).toHaveBeenCalledExactlyOnceWith({
         mode: 'links',
         url: 'magnet:?xt=urn:btih:abc123',
       })
     })
 
-    it('opens add-task window with url prefill for http(s)/ftp', () => {
+    it('opens the capture presentation for a single http(s)/ftp link', () => {
       const {
         settingsManager,
         torrentParser,
@@ -452,14 +480,23 @@ describe('createProtocolManager', () => {
         onNotice,
       })
       pm.handle('https://example.com/file.zip')
+      pm.handle('ftp://example.com/file.iso')
 
-      expect(onOpenAddTask).toHaveBeenCalledWith({
+      expect(onOpenAddTask).toHaveBeenNthCalledWith(1, {
         mode: 'links',
         url: 'https://example.com/file.zip',
+        intent: 'capture',
+        source: 'protocol',
+      })
+      expect(onOpenAddTask).toHaveBeenNthCalledWith(2, {
+        mode: 'links',
+        url: 'ftp://example.com/file.iso',
+        intent: 'capture',
+        source: 'protocol',
       })
     })
 
-    it('decodes motrix://new-task?uri=<http-url> and opens add-task', () => {
+    it('decodes karox://new-task?uri=<http-url> and opens add-task', () => {
       const {
         settingsManager,
         torrentParser,
@@ -483,7 +520,7 @@ describe('createProtocolManager', () => {
         onNotice,
       })
       const encoded = encodeURIComponent('https://example.com/file.zip')
-      pm.handle(`motrix://new-task?uri=${encoded}`)
+      pm.handle(`karox://new-task?uri=${encoded}`)
 
       expect(onOpenAddTask).toHaveBeenCalledWith({
         mode: 'links',
@@ -491,7 +528,7 @@ describe('createProtocolManager', () => {
       })
     })
 
-    it('decodes motrix://new-task?uri=<magnet> into links prefill', () => {
+    it('decodes karox://new-task?uri=<magnet> into links prefill', () => {
       const {
         settingsManager,
         torrentParser,
@@ -517,7 +554,7 @@ describe('createProtocolManager', () => {
       const encoded = encodeURIComponent(
         `magnet:?xt=urn:btih:${'a'.repeat(40)}`
       )
-      pm.handle(`motrix://new-task?uri=${encoded}`)
+      pm.handle(`karox://new-task?uri=${encoded}`)
 
       expect(onOpenAddTask).toHaveBeenCalledWith({
         mode: 'links',
@@ -525,7 +562,7 @@ describe('createProtocolManager', () => {
       })
     })
 
-    it('shows window for bare motrix:// URL', () => {
+    it('shows window for bare karox:// URL', () => {
       const {
         settingsManager,
         torrentParser,
@@ -549,13 +586,13 @@ describe('createProtocolManager', () => {
         onNavigate,
         onNotice,
       })
-      pm.handle('motrix://')
+      pm.handle('karox://')
 
       expect(mockWindow.show).toHaveBeenCalled()
       expect(onOpenAddTask).not.toHaveBeenCalled()
     })
 
-    it('routes motrix://plugins/<id> to the plugin detail navigation', () => {
+    it('routes karox://plugins/<id> to the plugin detail navigation', () => {
       const {
         settingsManager,
         torrentParser,
@@ -579,7 +616,7 @@ describe('createProtocolManager', () => {
         onNavigate,
         onNotice,
       })
-      pm.handle('motrix://plugins/example.archive-unpacker')
+      pm.handle('karox://plugins/example.archive-unpacker')
 
       expect(onOpenPluginDetail).toHaveBeenCalledWith(
         'example.archive-unpacker'
@@ -613,9 +650,9 @@ describe('createProtocolManager', () => {
         onNotice,
       })
       // No dot namespace / uppercase / traversal-looking ids are all refused.
-      pm.handle('motrix://plugins/no-namespace')
-      pm.handle('motrix://plugins/Upper.Case')
-      pm.handle('motrix://plugins/../etc')
+      pm.handle('karox://plugins/no-namespace')
+      pm.handle('karox://plugins/Upper.Case')
+      pm.handle('karox://plugins/../etc')
 
       expect(onOpenPluginDetail).not.toHaveBeenCalled()
       expect(mockWindow.show).toHaveBeenCalled()

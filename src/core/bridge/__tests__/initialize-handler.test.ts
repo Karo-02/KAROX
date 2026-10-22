@@ -58,7 +58,8 @@ describe('initialize handler', () => {
     const result = await handler(validClientInfo as never, makeCtx({}))
 
     expect(result.protocolVersion).toBe('1.0')
-    expect(result.server.name).toBe('motrix')
+    // The product name; MDXP requires only a non-empty string here.
+    expect(result.server.name).toBe('karox')
     expect(result.pairToken).toBeUndefined()
   })
 

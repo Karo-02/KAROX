@@ -6,10 +6,24 @@ import { pathToFileURL } from 'node:url'
 import { load } from 'js-yaml'
 import { verifyZsyncFile } from './appimage-artifact.mjs'
 import { parseStrictSemVer } from './release-metadata.mjs'
+import {
+  DEFAULT_RELEASE_PLATFORM_SET,
+  resolveReleasePlatformSet,
+} from './release-platform-set.mjs'
+
+// electron-builder names every updater asset `${productName}-...` (deb uses
+// `${productName}_...`). brand-parity.test.ts keeps this equal to the builder
+// productName so a feed can never point a KAROX install at Motrix assets.
+export const UPDATE_ASSET_PRODUCT_NAME = 'KAROX'
 
 const MANIFEST_PLATFORMS = [
   { suffix: '', legacyExtension: '.exe', requiredExtensions: ['.exe'] },
-  { suffix: '-mac', legacyExtension: '.zip', requiredExtensions: ['.zip'] },
+  {
+    suffix: '-mac',
+    macos: true,
+    legacyExtension: '.zip',
+    requiredExtensions: ['.zip'],
+  },
   {
     suffix: '-linux',
     legacyExtension: '.deb',
@@ -27,18 +41,31 @@ export async function verifyUpdateArtifacts({
   version,
   channel = releaseChannelFromVersion(version),
   requireAll = false,
+  platformSet = DEFAULT_RELEASE_PLATFORM_SET,
 }) {
   if (!version) throw new Error('Expected release version')
   assertReleaseVersionChannel(version, channel)
-  const manifestNames = expectedManifestNames(channel)
+  const selectedSet = resolveReleasePlatformSet(platformSet)
+  const manifestNames = expectedManifestNames(channel, selectedSet)
   const expectedSet = new Set(manifestNames)
-  const unexpected = (await readdir(directory)).filter(
+  const entries = await readdir(directory)
+  const unexpected = entries.filter(
     (name) => isUpdateManifest(name) && !expectedSet.has(name)
   )
   if (unexpected.length > 0) {
     throw new Error(
-      `Unexpected update manifests for ${channel}: ${unexpected.join(', ')}`
+      `Unexpected update manifests for ${channel}: ${unexpected.join(', ')} (${selectedSet.name} platform set)`
     )
+  }
+  if (!selectedSet.macos) {
+    const macAssets = entries.filter((name) =>
+      /(?:\.dmg|-(?:arm64|x64)\.zip)(?:\.blockmap)?$/u.test(name)
+    )
+    if (macAssets.length > 0) {
+      throw new Error(
+        `macOS assets are not part of the ${selectedSet.name} platform set: ${macAssets.join(', ')}`
+      )
+    }
   }
   const manifests = []
 
@@ -114,10 +141,13 @@ export async function verifyUpdateArtifacts({
   }
 }
 
-function expectedManifestNames(channel) {
+function expectedManifestNames(channel, platformSet) {
   const prefixes = channel === 'stable' ? ['latest', 'beta'] : ['beta']
+  const platforms = MANIFEST_PLATFORMS.filter(
+    (platform) => platformSet.macos || !platform.macos
+  )
   return prefixes.flatMap((prefix) =>
-    MANIFEST_PLATFORMS.map(({ suffix }) => `${prefix}${suffix}.yml`)
+    platforms.map(({ suffix }) => `${prefix}${suffix}.yml`)
   )
 }
 
@@ -190,6 +220,14 @@ function parseFile(manifestName, index, value) {
   if (typeof url !== 'string' || !isSafeFlatName(url)) {
     throw new Error(`${manifestName}: files[${index}].url is not a safe name`)
   }
+  if (
+    !url.startsWith(`${UPDATE_ASSET_PRODUCT_NAME}-`) &&
+    !url.startsWith(`${UPDATE_ASSET_PRODUCT_NAME}_`)
+  ) {
+    throw new Error(
+      `${manifestName}: files[${index}].url must be a ${UPDATE_ASSET_PRODUCT_NAME} asset`
+    )
+  }
   if (typeof sha512 !== 'string' || !isSha512(sha512)) {
     throw new Error(`${manifestName}: files[${index}].sha512 is invalid`)
   }
@@ -257,13 +295,15 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const version =
     readArg('--version') ?? process.env.GITHUB_REF_NAME?.replace(/^v/, '')
   const requireAll = process.argv.includes('--require-all')
+  const platformSet = readArg('--platform-set') ?? DEFAULT_RELEASE_PLATFORM_SET
   const result = await verifyUpdateArtifacts({
     directory,
     version,
     channel: readArg('--channel') ?? releaseChannelFromVersion(version),
     requireAll,
+    platformSet,
   })
   console.log(
-    `Verified ${result.manifests.length} update manifest(s) and ${result.assets.length} asset(s)`
+    `Verified ${result.manifests.length} update manifest(s) and ${result.assets.length} asset(s) for the ${platformSet} platform set`
   )
 }

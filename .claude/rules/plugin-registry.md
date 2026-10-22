@@ -36,7 +36,7 @@ fixture, and conformance corpus.
   grants always derive from the parsed manifest.
 - Reserved publisher namespaces remain unavailable to community manifests.
   Incompatible entries remain viewable but not installable.
-- `motrix://plugins/<id>` is navigation-only. It must not encode or trigger an
+- `karox://plugins/<id>` is navigation-only. It must not encode or trigger an
   install; every installation requires the in-app consent flow.
 
 ## Query Contract

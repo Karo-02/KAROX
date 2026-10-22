@@ -8,8 +8,15 @@ import { MotrixDatabase } from '@core/session/motrix-database'
 import { ErrorCode } from '@shared/errors'
 import { Queries } from '@shared/protocol/queries'
 import { generalSettingsSnapshot } from '@test-utils/general-settings'
+import { makeLinkBatchRuntime } from '@test-utils/link-batch'
+import {
+  makeCaptureCoordinatorStub,
+  makeInMemoryQueueService,
+  makeQueueServiceStub,
+} from '@test-utils/queue'
 import { makeDownloadTask } from '@test-utils/task'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createServerQueueHostActions } from '../queue-host-actions'
 import { buildServerQueryHandlers, type ServerQueryContext } from './queries'
 
 vi.mock('../plugin/ffmpeg-detect-server', () => ({
@@ -147,6 +154,7 @@ function makeCtx(over: Record<string, unknown> = {}) {
     },
     pluginsDir: '',
     hostVersion: '2.0',
+    appVersion: '1.0.0',
     motrixDatabase: { getMetadata: vi.fn() },
     userDataDir: '',
     speedLimitController: { getState: vi.fn() },
@@ -158,6 +166,9 @@ function makeCtx(over: Record<string, unknown> = {}) {
     serverDirectoryService: { list: vi.fn(), validate: vi.fn() },
     environment: {},
     getResolvedLanguage: () => 'en-US',
+    queueService: makeQueueServiceStub(),
+    captureCoordinator: makeCaptureCoordinatorStub(),
+    getDirectResourceProxyOptions: () => null,
     ...over,
   }
 }
@@ -758,5 +769,89 @@ describe('directory location query validation', () => {
     ).toEqual({ ok: false, error: { code: 'invalidPath' } })
     expect(getApp).not.toHaveBeenCalled()
     expect(locations).not.toHaveBeenCalled()
+  })
+})
+
+describe('buildServerQueryHandlers — download queues and captures', () => {
+  it('answers every queue and capture query channel without power actions', async () => {
+    const queues = makeInMemoryQueueService({
+      host: createServerQueueHostActions({
+        pathPolicy: {
+          authorizeDirectory: vi.fn(async (dir: string) => ({
+            canonicalPath: dir,
+          })) as never,
+        },
+      }),
+    })
+    try {
+      const linkBatch = makeLinkBatchRuntime({
+        createTask: vi.fn(),
+        queues: queues.service,
+      })
+      const handlers = buildServerQueryHandlers(
+        makeCtx({
+          queueService: queues.service,
+          captureCoordinator: {
+            resolve: vi.fn(() => false),
+            listPending: vi.fn(() => []),
+          },
+          linkBatch,
+        }) as unknown as ServerQueryContext
+      )
+      await expect(handlers[Queries.ListQueues]?.()).resolves.toMatchObject({
+        capabilities: { powerActions: [], openPath: false },
+        queues: [{ id: 'main' }],
+      })
+      await expect(
+        handlers[Queries.GetTaskDescription]?.({ taskId: 'missing' })
+      ).resolves.toEqual({ description: '' })
+      await expect(
+        handlers[Queries.ProbeDownloadUrl]?.({ url: 'https://example.com/a' })
+      ).resolves.toEqual({ ok: false })
+      await expect(
+        handlers[Queries.ListPendingDownloadCaptures]?.()
+      ).resolves.toEqual([])
+      const offered = linkBatch.coordinator.offer(
+        {
+          origin: 'page',
+          items: [{ url: 'https://example.com/a.zip', kind: 'link' }],
+          userAgent: 'Private-UA',
+          cookies: [
+            {
+              host: 'example.com',
+              cookies: [
+                {
+                  name: 'sid',
+                  value: 'private-cookie',
+                  domain: 'example.com',
+                  path: '/',
+                  secure: false,
+                },
+              ],
+            },
+          ],
+        },
+        { kind: 'renderer' }
+      )
+      if (!offered.ok) throw new Error('offer refused')
+      const pending = await handlers[Queries.ListPendingLinkBatches]?.()
+      expect(pending).toMatchObject([
+        {
+          batchId: offered.batchId,
+          items: [{ itemId: '0', filename: 'a.zip' }],
+        },
+      ])
+      expect(JSON.stringify(pending)).not.toContain('private-cookie')
+      expect(JSON.stringify(pending)).not.toContain('Private-UA')
+      await expect(
+        handlers[Queries.ProbeLinkBatchItems]?.({
+          batchId: offered.batchId,
+          itemIds: ['0'],
+        })
+      ).resolves.toEqual([{ itemId: '0', sizeBytes: null, filename: null }])
+      linkBatch.coordinator.cancelAll()
+    } finally {
+      queues.close()
+    }
   })
 })

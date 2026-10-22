@@ -27,7 +27,7 @@ describe('ForwardableEvents', () => {
   })
 
   it('has the expected number of forwardable events', () => {
-    expect(ForwardableEvents).toHaveLength(59)
+    expect(ForwardableEvents).toHaveLength(65)
   })
 
   it('includes the bridge approval events (web-shell pairing)', () => {
@@ -116,6 +116,18 @@ describe('ForwardableEvents', () => {
   it('includes the notification events', () => {
     expect(ForwardableEvents).toContain(Events.NotificationAdded)
     expect(ForwardableEvents).toContain(Events.NotificationsChanged)
+  })
+
+  it('includes the download queue and capture events', () => {
+    expect(ForwardableEvents).toContain(Events.QueuesChanged)
+    expect(ForwardableEvents).toContain(Events.QueueCompleted)
+    expect(ForwardableEvents).toContain(Events.DownloadCaptureRequested)
+    expect(ForwardableEvents).toContain(Events.DownloadCaptureSettled)
+  })
+
+  it('includes the link picker events', () => {
+    expect(ForwardableEvents).toContain(Events.LinkBatchRequested)
+    expect(ForwardableEvents).toContain(Events.LinkBatchSettled)
   })
 
   it('excludes EngineFailureOccurred (internal main-process producer signal)', () => {

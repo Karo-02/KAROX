@@ -38,6 +38,7 @@ import type { OccurrenceDispatcher } from '@core/task/occurrences/occurrence-dis
 import { admitDownloadSources } from '@core/task/source-admission'
 import type { TaskManager } from '@core/task/task-manager'
 import { taskRowToDownloadTask } from '@core/task/task-row-to-download-task'
+import { RECOGNIZED_INCOMPLETE_SUFFIXES } from '@shared/constants/incomplete'
 import { AppError, DownloadErrorCode, ErrorCode } from '@shared/errors'
 import { Events } from '@shared/protocol/events'
 import type { MagnetFileSelectionPayload } from '@shared/schemas/add-task'
@@ -2173,6 +2174,18 @@ function isAria2NotFoundError(err: unknown, gid: string): boolean {
   )
 }
 
+/**
+ * A failed swap's in-flight container `<name><suffix>` under any recognized
+ * incomplete suffix (current or Motrix), case-insensitively, with a
+ * non-empty `<name>`.
+ */
+function hasIncompleteContainerName(name: string): boolean {
+  const lower = name.toLowerCase()
+  return RECOGNIZED_INCOMPLETE_SUFFIXES.some(
+    (suffix) => lower.length > suffix.length && lower.endsWith(suffix)
+  )
+}
+
 function isSafeSwapCleanupArtifactPath(
   entry: MetadataInstanceCache,
   artifactPath: string
@@ -2186,8 +2199,7 @@ function isSafeSwapCleanupArtifactPath(
   if (
     normalized === metadataDir &&
     dirname(normalized) === saveDir &&
-    basename(normalized).length > '.motrix'.length &&
-    normalized.toLowerCase().endsWith('.motrix')
+    hasIncompleteContainerName(basename(normalized))
   ) {
     return true
   }

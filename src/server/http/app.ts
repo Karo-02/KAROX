@@ -28,7 +28,7 @@ import { parseTaskInspectorActivitySnapshot } from '@shared/schemas/task-inspect
 import { torrentRpcBodyLimitSchema } from '@shared/schemas/torrent-request-limits'
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
 import { bindEventHeartbeat } from './event-heartbeat'
-import { bindEventBroadcaster } from './events'
+import { bindEventBroadcaster, type EventClientCounter } from './events'
 import { type OperatorAuthOptions, registerOperatorAuth } from './operator-auth'
 import { ServiceUnavailableError } from './service-unavailable-error'
 import {
@@ -106,6 +106,8 @@ export interface AppOptions {
   bridgeCommandHandlers?: Record<string, Handler>
   bridgeQueryHandlers?: Record<string, Handler>
   eventBus?: EventBus
+  /** Receives the live count of connected renderer event clients. */
+  eventClients?: EventClientCounter
   pluginLogSource?: Pick<CapabilityHost, 'subscribeLog'>
   rendererDir?: string
   healthCheck?: () => { ok: boolean } | Promise<{ ok: boolean }>
@@ -223,6 +225,8 @@ export async function createApp(
 
   if (opts.eventBus) {
     const broadcaster = bindEventBroadcaster(opts.eventBus)
+    opts.eventClients?.attach(broadcaster.eligibleCount)
+    app.addHook('onClose', async () => opts.eventClients?.attach(() => 0))
     const unsubscribePluginLogs = opts.pluginLogSource?.subscribeLog(
       (pluginId, entry) => {
         broadcaster.broadcast(`${Events.PluginLog}:${pluginId}`, [entry])

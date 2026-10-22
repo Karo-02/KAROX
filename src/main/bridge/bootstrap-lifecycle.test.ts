@@ -25,6 +25,7 @@ import {
   BridgeQueries,
   type BridgeStatusInfo,
 } from '@shared/protocol/bridge'
+import { Events } from '@shared/protocol/events'
 import { EngineState } from '@shared/types/engine'
 import { TaskStatus } from '@shared/types/task'
 import {
@@ -346,6 +347,76 @@ describe('desktop bridge bootstrap ownership', () => {
     }
   })
 
+  it('registers the karox surface with live clipboard state and tracked link handlers', async () => {
+    const coordinator = new MainProcessWorkCoordinator()
+    const karoxRegistration = vi.spyOn(
+      WebSocketBridgeServer.prototype,
+      'registerKaroxMethods'
+    )
+    const linkOffer = vi.fn(async () => ({
+      batchId: '6f1c1c52-8a7e-4d6b-9a55-4c2f0e3b7a11',
+      presented: 'window' as const,
+    }))
+    const eventBus = { on: vi.fn(), off: vi.fn() }
+    let monitoring = true
+    const runtime = await bootstrapBridge({
+      ...args(),
+      eventBus,
+      trackAsyncWork: (operation) => coordinator.run(operation),
+      karox: {
+        getAppSettings: () => ({
+          clipboardMonitoring: monitoring,
+          clipboardFileTypes: ['zip'],
+        }),
+        linkHandlers: { linkOffer },
+      },
+    })
+    if (!runtime) throw new Error('bridge did not start')
+    try {
+      const deps = karoxRegistration.mock.calls[0]?.[0]
+      if (!deps) throw new Error('karox methods were not registered')
+      expect(deps.clipboardMonitorAvailable).toBe(true)
+      expect(deps.linksAdd).toBeUndefined()
+      expect(runtime.server.getKaroxCapabilities()).toMatchObject({
+        runtime: 'electron',
+        clipboardMonitor: 'active',
+        captureFileTypes: ['zip'],
+        features: { linkOffer: true, linksAdd: false },
+      })
+      monitoring = false
+      expect(runtime.server.getKaroxCapabilities()?.clipboardMonitor).toBe(
+        'off'
+      )
+
+      // The shell wraps the composed handler in main-process work tracking.
+      const lease = coordinator.prepareForPowerAction()
+      const pending = deps.linkOffer?.(
+        {
+          offerId: 'offer-0001',
+          origin: 'page',
+          items: [{ url: 'https://example.com/a.zip', kind: 'link' }],
+        },
+        {} as never
+      )
+      expect(lease.hasIncomingWork()).toBe(true)
+      lease.release()
+      await pending
+      expect(linkOffer).toHaveBeenCalledOnce()
+
+      expect(eventBus.on).toHaveBeenCalledWith(
+        Events.SettingsChanged,
+        expect.any(Function)
+      )
+    } finally {
+      await runtime.shutdown()
+    }
+    // The settings subscription lives on the process-lifetime bus.
+    const listener = eventBus.on.mock.calls.find(
+      ([event]) => event === Events.SettingsChanged
+    )?.[1]
+    expect(eventBus.off).toHaveBeenCalledWith(Events.SettingsChanged, listener)
+  })
+
   it('acquires the data-root lock before the first bridge store load', async () => {
     const lockPath = join(userDataDir, 'bridge', BRIDGE_DATA_DIR_LOCK_FILE_NAME)
     const load = vi.spyOn(PairingService.prototype, 'load')
@@ -382,13 +453,13 @@ describe('desktop bridge bootstrap ownership', () => {
 
   it('starts on Windows after cleaning default desktop crash residue', async () => {
     const originalPlatform = process.platform
-    const originalOverride = process.env.MOTRIX_BRIDGE_DATA_DIR
+    const originalOverride = process.env.KAROX_BRIDGE_DATA_DIR
     const bridgeDirectory = join(userDataDir, 'bridge')
     const localToken = 'L'.repeat(43)
     let runtime: Awaited<ReturnType<typeof bootstrapBridge>> = null
 
     Object.defineProperty(process, 'platform', { value: 'win32' })
-    delete process.env.MOTRIX_BRIDGE_DATA_DIR
+    delete process.env.KAROX_BRIDGE_DATA_DIR
     try {
       await mkdir(bridgeDirectory, { recursive: true })
       await writeFile(
@@ -416,9 +487,9 @@ describe('desktop bridge bootstrap ownership', () => {
       await runtime?.shutdown()
       Object.defineProperty(process, 'platform', { value: originalPlatform })
       if (originalOverride === undefined) {
-        delete process.env.MOTRIX_BRIDGE_DATA_DIR
+        delete process.env.KAROX_BRIDGE_DATA_DIR
       } else {
-        process.env.MOTRIX_BRIDGE_DATA_DIR = originalOverride
+        process.env.KAROX_BRIDGE_DATA_DIR = originalOverride
       }
     }
   })
@@ -563,16 +634,17 @@ describe('desktop bridge bootstrap ownership', () => {
   })
 
   it.each([
-    [false, 'test', true],
-    [true, 'test', false],
-    [false, 'production', false],
+    [false, 'test', true, 'KAROX_DEV_TRUSTED_EXTENSIONS'],
+    [false, 'test', true, 'MOTRIX_DEV_TRUSTED_EXTENSIONS'],
+    [true, 'test', false, 'KAROX_DEV_TRUSTED_EXTENSIONS'],
+    [false, 'production', false, 'KAROX_DEV_TRUSTED_EXTENSIONS'],
   ] as const)(
-    'gates an env development id for isPackaged=%s NODE_ENV=%s',
-    async (isPackaged, nodeEnv, expectedOfficial) => {
+    'gates an env development id for isPackaged=%s NODE_ENV=%s via %s',
+    async (isPackaged, nodeEnv, expectedOfficial, variable) => {
       const devId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-      const previous = process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS
+      const previous = process.env[variable]
       const previousNodeEnv = process.env.NODE_ENV
-      process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS = `chromium:${devId}`
+      process.env[variable] = `chromium:${devId}`
       process.env.NODE_ENV = nodeEnv
       electron.isPackaged = isPackaged
       snapRuntime.enabled = isPackaged
@@ -598,9 +670,9 @@ describe('desktop bridge bootstrap ownership', () => {
       } finally {
         await runtime?.shutdown()
         if (previous === undefined) {
-          delete process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS
+          delete process.env[variable]
         } else {
-          process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS = previous
+          process.env[variable] = previous
         }
         if (previousNodeEnv === undefined) {
           delete process.env.NODE_ENV
@@ -624,6 +696,7 @@ describe('desktop bridge bootstrap ownership', () => {
       ).mockResolvedValueOnce({
         failures: [
           {
+            host: 'app.motrix.bridge',
             browser: 'chrome',
             path: '/test/chrome',
             operation: 'manifest',
@@ -645,7 +718,7 @@ describe('desktop bridge bootstrap ownership', () => {
         )
       )
       expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining('restart Motrix')
+        expect.stringContaining('restart KAROX')
       )
 
       await runtime?.shutdown()
@@ -730,6 +803,7 @@ describe('desktop bridge bootstrap ownership', () => {
       NativeMessagingInstaller.prototype.syncManifests
     ).mockResolvedValueOnce({
       failures: (['chrome', 'edge', 'firefox'] as const).map((browser) => ({
+        host: 'app.motrix.bridge',
         browser,
         path: `/test/${browser}`,
         operation: 'manifest',
@@ -762,6 +836,7 @@ describe('desktop bridge bootstrap ownership', () => {
       ).mockResolvedValueOnce({
         failures: [
           {
+            host: 'app.motrix.bridge',
             browser: 'edge',
             path: '/test/edge',
             operation: 'manifest',

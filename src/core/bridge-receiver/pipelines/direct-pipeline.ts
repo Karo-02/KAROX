@@ -18,6 +18,17 @@ export interface DirectPipelineDeps {
 }
 
 /**
+ * Queue placement chosen in a capture dialog. Absent for an unconfirmed
+ * submit, whose request then carries none of these fields.
+ */
+export interface DirectTaskPlacement {
+  /** `false` asks for a paused "download later" task. */
+  start: boolean
+  queueId?: string
+  description?: string
+}
+
+/**
  * Builds the engine request for `kind: 'direct'` and dispatches to
  * createTaskHandler. The handler internally registers the task with
  * TaskManager + persists via MotrixDatabase, so DirectPipeline does
@@ -29,7 +40,10 @@ export interface DirectPipelineDeps {
 export class DirectPipeline {
   constructor(private readonly deps: DirectPipelineDeps) {}
 
-  async dispatch(adapted: AdaptedDirect): Promise<{ taskId: string }> {
+  async dispatch(
+    adapted: AdaptedDirect,
+    placement?: DirectTaskPlacement
+  ): Promise<{ taskId: string }> {
     // Keep Referer in the same header path as the download and plugin hooks,
     // so metadata discovery can reconstruct the request without passthrough
     // engine options. A supplied header takes precedence over the page URL.
@@ -52,6 +66,17 @@ export class DirectPipeline {
       // inherits the app's global split and per-server connection settings.
       headers,
       proxy: undefined,
+      ...(placement === undefined
+        ? {}
+        : {
+            start: placement.start,
+            ...(placement.queueId === undefined
+              ? {}
+              : { queueId: placement.queueId }),
+            ...(placement.description === undefined
+              ? {}
+              : { description: placement.description }),
+          }),
     }
     const { taskId } = await this.deps.createTask(req, undefined, {
       source: 'bridge',

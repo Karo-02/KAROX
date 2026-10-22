@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>KAROX tray icon, downloads active</title>
+  <!-- Tray glyph with the activity dot shown while downloads are in progress.
+       The dot sits in the open side of the K chevron; the generator recolours
+       the glyph and the dot separately for light and dark menu bars. -->
+  <g id="glyph" fill="#000000">
+    <rect x="2" y="9" width="3" height="21" rx="1.5"/>
+    <rect x="7" y="2" width="3" height="28" rx="1.5"/>
+    <path d="M21.88 2.88L10.88 13.88A3 3 0 0 0 10.88 18.12L21.88 29.12A3 3 0 0 0 26.12 24.88L17.24 16L26.12 7.12A3 3 0 0 0 21.88 2.88Z"/>
+  </g>
+  <circle id="activity" cx="26.5" cy="16" r="3.5" fill="#3CF0D8"/>
+</svg>

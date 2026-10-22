@@ -1,7 +1,7 @@
 import path from 'node:path'
 import {
-  INCOMPLETE_SUFFIX,
   MAX_DEDUP_ATTEMPTS,
+  RECOGNIZED_INCOMPLETE_SUFFIXES,
 } from '@shared/constants/incomplete'
 import { AppError, ErrorCode } from '@shared/errors'
 import { outputNameIdentity } from './output-path-identity'
@@ -36,8 +36,11 @@ export class FinalNamePickerImpl implements FinalNamePicker {
     const reserved = new Set(reservedNames.map(outputNameIdentity))
     const isReserved = (name: string): boolean =>
       reserved.has(outputNameIdentity(name)) ||
-      reserved.has(outputNameIdentity(`${name}${INCOMPLETE_SUFFIX}`)) ||
-      reserved.has(outputNameIdentity(`${name}${INCOMPLETE_SUFFIX}.aria2`)) ||
+      RECOGNIZED_INCOMPLETE_SUFFIXES.some(
+        (suffix) =>
+          reserved.has(outputNameIdentity(`${name}${suffix}`)) ||
+          reserved.has(outputNameIdentity(`${name}${suffix}.aria2`))
+      ) ||
       (adjacentControlFile && reserved.has(outputNameIdentity(`${name}.aria2`)))
     if (
       !isReserved(desiredName) &&
@@ -70,13 +73,19 @@ export class FinalNamePickerImpl implements FinalNamePicker {
     adjacentControlFile = false
   ): Promise<boolean> {
     const finalPath = path.join(dir, name)
-    const tempPath = finalPath + INCOMPLETE_SUFFIX
-    const [f, t, c] = await Promise.all([
+    // A partial (or its aria2 control file) under any recognized suffix
+    // claims the name: this app's own `.karox`, and a `.motrix` partial that
+    // a side-by-side Motrix install may be downloading into right now (or
+    // that an imported task resumes later).
+    const probes = await Promise.all([
       this.fs.exists(finalPath),
-      this.fs.exists(tempPath),
+      ...RECOGNIZED_INCOMPLETE_SUFFIXES.flatMap((suffix) => [
+        this.fs.exists(`${finalPath}${suffix}`),
+        this.fs.exists(`${finalPath}${suffix}.aria2`),
+      ]),
       adjacentControlFile ? this.fs.exists(`${finalPath}.aria2`) : false,
     ])
-    return f || t || c
+    return probes.some(Boolean)
   }
 }
 

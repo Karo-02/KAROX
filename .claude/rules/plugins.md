@@ -42,7 +42,8 @@ record before unpacking. Never trust release metadata as the digest source or
 weaken verification to handle an unavailable artifact.
 
 Server builds must carry verified seeds into the runtime image and set
-`MOTRIX_BUILTIN_PLUGIN_DIR`; otherwise a missing directory is tolerated and
+`KAROX_BUILTIN_PLUGIN_DIR` (the deprecated
+`MOTRIX_BUILTIN_PLUGIN_DIR` alias is still read); otherwise a missing directory is tolerated and
 the image silently starts without builtins. Container builtin updates require
 a new image rather than an in-place sync.
 

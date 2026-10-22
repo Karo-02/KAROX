@@ -1,14 +1,31 @@
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import { z } from 'zod'
 import { parseServerBoolean } from '../environment'
 
 export const REMOTE_EXTENSION_PUBLIC_URL_MAX_LENGTH = 4_096
 
+/**
+ * Preferred (`KAROX_*`) names, used in diagnostics. Each is also readable under
+ * its deprecated `MOTRIX_*` alias; see `REMOTE_EXTENSION_ENV_SUFFIX`.
+ */
 export const RemoteExtensionEnvironmentVariable = {
-  Enabled: 'MOTRIX_REMOTE_EXTENSION_ENABLED',
-  PublicWebSocketUrl: 'MOTRIX_REMOTE_EXTENSION_PUBLIC_URL',
-  PublicOperatorUrl: 'MOTRIX_PUBLIC_URL',
-  AllowInsecureOperatorHttp: 'MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP',
+  Enabled: 'KAROX_REMOTE_EXTENSION_ENABLED',
+  PublicWebSocketUrl: 'KAROX_REMOTE_EXTENSION_PUBLIC_URL',
+  PublicOperatorUrl: 'KAROX_PUBLIC_URL',
+  AllowInsecureOperatorHttp: 'KAROX_ALLOW_INSECURE_OPERATOR_HTTP',
 } as const
+
+/** Registry suffix behind each variable, for alias-aware lookup. */
+const REMOTE_EXTENSION_ENV_SUFFIX = {
+  [RemoteExtensionEnvironmentVariable.Enabled]:
+    RuntimeEnv.REMOTE_EXTENSION_ENABLED,
+  [RemoteExtensionEnvironmentVariable.PublicWebSocketUrl]:
+    RuntimeEnv.REMOTE_EXTENSION_PUBLIC_URL,
+  [RemoteExtensionEnvironmentVariable.PublicOperatorUrl]: RuntimeEnv.PUBLIC_URL,
+  [RemoteExtensionEnvironmentVariable.AllowInsecureOperatorHttp]:
+    RuntimeEnv.ALLOW_INSECURE_OPERATOR_HTTP,
+} as const satisfies Record<RemoteExtensionEnvironmentVariable, string>
 
 export type RemoteExtensionEnvironmentVariable =
   (typeof RemoteExtensionEnvironmentVariable)[keyof typeof RemoteExtensionEnvironmentVariable]
@@ -339,6 +356,8 @@ function parseBooleanFlag(
 
 /**
  * Parse the opt-in remote Extension surface without consulting process state.
+ * Each variable is read as `KAROX_<NAME>` first, then the deprecated
+ * `MOTRIX_<NAME>` alias.
  *
  * Invalid input is data, not an exception: callers keep the Extension routes
  * closed while the unrelated server surfaces continue to start. Unknown
@@ -348,8 +367,15 @@ export function parseRemoteExtensionConfig(
   environment: RemoteExtensionEnvironment = {}
 ): RemoteExtensionConfig {
   try {
+    const resolved: Record<string, string | undefined> = {}
+    for (const variable of Object.values(RemoteExtensionEnvironmentVariable)) {
+      resolved[variable] = resolveEnvAlias(
+        environment,
+        REMOTE_EXTENSION_ENV_SUFFIX[variable]
+      ).value
+    }
     const parsedEnvironment =
-      remoteExtensionEnvironmentSchema.safeParse(environment)
+      remoteExtensionEnvironmentSchema.safeParse(resolved)
     if (!parsedEnvironment.success) {
       return invalid(
         'configuration',

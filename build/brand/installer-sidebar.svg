@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 314" width="164" height="314">
+  <title>KAROX installer sidebar</title>
+  <!-- NSIS Welcome/Finish sidebar (Modern UI 2, 164 x 314 px, 24-bit BMP). -->
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#191D2A"/>
+      <stop offset="1" stop-color="#0A0C13"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="82" cy="96" r="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stream" x1="0" y1="214" x2="0" y2="314" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity=".2"/>
+    </linearGradient>
+  </defs>
+  <rect width="164" height="314" fill="url(#backdrop)"/>
+  <rect width="164" height="314" fill="url(#halo)"/>
+  <path d="M22 262V320M34 244V320M46 274V320M58 232V320M70 256V320M82 222V320M94 250V320M106 236V320M118 268V320M130 246V320M142 260V320" stroke="url(#stream)" stroke-width="3" stroke-linecap="round"/>
+  <image href="karox-icon.svg" x="26" y="36" width="112" height="112"/>
+  <image href="karox-wordmark.svg" x="42" y="164" width="80" height="18.06"/>
+</svg>

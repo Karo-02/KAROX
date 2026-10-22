@@ -1,4 +1,5 @@
 import type { Logger } from '@core/logger'
+import { BRAND } from '@shared/brand'
 import {
   isIssuedRemoteExtensionConfig,
   type RemoteExtensionConfig,
@@ -6,11 +7,10 @@ import {
 
 type StartupLogger = Pick<Logger, 'info' | 'warn'>
 
-const INSECURE_OPERATOR_WARNING =
-  'Motrix operator UI uses HTTP. The operator token, pairing codes, session cookies, and administrator traffic are not protected by TLS. Use only on a trusted network; HTTPS is recommended.'
+const INSECURE_OPERATOR_WARNING = `${BRAND.productName} operator UI uses HTTP. The operator token, pairing codes, session cookies, and administrator traffic are not protected by TLS. Use only on a trusted network; HTTPS is recommended.`
 
 /**
- * Print the exact address a user should copy into Motrix Extension.
+ * Print the exact address a user should copy into the browser Extension.
  *
  * This runs only after the MBP1 listener and remote Extension routes are ready.
  * Parser issuance is checked again at the log boundary so an untrusted string
@@ -30,6 +30,6 @@ export function logRemoteExtensionPairingReady(
   }
   log.info(
     { extensionServerAddress },
-    `Motrix Extension pairing ready. Enter this Server address in the Extension: ${extensionServerAddress}`
+    `${BRAND.productName} Extension pairing ready. Enter this Server address in the Extension: ${extensionServerAddress}`
   )
 }

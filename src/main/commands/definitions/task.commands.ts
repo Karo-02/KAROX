@@ -1,4 +1,3 @@
-import { pauseAllTasks, resumeAllTasks } from '@core/task/actions'
 import { CommandIds } from '@shared/commands-catalog'
 import { Events } from '@shared/protocol/events'
 import type { CommandRegistry } from '../command-registry'
@@ -69,7 +68,7 @@ export function registerTaskCommands(
     title: 'menu.task.pauseAllTask',
     precondition: ctxTrue('hasAnyActiveTask'),
     run: async ({ deps }) => {
-      await pauseAllTasks(deps)
+      await deps.pauseAllTasks()
     },
   })
 
@@ -78,7 +77,7 @@ export function registerTaskCommands(
     title: 'menu.task.resumeAllTask',
     precondition: ctxTrue('hasAnyPausedTask'),
     run: async ({ deps }) => {
-      await resumeAllTasks(deps)
+      await deps.resumeAllTasks()
     },
   })
 

@@ -1,9 +1,9 @@
 # Flatpak Native Messaging companion
 
-Motrix's Flatpak browser integration has two deliberately separate layers:
+KAROX's Flatpak browser integration has two deliberately separate layers:
 
-1. `motrix-flatpak-native-host` runs outside the Flatpak sandbox as the browser's Native Messaging host. It owns the browser manifests, launches the fixed Motrix Flatpak application, and forwards only the framed pairing request.
-2. `motrix-native-host-broker` runs inside Motrix's Flatpak sandbox. It resolves the bridge endpoint, performs the localhost health check, and obtains the one-time nonce. The companion does not reimplement or weaken this security boundary.
+1. `motrix-flatpak-native-host` runs outside the Flatpak sandbox as the browser's Native Messaging host. It owns the browser manifests, launches the fixed KAROX Flatpak application, and forwards only the framed pairing request.
+2. `motrix-native-host-broker` runs inside KAROX's Flatpak sandbox. It resolves the bridge endpoint, performs the localhost health check, and obtains the one-time nonce. The companion does not reimplement or weaken this security boundary.
 
 The GitHub Release publishes a standalone archive for each supported 64-bit Linux architecture:
 
@@ -12,9 +12,11 @@ The GitHub Release publishes a standalone archive for each supported 64-bit Linu
 
 Each archive includes the project license, bilingual third-party notices, and the complete third-party license texts required by the Rust executables.
 
+The archive, executable, and directory names keep the `motrix` spelling for compatibility with the existing Native Messaging manifests and the official Motrix browser extension; they are not renamed with the product.
+
 ## Install
 
-Install the Motrix Flatpak first, then download the archive matching the host CPU from the same Motrix GitHub Release:
+Install the KAROX Flatpak first, then download the archive matching the host CPU from the same KAROX GitHub Release:
 
 ```sh
 tar -xzf Motrix-Native-Host-<version>-linux-<arch>.tar.gz
@@ -26,10 +28,10 @@ cd Motrix-Native-Host-<version>-linux-<arch>
 The installer copies the companion to:
 
 ```text
-$XDG_DATA_HOME/motrix/native-messaging/motrix-flatpak-native-host
+$XDG_DATA_HOME/karox/native-messaging/motrix-flatpak-native-host
 ```
 
-When `XDG_DATA_HOME` is unset, it uses `~/.local/share`. Configuration is stored at `$XDG_CONFIG_HOME/motrix/native-messaging/flatpak-companion.json`, falling back to `~/.config`. The installer writes user-level Native Messaging manifests for Chrome, Chromium, Edge, and Firefox.
+When `XDG_DATA_HOME` is unset, it uses `~/.local/share`. Configuration is stored at `$XDG_CONFIG_HOME/karox/native-messaging/flatpak-companion.json`, falling back to `~/.config`. The installer writes user-level Native Messaging manifests for Chrome, Chromium, Edge, and Firefox.
 
 If Flatpak is installed at a nonstandard absolute path, use:
 
@@ -53,8 +55,8 @@ Installation rejects symlinked, foreign-owned, or group/other-writable path comp
 
 The standard manifests cover browsers installed directly on the host. A browser that is itself sandboxed may require its distribution's separately trusted Native Messaging proxy and is not enabled by this archive alone.
 
-The companion registers only Motrix's built-in official extension identities. Custom extension IDs added inside the Flatpak app are not synchronized to the host companion and therefore are not registered by this installer.
+The companion registers only KAROX's built-in official extension identities. Custom extension IDs added inside the Flatpak app are not synchronized to the host companion and therefore are not registered by this installer.
 
-After upgrading the companion archive, run `install --force`, then `status`. The normal Motrix `.deb` and `.rpm` packages do not contain this Flatpak-only companion.
+After upgrading the companion archive, run `install --force`, then `status`. The normal KAROX `.deb` and `.rpm` packages do not contain this Flatpak-only companion.
 
-Once installed, the companion retains ownership of Motrix's shared Linux browser manifests. A `.deb`, `.rpm`, or Snap Motrix instance will not replace or remove companion-owned manifests. Uninstall the companion before intentionally switching browser integration back to a non-Flatpak installation.
+Once installed, the companion retains ownership of KAROX's shared Linux browser manifests. A `.deb`, `.rpm`, or Snap KAROX instance will not replace or remove companion-owned manifests. Uninstall the companion before intentionally switching browser integration back to a non-Flatpak installation.

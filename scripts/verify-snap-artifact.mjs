@@ -34,9 +34,12 @@ const PERSONAL_FILES = [
   '$HOME/.config/google-chrome/NativeMessagingHosts/app.motrix.bridge.json',
   '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.motrix.bridge.json',
   '$HOME/.mozilla/native-messaging-hosts/app.motrix.bridge.json',
+  '$HOME/.config/google-chrome/NativeMessagingHosts/app.karox.bridge.json',
+  '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.karox.bridge.json',
+  '$HOME/.mozilla/native-messaging-hosts/app.karox.bridge.json',
 ]
 
-const MOTRIX_PLUGS = [
+const KAROX_PLUGS = [
   'audio-playback',
   'browser-native-messaging',
   'browser-support',
@@ -160,7 +163,7 @@ async function findFileNamed(root, name) {
 
 function verifyMetadata(metadata, { arch, version }) {
   const root = requireRecord(metadata, 'meta/snap.yaml')
-  requireString(root.name, 'motrix', 'snap name')
+  requireString(root.name, 'karox', 'snap name')
   requireString(root.version, version, 'snap version')
   requireString(root.base, 'core24', 'snap base')
   requireString(root.grade, 'stable', 'snap grade')
@@ -172,15 +175,19 @@ function verifyMetadata(metadata, { arch, version }) {
     )
   }
   const links = requireRecord(root.links, 'snap links')
-  requireExactSet(links.website, ['https://motrix.app'], 'snap links.website')
+  requireExactSet(
+    links.website,
+    ['https://github.com/Karo-02/KAROX'],
+    'snap links.website'
+  )
   requireExactSet(
     links['source-code'],
-    ['https://github.com/agalwood/Motrix'],
+    ['https://github.com/Karo-02/KAROX'],
     'snap links.source-code'
   )
   requireExactSet(
     links.issues,
-    ['https://github.com/agalwood/Motrix/issues'],
+    ['https://github.com/Karo-02/KAROX/issues'],
     'snap links.issues'
   )
   requireExactSet(root.architectures, [arch], 'snap architectures')
@@ -189,40 +196,41 @@ function verifyMetadata(metadata, { arch, version }) {
   const appNames = Object.keys(apps).sort()
   if (
     appNames.length !== 2 ||
-    appNames[0] !== 'motrix' ||
+    appNames[0] !== 'karox' ||
     appNames[1] !== 'native-host'
   ) {
-    throw new Error('Snap must expose exactly motrix and native-host apps')
+    throw new Error('Snap must expose exactly karox and native-host apps')
   }
 
-  const motrix = requireRecord(apps.motrix, 'apps.motrix')
-  requireString(
-    motrix.command,
-    'app/motrix --no-sandbox',
-    'apps.motrix.command'
-  )
-  requireExactSet(motrix.plugs, MOTRIX_PLUGS, 'apps.motrix.plugs')
-  const motrixEnvironment = requireRecord(
-    motrix.environment,
-    'apps.motrix.environment'
+  const karox = requireRecord(apps.karox, 'apps.karox')
+  requireString(karox.command, 'app/karox --no-sandbox', 'apps.karox.command')
+  requireExactSet(karox.plugs, KAROX_PLUGS, 'apps.karox.plugs')
+  const karoxEnvironment = requireRecord(
+    karox.environment,
+    'apps.karox.environment'
   )
   requireString(
-    motrixEnvironment.MOTRIX_BRIDGE_DATA_DIR,
+    karoxEnvironment.KAROX_BRIDGE_DATA_DIR,
     '$SNAP_USER_COMMON/bridge',
-    'apps.motrix.environment.MOTRIX_BRIDGE_DATA_DIR'
+    'apps.karox.environment.KAROX_BRIDGE_DATA_DIR'
   )
+  if (Object.hasOwn(karoxEnvironment, 'MOTRIX_BRIDGE_DATA_DIR')) {
+    throw new Error(
+      'apps.karox.environment must set KAROX_BRIDGE_DATA_DIR, not the legacy alias'
+    )
+  }
   requireString(
-    motrixEnvironment.TMPDIR,
+    karoxEnvironment.TMPDIR,
     '$XDG_RUNTIME_DIR',
-    'apps.motrix.environment.TMPDIR'
+    'apps.karox.environment.TMPDIR'
   )
   requireExactArray(
-    motrix['command-chain'],
+    karox['command-chain'],
     [
       'snap/command-chain/gpu-2404-wrapper',
       'snap/command-chain/desktop-launch',
     ],
-    'apps.motrix.command-chain'
+    'apps.karox.command-chain'
   )
 
   const nativeHost = requireRecord(apps['native-host'], 'apps.native-host')
@@ -338,11 +346,11 @@ function verifyMetadata(metadata, { arch, version }) {
 
 function verifyDesktopFile(contents) {
   const requiredLines = [
-    'Exec=motrix %U',
+    'Exec=karox %U',
     `Icon=\${SNAP}/meta/gui/icon.png`,
     'Terminal=false',
     'Type=Application',
-    'MimeType=application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/motrix;',
+    'MimeType=application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/karox;',
   ]
   const lines = new Set(contents.split(/\r?\n/))
   for (const line of requiredLines) {
@@ -366,7 +374,7 @@ export async function verifyExtractedSnap({ root, arch, version }) {
   const metadata = load(await readFile(metadataPath, 'utf8'))
   verifyMetadata(metadata, { arch, version })
 
-  const desktopPath = path.join(root, 'meta', 'gui', 'motrix.desktop')
+  const desktopPath = path.join(root, 'meta', 'gui', 'karox.desktop')
   verifyDesktopFile(await readFile(desktopPath, 'utf8'))
   const icon = await lstat(path.join(root, 'meta', 'gui', 'icon.png')).catch(
     () => null
@@ -385,8 +393,8 @@ export async function verifyExtractedSnap({ root, arch, version }) {
   }
 
   await verifyExecutable(
-    path.join(root, 'app', 'motrix'),
-    'Motrix executable',
+    path.join(root, 'app', 'karox'),
+    'KAROX executable',
     architecture.elfMachine
   )
   await verifyExecutable(
@@ -449,7 +457,7 @@ export async function verifySnapArtifact({
   }
 
   const temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), 'motrix-snap-verify-')
+    path.join(tmpdir(), 'karox-snap-verify-')
   )
   const extractedRoot = path.join(temporaryDirectory, 'root')
   try {
@@ -504,7 +512,7 @@ async function main() {
     arch: args.get('--arch'),
     version: args.get('--version'),
   })
-  console.log(`Verified Motrix ${result.version} Snap for ${result.arch}`)
+  console.log(`Verified KAROX ${result.version} Snap for ${result.arch}`)
 }
 
 if (

@@ -46,20 +46,20 @@ describe('assembleReleaseArtifacts', () => {
     expect(result.manifests).toHaveLength(8)
     expect(await readdir(fixture.output)).toEqual(
       expect.arrayContaining([
-        'Motrix-2.0.0-arm64.AppImage',
-        'Motrix-2.0.0-arm64.AppImage.zsync',
-        'Motrix-2.0.0-x86_64.AppImage',
-        'Motrix-2.0.0-x86_64.AppImage.zsync',
-        'Motrix-2.0.0-aarch64.flatpak',
-        'Motrix-2.0.0-x86_64.flatpak',
-        'Motrix-2.0.0.aarch64.rpm',
-        'Motrix-2.0.0.x86_64.rpm',
-        'Motrix-2.0.0-x64.pacman',
-        'Motrix-2.0.0-aarch64.pacman',
+        'KAROX-2.0.0-arm64.AppImage',
+        'KAROX-2.0.0-arm64.AppImage.zsync',
+        'KAROX-2.0.0-x86_64.AppImage',
+        'KAROX-2.0.0-x86_64.AppImage.zsync',
+        'KAROX-2.0.0-aarch64.flatpak',
+        'KAROX-2.0.0-x86_64.flatpak',
+        'KAROX-2.0.0.aarch64.rpm',
+        'KAROX-2.0.0.x86_64.rpm',
+        'KAROX-2.0.0-x64.pacman',
+        'KAROX-2.0.0-aarch64.pacman',
         'Motrix-Native-Host-2.0.0-linux-arm64.tar.gz',
         'Motrix-Native-Host-2.0.0-linux-x64.tar.gz',
-        'Motrix_2.0.0_amd64.deb',
-        'Motrix_2.0.0_arm64.deb',
+        'KAROX_2.0.0_amd64.deb',
+        'KAROX_2.0.0_arm64.deb',
         'beta-linux-arm64.yml',
         'beta-linux.yml',
         'beta-mac.yml',
@@ -126,6 +126,155 @@ describe('assembleReleaseArtifacts', () => {
       ],
     })
     await expect(access(fixture.paths.macArm64Zip)).resolves.toBeUndefined()
+  })
+
+  it('assembles and verifies the explicit without-macos platform set', async () => {
+    const fixture = await createFixture()
+    await removeDarwinInputs(fixture.input)
+
+    const result = await assembleReleaseArtifacts({
+      inputDirectory: fixture.input,
+      outputDirectory: fixture.output,
+      version: VERSION,
+      platformSet: 'without-macos',
+    })
+
+    expect(result.platformSet).toBe('without-macos')
+    expect(result.targets).toEqual(['linux-x64', 'linux-arm64', 'win32-x64'])
+    expect(result.manifests.sort()).toEqual([
+      'beta-linux-arm64.yml',
+      'beta-linux.yml',
+      'beta.yml',
+      'latest-linux-arm64.yml',
+      'latest-linux.yml',
+      'latest.yml',
+    ])
+    const output = await readdir(fixture.output)
+    expect(
+      output.filter((name) => /mac|\.dmg$|-(?:arm64|x64)\.zip$/u.test(name))
+    ).toEqual([])
+    expect(output).toEqual(
+      expect.arrayContaining([
+        'KAROX-Setup-2.0.0.exe',
+        'KAROX_2.0.0_amd64.deb',
+        'KAROX_2.0.0_arm64.deb',
+      ])
+    )
+
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture.output,
+        version: VERSION,
+        requireAll: true,
+        platformSet: 'without-macos',
+      })
+    ).resolves.toMatchObject({
+      manifests: [
+        'latest.yml',
+        'latest-linux.yml',
+        'latest-linux-arm64.yml',
+        'beta.yml',
+        'beta-linux.yml',
+        'beta-linux-arm64.yml',
+      ],
+    })
+    // The reduced bundle can never pass the full-set gate.
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture.output,
+        version: VERSION,
+        requireAll: true,
+      })
+    ).rejects.toThrow(
+      'Missing required update manifests: latest-mac.yml, beta-mac.yml'
+    )
+  })
+
+  it('publishes a three-manifest beta set without macOS', async () => {
+    const version = '2.1.0-beta.1'
+    const fixture = await createFixture(version)
+    await removeDarwinInputs(fixture.input)
+    for (const manifestName of [
+      'release-input-linux-x64/release/latest-linux.yml',
+      'release-input-linux-arm64/release/latest-linux-arm64.yml',
+      'release-input-win32-x64/release/latest.yml',
+    ]) {
+      await unlink(path.join(fixture.input, manifestName))
+    }
+
+    const result = await assembleReleaseArtifacts({
+      inputDirectory: fixture.input,
+      outputDirectory: fixture.output,
+      version,
+      channel: 'beta',
+      platformSet: 'without-macos',
+    })
+
+    expect(result.manifests.sort()).toEqual([
+      'beta-linux-arm64.yml',
+      'beta-linux.yml',
+      'beta.yml',
+    ])
+  })
+
+  it('rejects macOS inputs that contradict the without-macos set', async () => {
+    const fixture = await createFixture()
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: fixture.input,
+        outputDirectory: fixture.output,
+        version: VERSION,
+        platformSet: 'without-macos',
+      })
+    ).rejects.toThrow(
+      'release-input-darwin-arm64 is not part of the without-macos release platform set'
+    )
+  })
+
+  it('still requires macOS in the default full set', async () => {
+    const fixture = await createFixture()
+    await removeDarwinInputs(fixture.input)
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: fixture.input,
+        outputDirectory: fixture.output,
+        version: VERSION,
+      })
+    ).rejects.toThrow(/darwin-arm64: input directory .* is missing/)
+  })
+
+  it('still blocks the without-macos set on a missing Windows or Linux target', async () => {
+    for (const missing of ['win32-x64', 'linux-arm64']) {
+      const fixture = await createFixture()
+      await removeDarwinInputs(fixture.input)
+      await rm(path.join(fixture.input, `release-input-${missing}`), {
+        recursive: true,
+      })
+
+      await expect(
+        assembleReleaseArtifacts({
+          inputDirectory: fixture.input,
+          outputDirectory: fixture.output,
+          version: VERSION,
+          platformSet: 'without-macos',
+        })
+      ).rejects.toThrow(`${missing}: input directory`)
+    }
+  })
+
+  it('rejects an unknown platform set', async () => {
+    const fixture = await createFixture()
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: fixture.input,
+        outputDirectory: fixture.output,
+        version: VERSION,
+        platformSet: 'linux-only',
+      })
+    ).rejects.toThrow('Unknown release platform set: linux-only')
   })
 
   it('rejects conflicting duplicate macOS manifest entries', async () => {
@@ -196,7 +345,7 @@ describe('assembleReleaseArtifacts', () => {
 
   it('rejects unknown macOS manifest assets', async () => {
     const fixture = await createFixture()
-    const unknownName = 'Motrix-2.0.0-arm64.pkg'
+    const unknownName = 'KAROX-2.0.0-arm64.pkg'
     await writeManifest(
       fixture.paths.macArm64Manifest,
       VERSION,
@@ -218,6 +367,33 @@ describe('assembleReleaseArtifacts', () => {
       })
     ).rejects.toThrow(
       `darwin-arm64/latest-mac.yml: files[] contains unexpected asset ${unknownName}`
+    )
+  })
+
+  it('rejects an update manifest that still points at a Motrix-named asset', async () => {
+    const fixture = await createFixture()
+    const motrixName = 'Motrix-2.0.0-arm64.zip'
+    await writeManifest(
+      fixture.paths.macArm64Manifest,
+      VERSION,
+      [
+        {
+          name: fixture.names.macArm64Zip,
+          content: fixture.contents.macArm64Zip,
+        },
+        { name: motrixName, content: Buffer.from('upstream package') },
+      ],
+      fixture.names.macArm64Zip
+    )
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: fixture.input,
+        outputDirectory: fixture.output,
+        version: VERSION,
+      })
+    ).rejects.toThrow(
+      `darwin-arm64/latest-mac.yml: files[] contains unexpected asset ${motrixName}`
     )
   })
 
@@ -295,7 +471,7 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
       })
     ).rejects.toThrow(
-      'linux-arm64: required release asset Motrix-2.0.0.aarch64.rpm is missing'
+      'linux-arm64: required release asset KAROX-2.0.0.aarch64.rpm is missing'
     )
   })
 
@@ -317,7 +493,7 @@ describe('assembleReleaseArtifacts', () => {
     }
   )
 
-  it.each(['Motrix-1.0.0-x86_64.flatpak', 'Motrix-2.0.0-aarch64.flatpak'])(
+  it.each(['KAROX-1.0.0-x86_64.flatpak', 'KAROX-2.0.0-aarch64.flatpak'])(
     'rejects a wrong version or architecture in the x64 bundle: %s',
     async (name) => {
       const fixture = await createFixture()
@@ -409,7 +585,7 @@ describe('assembleReleaseArtifacts', () => {
   it('requires the arm64 marker used by the macOS updater', async () => {
     const fixture = await createFixture()
     const content = Buffer.from('macOS arm64 ZIP without architecture marker')
-    const name = 'Motrix-2.0.0-ARM64.zip'
+    const name = 'KAROX-2.0.0-ARM64.zip'
     await unlink(fixture.paths.macArm64Zip)
     await writeAsset(path.dirname(fixture.paths.macArm64Zip), name, content)
     await writeManifest(
@@ -437,9 +613,7 @@ describe('assembleReleaseArtifacts', () => {
         outputDirectory: missing.output,
         version: VERSION,
       })
-    ).rejects.toThrow(
-      'required release asset Motrix-Setup-2.0.0.exe is missing'
-    )
+    ).rejects.toThrow('required release asset KAROX-Setup-2.0.0.exe is missing')
 
     const unsafe = await createFixture()
     const checksum = sha512(Buffer.from('unsafe'))
@@ -470,7 +644,7 @@ describe('assembleReleaseArtifacts', () => {
   it('rejects release assets outside the exact target basename contract', async () => {
     const fixture = await createFixture()
     await writeFile(
-      path.join(path.dirname(fixture.paths.windowsZip), 'Motrix-2.0.0.exe'),
+      path.join(path.dirname(fixture.paths.windowsZip), 'KAROX-2.0.0.exe'),
       Buffer.from('unexpected executable')
     )
 
@@ -480,7 +654,7 @@ describe('assembleReleaseArtifacts', () => {
         outputDirectory: fixture.output,
         version: VERSION,
       })
-    ).rejects.toThrow('win32-x64: unexpected release asset Motrix-2.0.0.exe')
+    ).rejects.toThrow('win32-x64: unexpected release asset KAROX-2.0.0.exe')
   })
 
   it('allows only blockmaps belonging to exact target assets', async () => {
@@ -512,7 +686,7 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
       })
     ).rejects.toThrow(
-      'linux-x64: unexpected release asset Motrix-2.0.0-x86_64.AppImage.blockmap'
+      'linux-x64: unexpected release asset KAROX-2.0.0-x86_64.AppImage.blockmap'
     )
 
     const zsyncBlockmap = await createFixture()
@@ -527,7 +701,7 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
       })
     ).rejects.toThrow(
-      'linux-x64: unexpected release asset Motrix-2.0.0-x86_64.AppImage.zsync.blockmap'
+      'linux-x64: unexpected release asset KAROX-2.0.0-x86_64.AppImage.zsync.blockmap'
     )
 
     const companionBlockmap = await createFixture()
@@ -559,17 +733,17 @@ describe('assembleReleaseArtifacts', () => {
     const output = await readdir(fixture.output)
     expect(output).toEqual(
       expect.arrayContaining([
-        'Motrix-2.0.0-x86_64.AppImage',
-        'Motrix-2.0.0-x86_64.AppImage.zsync',
-        'Motrix-2.0.0-arm64.AppImage',
-        'Motrix-2.0.0-arm64.AppImage.zsync',
+        'KAROX-2.0.0-x86_64.AppImage',
+        'KAROX-2.0.0-x86_64.AppImage.zsync',
+        'KAROX-2.0.0-arm64.AppImage',
+        'KAROX-2.0.0-arm64.AppImage.zsync',
       ])
     )
 
     // Each Linux updater manifest lists its architecture's AppImage.
     for (const [manifestName, appImage] of [
-      ['latest-linux.yml', 'Motrix-2.0.0-x86_64.AppImage'],
-      ['latest-linux-arm64.yml', 'Motrix-2.0.0-arm64.AppImage'],
+      ['latest-linux.yml', 'KAROX-2.0.0-x86_64.AppImage'],
+      ['latest-linux-arm64.yml', 'KAROX-2.0.0-arm64.AppImage'],
     ] as const) {
       const manifest = load(
         await readFile(path.join(fixture.output, manifestName), 'utf8')
@@ -591,7 +765,7 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
       })
     ).rejects.toThrow(
-      'required release asset Motrix-2.0.0-x64.pacman is missing'
+      'required release asset KAROX-2.0.0-x64.pacman is missing'
     )
   })
 
@@ -605,7 +779,7 @@ describe('assembleReleaseArtifacts', () => {
         version: VERSION,
       })
     ).rejects.toThrow(
-      'required release asset Motrix-2.0.0-x86_64.AppImage.zsync is missing'
+      'required release asset KAROX-2.0.0-x86_64.AppImage.zsync is missing'
     )
   })
 
@@ -675,25 +849,25 @@ async function createFixture(version = VERSION) {
   await mkdir(input)
 
   const names = {
-    linuxArm64Flatpak: `Motrix-${version}-aarch64.flatpak`,
-    linuxArm64Pacman: `Motrix-${version}-aarch64.pacman`,
-    linuxArm64Deb: `Motrix_${version}_arm64.deb`,
+    linuxArm64Flatpak: `KAROX-${version}-aarch64.flatpak`,
+    linuxArm64Pacman: `KAROX-${version}-aarch64.pacman`,
+    linuxArm64Deb: `KAROX_${version}_arm64.deb`,
     linuxArm64Companion: `Motrix-Native-Host-${version}-linux-arm64.tar.gz`,
-    linuxArm64Rpm: `Motrix-${version}.aarch64.rpm`,
-    linuxArm64AppImage: `Motrix-${version}-arm64.AppImage`,
-    linuxArm64Zsync: `Motrix-${version}-arm64.AppImage.zsync`,
-    linuxX64Flatpak: `Motrix-${version}-x86_64.flatpak`,
-    linuxX64Pacman: `Motrix-${version}-x64.pacman`,
-    linuxX64Deb: `Motrix_${version}_amd64.deb`,
+    linuxArm64Rpm: `KAROX-${version}.aarch64.rpm`,
+    linuxArm64AppImage: `KAROX-${version}-arm64.AppImage`,
+    linuxArm64Zsync: `KAROX-${version}-arm64.AppImage.zsync`,
+    linuxX64Flatpak: `KAROX-${version}-x86_64.flatpak`,
+    linuxX64Pacman: `KAROX-${version}-x64.pacman`,
+    linuxX64Deb: `KAROX_${version}_amd64.deb`,
     linuxX64Companion: `Motrix-Native-Host-${version}-linux-x64.tar.gz`,
-    linuxX64Rpm: `Motrix-${version}.x86_64.rpm`,
-    linuxX64AppImage: `Motrix-${version}-x86_64.AppImage`,
-    linuxX64Zsync: `Motrix-${version}-x86_64.AppImage.zsync`,
-    macArm64Dmg: `Motrix-${version}-arm64.dmg`,
-    macArm64Zip: `Motrix-${version}-arm64.zip`,
-    macX64Dmg: `Motrix-${version}-x64.dmg`,
-    macX64Zip: `Motrix-${version}-x64.zip`,
-    windowsExe: `Motrix-Setup-${version}.exe`,
+    linuxX64Rpm: `KAROX-${version}.x86_64.rpm`,
+    linuxX64AppImage: `KAROX-${version}-x86_64.AppImage`,
+    linuxX64Zsync: `KAROX-${version}-x86_64.AppImage.zsync`,
+    macArm64Dmg: `KAROX-${version}-arm64.dmg`,
+    macArm64Zip: `KAROX-${version}-arm64.zip`,
+    macX64Dmg: `KAROX-${version}-x64.dmg`,
+    macX64Zip: `KAROX-${version}-x64.zip`,
+    windowsExe: `KAROX-Setup-${version}.exe`,
   }
   const linuxArm64AppImageContent = Buffer.from('Linux arm64 AppImage')
   const linuxX64AppImageContent = Buffer.from('Linux x64 AppImage')
@@ -898,7 +1072,7 @@ async function createFixture(version = VERSION) {
 
   const windows = await makeTarget(input, 'win32-x64')
   await writeAsset(windows, names.windowsExe, contents.windowsExe)
-  const windowsZip = await writeAsset(windows, `Motrix-${version}-win.zip`)
+  const windowsZip = await writeAsset(windows, `KAROX-${version}-win.zip`)
   const windowsManifest = path.join(windows, 'latest.yml')
   await writeManifest(
     windowsManifest,
@@ -941,6 +1115,12 @@ async function createFixture(version = VERSION) {
       windowsManifest,
       windowsZip: windowsZip.path,
     },
+  }
+}
+
+async function removeDarwinInputs(input: string) {
+  for (const target of ['darwin-arm64', 'darwin-x64']) {
+    await rm(path.join(input, `release-input-${target}`), { recursive: true })
   }
 }
 

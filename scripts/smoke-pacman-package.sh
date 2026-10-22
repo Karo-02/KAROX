@@ -13,27 +13,27 @@ fi
 
 docker run --rm --platform linux/amd64 \
   --mount "type=bind,src=$artifact_dir,dst=/artifacts,readonly" \
-  --env "MOTRIX_PACKAGE=/artifacts/$(basename "${packages[0]}")" \
+  --env "KAROX_PACKAGE=/artifacts/$(basename "${packages[0]}")" \
   archlinux:base bash -euo pipefail -c '
     pacman -Syu --noconfirm
-    pacman -U --noconfirm "$MOTRIX_PACKAGE"
-    pacman -Qk motrix
-    test "$(readlink -f /usr/bin/motrix)" = /opt/Motrix/motrix
-    test -f /usr/share/applications/motrix.desktop
-    test -f /usr/share/icons/hicolor/256x256/apps/motrix.png
-    test "$(cat /opt/Motrix/resources/package-type)" = pacman
-    ldd /opt/Motrix/motrix > /tmp/motrix-ldd.log
-    cat /tmp/motrix-ldd.log
-    if grep -q "not found" /tmp/motrix-ldd.log; then
+    pacman -U --noconfirm "$KAROX_PACKAGE"
+    pacman -Qk karox
+    test "$(readlink -f /usr/bin/karox)" = /opt/KAROX/karox
+    test -f /usr/share/applications/karox.desktop
+    test -f /usr/share/icons/hicolor/256x256/apps/karox.png
+    test "$(cat /opt/KAROX/resources/package-type)" = pacman
+    ldd /opt/KAROX/karox > /tmp/karox-ldd.log
+    cat /tmp/karox-ldd.log
+    if grep -q "not found" /tmp/karox-ldd.log; then
       echo "Packaged Electron has unresolved runtime dependencies" >&2
       exit 1
     fi
-    /opt/Motrix/resources/extra/linux/x64/aria2c --version
+    /opt/KAROX/resources/extra/linux/x64/aria2c --version
     # Reinstallation exercises post_upgrade as well as post_install.
-    pacman -U --noconfirm "$MOTRIX_PACKAGE"
-    test -x /usr/bin/motrix
-    pacman -R --noconfirm motrix
-    test ! -e /opt/Motrix
-    test ! -e /usr/share/applications/motrix.desktop
-    test ! -L /usr/bin/motrix
+    pacman -U --noconfirm "$KAROX_PACKAGE"
+    test -x /usr/bin/karox
+    pacman -R --noconfirm karox
+    test ! -e /opt/KAROX
+    test ! -e /usr/share/applications/karox.desktop
+    test ! -L /usr/bin/karox
   '

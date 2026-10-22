@@ -1,0 +1,25 @@
+{
+  "name": "@karox/bridge-protocol",
+  "version": "0.1.0",
+  "description": "KAROX extension protocol (karox/* JSON-RPC methods) layered on MDXP: method constants, zod schemas, error helpers and test vectors",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./ports": "./src/ports.ts",
+    "./test-vectors": "./src/test-vectors.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@motrix/mdxp": "^0.8.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@motrix/mdxp": "^0.8.1",
+    "zod": "^4.6.5"
+  }
+}

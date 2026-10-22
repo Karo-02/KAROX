@@ -1,4 +1,5 @@
 import { dirname, isAbsolute, join, normalize, posix } from 'node:path'
+import { RuntimeEnv, runtimeEnvName } from '@shared/constants/runtime-env'
 import type { Platform } from './native-messaging-installer'
 
 export interface PackagedLinuxSnapEnvironment {
@@ -160,5 +161,8 @@ export function resolveBridgeDataDir(
   if (override === undefined) {
     return join(userDataDir, 'bridge')
   }
-  return canonicalAbsoluteDirectory(override, 'MOTRIX_BRIDGE_DATA_DIR')
+  return canonicalAbsoluteDirectory(
+    override,
+    runtimeEnvName(RuntimeEnv.BRIDGE_DATA_DIR)
+  )
 }

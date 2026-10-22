@@ -1,6 +1,6 @@
 # Desktop Kit
 
-Motrix 2.0 的桌面交互组件库。提供虚拟滚动列表、框选（Marquee Selection）和多选能力，适配任意列表数据类型。
+KAROX 的桌面交互组件库。提供虚拟滚动列表、框选（Marquee Selection）和多选能力，适配任意列表数据类型。
 
 ## 架构
 

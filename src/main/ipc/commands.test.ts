@@ -2,10 +2,15 @@ import { access, mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { NOOP_TASK_ACTIVITY_RECORDER } from '@core/activity'
+import { DownloadCaptureCoordinator } from '@core/capture/download-capture-coordinator'
 import { Aria2Adapter } from '@core/engine/aria2/aria2-adapter'
 import { EventBus } from '@core/events/event-bus'
 import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-policy'
+import type { QueueTaskControls } from '@core/queue/queue-host-actions'
+import { noQueueHostCapabilities } from '@core/queue/queue-host-actions'
 import { SettingsManager } from '@core/settings/settings-manager'
+import type { BulkTaskActions } from '@core/task/actions'
+import { BRAND } from '@shared/brand'
 import { ErrorCode } from '@shared/errors'
 import { EXTERNAL_URLS } from '@shared/external-urls'
 import { Commands } from '@shared/protocol/commands'
@@ -18,7 +23,14 @@ import {
   TaskType,
   TransitionPhase,
 } from '@shared/types/task'
+import { makeLinkBatchRuntime } from '@test-utils/link-batch'
 import { makeMediaMetaStoreStub } from '@test-utils/media-meta-store'
+import {
+  makeCaptureCoordinatorStub,
+  makeInMemoryQueueService,
+  makeQueueBulkControlStub,
+  makeQueueServiceStub,
+} from '@test-utils/queue'
 import { makeDownloadTask } from '@test-utils/task'
 import { directTaskUpdatePublication } from '@test-utils/task-update'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -293,6 +305,9 @@ function fakeCtx() {
         await persistParent()
       }
     ),
+    queueService: makeQueueServiceStub(),
+    queueBulkControl: makeQueueBulkControlStub(),
+    captureCoordinator: makeCaptureCoordinatorStub(),
   }
   return { ...base, ...directTaskUpdatePublication(base) }
 }
@@ -949,6 +964,7 @@ describe('buildCommandHandlers', () => {
       channel: 'stable',
       isWindowsPackage: true,
       supported: true,
+      feed: BRAND.updates,
       loadUpdater,
       getManagedMessage: () => 'Updates come from the installation source',
     })
@@ -1057,6 +1073,77 @@ describe('buildCommandHandlers', () => {
       }
     }
   )
+
+  it.each([
+    {
+      label: 'places every torrent in the requested queue and holds it',
+      placement: { queueId: 'night', start: false, description: 'Season 1' },
+      expected: { queueId: 'night', state: 'waiting', description: 'Season 1' },
+      paused: 'true',
+    },
+    {
+      label: 'starts the torrents in the requested queue by default',
+      placement: { queueId: 'night' },
+      expected: { queueId: 'night', state: 'manual' },
+      paused: 'false',
+    },
+    {
+      label: 'leaves the queue to the Main default without placement fields',
+      placement: {},
+      expected: { state: 'manual' },
+      paused: 'false',
+    },
+  ])(
+    '$label for App batch downloads',
+    async ({ placement, expected, paused }) => {
+      const ctx = fakeCtx()
+      ctx.protocolManager.downloadAllTorrents.mockResolvedValueOnce(
+        ['first', 'second'].map((name) => ({
+          payload: { name: `${name}.torrent`, dataBase64: `${name}-data` },
+          meta: { name: `${name}.bin`, files: [{ index: 0, path: 'a.bin' }] },
+        })) as never
+      )
+      // @ts-expect-error partial ctx
+      const handlers = buildCommandHandlers(ctx)
+
+      const result = (await handlers[Commands.DownloadAllTorrents]?.({
+        selectedFiles: [0],
+        saveDir: '/tmp',
+        ...placement,
+      })) as { succeeded: number }
+
+      expect(result.succeeded).toBe(2)
+      expect(ctx.queueService.assign).toHaveBeenCalledTimes(2)
+      expect(ctx.queueService.assign).toHaveBeenNthCalledWith(
+        1,
+        expect.any(String),
+        expected
+      )
+      expect(ctx.queueService.assign).toHaveBeenNthCalledWith(
+        2,
+        expect.any(String),
+        expected
+      )
+      for (const call of ctx.rpcClient.addTorrent.mock.calls) {
+        expect(call[2]?.pause).toBe(paused)
+      }
+    }
+  )
+
+  it('rejects invalid queue fields in App batch options', async () => {
+    const ctx = fakeCtx()
+    // @ts-expect-error partial ctx
+    const handlers = buildCommandHandlers(ctx)
+
+    await expect(
+      handlers[Commands.DownloadAllTorrents]?.({
+        selectedFiles: [0],
+        saveDir: '/tmp',
+        start: 'false',
+      })
+    ).rejects.toThrow()
+    expect(ctx.protocolManager.downloadAllTorrents).not.toHaveBeenCalled()
+  })
 
   it('rejects menu-context updates from auxiliary windows', async () => {
     const ctx = fakeCtx()
@@ -2875,5 +2962,335 @@ describe('host-owned task directory history', () => {
       })
     )
     finish({ ok: true, value: { favorites: [], recent: [] } })
+  })
+})
+
+describe('download queue and capture wiring', () => {
+  const NEW_COMMANDS = [
+    Commands.CreateQueue,
+    Commands.UpdateQueue,
+    Commands.DeleteQueue,
+    Commands.StartQueue,
+    Commands.StopQueue,
+    Commands.AssignTasksToQueue,
+    Commands.MoveQueueEntries,
+    Commands.RemoveTasksFromQueue,
+    Commands.SetTaskDescription,
+    Commands.ResolveDownloadCapture,
+    Commands.PickOpenPath,
+    Commands.ResolveLinkBatch,
+    Commands.OfferLinkBatch,
+  ]
+  let queues: ReturnType<typeof makeInMemoryQueueService> | null = null
+
+  afterEach(() => {
+    queues?.close()
+    queues = null
+  })
+
+  function queueCtx() {
+    queues = makeInMemoryQueueService({
+      host: {
+        capabilities: noQueueHostCapabilities,
+        resolveDirectory: async (dir) => dir,
+      },
+    })
+    return { ...fakeCtx(), queueService: queues.service }
+  }
+
+  it('registers and answers every queue and capture command channel', async () => {
+    const ctx = queueCtx()
+    const evaluateQueues = vi.fn()
+    const handlers = buildCommandHandlers({
+      ...ctx,
+      evaluateQueues,
+    } as unknown as CommandContext)
+    for (const channel of NEW_COMMANDS) {
+      expect(handlers[channel], channel).toBeInstanceOf(Function)
+    }
+    const created = (await handlers[Commands.CreateQueue]?.({
+      name: 'Night',
+    })) as { ok: boolean; snapshot: { queues: { id: string }[] } }
+    expect(created.ok).toBe(true)
+    expect(created.snapshot.queues).toHaveLength(2)
+    await expect(handlers[Commands.CreateQueue]?.({})).resolves.toEqual({
+      ok: false,
+      error: { code: 'invalid' },
+    })
+    const queueId = created.snapshot.queues.find((q) => q.id !== 'main')?.id
+    await expect(
+      handlers[Commands.StartQueue]?.({ queueId })
+    ).resolves.toMatchObject({ ok: true })
+    expect(evaluateQueues).toHaveBeenCalledOnce()
+    await expect(
+      handlers[Commands.ResolveDownloadCapture]?.({
+        captureId: '00000000-0000-4000-8000-000000000009',
+        action: 'cancel',
+      })
+    ).resolves.toEqual({ ok: false })
+  })
+
+  it('runs Pause all / Resume all through queue control on every entry point', async () => {
+    const queueBulkControl = makeQueueBulkControlStub()
+    const runExclusive = vi.spyOn(queueBulkControl, 'runExclusive')
+    const stopAllQueues = vi.spyOn(queueBulkControl, 'stopAllQueues')
+    let bound: BulkTaskActions | null = null
+    const handlers = buildCommandHandlers({
+      ...fakeCtx(),
+      queueBulkControl,
+      bindBulkTaskActions: (actions: BulkTaskActions) => {
+        bound = actions
+      },
+    } as unknown as CommandContext)
+
+    await handlers[Commands.PauseAllTasks]?.()
+    expect(runExclusive).toHaveBeenCalledTimes(1)
+    expect(stopAllQueues).toHaveBeenCalledTimes(1)
+    await handlers[Commands.ResumeAllTasks]?.()
+    expect(queueBulkControl.restartStoppedQueues).toHaveBeenCalledTimes(1)
+
+    // The native menu and keyboard shortcuts run the same bound actions.
+    expect(bound).not.toBeNull()
+    await bound!.pauseAll()
+    await bound!.resumeAll()
+    expect(stopAllQueues).toHaveBeenCalledTimes(2)
+    expect(queueBulkControl.restartStoppedQueues).toHaveBeenCalledTimes(2)
+  })
+
+  it('resolves an offered link batch through the link picker channels', async () => {
+    const ctx = queueCtx()
+    const createTask = vi.fn(async () => ({
+      outcome: 'created',
+      gid: 'g1',
+      taskId: 't1',
+    }))
+    const linkBatch = makeLinkBatchRuntime({
+      createTask,
+      queues: ctx.queueService,
+      presenter: { present: () => 'window' },
+    })
+    const handlers = buildCommandHandlers({
+      ...ctx,
+      linkBatch,
+    } as unknown as CommandContext)
+    const offered = (await handlers[Commands.OfferLinkBatch]?.({
+      origin: 'clipboard',
+      items: [{ url: 'https://example.com/a.zip' }],
+    })) as { ok: true; batchId: string }
+    expect(offered).toMatchObject({ ok: true, presented: 'window' })
+    await expect(
+      handlers[Commands.ResolveLinkBatch]?.({
+        batchId: offered.batchId,
+        action: 'start',
+        items: [{ itemId: '0' }],
+        queueId: 'main',
+        saveMode: 'queue-default',
+      })
+    ).resolves.toEqual({ ok: true, created: ['t1'], failed: [] })
+    expect(createTask).toHaveBeenCalledWith(
+      expect.objectContaining({ queueId: 'main', start: true })
+    )
+  })
+
+  it('binds the CreateTask handler for link batch commits', () => {
+    ipcHandleMock.mockReset()
+    const bindCreateTask = vi.fn()
+    const dispose = registerCommandHandlers({
+      ...fakeCtx(),
+      bindCreateTask,
+    } as unknown as CommandContext)
+    expect(bindCreateTask).toHaveBeenCalledOnce()
+    expect(bindCreateTask.mock.calls[0]?.[0]).toBeTypeOf('function')
+    dispose()
+  })
+
+  it('resolves a pending capture through ResolveDownloadCapture', async () => {
+    const coordinator = new DownloadCaptureCoordinator({
+      emit: () => {},
+      mintId: () => '00000000-0000-4000-8000-000000000001',
+    })
+    const decision = coordinator.request({
+      url: 'https://example.com/a.zip',
+      suggestedName: 'a.zip',
+      saveDir: '/downloads',
+      sizeBytes: null,
+      queueId: 'main',
+    })
+    const handlers = buildCommandHandlers({
+      ...fakeCtx(),
+      captureCoordinator: coordinator,
+    } as unknown as CommandContext)
+    await expect(
+      handlers[Commands.ResolveDownloadCapture]?.({
+        captureId: '00000000-0000-4000-8000-000000000001',
+        action: 'later',
+        filename: 'b.zip',
+      })
+    ).resolves.toEqual({ ok: true })
+    await expect(decision).resolves.toEqual({
+      action: 'later',
+      filename: 'b.zip',
+    })
+  })
+
+  it('marks a manual pause as user control but not a scheduler hold', async () => {
+    const ctx = queueCtx()
+    const service = ctx.queueService
+    for (const id of ['user', 'sched']) {
+      queues?.insertTask(id)
+      service.assign(id, { state: 'waiting' })
+    }
+    const tasks = new Map(
+      ['user', 'sched'].map((id) => [
+        id,
+        makeDownloadTask({
+          id,
+          engineTaskId: `gid-${id}`,
+          status: TaskStatus.Downloading,
+        }),
+      ])
+    )
+    ctx.taskManager.getById = vi.fn((id: string) => tasks.get(id)) as never
+    const adapter = {
+      pauseTask: vi.fn(async () => {}),
+      resumeTask: vi.fn(async () => {}),
+      getTaskStatus: vi.fn(async () => null),
+    }
+    let controls: QueueTaskControls | undefined
+    const handlers = buildCommandHandlers({
+      ...ctx,
+      adapter,
+      bindQueueTaskControls: (bound: QueueTaskControls) => {
+        controls = bound
+      },
+    } as unknown as CommandContext)
+    if (!controls) throw new Error('queue task controls were not bound')
+
+    await handlers[Commands.PauseTask]?.('user')
+    await controls.hold('sched')
+
+    expect(adapter.pauseTask).toHaveBeenCalledWith('gid-user')
+    expect(adapter.pauseTask).toHaveBeenCalledWith('gid-sched')
+    expect(service.getEntry('user')?.state).toBe('manual')
+    expect(service.getEntry('sched')?.state).toBe('waiting')
+
+    await controls.start('sched')
+    expect(adapter.resumeTask).toHaveBeenCalledWith('gid-sched')
+    expect(service.getEntry('sched')?.state).toBe('waiting')
+    await handlers[Commands.ResumeTask]?.('sched')
+    expect(service.getEntry('sched')?.state).toBe('manual')
+  })
+
+  it('admits a magnet fetched by MagnetTracker to the requested queue', async () => {
+    const ctx = queueCtx()
+    queues?.insertTask('magnet-task')
+    ctx.magnetTracker.submit = vi.fn().mockResolvedValue('magnet-task')
+    ctx.taskManager.getById = vi.fn(() =>
+      makeDownloadTask({
+        id: 'magnet-task',
+        status: TaskStatus.FetchingMetadata,
+      })
+    ) as never
+    const handlers = buildCommandHandlers(ctx as unknown as CommandContext)
+
+    await expect(
+      handlers[Commands.CreateTask]?.({
+        type: 'bt',
+        payload: {
+          kind: 'magnet',
+          uri: 'magnet:?xt=urn:btih:a03e3f9a05341aa336e9d9d3f06b33cddafe0bdc',
+        },
+        selectedFiles: [],
+        saveDir: '/downloads',
+        start: false,
+        description: 'later',
+      })
+    ).resolves.toMatchObject({ outcome: 'created', taskId: 'magnet-task' })
+    expect(ctx.queueService.getEntry('magnet-task')).toMatchObject({
+      queueId: 'main',
+      state: 'waiting',
+    })
+    expect(ctx.queueService.getTaskDescription('magnet-task')).toBe('later')
+  })
+
+  it('passes the queue as CreateTask admission', async () => {
+    const ctx = fakeCtx()
+    const handlers = buildCommandHandlers(ctx as unknown as CommandContext)
+    const result = (await handlers[Commands.CreateTask]?.({
+      type: 'http',
+      uris: ['https://example.com/file.bin'],
+      saveDir: '/downloads',
+      headers: [],
+      start: false,
+    })) as { taskId: string }
+    expect(ctx.queueService.assign).toHaveBeenCalledWith(result.taskId, {
+      state: 'waiting',
+    })
+  })
+
+  it('picks a file or folder for queue post-actions', async () => {
+    showOpenDialogMock.mockReset()
+    fromWebContentsMock.mockReset()
+    const sender = {} as never
+    const parent = { isDestroyed: () => false }
+    fromWebContentsMock.mockReturnValue(parent)
+    showOpenDialogMock
+      .mockResolvedValueOnce({ canceled: false, filePaths: [tmpdir()] })
+      .mockResolvedValueOnce({ canceled: true, filePaths: [] })
+    const handlers = buildCommandHandlers(
+      fakeCtx() as unknown as CommandContext
+    )
+
+    await expect(
+      handlers[Commands.PickOpenPath]?.(sender, { kind: 'directory' })
+    ).resolves.toBe(await realpath(tmpdir()))
+    expect(showOpenDialogMock).toHaveBeenCalledWith(parent, {
+      properties: ['openDirectory'],
+    })
+    await expect(
+      handlers[Commands.PickOpenPath]?.(sender, { kind: 'file' })
+    ).resolves.toBeNull()
+    expect(showOpenDialogMock).toHaveBeenLastCalledWith(parent, {
+      properties: ['openFile'],
+    })
+    await expect(
+      handlers[Commands.PickOpenPath]?.(sender, { kind: 'url' })
+    ).resolves.toBeNull()
+    expect(showOpenDialogMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports add-task window presentation and dismissal', async () => {
+    const ctx = fakeCtx()
+    const addTaskPresentation = {
+      notePresented: vi.fn(),
+      noteDismissed: vi.fn(),
+    }
+    const win = {
+      isDestroyed: () => false,
+      webContents: { isLoading: () => false, send: vi.fn() },
+    }
+    ctx.windowManager.open = vi.fn(() => win) as never
+    ctx.windowManager.getWindowIdBySender = vi.fn(() => 'add-task')
+    const handlers = buildCommandHandlers({
+      ...ctx,
+      addTaskPresentation,
+    } as unknown as CommandContext)
+
+    await handlers[Commands.ShowAddTaskWindow]?.({})
+    expect(addTaskPresentation.notePresented).toHaveBeenCalledWith({
+      mode: 'links',
+    })
+    await handlers[Commands.CloseCurrentWindow]?.({} as never)
+    expect(addTaskPresentation.noteDismissed).toHaveBeenCalledOnce()
+  })
+
+  it('registers every new command channel over IPC', () => {
+    ipcHandleMock.mockClear()
+    const dispose = registerCommandHandlers(
+      fakeCtx() as unknown as CommandContext
+    )
+    const channels = ipcHandleMock.mock.calls.map(([channel]) => channel)
+    for (const channel of NEW_COMMANDS) expect(channels).toContain(channel)
+    dispose()
   })
 })

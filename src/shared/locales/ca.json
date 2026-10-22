@@ -31,11 +31,13 @@
         "rangeNotSatisfiable": "No s'ha pogut reprendre la baixada; torneu-la a començar",
         "transientFailure": "La baixada ha fallat després de diversos intents: {{detail}}",
         "unsupportedEncryption": "No es pot baixar contingut protegit amb DRM",
-        "unsupportedKind": "Aquesta versió del Motrix no admet baixades de tipus {{kind}}",
+        "unsupportedKind": "Aquesta versió del KAROX no admet baixades de tipus {{kind}}",
         "unsupportedLive": "No es poden baixar transmissions en directe",
         "unsupportedMaster": "L'extensió ha enviat una llista de reproducció mestra; s'esperava una llista d'una variant"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Pregunta abans de baixar des del navegador",
+    "confirmBrowserDownloadsDesc": "Mostra el diàleg de baixada per a cada baixada lliurada per l’extensió del navegador."
   },
   "chrome": {
     "close": "Tancar",
@@ -171,14 +173,14 @@
   },
   "menu": {
     "app": {
-      "about": "Quant al Motrix",
+      "about": "Quant al KAROX",
       "checkForUpdates": "Comprovar si hi ha actualitzacions",
-      "hide": "Amagar el Motrix",
+      "hide": "Amagar el KAROX",
       "hideOthers": "Amagar les altres aplicacions",
       "preferences": "Configuració…",
-      "quit": "Sortir del Motrix",
-      "show": "Mostrar el Motrix",
-      "title": "Motrix",
+      "quit": "Sortir del KAROX",
+      "show": "Mostrar el KAROX",
+      "title": "KAROX",
       "unhide": "Mostrar-ho tot"
     },
     "edit": {
@@ -196,8 +198,8 @@
     },
     "help": {
       "changelog": "Notes de la versió",
-      "manual": "Ajuda del Motrix",
-      "officialWebsite": "Lloc web del Motrix",
+      "manual": "Ajuda del KAROX",
+      "officialWebsite": "Lloc web del KAROX",
       "reportProblem": "Informar d'un problema",
       "title": "Ajuda",
       "toggleDevTools": "Mostrar o amagar les eines de desenvolupament"
@@ -235,7 +237,107 @@
     "notifications": "Notificacions",
     "plugins": "Connectors",
     "settings": "Configuració",
-    "trackers": "Rastrejadors"
+    "trackers": "Rastrejadors",
+    "queues": "Cues"
+  },
+  "queues": {
+    "title": "Cues",
+    "main": "Cua principal",
+    "newQueue": "Cua nova",
+    "rename": "Canvia el nom",
+    "delete": "Suprimeix",
+    "deleteConfirm": "Voleu suprimir la cua «{{name}}»?",
+    "deleteConfirmDesc": "Les seves baixades passen a la cua principal. Els fitxers no se suprimeixen.",
+    "name": "Nom",
+    "icon": "Icona",
+    "changeIcon": "Canvia la icona",
+    "tabs": {
+      "schedule": "Planificació",
+      "files": "Fitxers"
+    },
+    "icons": {
+      "default": "Predeterminada",
+      "scheduled": "Planificada",
+      "periodic": "Periòdica",
+      "night": "Nocturna",
+      "limited": "Velocitat limitada",
+      "priority": "Prioritat",
+      "archive": "Arxiu"
+    },
+    "start": "Inicia ara",
+    "stop": "Atura",
+    "running": "En execució",
+    "stopped": "Aturada",
+    "waitingCount_one": "{{count}} en espera",
+    "waitingCount_many": "{{count}} en espera",
+    "waitingCount_other": "{{count}} en espera",
+    "activeCount_one": "{{count}} activa",
+    "activeCount_many": "{{count}} actives",
+    "activeCount_other": "{{count}} actives",
+    "schedule": {
+      "general": "General",
+      "maxConcurrent": "Baixades simultànies",
+      "maxConcurrentDesc": "Quants fitxers d’aquesta cua es baixen alhora. El límit global de la configuració continua aplicant-se.",
+      "retries": "Reintents per fitxer en cas d’error",
+      "speedLimit": "Límit de velocitat de la cua",
+      "mode": "Planificació",
+      "modeNone": "Sense planificació",
+      "modeOnce": "Una vegada",
+      "modeDaily": "Cada dia",
+      "date": "Data",
+      "startTime": "Inicia la baixada a les",
+      "stopTime": "Atura la baixada a les",
+      "days": "Dies",
+      "weekday": {
+        "0": "Diumenge",
+        "1": "Dilluns",
+        "2": "Dimarts",
+        "3": "Dimecres",
+        "4": "Dijous",
+        "5": "Divendres",
+        "6": "Dissabte"
+      },
+      "startOnAppStartup": "Inicia en obrir l’aplicació",
+      "nextStart": "Propera execució: {{time}}",
+      "nextStop": "Propera aturada: {{time}}"
+    },
+    "postActions": {
+      "title": "Quan la cua acabi",
+      "openPath": "Obre aquest fitxer",
+      "browse": "Explora",
+      "power": "Acció d’energia",
+      "none": "No facis res",
+      "quit": "Surt de l’aplicació",
+      "sleep": "Suspèn",
+      "shutdown": "Apaga",
+      "unavailableOnServer": "No disponible a l’edició de servidor"
+    },
+    "files": {
+      "moveUp": "Mou amunt",
+      "moveDown": "Mou avall",
+      "moveTop": "Mou al principi",
+      "moveBottom": "Mou al final",
+      "moveTo": "Mou a la cua…",
+      "remove": "Treu de la cua",
+      "showCompleted": "Mostra els completats",
+      "empty": "No hi ha baixades en aquesta cua",
+      "attempts": "Intents"
+    },
+    "errors": {
+      "notFound": "Aquesta cua ja no existeix.",
+      "builtinImmutable": "La cua principal no es pot canviar de nom ni suprimir.",
+      "nameTaken": "Una altra cua ja utilitza aquest nom.",
+      "nameReserved": "Aquest nom està reservat per a la cua principal.",
+      "limitReached": "Heu arribat al nombre màxim de cues.",
+      "invalid": "Alguns paràmetres de la cua no són vàlids.",
+      "unsupportedAction": "Aquesta acció no és compatible aquí.",
+      "invalidDirectory": "Aquesta carpeta no és vàlida.",
+      "unavailable": "Les cues no estan disponibles ara mateix."
+    },
+    "completed": "La cua «{{name}}» ha acabat",
+    "state": {
+      "waiting": "En espera"
+    }
   },
   "notification": {
     "center": {
@@ -258,7 +360,7 @@
       "viewTask": "Veure la tasca"
     },
     "dnsFallback": {
-      "body": "El Motrix no ha pogut contactar amb un servidor DNS i ha canviat al DNS del sistema per a aquesta sessió.",
+      "body": "El KAROX no ha pogut contactar amb un servidor DNS i ha canviat al DNS del sistema per a aquesta sessió.",
       "title": "S'ha tornat a provar {{name}} amb el DNS del sistema"
     },
     "engineCompatibility": {
@@ -283,7 +385,7 @@
   "onboarding": {
     "disclaimer": {
       "agree": "Acceptar i continuar",
-      "body": "El Motrix només gestiona baixades. No proporciona, emmagatzema, allotja ni recomana contingut per baixar. Us heu d'assegurar que teniu autorització legal per accedir al contingut, utilitzar-lo o compartir-lo mitjançant el Motrix i que compliu la legislació aplicable sobre drets d'autor i altres lleis. Sou responsables de les conseqüències de baixar, utilitzar o compartir contingut. En seleccionar «Acceptar i continuar», confirmeu que heu llegit i entès aquest avís.",
+      "body": "El KAROX només gestiona baixades. No proporciona, emmagatzema, allotja ni recomana contingut per baixar. Us heu d'assegurar que teniu autorització legal per accedir al contingut, utilitzar-lo o compartir-lo mitjançant el KAROX i que compliu la legislació aplicable sobre drets d'autor i altres lleis. Sou responsables de les conseqüències de baixar, utilitzar o compartir contingut. En seleccionar «Acceptar i continuar», confirmeu que heu llegit i entès aquest avís.",
       "highlights": {
         "authorized": "teniu autorització legal",
         "downloadManagement": "només gestiona baixades",
@@ -307,34 +409,34 @@
       "approve": "S'ha aprovat {{userCode}} per a {{clientName}} ({{clientVersion}}).",
       "deny": "S'ha denegat {{userCode}} per a {{clientName}} ({{clientVersion}})."
     },
-    "errorPrefix": "motrix-admin: {{message}}",
+    "errorPrefix": "karox-admin: {{message}}",
     "errors": {
       "credential": {
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR ha de ser un camí absolut.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR ha de ser un camí absolut.",
         "invalid": "El fitxer de credencial d'operador no és vàlid.",
         "notFile": "El camí de la credencial d'operador no apunta a un fitxer normal.",
-        "rejected": "El Motrix ha rebutjat la credencial d'operador.",
-        "tokenHeaderInvalid": "No es pot utilitzar MOTRIX_OPERATOR_TOKEN en una capçalera HTTP.",
-        "unavailable": "La credencial d'operador no està disponible. Establiu MOTRIX_OPERATOR_TOKEN o assegureu-vos que operator-token existeixi a la carpeta de dades.",
+        "rejected": "El KAROX ha rebutjat la credencial d'operador.",
+        "tokenHeaderInvalid": "No es pot utilitzar KAROX_OPERATOR_TOKEN en una capçalera HTTP.",
+        "unavailable": "La credencial d'operador no està disponible. Establiu KAROX_OPERATOR_TOKEN o assegureu-vos que operator-token existeixi a la carpeta de dades.",
         "unreadable": "No s'ha pogut llegir la credencial d'operador."
       },
       "server": {
         "ambiguousRequest": "Hi ha més d'una petició d'aparellament pendent que coincideix amb {{userCode}}; no s'ha aplicat cap decisió.",
-        "approvalUnavailable": "L'aprovació d'aparellaments no està disponible al servidor Motrix en execució.",
+        "approvalUnavailable": "L'aprovació d'aparellaments no està disponible al servidor KAROX en execució.",
         "decisionOutcomeUnknown": "Es desconeix el resultat de la decisió d'aparellament. Executeu pairing pending abans de tornar-ho a provar.",
-        "decisionResponseInvalid": "El Motrix ha retornat una resposta no vàlida a la decisió d'aparellament.",
+        "decisionResponseInvalid": "El KAROX ha retornat una resposta no vàlida a la decisió d'aparellament.",
         "noMatchingRequest": "No hi ha cap petició d'aparellament pendent que coincideixi amb {{userCode}}.",
-        "pendingResponseInvalid": "El Motrix ha retornat una resposta no vàlida sobre els aparellaments pendents.",
+        "pendingResponseInvalid": "El KAROX ha retornat una resposta no vàlida sobre els aparellaments pendents.",
         "requestNoLongerPending": "La petició d'aparellament ja no està pendent.",
-        "responseInvalidJson": "El Motrix ha retornat una resposta JSON no vàlida.",
-        "responseOversized": "El Motrix ha retornat una resposta massa gran.",
-        "responseUnreadable": "El Motrix ha retornat una resposta il·legible.",
-        "rpcHttp": "L'RPC d'aparellament del Motrix ha fallat amb HTTP {{status}}.",
-        "unexpected": "Error inesperat del motrix-admin."
+        "responseInvalidJson": "El KAROX ha retornat una resposta JSON no vàlida.",
+        "responseOversized": "El KAROX ha retornat una resposta massa gran.",
+        "responseUnreadable": "El KAROX ha retornat una resposta il·legible.",
+        "rpcHttp": "L'RPC d'aparellament del KAROX ha fallat amb HTTP {{status}}.",
+        "unexpected": "Error inesperat del karox-admin."
       },
       "unavailable": {
-        "approvalNotReady": "L'aprovació d'aparellaments encara no està preparada al servidor Motrix en execució.",
-        "loopback": "El servidor Motrix en execució no està disponible a la interfície de bucle local del contenidor."
+        "approvalNotReady": "L'aprovació d'aparellaments encara no està preparada al servidor KAROX en execució.",
+        "loopback": "El servidor KAROX en execució no està disponible a la interfície de bucle local del contenidor."
       },
       "usage": {
         "jsonRepeated": "Només es pot especificar --json una vegada.",
@@ -345,20 +447,20 @@
         "unknownOption": "Opció de línia d'ordres desconeguda."
       }
     },
-    "help": "Ús:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nL'ordre només es comunica amb el servidor Motrix en execució mitjançant la interfície de bucle local del contenidor.",
+    "help": "Ús:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nL'ordre només es comunica amb el servidor KAROX en execució mitjançant la interfície de bucle local del contenidor.",
     "pending": {
       "none": "No hi ha peticions d'aparellament pendents.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  caduca d'aquí a {{ttl}}",
       "ttl": "{{minutes}} min {{seconds}} s"
     },
-    "usageHint": "Executeu `motrix-admin --help` per veure les instruccions d'ús."
+    "usageHint": "Executeu `karox-admin --help` per veure les instruccions d'ús."
   },
   "operatorUnlock": {
-    "error": "El testimoni d'operador no és vàlid. Comproveu MOTRIX_OPERATOR_TOKEN o <dataDir>/operator-token a l'amfitrió i torneu-ho a provar.",
-    "help": "Aquest servidor necessita el testimoni d'operador. A l'amfitrió, establiu MOTRIX_OPERATOR_TOKEN o llegiu el testimoni de <dataDir>/operator-token i enganxeu-lo a continuació.",
+    "error": "El testimoni d'operador no és vàlid. Comproveu KAROX_OPERATOR_TOKEN o <dataDir>/operator-token a l'amfitrió i torneu-ho a provar.",
+    "help": "Aquest servidor necessita el testimoni d'operador. A l'amfitrió, establiu KAROX_OPERATOR_TOKEN o llegiu el testimoni de <dataDir>/operator-token i enganxeu-lo a continuació.",
     "placeholder": "Testimoni d'operador",
     "submit": "Desbloquejar",
-    "title": "Desbloquejar el Motrix"
+    "title": "Desbloquejar el KAROX"
   },
   "panel": {
     "completed": {
@@ -483,32 +585,32 @@
             "rpc": "Port RPC"
           },
           "communication": {
-            "ready": "El Motrix es pot comunicar amb l'aria2."
+            "ready": "El KAROX es pot comunicar amb l'aria2."
           },
           "confirmForce": {
             "action": "Forçar l'aturada i recuperar",
-            "description": "El PID {{pid}} coincideix amb l'executable inclòs, el secret RPC privat i els camins de dades del Motrix. Es finalitzarà immediatament i l'aria2 es reiniciarà al port RPC del Motrix.",
+            "description": "El PID {{pid}} coincideix amb l'executable inclòs, el secret RPC privat i els camins de dades del KAROX. Es finalitzarà immediatament i l'aria2 es reiniciarà al port RPC del KAROX.",
             "title": "Voleu forçar l'aturada del procés aria2 residual?"
           },
           "copied": "Copiat",
           "copy": "Copiar el diagnòstic",
           "copyFailed": "No s'ha pogut copiar el diagnòstic. Torneu-ho a provar.",
           "currentStatus": "Estat actual",
-          "description": "Comproveu el motor, identifiqueu el procés que utilitza el port RPC del Motrix i recupereu-ne el funcionament de manera segura.",
+          "description": "Comproveu el motor, identifiqueu el procés que utilitza el port RPC del KAROX i recupereu-ne el funcionament de manera segura.",
           "details": "Detalls del diagnòstic",
           "fallback": {
-            "available": "El port predeterminat {{port}} del Motrix està disponible i es pot restaurar ara.",
-            "blocked": "El PID {{pid}} ({{name}}) utilitza el port predeterminat {{port}}, però el Motrix no pot verificar a qui pertany. No es finalitzarà el procés.",
+            "available": "El port predeterminat {{port}} del KAROX està disponible i es pot restaurar ara.",
+            "blocked": "El PID {{pid}} ({{name}}) utilitza el port predeterminat {{port}}, però el KAROX no pot verificar a qui pertany. No es finalitzarà el procés.",
             "confirm": {
               "action": "Aturar i restaurar el port {{port}}",
-              "description": "S'ha verificat que el PID {{pid}} és un procés aria2 residual del Motrix. S'aturarà, es desarà el port predeterminat {{port}} i es reiniciarà l'aria2.",
+              "description": "S'ha verificat que el PID {{pid}} és un procés aria2 residual del KAROX. S'aturarà, es desarà el port predeterminat {{port}} i es reiniciarà l'aria2.",
               "title": "Voleu aturar el procés residual i restaurar el port {{port}}?"
             },
-            "restore": "Restaurar el port predeterminat {{port}} del Motrix",
-            "restoredDefault": "S'ha restaurat el port RPC predeterminat {{port}} del Motrix.",
-            "restoring": "S'està restaurant el port predeterminat {{port}} del Motrix…",
-            "unidentified": "No s'ha pogut identificar el procés que utilitza el port predeterminat {{port}}. El Motrix continuarà utilitzant el port actual.",
-            "verifiedOrphan": "Un procés aria2 residual del Motrix verificat (PID {{pid}}) utilitza el port predeterminat {{port}}. El Motrix el pot aturar de manera segura abans de restaurar el port."
+            "restore": "Restaurar el port predeterminat {{port}} del KAROX",
+            "restoredDefault": "S'ha restaurat el port RPC predeterminat {{port}} del KAROX.",
+            "restoring": "S'està restaurant el port predeterminat {{port}} del KAROX…",
+            "unidentified": "No s'ha pogut identificar el procés que utilitza el port predeterminat {{port}}. El KAROX continuarà utilitzant el port actual.",
+            "verifiedOrphan": "Un procés aria2 residual del KAROX verificat (PID {{pid}}) utilitza el port predeterminat {{port}}. El KAROX el pot aturar de manera segura abans de restaurar el port."
           },
           "features": {
             "none": "No s'ha informat",
@@ -530,25 +632,25 @@
             "occupied": "{{port}} (En ús)"
           },
           "process": {
-            "current_app": "PID {{pid}} ({{name}}), gestionat pel Motrix",
+            "current_app": "PID {{pid}} ({{name}}), gestionat pel KAROX",
             "external_aria2": "PID {{pid}} ({{name}}), no s'ha verificat a qui pertany; no s'aturarà",
             "none": "No hi ha cap conflicte de port",
             "other": "PID {{pid}} ({{name}}), no s'ha verificat a qui pertany; no s'aturarà",
             "unidentified": "No identificat; no s'aturarà",
             "unknown": "PID {{pid}}, no identificat; no s'aturarà",
-            "verified_orphan": "PID {{pid}} ({{name}}), procés residual del Motrix verificat; es pot aturar de manera segura"
+            "verified_orphan": "PID {{pid}} ({{name}}), procés residual del KAROX verificat; es pot aturar de manera segura"
           },
           "reason": {
             "binary_unavailable": "L'executable aria2 inclòs no hi és o no està disponible.",
-            "health_check_failed": "L'aria2 ha deixat de respondre al Motrix.",
-            "port_in_use": "El port RPC del Motrix està ocupat i el motor aria2 no s'ha pogut iniciar.",
-            "rpc_unavailable": "El motor aria2 s'ha iniciat, però no ha acceptat les connexions RPC del Motrix.",
+            "health_check_failed": "L'aria2 ha deixat de respondre al KAROX.",
+            "port_in_use": "El port RPC del KAROX està ocupat i el motor aria2 no s'ha pogut iniciar.",
+            "rpc_unavailable": "El motor aria2 s'ha iniciat, però no ha acceptat les connexions RPC del KAROX.",
             "spawn_failed": "No s'ha pogut crear el procés aria2.",
             "unexpected_exit": "El motor aria2 s'ha tancat inesperadament.",
             "unknown": "El motor aria2 no s'ha pogut iniciar per un motiu desconegut."
           },
           "recommendation": {
-            "force_terminate": "S'ha verificat que aquest procés pertany al Motrix. Forceu l'aturada del PID {{pid}} i reinicieu l'aria2 al port RPC {{rpcPort}} del Motrix.",
+            "force_terminate": "S'ha verificat que aquest procés pertany al KAROX. Forceu l'aturada del PID {{pid}} i reinicieu l'aria2 al port RPC {{rpcPort}} del KAROX.",
             "retry": "El port és lliure. Torneu a iniciar l'aria2 sense canviar la configuració.",
             "switch_port": "No es pot finalitzar el procés de manera segura. Utilitzeu el port {{port}} només com a alternativa o tanqueu el procés en conflicte manualment.",
             "title": "Recuperació recomanada"
@@ -1226,7 +1328,37 @@
         "unavailable": "L’apagada automàtica no està disponible o s’ha denegat el permís.",
         "failed": "No s’ha pogut preparar o sol·licitar l’apagada. No s’ha forçat l’apagada.",
         "preparing": "S’està preparant l’apagada…",
-        "requested": "S’ha sol·licitat l’apagada"
+        "requested": "S’ha sol·licitat l’apagada",
+        "sleep": {
+          "enable": "Suspèn en acabar totes les baixades",
+          "disable": "Cancel·la la suspensió després de les baixades",
+          "countdown": "Suspensió d’aquí a {{seconds}} segons",
+          "detail": "S’aplica una sola vegada. Les tasques en pausa o amb error impedeixen la suspensió.",
+          "unavailable": "La suspensió automàtica no està disponible o s’ha denegat el permís.",
+          "failed": "No s’ha pogut preparar ni sol·licitar la suspensió. L’ordinador no s’ha forçat a suspendre’s.",
+          "preparing": "S’està preparant la suspensió…",
+          "requested": "S’ha sol·licitat la suspensió"
+        },
+        "quit": {
+          "enable": "Surt de l’aplicació en acabar totes les baixades",
+          "disable": "Cancel·la la sortida després de les baixades",
+          "countdown": "Sortida d’aquí a {{seconds}} segons",
+          "detail": "S’aplica una sola vegada. Les tasques en pausa o amb error impedeixen la sortida.",
+          "failed": "No s’ha pogut preparar la sortida de l’aplicació.",
+          "preparing": "S’està preparant la sortida…",
+          "requested": "S’ha sol·licitat la sortida"
+        },
+        "queue": {
+          "waiting": "S’està esperant que acabi la cua «{{name}}»",
+          "finished": "La cua «{{name}}» ha acabat",
+          "detail": "Iniciat per la cua «{{name}}». Només es tenen en compte les baixades d’aquesta cua."
+        }
+      },
+      "queue": {
+        "filterLabel": "Cua",
+        "column": "Cua",
+        "moveTo": "Mou a la cua",
+        "waitingIn": "En espera a {{queue}}"
       }
     },
     "trackers": {
@@ -1286,7 +1418,7 @@
       "calleeMissing": "No instal·lat",
       "confirm": "Permetre i instal·lar",
       "diff": {
-        "engines": "Versió requerida del Motrix",
+        "engines": "Versió requerida del KAROX",
         "heap": "Memòria sol·licitada",
         "hostPermissions": "Accés a llocs web afegit",
         "invokesCommands": "Crides noves a ordres d'altres connectors",
@@ -1343,12 +1475,12 @@
         "purpose": "Finalitat"
       },
       "overview": "Resum",
-      "removeDesc": "Suprimir aquest connector també n'elimina les dades emmagatzemades al Motrix.",
+      "removeDesc": "Suprimir aquest connector també n'elimina les dades emmagatzemades al KAROX.",
       "removeTitle": "Suprimir el connector",
       "settings": "Configuració",
       "uninstall": "Desinstal·lar",
       "uninstallConfirm": "Voleu desinstal·lar aquest connector? Se n'eliminaran les dades.",
-      "uninstallConfirmDesc": "Això suprimirà el connector i la seva configuració desada del Motrix.",
+      "uninstallConfirmDesc": "Això suprimirà el connector i la seva configuració desada del KAROX.",
       "uninstallConfirmTitle": "Voleu desinstal·lar {{name}}?",
       "viewIssue": "Veure el problema"
     },
@@ -1511,7 +1643,7 @@
       "url.spec": "URL del paquet (.moext)",
       "warning": "Abans d'instal·lar: continueu només si confieu en l'autor i espereu que el connector utilitzi l'accés indicat més amunt."
     },
-    "lead": "Afegiu petites funcions al Motrix. Manteniu els connectors de confiança i desactiveu la resta.",
+    "lead": "Afegiu petites funcions al KAROX. Manteniu els connectors de confiança i desactiveu la resta.",
     "logs": {
       "clear": "Esborrar",
       "copy": "Copiar",
@@ -1620,8 +1752,8 @@
       "permissionsPreviewNote": "Previsualització de l'entrada del registre. La petició de consentiment real sempre es basa en el manifest del paquet del connector.",
       "permissionsTitle": "Permisos",
       "refresh": "Comprovar si hi ha actualitzacions",
-      "requires": "Requereix el Motrix {{range}}",
-      "restartRequired": "S'ha instal·lat l'actualització. Reinicieu el Motrix per acabar d'aplicar-la.",
+      "requires": "Requereix el KAROX {{range}}",
+      "restartRequired": "S'ha instal·lat l'actualització. Reinicieu el KAROX per acabar d'aplicar-la.",
       "revertToBundled": "Tornar a la versió inclosa",
       "updateAvailable": "Actualització disponible",
       "updateInstalled": "S'ha instal·lat l'actualització.",
@@ -1657,7 +1789,7 @@
   },
   "settings": {
     "about": {
-      "appIconAlt": "Icona de l'aplicació Motrix",
+      "appIconAlt": "Icona de l'aplicació KAROX",
       "details": {
         "author": "Autor",
         "createdBy": "Creat per",
@@ -1666,7 +1798,7 @@
       },
       "resources": {
         "acknowledgments": "Agraïments",
-        "acknowledgmentsDescription": "Consulteu els crèdits del projecte a motrix.app",
+        "acknowledgmentsDescription": "Consulteu els crèdits del projecte a GitHub",
         "changelog": "Historial de canvis",
         "manual": "Manual",
         "manualDescription": "Llegiu el manual d'usuari",
@@ -1675,16 +1807,16 @@
         "repositoryDescription": "Exploreu el codi a GitHub",
         "title": "Recursos",
         "website": "Lloc web oficial",
-        "websiteDescription": "Visiteu motrix.app"
+        "websiteDescription": "Visiteu GitHub"
       },
       "tagline": "Abans que el contingut desaparegui, preserveu allò que realment importa i feu lloc a la bellesa entre les coses que conserveu.",
       "update": {
         "automaticChecks": "Comprovar automàticament",
-        "automaticChecksDescription": "En obrir el Motrix",
+        "automaticChecksDescription": "En obrir el KAROX",
         "automaticChecksError": "No s'ha pogut desar aquesta configuració",
-        "available": "El Motrix {{version}} està disponible.",
+        "available": "El KAROX {{version}} està disponible.",
         "availableDescription": "Baixeu-lo ara i trieu quan voleu reiniciar per instal·lar-lo.",
-        "availableTitle": "El Motrix {{version}} està disponible",
+        "availableTitle": "El KAROX {{version}} està disponible",
         "cancelled": "S'ha cancel·lat la baixada de l'actualització.",
         "cancelledDescription": "Torneu a provar la baixada quan us vagi bé.",
         "cancelledTitle": "Baixada cancel·lada",
@@ -1697,20 +1829,20 @@
         "check": "Comprovar si hi ha actualitzacions",
         "checkAction": "Comprovar",
         "checking": "S'està comprovant…",
-        "checkingDescription": "S'està contactant amb el servei d'actualitzacions del Motrix…",
+        "checkingDescription": "S'està contactant amb el servei d'actualitzacions del KAROX…",
         "checkingTitle": "S'estan cercant actualitzacions…",
         "currentVersion": "Versió actual {{version}}",
         "download": "Baixar l'actualització",
-        "downloaded": "El Motrix {{version}} està preparat per instal·lar.",
+        "downloaded": "El KAROX {{version}} està preparat per instal·lar.",
         "downloadedTitle": "Actualització preparada per instal·lar",
         "downloading": "S'està baixant…",
         "downloadingDescription": "Podeu tancar aquesta finestra. La baixada continuarà en segon pla.",
-        "downloadingTitle": "S'està baixant el Motrix {{version}}",
+        "downloadingTitle": "S'està baixant el KAROX {{version}}",
         "error": "L'actualització ha fallat: {{message}}",
         "errorDescription": "Comproveu la connexió i torneu-ho a provar.",
-        "errorTitle": "No s'ha pogut actualitzar el Motrix",
-        "idle": "Teniu instal·lada la versió {{version}}. Comproveu si hi ha actualitzacions ara o deixeu que el Motrix ho comprovi en obrir-se.",
-        "idleTitle": "Manteniu el Motrix al dia",
+        "errorTitle": "No s'ha pogut actualitzar el KAROX",
+        "idle": "Teniu instal·lada la versió {{version}}. Comproveu si hi ha actualitzacions ara o deixeu que el KAROX ho comprovi en obrir-se.",
+        "idleTitle": "Manteniu el KAROX al dia",
         "restart": "Reiniciar i instal·lar",
         "retry": "Tornar-ho a provar",
         "title": "Actualitzacions de l'aplicació",
@@ -1719,7 +1851,7 @@
         "managedDescription": "Aquesta edició empaquetada per a Windows s’actualitza des de la font d’instal·lació original. Les actualitzacions des de l’aplicació no estan disponibles.",
         "unsupportedTitle": "Actualitzacions automàtiques no disponibles",
         "upToDate": "La versió {{version}} és l'última disponible.",
-        "upToDateTitle": "El Motrix està actualitzat"
+        "upToDateTitle": "El KAROX està actualitzat"
       },
       "version": "Versió {{version}}",
       "webVersionNote": "L'administrador del desplegament actualitza aquesta edició web."
@@ -1770,7 +1902,7 @@
       "reduceMotionDesc": "Utilitza menys animacions a tota l'aplicació.",
       "runMode": "Mostrar l'aplicació a",
       "runModeHideTray": "Només al Dock",
-      "runModeLaunch": "En obrir el Motrix",
+      "runModeLaunch": "En obrir el KAROX",
       "runModeLinuxDesc": "La disponibilitat de la safata del sistema i el comportament d'activació depenen de l'entorn d'escriptori.",
       "runModeStandard": "Dock i barra de menús",
       "runModeStandardDesktop": "Obrir la finestra principal",
@@ -1937,7 +2069,7 @@
       "originMismatchBody": "Les actualitzacions en temps real no estan disponibles. Utilitzeu l'adreça configurada del servidor o demaneu a l'administrador que la corregeixi.",
       "originMismatchTitle": "L'adreça d'accés al servidor no coincideix."
     },
-    "desc": "Configurar el Motrix",
+    "desc": "Configurar el KAROX",
     "downloads": {
       "autofillFromClipboard": "Emplenar els enllaços des del porta-retalls",
       "defaultDownloadFolder": "Carpeta de baixades predeterminada",
@@ -2044,7 +2176,7 @@
         "autoSection": "Regles automàtiques",
         "autoSectionDesc": "Aquestes regles només s'apliquen en el mode automàtic.",
         "bandwidthPending": "Introduïu les dues velocitats de connexió per aplicar aquest límit.",
-        "bandwidthUsed": "El Motrix pot utilitzar fins al {{motrix}}%.",
+        "bandwidthUsed": "El KAROX pot utilitzar fins al {{motrix}}%.",
         "baseDownload": "Baixada",
         "baseDownloadDesc": "Velocitat màxima de baixada per a l'ús habitual.",
         "baseSection": "Límits estàndard",
@@ -2054,7 +2186,7 @@
         "effect": {
           "adaptiveRule": "reservarà el {{reserved}}% de l'amplada de banda per a altres aplicacions",
           "adaptiveRulePending": "reservarà el {{reserved}}% de l'amplada de banda per a altres aplicacions quan s'introdueixi l'amplada de banda de la connexió",
-          "autoRules": "El Motrix {{rules}}.",
+          "autoRules": "El KAROX {{rules}}.",
           "lowSpeed": "Ara s'utilitzen els límits de baixa velocitat: baixada {{download}}, pujada {{upload}}.",
           "lowerWins": "S'aplica el límit actiu més baix.",
           "nextDay": " de l'endemà",
@@ -2071,13 +2203,13 @@
         "fillFromPeak": "Estimar la velocitat de connexió",
         "fillFromPeakHint": "Es basa en les baixades i pujades recents més ràpides.",
         "headroomPercent": "Reserva per a altres aplicacions",
-        "headroomPercentDesc": "Ara es reserva el {{reserved}}%; el Motrix pot utilitzar fins al {{motrix}}%.",
+        "headroomPercentDesc": "Ara es reserva el {{reserved}}%; el KAROX pot utilitzar fins al {{motrix}}%.",
         "linkDown": "Velocitat de baixada de la connexió",
         "linkDownDesc": "Velocitat de baixada que pot assolir la connexió a Internet.",
         "linkUp": "Velocitat de pujada de la connexió",
         "linkUpDesc": "Velocitat de pujada que pot assolir la connexió a Internet.",
         "modeSection": "Mode de velocitat",
-        "modeSectionDesc": "Trieu com ha d'utilitzar el Motrix la connexió.",
+        "modeSectionDesc": "Trieu com ha d'utilitzar el KAROX la connexió.",
         "scheduleDays": "Dies",
         "scheduleDaysHint": "Si l'hora de final és anterior a la d'inici, el període continua l'endemà.",
         "scheduleEnabled": "Programar la baixa velocitat",
@@ -2088,7 +2220,7 @@
         "setUnlimited": "Establir sense límit",
         "standardLimit": "Utilitzar l'estàndard",
         "title": "Límits de velocitat",
-        "titleDesc": "Trieu com utilitza el Motrix la connexió en els modes Estàndard, Baixa velocitat i Automàtic.",
+        "titleDesc": "Trieu com utilitza el KAROX la connexió en els modes Estàndard, Baixa velocitat i Automàtic.",
         "turtle": "Mode de velocitat",
         "turtleDesc_auto": "Ajusta la velocitat automàticament segons l'hora i l'amplada de banda de la connexió.",
         "turtleDesc_off": "Utilitza els límits de velocitat estàndard.",
@@ -2131,8 +2263,8 @@
       }
     },
     "feedback": {
-      "appRestartBody": "S'ha desat la configuració. Reinicieu el Motrix quan us vagi bé.",
-      "appRestartTitle": "Reinicieu el Motrix per aplicar la configuració",
+      "appRestartBody": "S'ha desat la configuració. Reinicieu el KAROX quan us vagi bé.",
+      "appRestartTitle": "Reinicieu el KAROX per aplicar la configuració",
       "applyFailedBody": "Es conserva la configuració desada. Comproveu els registres de l'aplicació i reinicieu el servei afectat després de resoldre el problema.",
       "applyFailedTitle": "Configuració desada; no s'han pogut aplicar alguns canvis",
       "retrySync": "Tornar a sincronitzar",
@@ -2151,7 +2283,7 @@
       "inAppNotifications": "Notificacions dins de l'aplicació",
       "inAppNotificationsDesc": "Trieu quines notificacions de baixades es mostren. Els avisos de l'aplicació continuen actius.",
       "launchAtStartup": "Obrir en iniciar la sessió",
-      "launchAtStartupDesc": "Inicia el Motrix automàticament quan inicieu la sessió.",
+      "launchAtStartupDesc": "Inicia el KAROX automàticament quan inicieu la sessió.",
       "linuxAutostartDesc": "Configureu l’arrencada de l’aplicació en iniciar la sessió a l’entorn d’escriptori.",
       "linuxAutostartGuide": "Mostra la guia de configuració",
       "lightweightMode": "Estalviar memòria quan la finestra és tancada",
@@ -2182,28 +2314,33 @@
       "startupAndQuitting": "Inici i sortida",
       "systemNotifications": "Notificacions del sistema",
       "warnBeforeQuit": "Confirmar abans de sortir",
-      "warnBeforeQuitDesc": "Demana confirmació abans de sortir si encara hi ha baixades actives."
+      "warnBeforeQuitDesc": "Demana confirmació abans de sortir si encara hi ha baixades actives.",
+      "clipboardMonitoring": "Vigila el porta-retalls per detectar enllaços de baixada",
+      "clipboardMonitoringDesc": "Quan copieu un enllaç a un tipus de fitxer coincident, es mostra el diàleg de baixada.",
+      "clipboardMonitoringWebDesc": "Els navegadors només ho permeten quan enganxeu a l’aplicació o, al Chromium, després de concedir accés al porta-retalls.",
+      "clipboardFileTypes": "Tipus de fitxer que cal capturar",
+      "clipboardFileTypesDesc": "Extensions de fitxer que obren el diàleg de baixada en copiar-se."
     },
     "integration": {
       "appimage": {
-        "desc": "Registreu aquest AppImage del Motrix a l'escriptori perquè els navegadors i els enllaços magnet li puguin enviar baixades.",
+        "desc": "Registreu aquest AppImage del KAROX a l'escriptori perquè els navegadors i els enllaços magnet li puguin enviar baixades.",
         "enable": "Activar la integració amb l'escriptori",
-        "movedHint": "Si moveu l'AppImage mentre el Motrix és tancat, els enllaços podrien no iniciar-lo fins que obriu el Motrix una vegada des de la ubicació nova.",
+        "movedHint": "Si moveu l'AppImage mentre el KAROX és tancat, els enllaços podrien no iniciar-lo fins que obriu el KAROX una vegada des de la ubicació nova.",
         "prompt": {
           "accept": "Integrar",
           "decline": "Ara no",
-          "detail": "El Motrix afegirà una entrada d'escriptori i una icona a la carpeta de dades de l'usuari i es registrarà com a aplicació per als enllaços motrix:, els enllaços magnet i els fitxers .torrent. Això permet que el navegador i l'extensió del Motrix iniciïn el Motrix i li enviïn baixades. No s'escriu res fora de la carpeta personal i podeu desfer-ho des de Configuració.",
-          "message": "Voleu permetre que aquest AppImage del Motrix es registri a l'entorn d'escriptori?",
-          "title": "Voleu integrar el Motrix amb l'escriptori?"
+          "detail": "El KAROX afegirà una entrada d'escriptori i una icona a la carpeta de dades de l'usuari i es registrarà com a aplicació per als enllaços karox:, els enllaços magnet i els fitxers .torrent. Això permet que el navegador i l'extensió del KAROX iniciïn el KAROX i li enviïn baixades. No s'escriu res fora de la carpeta personal i podeu desfer-ho des de Configuració.",
+          "message": "Voleu permetre que aquest AppImage del KAROX es registri a l'entorn d'escriptori?",
+          "title": "Voleu integrar el KAROX amb l'escriptori?"
         },
         "remove": "Suprimir la integració amb l'escriptori",
         "status": {
-          "externalManaged": "Una altra instal·lació del Motrix proporciona la integració amb l'escriptori.",
-          "failedDetail": "El Motrix no s'ha pogut registrar com a aplicació per als seus enllaços. La transferència des del navegador podria no funcionar fins que torneu a activar la integració amb l'escriptori.",
+          "externalManaged": "Una altra instal·lació del KAROX proporciona la integració amb l'escriptori.",
+          "failedDetail": "El KAROX no s'ha pogut registrar com a aplicació per als seus enllaços. La transferència des del navegador podria no funcionar fins que torneu a activar la integració amb l'escriptori.",
           "failedTitle": "Integració amb l'escriptori incompleta",
           "healthy": "Integrat amb aquest escriptori.",
           "notIntegrated": "No està integrat amb aquest escriptori.",
-          "removeBlockedDetail": "El Motrix no ha pogut restaurar de manera segura una aplicació associada anterior verificada i ha conservat la seva entrada d'escriptori per evitar una associació predeterminada trencada. Trieu una altra aplicació predeterminada a la configuració de l'escriptori i torneu a provar de suprimir la integració."
+          "removeBlockedDetail": "El KAROX no ha pogut restaurar de manera segura una aplicació associada anterior verificada i ha conservat la seva entrada d'escriptori per evitar una associació predeterminada trencada. Trieu una altra aplicació predeterminada a la configuració de l'escriptori i torneu a provar de suprimir la integració."
         },
         "title": "Integració amb l'escriptori"
       },
@@ -2238,7 +2375,7 @@
           "labelPlaceholder": "Etiqueta (opcional)"
         },
         "degradedPort": {
-          "description": "Els ports 16802–16806 no estaven disponibles i el pont ha utilitzat el port {{port}}. Les extensions del navegador no el trobaran comprovant l'interval estàndard; aparelleu mitjançant missatgeria nativa o establiu un port fix. No afecta la CLI del Motrix ni l'amfitrió natiu.",
+          "description": "Els ports 16812–16816 no estaven disponibles i el pont ha utilitzat el port {{port}}. Les extensions del navegador no el trobaran comprovant l'interval estàndard; aparelleu mitjançant missatgeria nativa o establiu un port fix. No afecta la CLI del Motrix ni l'amfitrió natiu.",
           "title": "El pont funciona en un port alternatiu"
         },
         "disconnecting": "S'està desconnectant…",
@@ -2256,26 +2393,26 @@
         },
         "lastActive": "Última activitat",
         "masterSwitch": "Connectar extensions del navegador",
-        "masterSwitchDesc": "Envieu les baixades de pàgines web al Motrix amb l'extensió del navegador.",
+        "masterSwitchDesc": "Envieu les baixades de pàgines web al KAROX amb l'extensió del navegador.",
         "pairToast": {
           "copyCode": "Copiar el codi d'aparellament",
           "deny": "No permetre",
           "extensionId": "ID: {{id}}",
           "identityLabel": {
             "attested": "Extensió verificada",
-            "official": "Extensió oficial del Motrix",
+            "official": "Extensió oficial del KAROX",
             "unverified": "Extensió no verificada"
           },
           "identityUnverifiedWarning": "No s'ha pogut verificar la identitat d'aquesta extensió. Continueu només si hi confieu.",
           "pairCode": "Codi d'aparellament",
           "pairCodeHint": "Introduïu aquest codi a l'extensió",
-          "title": "Una extensió de {{browser}} vol connectar-se amb el Motrix"
+          "title": "Una extensió de {{browser}} vol connectar-se amb el KAROX"
         },
         "pairUnavailable": "Aquesta petició d'aparellament ja no està pendent; torneu a aparellar des de l'extensió del navegador.",
         "pairedEmpty": "Encara no hi ha extensions connectades.",
         "pairedTitle": "Extensions connectades",
         "pairingStateDegraded": {
-          "description": "El Motrix no ha pogut actualitzar de manera segura els registres d'extensions aparellades. S'han tancat les sessions d'extensions existents i s'ha bloquejat l'accés nou durant aquesta execució. Reinicieu el Motrix per tornar a provar la reparació; no us refieu de la llista següent fins que desaparegui aquest missatge.",
+          "description": "El KAROX no ha pogut actualitzar de manera segura els registres d'extensions aparellades. S'han tancat les sessions d'extensions existents i s'ha bloquejat l'accés nou durant aquesta execució. Reinicieu el KAROX per tornar a provar la reparació; no us refieu de la llista següent fins que desaparegui aquest missatge.",
           "title": "L'accés de les extensions està tancat temporalment"
         },
         "removeTrusted": "Suprimir",
@@ -2303,7 +2440,7 @@
           "allow": "Permetre",
           "code": "Codi de verificació: {{code}}",
           "deny": "No permetre",
-          "title": "{{name}} es vol aparellar amb el Motrix"
+          "title": "{{name}} es vol aparellar amb el KAROX"
         },
         "pairUnavailable": "Aquesta petició d'aparellament ja no està pendent; torneu a executar motrix pair.",
         "remote": {
@@ -2355,9 +2492,9 @@
             "permission": "El gestor de paquets no pot escriure a la ubicació d'instal·lació global. Utilitzeu un gestor de versions del Node.js o un prefix d'instal·lació on el vostre usuari pugui escriure; no utilitzeu sudo.",
             "sandboxed": "La instal·lació amb un clic no està disponible en aquest paquet aïllat. Copieu l'ordre i executeu-la en un terminal.",
             "timeout": "La instal·lació ha trigat massa i s'ha aturat. Comproveu la xarxa i torneu-ho a provar.",
-            "unknown": "El Motrix no ha pogut comprovar l'eina de línia d'ordres. Torneu-ho a provar o executeu manualment l'ordre copiada.",
-            "unsupportedWeb": "La instal·lació amb un clic només està disponible a l'aplicació d'escriptori. Copieu l'ordre i executeu-la a l'amfitrió del Motrix.",
-            "verifyFailed": "L'instal·lador ha acabat, però el Motrix no ha pogut verificar l'executable motrix actiu."
+            "unknown": "El KAROX no ha pogut comprovar l'eina de línia d'ordres. Torneu-ho a provar o executeu manualment l'ordre copiada.",
+            "unsupportedWeb": "La instal·lació amb un clic només està disponible a l'aplicació d'escriptori. Copieu l'ordre i executeu-la a l'amfitrió del KAROX.",
+            "verifyFailed": "L'instal·lador ha acabat, però el KAROX no ha pogut verificar l'executable motrix actiu."
           },
           "status": {
             "checking": "S'està comprovant",
@@ -2378,17 +2515,17 @@
         "binaryPath": "Camí personalitzat de l'FFmpeg",
         "browse": "Explorar…",
         "candidateKind": {
-          "env": "MOTRIX_FFMPEG_BIN",
+          "env": "KAROX_FFMPEG_BIN",
           "manual": "Camí personalitzat",
           "path": "PATH del sistema",
-          "userData": "Carpeta de dades del Motrix"
+          "userData": "Carpeta de dades del KAROX"
         },
         "cleanupConfirm": "Voleu eliminar totes les carpetes temporals de l'FFmpeg?",
         "cleanupStaging": "Netejar els fitxers temporals",
         "desc": "Combineu o convertiu contingut multimèdia amb l'FFmpeg.",
-        "desktopSavedHint": "Les baixades multimèdia noves utilitzen el camí desat. Reinicieu el Motrix perquè els connectors actius detectin el canvi.",
+        "desktopSavedHint": "Les baixades multimèdia noves utilitzen el camí desat. Reinicieu el KAROX perquè els connectors actius detectin el canvi.",
         "detection": {
-          "copyManagedPath": "Copiar el camí de l'FFmpeg del Motrix",
+          "copyManagedPath": "Copiar el camí de l'FFmpeg del KAROX",
           "editCustomPath": "Editar el camí personalitzat de l'FFmpeg",
           "finishEditingCustomPath": "Finalitzar l'edició del camí personalitzat de l'FFmpeg",
           "hideDetails": "Amagar els detalls de detecció",
@@ -2414,14 +2551,14 @@
           "installing": "S’està verificant…",
           "installed": "Verificat i instal·lat.",
           "failed": "La baixada o la verificació ha fallat. S’ha conservat la instal·lació anterior.",
-          "disclosure": "Es verifica la signatura del projecte Motrix, no Authenticode. Windows pot continuar mostrant avisos.",
-          "projectDisclosure": "Compilació de Motrix · GPL. Es verifica i s’instal·la al directori de dades de Motrix.",
+          "disclosure": "Es verifica la signatura del projecte KAROX, no Authenticode. Windows pot continuar mostrant avisos.",
+          "projectDisclosure": "Compilació de KAROX · GPL. Es verifica i s’instal·la al directori de dades de KAROX.",
           "macDisclosure": "Es verifiquen Developer ID i la notarització. Les proteccions del sistema es mantenen activades.",
           "progress": "Progrés de la baixada de FFmpeg",
           "bytes": "{{received}} / {{total}} bytes",
           "directory": "Directori d’instal·lació: {{path}}",
           "detectionRefreshFailed": "No s’ha pogut actualitzar la detecció de FFmpeg. Torneu a prémer Actualitza.",
-          "restartPluginHint": "Reinicieu Motrix perquè els connectors actius detectin la instal·lació.",
+          "restartPluginHint": "Reinicieu KAROX perquè els connectors actius detectin la instal·lació.",
           "phases": {
             "idle": "A punt per baixar",
             "metadata": "Comprovant la publicació oficial…",
@@ -2449,7 +2586,7 @@
         "opTimeoutSecDesc": "Temps màxim d'una operació multimèdia, fins a 3.600 segons.",
         "pipelineUnavailable": "La funció de baixades multimèdia no està disponible.",
         "refresh": "Actualitzar",
-        "restartHint": "Desat. Reinicieu el Motrix perquè els connectors actius detectin els canvis.",
+        "restartHint": "Desat. Reinicieu el KAROX perquè els connectors actius detectin els canvis.",
         "restartNow": "Reiniciar ara",
         "savedTitle": "S'ha desat la configuració de l'FFmpeg",
         "stagingMB": "Límit de fitxers temporals (MB)",
@@ -2478,16 +2615,16 @@
         "associationStatusLabelLinux": "Estat actual de les associacions de fitxers i enllaços del Linux",
         "associationUnavailable": "No s'ha pogut verificar",
         "defaultAssociationsLinux": "Associacions de fitxers i enllaços del Linux",
-        "defaultAssociationsLinuxAppImageDesc": "Utilitzeu la integració amb l'escriptori següent per registrar aquest AppImage o suprimir-ne el registre de manera segura. El Motrix restaura les aplicacions associades anteriors verificades abans d'eliminar la seva entrada d'escriptori.",
+        "defaultAssociationsLinuxAppImageDesc": "Utilitzeu la integració amb l'escriptori següent per registrar aquest AppImage o suprimir-ne el registre de manera segura. El KAROX restaura les aplicacions associades anteriors verificades abans d'eliminar la seva entrada d'escriptori.",
         "defaultAssociationsLinuxCheckingDesc": "S'estan comprovant aquest paquet del Linux i les associacions actuals de l'escriptori…",
-        "defaultAssociationsLinuxDesc": "El Motrix es pot establir com a aplicació predeterminada per a .torrent si s'ha instal·lat amb un paquet deb o rpm. Els canvis dels enllaços magnet tenen efecte en aplicar aquest diàleg.",
-        "defaultAssociationsLinuxSandboxDesc": "Aquest paquet registra el Motrix com a aplicació compatible, però l'entorn d'escriptori tria l'aplicació predeterminada. Suprimir el paquet podria no restaurar automàticament l'aplicació predeterminada anterior.",
+        "defaultAssociationsLinuxDesc": "El KAROX es pot establir com a aplicació predeterminada per a .torrent si s'ha instal·lat amb un paquet deb o rpm. Els canvis dels enllaços magnet tenen efecte en aplicar aquest diàleg.",
+        "defaultAssociationsLinuxSandboxDesc": "Aquest paquet registra el KAROX com a aplicació compatible, però l'entorn d'escriptori tria l'aplicació predeterminada. Suprimir el paquet podria no restaurar automàticament l'aplicació predeterminada anterior.",
         "defaultAssociationsLinuxUnavailableDesc": "L'estat de les associacions de l'escriptori no està disponible des d'aquest entorn de l'aplicació.",
         "defaultAssociationsWindows": "Aplicació predeterminada per a torrents i enllaços magnet",
-        "defaultAssociationsWindowsDesc": "Trieu el Motrix per als fitxers .torrent i els enllaços magnet a la configuració del Windows. Cal tenir el Motrix instal·lat.",
+        "defaultAssociationsWindowsDesc": "Trieu el KAROX per als fitxers .torrent i els enllaços magnet a la configuració del Windows. Cal tenir el KAROX instal·lat.",
         "linuxActionFailed": "No s'ha pogut actualitzar l'aplicació predeterminada del Linux. Comproveu la configuració de l'entorn d'escriptori.",
         "linuxActionFallback": "La configuració automàtica no està disponible per a aquest paquet. S'han obert les instruccions de configuració.",
-        "linuxActionSet": "El Motrix és ara l'aplicació predeterminada per als fitxers .torrent.",
+        "linuxActionSet": "El KAROX és ara l'aplicació predeterminada per als fitxers .torrent.",
         "linuxPackage": {
           "appimage": "AppImage",
           "flatpak": "Flatpak",
@@ -2498,17 +2635,17 @@
         "linuxPackageDetected": "Paquet: {{package}}",
         "magnetLinks": "Enllaços magnet",
         "openWindowsSettings": "Obrir la configuració del Windows",
-        "protocolMagnet": "Obrir els enllaços magnet amb el Motrix",
+        "protocolMagnet": "Obrir els enllaços magnet amb el KAROX",
         "protocolMagnetAppImageDesc": "S'aplica immediatament després de desar si la integració amb l'escriptori està activada.",
         "protocolMagnetApplyFailed": "S'ha desat la preferència, però no s'ha pogut canviar l'associació de l'escriptori. Trieu l'aplicació predeterminada a la configuració del sistema.",
-        "protocolMagnetDesc": "Obre els enllaços magnet del navegador amb el Motrix.",
-        "protocolMagnetSandboxDesc": "El Motrix demanarà el canvi quan deseu, però l'entorn aïllat o d'escriptori podria requerir que trieu manualment l'aplicació predeterminada.",
+        "protocolMagnetDesc": "Obre els enllaços magnet del navegador amb el KAROX.",
+        "protocolMagnetSandboxDesc": "El KAROX demanarà el canvi quan deseu, però l'entorn aïllat o d'escriptori podria requerir que trieu manualment l'aplicació predeterminada.",
         "repairLinuxAssociations": "Reparar les associacions",
         "setTorrentDefaultLinux": "Establir com a predeterminat per a .torrent",
         "title": "Aplicació predeterminada",
-        "torrentAssociation": "Obrir els fitxers .torrent amb el Motrix",
-        "torrentAssociationDesc": "Feu doble clic en un fitxer .torrent per obrir-lo amb el Motrix.",
-        "torrentAssociationMacDesc": "Al Finder, feu clic amb el botó secundari en un fitxer .torrent → Obtén informació → Obre amb → trieu Motrix → Canvia‑ho tot…",
+        "torrentAssociation": "Obrir els fitxers .torrent amb el KAROX",
+        "torrentAssociationDesc": "Feu doble clic en un fitxer .torrent per obrir-lo amb el KAROX.",
+        "torrentAssociationMacDesc": "Al Finder, feu clic amb el botó secundari en un fitxer .torrent → Obtén informació → Obre amb → trieu KAROX → Canvia‑ho tot…",
         "torrentFiles": "Fitxers .torrent",
         "viewLinuxInstructions": "Veure els passos de configuració"
       }
@@ -2564,7 +2701,7 @@
         "scopeNone": "Cap selecció",
         "scopeSeparator": ", ",
         "scopeUpdateApp": "Actualitzacions de l'aplicació",
-        "scopeUpdateAppDesc": "Comprova si hi ha actualitzacions del Motrix mitjançant el servidor intermediari.",
+        "scopeUpdateAppDesc": "Comprova si hi ha actualitzacions del KAROX mitjançant el servidor intermediari.",
         "scopeUpdateTrackers": "Actualitzacions de les llistes de rastrejadors",
         "scopeUpdateTrackersDesc": "Baixa les llistes de rastrejadors mitjançant el servidor intermediari; no afecta el trànsit BT.",
         "scopes": "Utilitzar el servidor intermediari per a",
@@ -2639,14 +2776,15 @@
       "createdPartial": "Afegides: {{ok}} · Fallides: {{failed}}",
       "dlLimit": "Límit de baixada",
       "downloadAllTorrents": "Baixar-los tots ({{count}})",
+      "downloadAllTorrentsLater": "Baixa'ls tots més tard ({{count}})",
       "downloadAndContinue": "Baixar i continuar",
       "dropTorrent": "Deixeu anar un fitxer .torrent aquí o feu clic per seleccionar-lo",
       "duplicate": {
         "active-info-hash": "{{name}} ja està actiu. L'aria2 no pot executar el mateix contingut torrent dues vegades alhora.",
         "createCopy": "Crear una còpia independent",
-        "existing-files": "{{name}} ja existeix en aquesta destinació, però el registre de la tasca no està disponible. El Motrix no el sobreescriurà.",
+        "existing-files": "{{name}} ja existeix en aquesta destinació, però el registre de la tasca no està disponible. El KAROX no el sobreescriurà.",
         "filesOnDisk": "Fitxers del torrent",
-        "selection-mismatch": "{{name}} utilitza la mateixa destinació amb una selecció de fitxers diferent. El Motrix no el sobreescriurà ni crearà una còpia amb un altre nom sense avisar.",
+        "selection-mismatch": "{{name}} utilitza la mateixa destinació amb una selecció de fitxers diferent. El KAROX no el sobreescriurà ni crearà una còpia amb un altre nom sense avisar.",
         "showExisting": "Mostrar la tasca existent",
         "title": "Aquest torrent ja existeix"
       },
@@ -2725,7 +2863,27 @@
       "urlsLabel": "URL",
       "urlsWithInvalid": "Vàlids: {{valid}}, no vàlids: {{invalid}}",
       "userAgent": "User-Agent",
-      "validUrlCount": "Vàlids: {{count}}"
+      "validUrlCount": "Vàlids: {{count}}",
+      "queue": "Cua",
+      "downloadLater": "Baixa més tard",
+      "startDownload": "Inicia la baixada",
+      "description": "Descripció",
+      "rememberPath": "Recorda aquesta carpeta per a aquesta cua",
+      "capture": {
+        "title": "Informació del fitxer de baixada",
+        "size": "Mida",
+        "sizeUnknown": "Desconeguda",
+        "probing": "S’està comprovant…",
+        "source": {
+          "clipboard": "Del porta-retalls",
+          "browser": "Del navegador",
+          "protocol": "D’un enllaç"
+        },
+        "settled": {
+          "expired": "Aquesta sol·licitud de baixada ha caducat i s’ha afegit a la cua.",
+          "cancelled": "S’ha cancel·lat la sol·licitud de baixada."
+        }
+      }
     },
     "detail": {
       "peers": "Parells: {{count}}",
@@ -2773,7 +2931,7 @@
       }
     },
     "recovery": {
-      "finalizeRenameFailed": "No s'ha pogut canviar el nom del fitxer. El fitxer baixat conserva el sufix .motrix.",
+      "finalizeRenameFailed": "No s'ha pogut canviar el nom del fitxer. El fitxer baixat conserva el sufix .karox.",
       "metaMissing": "Falten les metadades del torrent. No es pot iniciar la distribució.",
       "reseedFailed": "La baixada s'ha completat, però no s'ha pogut iniciar la distribució.",
       "startup": {
@@ -2785,7 +2943,7 @@
         "resumePathInvalid": "S'ha conservat el fitxer parcial perquè el camí de sortida desat no és vàlid.",
         "resumeRangeUnsupported": "S'ha conservat el fitxer parcial perquè el servidor no admet reprendre la baixada de manera segura per intervals.",
         "resumeSourceChanged": "S'ha conservat el fitxer parcial perquè el fitxer remot ha canviat des que va començar la baixada.",
-        "resumeValidationFailed": "S'ha conservat el fitxer parcial perquè el Motrix no ha pogut verificar que el fitxer remot no hagi canviat.",
+        "resumeValidationFailed": "S'ha conservat el fitxer parcial perquè el KAROX no ha pogut verificar que el fitxer remot no hagi canviat.",
         "torrentMetaMissing": "No es pot recuperar aquesta tasca de BitTorrent: falta el fitxer de metadades .torrent. Suprimiu la tasca i torneu-la a afegir."
       },
       "toast": "Tasques interrompudes recuperades: {{count}}. Feu clic per revisar-les."
@@ -2917,7 +3075,7 @@
     "openTorrentFile": "Obrir un fitxer torrent",
     "preferences": "Configuració",
     "quit": "Sortir",
-    "showMotrix": "Mostrar el Motrix"
+    "showMotrix": "Mostrar el KAROX"
   },
   "units": {
     "bytes": {
@@ -2938,15 +3096,23 @@
     "perSecond": "{{value}}/s"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "El protocol mo:// s’ha retirat. Fes servir motrix://.",
-    "deprecatedCommand": "Aquesta acció per enllaç s’ha retirat. Fes servir els controls del Motrix.",
+    "title": "KAROX",
+    "deprecatedScheme": "El protocol mo:// s’ha retirat. Fes servir karox://.",
+    "deprecatedCommand": "Aquesta acció per enllaç s’ha retirat. Fes servir els controls del KAROX.",
     "unsupportedCommand": "Aquesta ordre d’enllaç no és compatible.",
     "unsupportedParameters": "L’enllaç conté paràmetres no compatibles. No s’ha obert ni canviat res.",
-    "invalidLink": "Aquest enllaç del Motrix no és vàlid.",
+    "invalidLink": "Aquest enllaç del KAROX no és vàlid.",
     "invalidSource": "L’enllaç ha de contenir una única adreça HTTP, HTTPS, FTP o Magnet vàlida.",
     "waitingMerged": "Les tasques en espera ara apareixen a Actives. S’ha obert aquesta vista.",
     "stoppedSplit": "Les tasques aturades s’agrupen a Completades i Errors. S’han obert totes les baixades.",
     "invalidStatus": "La categoria no és vàlida. S’han obert totes les baixades."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix encara s’està executant",
+      "message": "Tanqueu Motrix i torneu a iniciar KAROX per importar les vostres baixades i la configuració.",
+      "detail": "Les vostres dades de Motrix no s’han modificat. La importació només es fa mentre KAROX no tingui baixades pròpies."
+    },
+    "note": "Aquest perfil de Motrix s’ha copiat a KAROX, que ara fa servir {{target}}. No s’ha modificat ni eliminat res d’aquesta carpeta i Motrix la pot continuar fent servir."
   }
 }

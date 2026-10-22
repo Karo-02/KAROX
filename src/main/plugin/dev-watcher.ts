@@ -3,7 +3,7 @@
 // (Node/Electron) and stays out of @core/ to preserve the future Rust
 // migration boundary. Keep the two copies in sync when making changes here.
 //
-// Spec §7 L2418-2431 — MOTRIX_PLUGIN_DEV_PATH bypasses the installer and
+// Spec §7 L2418-2431 — KAROX_PLUGIN_DEV_PATH bypasses the installer and
 // consent dialog entirely: PluginRegistry.discover() reads the manifest
 // directly from the dev directory and indexes it under origin='community'
 // with `dev: true`. No `_install.json` is written; permissions are

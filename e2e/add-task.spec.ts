@@ -64,7 +64,10 @@ test.describe('add task', () => {
     await mainWindow.getByRole('button', { name: 'New task' }).click()
     const page = await findAddTaskWindow(electronApp)
     const textbox = page.getByRole('textbox', { name: 'URLs' })
-    const download = page.getByRole('button', { name: 'Download', exact: true })
+    const download = page.getByRole('button', {
+      name: 'Start download',
+      exact: true,
+    })
     await expect(textbox).toBeVisible()
     await expect(page.getByText('URLs', { exact: true })).toHaveCount(0)
     await expect
@@ -163,7 +166,7 @@ test.describe('add task', () => {
     await textbox.evaluate((element) => element.blur())
     await expect(page.locator('.url-editor-error')).toHaveText('htps')
     await expect(
-      page.getByRole('button', { name: 'Download', exact: true })
+      page.getByRole('button', { name: 'Start download', exact: true })
     ).toBeEnabled()
     await page.mouse.move(8, 80)
     await marker.hover()
@@ -330,7 +333,9 @@ test.describe('add task', () => {
     const textbox = page.getByRole('textbox', { name: 'URLs' })
     const invalid = 'https://example.test/dir\\file?sig=%2f+%252F'
     await textbox.fill(`${httpFixture.fileUrl}\n${invalid}`)
-    await page.getByRole('button', { name: 'Download', exact: true }).click()
+    await page
+      .getByRole('button', { name: 'Start download', exact: true })
+      .click()
     try {
       await expect(textbox).toHaveValue(invalid)
       await expect
@@ -354,7 +359,7 @@ test.describe('add task', () => {
       await page.getByRole('button', { name: 'Undo URL correction' }).click()
       await expect(textbox).toHaveValue(invalid)
       await expect(
-        page.getByRole('button', { name: 'Download', exact: true })
+        page.getByRole('button', { name: 'Start download', exact: true })
       ).toBeDisabled()
     } finally {
       await removeAllTasks(mainWindow).catch(() => undefined)
@@ -384,7 +389,9 @@ test.describe('add task', () => {
       ).toBeVisible()
 
       try {
-        await addTaskPage.getByRole('button', { name: 'Download' }).click()
+        await addTaskPage
+          .getByRole('button', { name: 'Start download' })
+          .click()
         await expect
           .poll(async () => {
             const tasks = (await mainWindow.evaluate(async (channel) => {
@@ -437,11 +444,11 @@ test.describe('add task', () => {
       .getByRole('textbox', { name: 'URLs' })
       .fill(httpFixture.fileUrl)
 
-    // FooterActions renders the submit as <Button> with text "Download"
-    // (common.download). After submit the AddTaskWindow auto-closes
+    // FooterActions renders the submit as <Button> with text "Start download"
+    // (task.add.startDownload). After submit the AddTaskWindow auto-closes
     // via electronServices.closeHost; we don't assert on that since
     // hide-vs-close is a window-manager detail.
-    await addTaskPage.getByRole('button', { name: 'Download' }).click()
+    await addTaskPage.getByRole('button', { name: 'Start download' }).click()
 
     // Switch the main window to the Downloads route. NavLink renders
     // an <a>; getByRole('link') is the stable accessor across i18n.

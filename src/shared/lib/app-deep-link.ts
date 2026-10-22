@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/brand'
 import {
   type AppDeepLinkIntent,
   type AppDeepLinkNotice,
@@ -14,6 +15,28 @@ const RETIRED_COMMANDS = new Set([
   'reveal-in-folder',
 ])
 
+/** Legacy scheme that only ever yields a retirement notice, never a route. */
+const RETIRED_SCHEME = 'mo'
+
+/**
+ * Schemes whose links are parsed as routes: the primary brand scheme plus the
+ * legacy schemes that still carry the same route grammar. Legacy schemes are
+ * ingress-only; the app never registers or emits them.
+ */
+const ROUTE_SCHEMES: readonly string[] = [
+  BRAND.scheme,
+  ...BRAND.legacySchemes.filter((scheme) => scheme !== RETIRED_SCHEME),
+]
+
+const RETIRED_SCHEME_RE = new RegExp(`^${RETIRED_SCHEME}:`, 'i')
+
+// Parse the original path, not URL.pathname: URL normalizes dot segments
+// before callers can reject them. Only encoded identifiers may contain '/'.
+const ROUTE_LINK_RE = new RegExp(
+  `^(?:${ROUTE_SCHEMES.join('|')}):\\/\\/([a-z0-9-]*)((?:\\/[^?#]*)?)(?:\\?([^#]*))?$`,
+  'i'
+)
+
 function rejected(notice: AppDeepLinkNotice): AppDeepLinkIntent {
   return { kind: 'rejected', notice }
 }
@@ -26,7 +49,7 @@ function hasControlCharacters(value: string): boolean {
 
 /** Parse without IO; never turn an external path into an arbitrary app route. */
 export function parseAppDeepLink(raw: string): AppDeepLinkIntent {
-  if (/^mo:/i.test(raw)) return rejected('deprecatedScheme')
+  if (RETIRED_SCHEME_RE.test(raw)) return rejected('deprecatedScheme')
   if (
     raw.length > MAX_APP_DEEP_LINK_BYTES ||
     new TextEncoder().encode(raw).length > MAX_APP_DEEP_LINK_BYTES ||
@@ -35,11 +58,7 @@ export function parseAppDeepLink(raw: string): AppDeepLinkIntent {
   )
     return rejected('invalidLink')
 
-  // Parse the original path, not URL.pathname: URL normalizes dot segments
-  // before callers can reject them. Only encoded identifiers may contain '/'.
-  const parts = /^motrix:\/\/([a-z0-9-]*)((?:\/[^?#]*)?)(?:\?([^#]*))?$/i.exec(
-    raw
-  )
+  const parts = ROUTE_LINK_RE.exec(raw)
   if (!parts) return rejected('invalidLink')
   const command = parts[1].toLowerCase()
   const path = parts[2]

@@ -26,6 +26,15 @@ import { RELEASE_TARGETS } from '../../scripts/assemble-release-artifacts.mjs'
 import stagedDependenciesBoundary from '../../scripts/before-build-use-staged-dependencies.mjs'
 // @ts-expect-error -- JavaScript release script intentionally has no declarations
 import { resolveReleaseMetadata } from '../../scripts/release-metadata.mjs'
+import {
+  MACOS_SIGNING_SECRET_NAMES,
+  RELEASE_BUILD_MATRIX,
+  RELEASE_FINALIZE_MATRIX,
+  releaseBuildMatrix,
+  releaseFinalizeMatrix,
+  selectReleasePlatformSet,
+  // @ts-expect-error -- JavaScript release script intentionally has no declarations
+} from '../../scripts/release-platform-set.mjs'
 
 interface LooseRecord {
   [key: string]: unknown
@@ -191,8 +200,8 @@ const EXPECTED_TARGETS: ExpectedTarget[] = [
   },
 ]
 const EXPECTED_APP_PATHS = new Map([
-  ['darwin-arm64', 'release/mac-arm64/Motrix.app'],
-  ['darwin-x64', 'release/mac/Motrix.app'],
+  ['darwin-arm64', 'release/mac-arm64/KAROX.app'],
+  ['darwin-x64', 'release/mac/KAROX.app'],
   ['linux-arm64', 'release/linux-arm64-unpacked'],
   ['linux-x64', 'release/linux-unpacked'],
   ['win32-x64', 'release/win-unpacked'],
@@ -422,7 +431,7 @@ describe('CI and release target matrix contract', () => {
     }
 
     expect(macX64.assetNames(unsafeVersion)).toContain(
-      'Motrix-2.0.0-arm64.1-x64.zip'
+      'KAROX-2.0.0-arm64.1-x64.zip'
     )
     expect(
       macX64.assetNames(unsafeVersion).some((name) => name.includes('arm64'))
@@ -646,6 +655,7 @@ describe('release workflow publication contract', () => {
     )
     expect(releaseNotesEnvironment).toEqual({
       RELEASE_VERSION: `\${{ steps.metadata.outputs.version }}`,
+      RELEASE_MACOS: `\${{ steps.platforms.outputs.macos }}`,
     })
 
     const releaseNotesCommand = stringField(releaseNotesStep, 'run')
@@ -730,7 +740,6 @@ describe('release workflow publication contract', () => {
     for (const output of [
       'container_version',
       'container_prerelease',
-      'container_dockerhub_repository',
       'container_ghcr_repository',
       'container_immutable_tags',
       'container_floating_tags',
@@ -755,9 +764,12 @@ describe('release workflow publication contract', () => {
     expect(jobNeeds(asRecord(jobs.publish, 'publish job'))).toEqual(
       expect.arrayContaining(['preflight', 'assemble'])
     )
-    expect(
-      jobNeeds(asRecord(jobs['publish-feed'], 'publish-feed job'))
-    ).toEqual(expect.arrayContaining(['preflight', 'assemble', 'publish']))
+    expect(jobNeeds(asRecord(jobs['verify-feed'], 'verify-feed job'))).toEqual(
+      expect.arrayContaining(['preflight', 'assemble', 'publish'])
+    )
+    expect(preflightOutputs).not.toHaveProperty(
+      'container_dockerhub_repository'
+    )
   })
 
   it('publishes once, from the publish job, and never on manual dispatch', () => {
@@ -947,7 +959,7 @@ describe('release workflow publication contract', () => {
       'run'
     )
     expect(stagedSmoke).toContain('smoke-server-image.mjs')
-    expect(stagedSmoke).toContain('"$DOCKERHUB_REPOSITORY" "$GHCR_REPOSITORY"')
+    expect(stagedSmoke).toContain('for repository in "$GHCR_REPOSITORY"; do')
     expect(stagedSmoke).not.toContain('--mode health')
     const metadataCommand = stringField(
       buildSteps[
@@ -957,7 +969,7 @@ describe('release workflow publication contract', () => {
     )
     expect(metadataCommand).toContain('container-platform-metadata.mjs create')
     expect(metadataCommand).toContain('--runner-arch')
-    expect(metadataCommand).toContain('--docker-hub-index')
+    expect(metadataCommand).not.toContain('--docker-hub-')
     expect(metadataCommand).toContain('--ghcr-index')
     const metadataUpload = buildSteps[
       buildStepIndex('Upload immutable platform build metadata')
@@ -994,12 +1006,13 @@ describe('release workflow publication contract', () => {
     expect(
       finalStepIndex('Create immutable multi-platform indexes')
     ).toBeLessThan(finalStepIndex('Verify immutable publication state'))
+    // GHCR is the only registry, so there is no second registry to repair a
+    // partial publication from: the state is either build or resume.
     expect(
       finalStepIndex('Verify partial immutable source before repair')
-    ).toBeLessThan(finalStepIndex('Repair partial immutable publication'))
-    expect(finalStepIndex('Repair partial immutable publication')).toBeLessThan(
-      finalStepIndex('Verify immutable publication state')
-    )
+    ).toBe(-1)
+    expect(finalStepIndex('Repair partial immutable publication')).toBe(-1)
+    expect(releaseSource).not.toContain("publication_action == 'copy'")
     expect(finalStepIndex('Verify immutable publication state')).toBeLessThan(
       finalStepIndex(
         'Verify anonymous multi-platform index artifacts before signing'
@@ -1030,18 +1043,6 @@ describe('release workflow publication contract', () => {
     expect(createCommand).toContain('AMD64_DIGEST')
     expect(createCommand).toContain('ARM64_DIGEST')
     expect(createCommand).toContain('imagetools create')
-    const repairVerification = stringField(
-      finalSteps[
-        finalStepIndex('Verify partial immutable source before repair')
-      ] as LooseRecord,
-      'run'
-    )
-    expect(repairVerification).toContain('--repository "$source_repository"')
-    expect(repairVerification).toContain(
-      '--platform-metadata "$VERIFIED_METADATA"'
-    )
-    expect(repairVerification).toContain("--format '{{json .SBOM}}'")
-    expect(repairVerification).toContain("--format '{{json .Provenance}}'")
 
     const signatureVerification = finalSteps[
       finalStepIndex('Verify immutable signatures')
@@ -1061,6 +1062,9 @@ describe('release workflow publication contract', () => {
     expect(signatureCommand).toContain('local retry_delay_seconds=10')
     expect(signatureCommand).toContain('cosign verify')
     expect(signatureCommand).toContain('--certificate-identity "$identity"')
+    expect(signatureCommand).toContain(
+      'https://github.com/Karo-02/KAROX/.github/workflows/release.yml@refs/tags/'
+    )
     expect(signatureCommand).toContain(
       "'https://token.actions.githubusercontent.com'"
     )
@@ -1116,7 +1120,7 @@ describe('release workflow publication contract', () => {
       'run'
     )
     expect(publicSmoke).toContain('smoke-server-image.mjs')
-    expect(publicSmoke).toContain('"$DOCKERHUB_REPOSITORY" "$GHCR_REPOSITORY"')
+    expect(publicSmoke).toContain('for repository in "$GHCR_REPOSITORY"; do')
     expect(publicSmoke).toContain('--platform "$PLATFORM"')
     expect(publicSmoke).not.toContain('--mode health')
 
@@ -1146,11 +1150,11 @@ describe('release workflow publication contract', () => {
       .filter(([, job]) => JSON.stringify(job).includes('DOCKERHUB_TOKEN'))
       .map(([name]) => name)
       .sort()
-    expect(jobsWithDockerHubToken).toEqual([
-      'build-container-platform',
-      'promote-container-aliases',
-      'publish-container',
-    ])
+    // KAROX publishes the Server image to GHCR only; no Docker Hub registry,
+    // credential, or tag may reappear.
+    expect(jobsWithDockerHubToken).toEqual([])
+    expect(releaseSource).not.toMatch(/DOCKERHUB|docker\.io|hub\.docker\.com/)
+    expect(releaseSource).not.toContain('Login to Docker Hub')
   })
 
   it('bounds anonymous signature visibility retries and still fails closed', () => {
@@ -1200,8 +1204,7 @@ describe('release workflow publication contract', () => {
         env: {
           ...process.env,
           COSIGN_VERIFY_ERROR: errorPath,
-          DOCKERHUB_REPOSITORY: 'docker.io/motrixapp/motrix-server',
-          GHCR_REPOSITORY: 'ghcr.io/agalwood/motrix-server',
+          GHCR_REPOSITORY: 'ghcr.io/karo-02/karox-server',
           GITHUB_REF_NAME: 'v2.0.0-beta.13',
           MOTRIX_FAKE_COSIGN_COUNT: countPath,
           MOTRIX_FAKE_COSIGN_FAILURES: String(failures),
@@ -1214,7 +1217,7 @@ describe('release workflow publication contract', () => {
     try {
       const converged = runVerification(2)
       expect(converged.status).toBe(0)
-      expect(readFileSync(countPath, 'utf8').trim()).toBe('4')
+      expect(readFileSync(countPath, 'utf8').trim()).toBe('3')
 
       const exhausted = runVerification(100)
       expect(exhausted.status).toBe(1)
@@ -1239,81 +1242,81 @@ describe('release workflow publication contract', () => {
     ).toBe(true)
   })
 
-  it('publishes the generic feed only after GitHub and writes manifests last', () => {
+  it('verifies the GitHub Releases feed after publication without feed credentials', () => {
     const jobs = workflowJobs(releaseWorkflow)
-    const feedJob = asRecord(jobs['publish-feed'], 'publish-feed job')
-    expect(stringField(feedJob, 'environment')).toBe('app-update-feed')
+    // electron-builder publishes through the GitHub provider, so the GitHub
+    // Release is the update feed; no separate generic/R2 feed job may exist.
+    expect(jobs).not.toHaveProperty('publish-feed')
+    expect(releaseSource).not.toMatch(/R2_|dl\.motrix\.app|aws s3/)
+    const publishConfig = asRecord(
+      JSON.parse(readFileSync(path.join(ROOT, 'electron-builder.json'), 'utf8'))
+        .publish,
+      'electron-builder publish config'
+    )
+    expect(publishConfig).toEqual({
+      provider: 'github',
+      owner: 'Karo-02',
+      repo: 'KAROX',
+    })
+
+    const feedJob = asRecord(jobs['verify-feed'], 'verify-feed job')
     expect(stringField(feedJob, 'if')).toContain(
       "startsWith(github.ref, 'refs/tags/v')"
     )
+    expect(feedJob).not.toHaveProperty('environment')
+    expect(asRecord(feedJob.permissions, 'verify-feed permissions')).toEqual({
+      contents: 'read',
+    })
+    expect(JSON.stringify(feedJob)).not.toContain('secrets.')
 
-    const environment = asRecord(feedJob.env, 'publish-feed environment')
-    for (const [name, secret] of [
-      ['AWS_ACCESS_KEY_ID', 'R2_ACCESS_KEY_ID'],
-      ['AWS_SECRET_ACCESS_KEY', 'R2_SECRET_ACCESS_KEY'],
-      ['R2_ACCOUNT_ID', 'R2_ACCOUNT_ID'],
-      ['R2_BUCKET', 'R2_BUCKET'],
-    ] as const) {
-      expect(stringField(environment, name)).toContain(`secrets.${secret}`)
-    }
+    const environment = asRecord(feedJob.env, 'verify-feed environment')
     expect(stringField(environment, 'RELEASE_CHANNEL')).toContain(
       'needs.preflight.outputs.channel'
     )
+    expect(stringField(environment, 'RELEASE_PRERELEASE')).toContain(
+      'needs.preflight.outputs.prerelease'
+    )
 
     const steps = jobSteps(feedJob)
-    const assetsIndex = steps.findIndex(
-      (step) => step.name === 'Upload versioned update assets'
-    )
-    const manifestsIndex = steps.findIndex(
-      (step) => step.name === 'Publish channel manifests'
-    )
-    expect(assetsIndex).toBeGreaterThanOrEqual(0)
-    expect(manifestsIndex).toBeGreaterThan(assetsIndex)
-
-    const assetsCommand = stringField(steps[assetsIndex] as LooseRecord, 'run')
-    expect(assetsCommand).toContain("--exclude '*.yml'")
-    expect(assetsCommand).toContain(`s3://\${R2_BUCKET}/`)
-    expect(assetsCommand).not.toContain('/releases/')
-    const manifestsCommand = stringField(
-      steps[manifestsIndex] as LooseRecord,
+    const visibility = stringField(
+      steps.find(
+        (step) => step.name === 'Verify GitHub Release visibility'
+      ) as LooseRecord,
       'run'
     )
-    expect(manifestsCommand).toContain(`s3://\${R2_BUCKET}/`)
-    expect(manifestsCommand).not.toContain('/releases/')
-    expect(manifestsCommand).toContain("--include 'latest*.yml'")
-    expect(manifestsCommand).toContain("--include 'beta*.yml'")
-    expect(manifestsCommand).toContain("--exclude '*'")
-    expect(manifestsCommand).toContain('no-cache')
+    expect(visibility).toContain('isDraft,isPrerelease')
+    expect(visibility).toContain(`"false \${RELEASE_PRERELEASE}"`)
 
-    const validation = steps.find(
-      (step) => step.name === 'Validate update feed credentials'
+    const verificationCommand = stringField(
+      steps.find(
+        (step) =>
+          step.name === 'Verify channel manifests through GitHub Releases'
+      ) as LooseRecord,
+      'run'
     )
-    const validationCommand = stringField(validation as LooseRecord, 'run')
-    expect(validationCommand).toContain("R2_BUCKET\" != 'motrix-releases'")
-
-    const verification = steps.find(
-      (step) => step.name === 'Verify channel manifests through dl.motrix.app'
+    expect(verificationCommand).toContain(
+      'manifests=(release/latest*.yml release/beta*.yml)'
     )
-    const verificationCommand = stringField(verification as LooseRecord, 'run')
-    expect(verificationCommand).toContain('aws s3api head-object')
-    expect(verificationCommand).toContain('https://dl.motrix.app/releases/')
+    expect(verificationCommand).toContain(
+      'beta:full) expected_count=4; expected_mac=1'
+    )
+    expect(verificationCommand).toContain(
+      'stable:full) expected_count=8; expected_mac=2'
+    )
+    expect(verificationCommand).toContain(
+      'beta:without-macos) expected_count=3; expected_mac=0'
+    )
+    expect(verificationCommand).toContain(
+      'stable:without-macos) expected_count=6; expected_mac=0'
+    )
+    expect(verificationCommand).toContain('mac_manifests=(release/*-mac.yml)')
+    expect(stringField(environment, 'RELEASE_PLATFORM_SET')).toBe(
+      `\${{ needs.preflight.outputs.platform_set }}`
+    )
+    expect(verificationCommand).toContain('zsyncs=(release/*.AppImage.zsync)')
+    expect(verificationCommand).toContain('gh release download')
+    expect(verificationCommand).toContain('--repo "$GITHUB_REPOSITORY"')
     expect(verificationCommand).toContain('sha256sum')
-    expect(verificationCommand).toContain('beta) expected_count=4')
-    expect(verificationCommand).toContain('stable) expected_count=8')
-
-    const nativeMetadata = steps.find(
-      (step) =>
-        step.name === 'Verify native AppImage update metadata distribution'
-    )
-    const nativeMetadataCommand = stringField(
-      nativeMetadata as LooseRecord,
-      'run'
-    )
-    expect(nativeMetadataCommand).toContain('release/*.AppImage.zsync')
-    expect(nativeMetadataCommand).toContain('dl.motrix.app/releases/')
-    expect(nativeMetadataCommand).toContain(
-      'github.com/agalwood/Motrix/releases/download/'
-    )
   })
 
   it('uploads only stable and beta metadata from target builds', () => {
@@ -1386,10 +1389,13 @@ describe('release workflow publication contract', () => {
     expect(cleanSmokeCommand).toContain('libfuse.so.2')
     expect(cleanSmokeCommand).toContain('--appimage-updateinformation')
     expect(cleanSmokeCommand).toMatch(
-      /--appimage-extract \\\n\s+motrix\.desktop/
+      /--appimage-extract \\\n\s+karox\.desktop/
     )
-    expect(cleanSmokeCommand).toContain('test -f squashfs-root/motrix.desktop')
-    expect(cleanSmokeCommand).not.toContain('app.motrix.native.desktop')
+    expect(cleanSmokeCommand).toContain('test -f squashfs-root/karox.desktop')
+    expect(cleanSmokeCommand).not.toContain('io.github.Karo_02.KAROX.desktop')
+    expect(cleanSmokeCommand).toContain(
+      `gh-releases-zsync|Karo-02|KAROX|\${native_release}|KAROX-*-\${artifact_arch}.AppImage.zsync`
+    )
 
     const upload = buildSteps.find(
       (step) => step.name === 'Upload target release input'
@@ -2809,6 +2815,371 @@ describe('release workflow publication contract', () => {
   })
 })
 
+describe('release platform set contract', () => {
+  const jobs = workflowJobs(releaseWorkflow)
+  const probe = asRecord(jobs['macos-signing'], 'macos-signing job')
+  const preflight = asRecord(jobs.preflight, 'preflight job')
+
+  function probeCommand(): string {
+    const steps = jobSteps(probe)
+    expect(steps).toHaveLength(1)
+    return stringField(steps[0] as LooseRecord, 'run')
+  }
+
+  function runProbe(secrets: Record<string, string>) {
+    const fixture = realpathSync(
+      mkdtempSync(path.join(tmpdir(), 'karox-macos-probe-'))
+    )
+    const output = path.join(fixture, 'github-output')
+    writeFileSync(output, '')
+    const environment: NodeJS.ProcessEnv = {
+      PATH: process.env.PATH,
+      GITHUB_OUTPUT: output,
+    }
+    for (const name of MACOS_SIGNING_SECRET_NAMES as string[]) {
+      environment[name] = secrets[name] ?? ''
+    }
+    try {
+      const result = spawnSync('bash', ['-c', probeCommand()], {
+        encoding: 'utf8',
+        env: environment,
+      })
+      return { ...result, output: readFileSync(output, 'utf8') }
+    } finally {
+      rmSync(fixture, { recursive: true, force: true })
+    }
+  }
+
+  function runReleaseNotesCheck(macos: string, notes: string) {
+    const step = jobSteps(preflight).find(
+      (candidate) => candidate.id === 'release_notes'
+    ) as LooseRecord
+    const fixture = realpathSync(
+      mkdtempSync(path.join(tmpdir(), 'karox-release-notes-'))
+    )
+    const output = path.join(fixture, 'github-output')
+    writeFileSync(output, '')
+    mkdirSync(path.join(fixture, 'docs/release-notes'), { recursive: true })
+    writeFileSync(path.join(fixture, 'docs/release-notes/1.0.0.md'), notes)
+    try {
+      return spawnSync('bash', ['-c', stringField(step, 'run')], {
+        cwd: fixture,
+        encoding: 'utf8',
+        env: {
+          PATH: process.env.PATH,
+          GITHUB_OUTPUT: output,
+          RELEASE_VERSION: '1.0.0',
+          RELEASE_MACOS: macos,
+        },
+      })
+    } finally {
+      rmSync(fixture, { recursive: true, force: true })
+    }
+  }
+
+  it('probes Apple secrets only inside the macOS signing environment', () => {
+    expect(stringField(probe, 'if')).toContain("github.event_name == 'push'")
+    expect(stringField(probe, 'if')).toContain(
+      "startsWith(github.ref, 'refs/tags/v')"
+    )
+    expect(asRecord(probe.environment, 'probe environment')).toEqual({
+      name: 'macos-release-signing',
+      deployment: false,
+    })
+    expect(asRecord(probe.outputs, 'probe outputs')).toEqual({
+      available: `\${{ steps.detect.outputs.available }}`,
+    })
+    const steps = jobSteps(probe)
+    expect(steps).toHaveLength(1)
+    expect(steps[0]).not.toHaveProperty('uses')
+    const environment = asRecord(steps[0]?.env, 'probe step environment')
+    expect(Object.keys(environment).sort()).toEqual(
+      [...(MACOS_SIGNING_SECRET_NAMES as string[])].sort()
+    )
+    for (const name of MACOS_SIGNING_SECRET_NAMES as string[]) {
+      expect(environment[name]).toBe(`\${{ secrets.${name} }}`)
+    }
+    // The sign job validates the same secret names before using them.
+    const signValidation = jobSteps(asRecord(jobs.sign, 'sign job')).find(
+      (step) => step.name === 'Validate macOS release credentials'
+    )
+    expect(
+      Object.keys(asRecord(signValidation?.env, 'sign validation env')).sort()
+    ).toEqual([...(MACOS_SIGNING_SECRET_NAMES as string[])].sort())
+  })
+
+  it('reports all secrets as true, none as false, and fails a partial set', () => {
+    const all = Object.fromEntries(
+      (MACOS_SIGNING_SECRET_NAMES as string[]).map((name) => [
+        name,
+        `value-${name}`,
+      ])
+    )
+    const complete = runProbe(all)
+    expect(complete.status).toBe(0)
+    expect(complete.output).toBe('available=true\n')
+    expect(complete.stdout).not.toContain('value-')
+
+    const absent = runProbe({})
+    expect(absent.status).toBe(0)
+    expect(absent.output).toBe('available=false\n')
+
+    const partial = runProbe({ MAC_CERTS: 'value', API_KEY: 'value' })
+    expect(partial.status).toBe(1)
+    expect(partial.output).toBe('')
+    expect(partial.stderr).toContain(
+      'MAC_CERTS_PASSWORD API_KEY_ID API_KEY_ISSUER_ID'
+    )
+  })
+
+  it('selects the platform set in preflight before validating release notes', () => {
+    expect(jobNeeds(preflight)).toEqual(['macos-signing'])
+    const condition = stringField(preflight, 'if')
+    expect(condition).toContain(
+      "github.event_name == 'push' && needs.macos-signing.result == 'success'"
+    )
+    expect(condition).toContain(
+      "github.event_name == 'workflow_dispatch' && needs.macos-signing.result == 'skipped'"
+    )
+    expect(condition).toContain('!cancelled()')
+    expect(condition.trimStart().startsWith('!')).toBe(false)
+
+    const outputs = asRecord(preflight.outputs, 'preflight outputs')
+    for (const name of [
+      'platform_set',
+      'macos',
+      'build_matrix',
+      'finalize_matrix',
+    ]) {
+      expect(stringField(outputs, name)).toBe(
+        `\${{ steps.platforms.outputs.${name} }}`
+      )
+    }
+    const steps = jobSteps(preflight)
+    const platformIndex = steps.findIndex((step) => step.id === 'platforms')
+    const notesIndex = steps.findIndex((step) => step.id === 'release_notes')
+    expect(platformIndex).toBeGreaterThan(
+      steps.findIndex((step) => step.id === 'metadata')
+    )
+    expect(notesIndex).toBeGreaterThan(platformIndex)
+    const platformStep = steps[platformIndex] as LooseRecord
+    expect(stringField(platformStep, 'run')).toContain(
+      'node scripts/release-platform-set.mjs'
+    )
+    expect(asRecord(platformStep.env, 'platform set environment')).toEqual({
+      RELEASE_EVENT_NAME: `\${{ github.event_name }}`,
+      MACOS_SIGNING_AVAILABLE: `\${{ needs.macos-signing.outputs.available }}`,
+      DISPATCH_PLATFORM_SET: `\${{ inputs.platform_set }}`,
+    })
+
+    const dispatch = asRecord(
+      asRecord(releaseWorkflow.on, 'release triggers').workflow_dispatch,
+      'workflow_dispatch trigger'
+    )
+    const input = asRecord(
+      asRecord(dispatch.inputs, 'dispatch inputs').platform_set,
+      'platform_set input'
+    )
+    expect(input.options).toEqual(['full', 'without-macos'])
+    expect(input.default).toBe('full')
+  })
+
+  it('drives both release matrices from the selected platform set', () => {
+    for (const [jobName, output] of [
+      ['build', 'build_matrix'],
+      ['sign', 'finalize_matrix'],
+    ] as const) {
+      const job = asRecord(jobs[jobName], `${jobName} job`)
+      const matrix = asRecord(
+        asRecord(job.strategy, `${jobName} strategy`).matrix,
+        `${jobName} matrix`
+      )
+      expect(matrix).toEqual({
+        include: `\${{ fromJSON(needs.preflight.outputs.${output}) }}`,
+      })
+    }
+    // Jobs that also run on a manual dispatch must not inherit the skipped
+    // probe through an implicit success() condition.
+    for (const jobName of ['build', 'flatpak']) {
+      expect(stringField(asRecord(jobs[jobName], jobName), 'if')).toBe(
+        "needs.preflight.result == 'success' && !cancelled()"
+      )
+    }
+
+    const targets = (entries: Array<{ target: string }>) =>
+      entries.map((entry) => entry.target)
+    expect(targets(releaseBuildMatrix('full'))).toEqual([
+      'darwin-arm64',
+      'darwin-x64',
+      'linux-x64',
+      'linux-arm64',
+      'win32-x64',
+    ])
+    expect(targets(releaseBuildMatrix('without-macos'))).toEqual([
+      'linux-x64',
+      'linux-arm64',
+      'win32-x64',
+    ])
+    expect(targets(releaseFinalizeMatrix('full'))).toEqual([
+      'darwin-arm64',
+      'darwin-x64',
+      'win32-x64',
+    ])
+    expect(targets(releaseFinalizeMatrix('without-macos'))).toEqual([
+      'win32-x64',
+    ])
+    expect(
+      (RELEASE_FINALIZE_MATRIX as Array<{ platform: string }>)
+        .filter((entry) => entry.platform === 'darwin')
+        .map(
+          (entry) =>
+            (entry as { signing_environment: string }).signing_environment
+        )
+    ).toEqual(['macos-release-signing', 'macos-release-signing'])
+  })
+
+  it('maps the probe and dispatch input to exactly two platform sets', () => {
+    expect(
+      selectReleasePlatformSet({
+        eventName: 'push',
+        macosSigningAvailable: 'true',
+      }).name
+    ).toBe('full')
+    expect(
+      selectReleasePlatformSet({
+        eventName: 'push',
+        macosSigningAvailable: 'false',
+      })
+    ).toEqual({
+      name: 'without-macos',
+      macos: false,
+      targets: ['linux-x64', 'linux-arm64', 'win32-x64'],
+    })
+    // A redacted, missing, or malformed probe result never selects a set.
+    for (const value of [undefined, '', 'TRUE', 'yes', '***']) {
+      expect(() =>
+        selectReleasePlatformSet({
+          eventName: 'push',
+          macosSigningAvailable: value,
+          dispatchPlatformSet: 'without-macos',
+        })
+      ).toThrow('macOS signing availability must be exactly')
+    }
+    expect(
+      selectReleasePlatformSet({
+        eventName: 'workflow_dispatch',
+        dispatchPlatformSet: 'without-macos',
+      }).name
+    ).toBe('without-macos')
+    expect(() =>
+      selectReleasePlatformSet({
+        eventName: 'workflow_dispatch',
+        dispatchPlatformSet: '',
+      })
+    ).toThrow('Unknown release platform set')
+  })
+
+  it.each([
+    ['true', 'full', 5, 3],
+    ['false', 'without-macos', 3, 1],
+  ])(
+    'writes preflight outputs for macOS signing availability %s',
+    (available, platformSet, buildCount, finalizeCount) => {
+      const fixture = realpathSync(
+        mkdtempSync(path.join(tmpdir(), 'karox-platform-set-'))
+      )
+      const output = path.join(fixture, 'github-output')
+      try {
+        const result = spawnSync(
+          process.execPath,
+          [
+            path.join(ROOT, 'scripts/release-platform-set.mjs'),
+            '--github-output',
+            output,
+          ],
+          {
+            encoding: 'utf8',
+            env: {
+              PATH: process.env.PATH,
+              RELEASE_EVENT_NAME: 'push',
+              MACOS_SIGNING_AVAILABLE: available,
+            },
+          }
+        )
+        expect(result.status, result.stderr).toBe(0)
+        const values = Object.fromEntries(
+          readFileSync(output, 'utf8')
+            .trim()
+            .split('\n')
+            .map((line) => {
+              const separator = line.indexOf('=')
+              return [line.slice(0, separator), line.slice(separator + 1)]
+            })
+        )
+        expect(values.platform_set).toBe(platformSet)
+        expect(values.macos).toBe(available)
+        expect(JSON.parse(values.build_matrix)).toHaveLength(buildCount)
+        expect(JSON.parse(values.finalize_matrix)).toHaveLength(finalizeCount)
+        expect(values.build_matrix).not.toContain('\n')
+      } finally {
+        rmSync(fixture, { recursive: true, force: true })
+      }
+    }
+  )
+
+  it('requires a macOS disclosure exactly when macOS is not included', () => {
+    const windows = '- Windows builds are unsigned.\n'
+    const noMac = '- macOS is not included in this release.\n'
+
+    expect(
+      runReleaseNotesCheck('false', `# KAROX\n${windows}${noMac}`).status
+    ).toBe(0)
+    const missing = runReleaseNotesCheck('false', `# KAROX\n${windows}`)
+    expect(missing.status).toBe(1)
+    expect(missing.stderr).toContain(
+      'Release notes must disclose that macOS is not included'
+    )
+    expect(runReleaseNotesCheck('true', `# KAROX\n${windows}`).status).toBe(0)
+    const contradictory = runReleaseNotesCheck(
+      'true',
+      `# KAROX\n${windows}${noMac}`
+    )
+    expect(contradictory.status).toBe(1)
+    expect(contradictory.stderr).toContain('this release includes macOS')
+    expect(runReleaseNotesCheck('', `# KAROX\n${windows}${noMac}`).status).toBe(
+      1
+    )
+    // The unsigned-Windows disclosure is still required in both modes.
+    expect(runReleaseNotesCheck('false', `# KAROX\n${noMac}`).status).toBe(1)
+  })
+
+  it('assembles and verifies the bundle for the selected platform set', () => {
+    const assemble = asRecord(jobs.assemble, 'assemble job')
+    expect(
+      stringField(
+        asRecord(assemble.env, 'assemble env'),
+        'RELEASE_PLATFORM_SET'
+      )
+    ).toBe(`\${{ needs.preflight.outputs.platform_set }}`)
+    const commands = jobSteps(assemble).map((step) =>
+      stringField(step, 'run', '')
+    )
+    const assembly = commands.find((command) =>
+      command.includes('scripts/assemble-release-artifacts.mjs')
+    )
+    const verification = commands.find((command) =>
+      command.includes('check:update-artifacts')
+    )
+    expect(assembly).toContain('--platform-set "$RELEASE_PLATFORM_SET"')
+    expect(verification).toContain('--platform-set "$RELEASE_PLATFORM_SET"')
+    expect(verification).toContain('--require-all')
+    // A failing selected target still blocks assembly.
+    const condition = stringField(assemble, 'if')
+    expect(condition).toContain("needs.build.result == 'success'")
+    expect(condition).toContain("needs.flatpak.result == 'success'")
+  })
+})
+
 describe('workflow shell portability contract', () => {
   it('recognizes Bash environment syntax without flagging shell-neutral forms', () => {
     expect(bareUppercaseEnvironmentReferences('$GITHUB_SHA')).toEqual([
@@ -3038,8 +3409,9 @@ function targetMatrix(workflow: LooseRecord): {
       const strategy = asRecord(job.strategy, `${jobName} strategy`)
       if (strategy.matrix === undefined) return []
       const matrix = asRecord(strategy.matrix, `${jobName} matrix`)
-      if (!Array.isArray(matrix.include)) return []
-      const entries = matrix.include.map((entry) =>
+      const include = resolvedMatrixInclude(matrix.include)
+      if (!Array.isArray(include)) return []
+      const entries = include.map((entry) =>
         asRecord(entry, `${jobName} matrix entry`)
       )
       if (
@@ -3067,10 +3439,32 @@ function targetMatrix(workflow: LooseRecord): {
 function matrixEntries(job: LooseRecord, label: string): LooseRecord[] {
   const strategy = asRecord(job.strategy, `${label} strategy`)
   const matrix = asRecord(strategy.matrix, `${label} matrix`)
-  if (!Array.isArray(matrix.include)) {
+  const include = resolvedMatrixInclude(matrix.include)
+  if (!Array.isArray(include)) {
     throw new TypeError(`${label} matrix include must be an array`)
   }
-  return matrix.include.map((entry) => asRecord(entry, `${label} matrix entry`))
+  return include.map((entry) => asRecord(entry, `${label} matrix entry`))
+}
+
+// The release matrices come from preflight outputs. Resolve those
+// expressions to the full platform set (a superset of every other set) so the
+// per-target contracts below cover every target that can ever be built.
+const RELEASE_MATRIX_EXPRESSIONS = new Map<string, unknown[]>([
+  [
+    `\${{ fromJSON(needs.preflight.outputs.build_matrix) }}`,
+    RELEASE_BUILD_MATRIX as unknown[],
+  ],
+  [
+    `\${{ fromJSON(needs.preflight.outputs.finalize_matrix) }}`,
+    RELEASE_FINALIZE_MATRIX as unknown[],
+  ],
+])
+
+function resolvedMatrixInclude(include: unknown): unknown {
+  if (typeof include !== 'string') return include
+  const resolved = RELEASE_MATRIX_EXPRESSIONS.get(include)
+  if (!resolved) throw new TypeError(`unexpected matrix expression ${include}`)
+  return resolved.map((entry) => ({ ...(entry as LooseRecord) }))
 }
 
 function platformBuilderStep(

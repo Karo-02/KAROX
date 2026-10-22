@@ -10,9 +10,10 @@ import { cn } from '@renderer/lib/utils'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  defaultTaskColumns,
+  defaultVisibleTaskColumns,
   TASK_COLUMNS,
   type TaskColumn,
+  taskColumnLabelKey,
   taskGridStyle,
 } from './columns'
 import { ColumnVisibilityItems } from './list-view-menu'
@@ -33,7 +34,7 @@ export interface TaskColumnHeaderProps {
 export function TaskColumnHeader({
   sort,
   onSort,
-  columns = defaultTaskColumns(),
+  columns = defaultVisibleTaskColumns(),
 }: TaskColumnHeaderProps) {
   const { t } = useTranslation()
   const direction = useDirection()
@@ -62,7 +63,7 @@ export function TaskColumnHeader({
           const label = t(
             speedColumn
               ? `panel.downloads.columnHeader.${id}`
-              : `panel.downloads.column.${id}`
+              : taskColumnLabelKey(id)
           )
           const accessibleLabel = speedColumn
             ? t(`panel.downloads.sort.${id}`)

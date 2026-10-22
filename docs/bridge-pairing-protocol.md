@@ -1,9 +1,10 @@
-# Motrix Bridge Pairing Protocol — MBP1
+# KAROX Bridge Pairing Protocol — MBP1
 
 Normative specification, version 1 (`protocolVersion = 1`).
 
 This document defines the wire contract for pairing and authenticating the
-Motrix browser extension against the Motrix bridge server. It fixes every
+KAROX browser extension (and the official Motrix extension, which is still
+accepted) against the KAROX bridge server. It fixes every
 cryptographic parameter at byte level. The words **MUST**, **MUST NOT**,
 **SHOULD**, and **MAY** are used as in RFC 2119 / RFC 8174.
 
@@ -32,11 +33,11 @@ secure channel sits **below** MDXP.
 
 The Native-Messaging (NM) era authenticated the server implicitly: the
 WebSocket port came from `endpoint.json`, an owner-only (0600) file, so
-connecting to that port proved the peer was the user's own Motrix. Fixed
-candidate ports (16802–16806) remove that proof. MBP1 replaces it with:
+connecting to that port proved the peer was the user's own KAROX. Fixed
+candidate ports (16812–16816) remove that proof. MBP1 replaces it with:
 
 1. **First pair** — a code-entry balanced PAKE (SPAKE2, [RFC 9382]) whose
-   password is a short-lived pairing code **displayed by Motrix and typed by
+   password is a short-lived pairing code **displayed by KAROX and typed by
    the user into the extension**. A fake server has no dialog and no code, so
    there is nothing for the user to type: first pair fails closed by
    construction.
@@ -51,20 +52,20 @@ candidate ports (16802–16806) remove that proof. MBP1 replaces it with:
    `official / attested-non-official / unverified` identity tri-state shown in
    the approval dialog.
 
-Remote Motrix Server uses the same SPAKE2, reconnect, credential commit, AEAD,
+Remote KAROX Server uses the same SPAKE2, reconnect, credential commit, AEAD,
 and MDXP-inside-MBP1 ordering over WS or WSS. It deliberately omits NM tickets: a
 Chromium Origin remains verifiable at the WebSocket boundary, while remote
 Firefox is displayed as `unverified`. The pairing code is displayed only by an
 authenticated Server operator UI and typed by the user into the Extension.
 
-Roles: the **extension is party A** (initiator, uses point *M*), the **Motrix
+Roles: the **extension is party A** (initiator, uses point *M*), the **KAROX
 bridge server is party B** (responder, uses point *N*), exactly as prescribed
 by [RFC 9382] §3.1.
 
 ### 1.1 What MBP1 does not defend against
 
 Stated so no reader over-reads the guarantee. Out of scope: same-UID local
-code (it can `ptrace` Motrix and read `storage.local`), root or raw-socket /
+code (it can `ptrace` KAROX and read `storage.local`), root or raw-socket /
 eBPF-capable code, shared X11 input injection, a compromised browser. The
 attacker MBP1 must stop is a **co-resident different-UID user**: they can
 squat a loopback candidate port and actively connect or relay, but they cannot
@@ -72,7 +73,7 @@ read another UID's 0600 files or passively intercept another UID's established
 loopback streams.
 
 A **transparent relay** (squat a port, forward one PAKE session frame-for-frame
-to the real Motrix) establishes a single end-to-end key it cannot read. The
+to the real KAROX) establishes a single end-to-end key it cannot read. The
 AEAD channel denies it plaintext, forgery, and tampering; what remains — its
 presence in the path, traffic sizes and timing, and being the port the
 extension pins — is an intrinsic residual of loopback port squatting and is
@@ -166,14 +167,18 @@ model MUST re-open the cryptographic review.
 ## 4. Transport surfaces and ingress demultiplexing
 
 The Desktop bridge listens on loopback, on the first free port of the candidate
-range **16802–16806** (falling back to an ephemeral port). The remote Server
-profile exposes the same four logical surfaces behind an explicit disabled-by-
-default feature bundle and a public WS/WSS authority (§4.4). Four surfaces are
-relevant to MBP1:
+range **16812–16816** (falling back to an ephemeral port). The range is
+KAROX's own: Motrix binds 16802–16806, so a side-by-side Motrix never contends
+for a KAROX candidate port, and the KAROX extension sweeps only 16812–16816.
+Extensions that sweep the Motrix range, including the official Motrix
+extension, reach KAROX only through Native Messaging, which reports the real
+port from `endpoint.json`. The remote Server profile exposes the same four
+logical surfaces behind an explicit disabled-by-default feature bundle and a
+public WS/WSS authority (§4.4). Four surfaces are relevant to MBP1:
 
 | Surface | Method | Auth | Purpose |
 |---|---|---|---|
-| `/discovery` | `GET` | none | Probe hint: is something Motrix-shaped here, and which instance? |
+| `/discovery` | `GET` | none | Probe hint: is something KAROX-shaped here, and which instance? |
 | `/nonce` | `POST` + header | none | One-shot pairing nonce issuance |
 | `/pair` | WS upgrade, `?nonce=` | MBP1 first pair | Code-entry PAKE pairing |
 | `/v1` | WS upgrade, no query credentials | MBP1 reconnect | Challenge–response session |
@@ -201,7 +206,7 @@ Unauthenticated, replayable, **a hint and never a trust decision**. Response
 (`Cache-Control: no-store`):
 
 ```json
-{ "app": "motrix-bridge", "apiVersion": 1,
+{ "app": "motrix-bridge", "product": "karox", "apiVersion": 1,
   "instanceId": "<persisted per-install UUID>", "appVersion": "2.0.0-beta.20",
   "runtime": "electron" | "server",
   "extensionPairing": { "protocol": "mbp1", "versions": [1] },
@@ -217,6 +222,12 @@ upgrade requirement, but remain unauthenticated hints: they MUST NOT select a
 legacy downgrade, grant trust, or replace post-authentication capability
 confirmation. Extensions MUST commit a port pin only after a
 mutually-authenticated MBP1 session on that port.
+
+`product` names the application behind the bridge (`"karox"`; see §15). An
+extension MAY use it to skip instances of another product during discovery,
+but it is as unauthenticated as every other field here. `app` stays
+`"motrix-bridge"`: it is the protocol identifier bound into the transcript
+(§6.4), not a product name.
 
 ### 4.2 `POST /nonce`
 
@@ -248,21 +259,24 @@ While bound to loopback, every HTTP route and WebSocket upgrade MUST reject
 shell's CLI/agent bearer routes remain a separate audience and never authorize
 Extension `/pair` or `/v1`. The remote Extension Host rules are §4.4.)
 
-### 4.4 Remote Motrix Server profile
+### 4.4 Remote KAROX Server profile
 
 Remote Extension support MUST be opt-in and fail closed. The canonical
 configuration inputs are:
 
 ```text
-MOTRIX_REMOTE_EXTENSION_ENABLED=false
-MOTRIX_REMOTE_EXTENSION_PUBLIC_URL=ws(s)://host[:port][/base-path]
-MOTRIX_PUBLIC_URL=http(s)://operator-host[:port][/base-path]
-MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP=false
+KAROX_REMOTE_EXTENSION_ENABLED=false
+KAROX_REMOTE_EXTENSION_PUBLIC_URL=ws(s)://host[:port][/base-path]
+KAROX_PUBLIC_URL=http(s)://operator-host[:port][/base-path]
+KAROX_ALLOW_INSECURE_OPERATOR_HTTP=false
 ```
+
+Each `KAROX_*` name is also read as a deprecated `MOTRIX_*` alias; when both
+are set, `KAROX_*` wins.
 
 When enabled, both public URLs are required. The WebSocket URL accepts only WS
 or WSS. The operator URL accepts HTTPS by default. An HTTP operator URL is
-accepted only when `MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP=true` supplies a second,
+accepted only when `KAROX_ALLOW_INSECURE_OPERATOR_HTTP=true` supplies a second,
 explicit opt-in; startup then warns that the operator token, pairing codes,
 session cookies, and administrator traffic lack TLS protection. This exception
 is for a trusted LAN only and is forbidden for Internet-facing or untrusted-LAN
@@ -305,7 +319,7 @@ enter either Extension route.
 The pairing code is released only through an authenticated operator snapshot or
 event channel. HTTP snapshot/mutation responses use `Cache-Control: no-store`;
 cookie-authenticated operator WebSockets require an Origin exactly matching the
-canonical `MOTRIX_PUBLIC_URL`, and mutation CSRF remains enforced. Codes do not
+canonical `KAROX_PUBLIC_URL`, and mutation CSRF remains enforced. Codes do not
 enter URL, log, persistent browser storage, clipboard, CLI output, or
 notification text. The user reads the code and types it into the Extension.
 Origin/CSRF, HttpOnly, SameSite, no-store, and login-rate controls remain active
@@ -329,7 +343,7 @@ version incompatibility.
 
 ### 4.5 Remote Server deployment profile (beta)
 
-The first beta supports exactly one logical Motrix Server identity. Run one
+The first beta supports exactly one logical KAROX Server identity. Run one
 Server process for one data directory and route every Extension request for an
 authority to that same process. A reverse proxy may provide TLS termination,
 but round-robin/active-active backends, cloned data directories, and automatic
@@ -340,19 +354,19 @@ writers fail closed; they are not a distributed lock.
 A minimal origin configuration is:
 
 ```text
-MOTRIX_MDXP_HOST=127.0.0.1
-MOTRIX_MDXP_PORT=16801
-MOTRIX_REMOTE_EXTENSION_ENABLED=true
-MOTRIX_REMOTE_EXTENSION_PUBLIC_URL=wss://motrix.example/bridge
-MOTRIX_PUBLIC_URL=https://motrix.example
+KAROX_MDXP_HOST=127.0.0.1
+KAROX_MDXP_PORT=16801
+KAROX_REMOTE_EXTENSION_ENABLED=true
+KAROX_REMOTE_EXTENSION_PUBLIC_URL=wss://karox.example/bridge
+KAROX_PUBLIC_URL=https://karox.example
 ```
 
 After the MBP1 listener and all four remote routes are ready, the Server logs
-the canonical `MOTRIX_REMOTE_EXTENSION_PUBLIC_URL` as
+the canonical `KAROX_REMOTE_EXTENSION_PUBLIC_URL` as
 `extensionServerAddress`. This is the exact address the user pastes into the
 Extension. The ordinary Server HTTP port (`PORT`, default 8080) is not the
 Extension address unless a reverse proxy on that port forwards all four routes
-to the bridge. The origin bridge port is `MOTRIX_MDXP_PORT` (default 16801), but
+to the bridge. The origin bridge port is `KAROX_MDXP_PORT` (default 16801), but
 users should normally copy the logged public address rather than reconstructing
 one from either listener port. Disabled or invalid remote configuration prints
 no pairing-ready address.
@@ -361,11 +375,11 @@ The public reverse proxy maps `/bridge/discovery`, `/bridge/nonce`,
 `/bridge/pair`, and `/bridge/v1` to `http://127.0.0.1:16801` without stripping
 or rewriting `/bridge`. It MUST forward the original `Host`, `Origin`,
 `Upgrade`, `Connection`, and `Sec-WebSocket-Protocol` values. Do not expose
-port 16801 outside the host, do not set `MOTRIX_MDXP_HOST` to a public address,
+port 16801 outside the host, do not set `KAROX_MDXP_HOST` to a public address,
 and do not use `X-Forwarded-Host` or `X-Forwarded-For` as an authentication
 signal. The proxy/firewall permits only the four exact paths and SHOULD add
-edge request/connection limits in addition to Motrix's conservative global
-limits. Because Motrix deliberately does not trust forwarded client addresses,
+edge request/connection limits in addition to KAROX's conservative global
+limits. Because KAROX deliberately does not trust forwarded client addresses,
 origin-side per-client limits collapse to the proxy peer; edge per-IP limits
 are therefore required for an Internet-facing beta.
 
@@ -377,7 +391,7 @@ enabling the feature, verify that the operator UI is reachable over its
 canonical HTTPS origin, that its authenticated event channel can display a
 pairing request/code, and that the proxy preserves the WebSocket subprotocol.
 If any required value is absent or invalid, keep
-`MOTRIX_REMOTE_EXTENSION_ENABLED=false`; the four public routes remain closed.
+`KAROX_REMOTE_EXTENSION_ENABLED=false`; the four public routes remain closed.
 
 Back up the bridge data directory only as part of a single-instance Server
 backup. Restoring it to a replacement host preserves the Server identity and
@@ -387,7 +401,7 @@ the backup into two live Servers is forbidden. To intentionally create a new
 Server identity, start from a fresh bridge data directory and pair every
 Extension again. Rollback to a historical token-era Server does not migrate
 credentials: disable the remote feature, forget the pairing in the Extension,
-upgrade Motrix, and perform a fresh MBP1 pair.
+upgrade KAROX, and perform a fresh MBP1 pair.
 
 ---
 
@@ -398,7 +412,7 @@ extension called is not the same as proving it is *official*:
 
 | State | Condition | UI |
 |---|---|---|
-| `official` | The Chromium verified `Origin` host, or the `callerId` inside a valid NM attestation ticket (§9), appears on the immutable allowlist `src/shared/config/native-messaging-extensions.json` | May show Motrix branding |
+| `official` | The Chromium verified `Origin` host, or the `callerId` inside a valid NM attestation ticket (§9), appears on the immutable allowlist `src/shared/config/native-messaging-extensions.json` | May show official branding |
 | `attested-non-official` | A valid ticket proves a non-allowlisted caller, or a ticketless Chromium WebSocket Origin proves a non-allowlisted extension ID | Raw proven ID, no branding |
 | `unverified` | Any Firefox `/pair` without a ticket (a `moz-extension://<UUID>` origin cannot be mapped to a Gecko ID), and local candidate-sweep peers without attestation | Warning styling, raw claimed ID |
 
@@ -435,13 +449,13 @@ messages, oversized frames (> 16 KiB pre-authentication), or schema-invalid
 JSON MUST abort the connection with `protocolViolation`.
 
 ```
-extension (A)                                Motrix (B)
+extension (A)                                KAROX (B)
     |                                            |
     |-- pairHello ------------------------------>|  validate nonce, origin,
     |                                            |  ticket; queue approval
     |<------------------------------- pairAccept |  dialog (shows code)
     |                                            |
-    |            user reads code in Motrix window|
+    |            user reads code in KAROX window|
     |            user types code into extension  |
     |                                            |
     |-- pakeA {pA} ----------------------------->|
@@ -525,7 +539,7 @@ recorded active-attack transcript even within the code's lifetime.
 
 ### 6.3 SPAKE2 computation
 
-Per [RFC 9382] §3.3 with A = extension, B = Motrix:
+Per [RFC 9382] §3.3 with A = extension, B = KAROX:
 
 - A draws `x` uniformly from `[1, ℓ)` by **rejection sampling** ([RFC 9382]
   §7): draw 32 CSPRNG bytes, interpret big-endian, redraw while the value is 0
@@ -798,7 +812,7 @@ retry. Implementations MUST test worker death both before and after approval.
 - **Length**: 8 symbols = exactly 40 bits, drawn from 5 CSPRNG bytes: split
   the 40 bits big-endian into eight 5-bit groups; each group indexes the
   alphabet.
-- **Display**: uppercase, grouped `XXXX-XXXX`, shown **only** in the Motrix
+- **Display**: uppercase, grouped `XXXX-XXXX`, shown **only** in the KAROX
   approval dialog. The code is the PAKE password: it MUST never travel over
   any network channel in any form, and MUST never be logged.
 - **Input normalization** (extension side, before local validation): strip
@@ -857,7 +871,7 @@ retry. Implementations MUST test worker death both before and after approval.
   (per-session ≤3 runs, this global backoff) hold regardless of any
   server-reported `attemptsRemaining`.
 - The counter is process-lifetime state; a same-UID attacker who can restart
-  Motrix is out of scope (§1.1). The 40-bit code space at 3 attempts per
+  KAROX is out of scope (§1.1). The 40-bit code space at 3 attempts per
   session and this lockout schedule yields a success probability for an
   online guesser of ≈ `3·k / 2^40` after `k` sessions — with the cap, fewer
   than ~700 sessions per day, i.e. ≈ 2·10⁻⁹ per day of sustained attack, each
@@ -908,7 +922,7 @@ time. On success it replies:
 
 The client MUST verify `reconnectAccept.mac` **before sending anything
 else** — a fake listener learns nothing usable from replaying `/discovery`
-data, and the client MUST treat verification failure as "not my Motrix"
+data, and the client MUST treat verification failure as "not my KAROX"
 (clear the port pin, fall back to sweep / re-pair; never silent re-trust).
 
 Failure behavior: for an unknown `credentialId` or a bad MAC the server MUST
@@ -971,7 +985,7 @@ is the **only** ticket type in MBP1.
    `BUILTIN\Administrators`, failing closed on any ACE type the check cannot
    prove harmless), checks liveness of the recorded port (TCP /
    `/discovery` probe; unauthenticated is sufficient — the MBP1 client
-   authenticates the server itself downstream), wakes Motrix if needed,
+   authenticates the server itself downstream), wakes KAROX if needed,
    obtains a fresh nonce via `POST /nonce`, mints the ticket, and replies:
    `{ "action": "requestPair", "protocolVersion": 1, "port": <n>,
    "nonce": "<...>", "nmTicket": { ... } }`.
@@ -1310,6 +1324,46 @@ inputs.
    minimum-version browser build matrix (Chrome 120, Firefox 121) before
    Phase-A release; they are cited from vendor documentation, not from this
    repository's own evidence.
+
+---
+
+## 15. KAROX product profile
+
+KAROX runs MBP1 and MDXP unchanged. Its product-specific additions are hints
+and an extra method namespace; none of them alters a transcript, key, frame,
+or error vocabulary defined above.
+
+- **Discovery.** `GET /discovery` adds `"product": "karox"` (§4.1). Protocol
+  identifiers keep their MBP1 names: `app: "motrix-bridge"`, the
+  `X-Motrix-Bridge` header, the `MBP1/...` labels, and the `motrix-bridge.v1`
+  subprotocol.
+- **Initialization.** `motrix/initialize` returns `server.name: "karox"`. The
+  method name and the rest of the MDXP result are unchanged.
+- **`karox/*` methods.** After `motrix/initialized`, a KAROX-aware extension
+  calls `karox/capabilities`; `MethodNotFound` means the server is not KAROX.
+  The methods travel inside the §10 envelope of an authenticated extension
+  WebSocket only. They are never agent-facing, so unary `POST /mdxp` refuses
+  them. Their schemas are published in `packages/bridge-protocol`
+  (`@karox/bridge-protocol`).
+
+| Method | Kind | Summary |
+|---|---|---|
+| `karox/capabilities` | request, no params | `{ kxp, product, appVersion, runtime, features: { linkOffer, linksAdd }, clipboardMonitor, captureFileTypes, limits }` |
+| `karox/capabilitiesChanged` | notification, app → extension | The same payload, sent when the clipboard settings change |
+| `karox/links/offer` | request | Up to 2000 links for the app's link picker; returns `{ batchId, presented }` immediately |
+| `karox/links/settled` | notification, app → extension | Best-effort outcome of an offer: `added`, `cancelled`, or `expired` |
+| `karox/links/add` | request | Up to 50 links added without the picker; returns `{ created, failed }` |
+
+`kxp` is an integer protocol version that only grows additively; a breaking
+change uses new method names, served alongside the old ones for one release.
+`features` reports exactly the methods this server registered, and
+`clipboardMonitor` is `active` or `off` on the desktop app and `unavailable`
+on the server edition. `offerId` and `addId` are retransmit keys: a repeat
+from the same extension returns the first result instead of acting twice.
+Payloads over the published limits (URL length, item count, cookie hosts) fail
+with `InvalidParams`. A saturated app refuses an offer with MDXP
+`RateLimited` and `data.appCode: "karox.busy"`; the extension may retry with
+the same id.
 
 ---
 

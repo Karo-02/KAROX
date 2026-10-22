@@ -14,6 +14,12 @@ import { recoverExtensionPairingProjectionWriterLock } from '@core/bridge/file-e
 import { FilePairingStore } from '@core/bridge/file-pairing-store'
 import type { ReadHandlerDeps } from '@core/bridge/handlers/read-handlers'
 import type { WriteHandlerDeps } from '@core/bridge/handlers/write-handlers'
+import {
+  attachKaroxNotifications,
+  createKaroxSettingsSource,
+  KAROX_UNCONFIGURED_SETTINGS,
+  type KaroxShellOptions,
+} from '@core/bridge/karox-handlers'
 import { PairingService } from '@core/bridge/pairing-service'
 import { FileRegistryStoreAdapter } from '@core/bridge/registry-store-adapter'
 import { resolveCliPair } from '@core/bridge/resolve-cli-pair'
@@ -75,7 +81,7 @@ export interface ServerExtensionReceiver {
 }
 
 export interface ServerBridgeOptions {
-  /** Server data dir (env MOTRIX_DATA_DIR / platform.userDataDir); the bridge
+  /** Server data dir (env KAROX_DATA_DIR /platform.userDataDir); the bridge
    *  state lives under `<userDataDir>/bridge/`. */
   userDataDir: string
   host: string
@@ -94,7 +100,7 @@ export interface ServerBridgeOptions {
   readHandlerDeps: ReadHandlerDeps
   writeHandlerDeps: WriteHandlerDeps
   localize?: (code: BridgeErrorCode) => string
-  /** Public URL of the web approval UI (`MOTRIX_PUBLIC_URL`), surfaced to the
+  /** Public URL of the web approval UI (`KAROX_PUBLIC_URL`), surfaced to the
    *  CLI as a device-code `verificationUri`. Omitted when unset — the bridge
    *  must never advertise its own port (it does not serve the UI). */
   verificationUri?: string
@@ -109,6 +115,10 @@ export interface ServerBridgeOptions {
   /** Process-lifetime lock supplied by the Server composition root. When
    * present, this runtime borrows it and never releases it on restart. */
   bridgeDataDirLock?: BridgeDataDirLockHandle
+  /** KAROX `karox/*` extension surface: the clipboard settings mirrored by
+   *  `karox/capabilities`, plus the link handlers once a link-batch
+   *  coordinator is composed. Omitted only by isolated tests. */
+  karox?: KaroxShellOptions
   /** Parser-issued all-or-nothing remote Extension configuration. */
   remoteExtensionConfig?: RemoteExtensionConfig
   /** Preloaded process-lifetime registry supplied by ServerBridgeManager. */
@@ -423,6 +433,20 @@ export async function bootstrapBridgeForServer(
     }
     server.registerReadMethods(opts.readHandlerDeps)
     server.registerWriteMethods(opts.writeHandlerDeps)
+    // KAROX extension methods (karox/*), extension WebSocket only. The Server
+    // has no system clipboard, so the capabilities report it `unavailable`;
+    // `captureFileTypes` still mirrors the web UI's paste-capture setting.
+    const karoxSettings = createKaroxSettingsSource({
+      eventBus: opts.eventBus,
+      getAppSettings:
+        opts.karox?.getAppSettings ?? (() => KAROX_UNCONFIGURED_SETTINGS),
+    })
+    server.registerKaroxMethods({
+      settings: karoxSettings,
+      clipboardMonitorAvailable: false,
+      bus: bridgeBus,
+      ...opts.karox?.linkHandlers,
+    })
 
     // Acquire persistence ownership before the listener so reverse-order
     // shutdown first stops request admission, then drains every markActive
@@ -453,6 +477,17 @@ export async function bootstrapBridgeForServer(
         .getSession(sessionKey)
         ?.conn.sendNotification(Notifications.TaskError, params)
     })
+    // karox/capabilitiesChanged + karox/links/settled, mirroring Desktop.
+    // Owned because the settings subscription lives on the process-lifetime
+    // core EventBus and must not outlive this bridge runtime.
+    ownership.own(
+      'karox-notifications',
+      attachKaroxNotifications({
+        server,
+        bus: bridgeBus,
+        settings: karoxSettings,
+      })
+    )
 
     const streamSource = new BridgeStreamSource(server, opts.localize)
     ownership.own('stream-source', () => streamSource.detach(opts.eventBus))

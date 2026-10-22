@@ -2,12 +2,13 @@ import '@test-utils/dom-animations'
 import '@renderer/lib/i18n'
 import '@testing-library/jest-dom/vitest'
 import { transport } from '@renderer/lib/transport'
+import { BRAND } from '@shared/brand'
 import { EXTERNAL_URLS } from '@shared/external-urls'
 import { Commands } from '@shared/protocol/commands'
 import { Events } from '@shared/protocol/events'
 import { Queries } from '@shared/protocol/queries'
 import type { AppUpdateState } from '@shared/types/app-update'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import packageJson from '../../../../../package.json'
@@ -61,16 +62,22 @@ describe('<AboutDialog>', () => {
     renderDialog()
 
     expect(
-      screen.getByRole('img', { name: 'Motrix app icon' })
+      screen.getByRole('img', { name: 'KAROX app icon' })
     ).toBeInTheDocument()
     expect(screen.getByText(packageJson.productName)).toBeInTheDocument()
     expect(
       screen.getByText(`Version ${packageJson.version}`)
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: packageJson.author.name })
+      screen.getAllByRole('link', { name: packageJson.author.name })[0]
     ).toHaveAttribute('href', EXTERNAL_URLS.github.author)
-    expect(screen.queryByText(packageJson.author.email)).not.toBeInTheDocument()
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull()
+    expect(screen.getByText(BRAND.attribution)).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId('about-credits')).getByRole('link', {
+        name: BRAND.copyrightHolder,
+      })
+    ).toHaveAttribute('href', BRAND.copyrightHolderUrl)
     expect(
       screen.getByText(`${packageJson.license} License`)
     ).toBeInTheDocument()
@@ -109,17 +116,16 @@ describe('<AboutDialog>', () => {
   it('hydrates the desktop update section and checks on demand', async () => {
     renderDialog()
 
-    expect(
-      await screen.findByText('Keep Motrix up to date')
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Keep KAROX up to date')).toBeInTheDocument()
     expect(
       screen.getByText(
-        `Version ${packageJson.version} is installed. Check now, or let Motrix check when it opens.`
+        `Version ${packageJson.version} is installed. Check now, or let KAROX check when it opens.`
       )
     ).toBeInTheDocument()
-    expect(
-      screen.getByText('Keep Motrix up to date').parentElement
-    ).toHaveClass('min-h-20', 'sm:min-h-16')
+    expect(screen.getByText('Keep KAROX up to date').parentElement).toHaveClass(
+      'min-h-20',
+      'sm:min-h-16'
+    )
     const checkButton = screen.getByRole('button', {
       name: 'Check for updates',
     })
@@ -245,7 +251,7 @@ describe('<AboutDialog>', () => {
         )
       ).toBeInTheDocument()
       expectNoUpdateControls()
-      expect(screen.queryByText('Motrix is up to date')).not.toBeInTheDocument()
+      expect(screen.queryByText('KAROX is up to date')).not.toBeInTheDocument()
       expect(transport.invoke).not.toHaveBeenCalledWith(Queries.GetSettings)
       expect(transport.invoke).not.toHaveBeenCalledWith(
         Commands.CheckForUpdates
@@ -340,7 +346,7 @@ describe('<AboutDialog>', () => {
       availableVersion: '2.0.1',
     })
 
-    expect(screen.getByText('Motrix 2.0.1 is available')).toBeInTheDocument()
+    expect(screen.getByText('KAROX 2.0.1 is available')).toBeInTheDocument()
     await userEvent.click(
       screen.getByRole('button', { name: 'Download update' })
     )

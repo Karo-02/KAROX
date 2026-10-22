@@ -34,6 +34,34 @@ const ViewPreferencesSchema = z.object({
   inspectorSnap: z.enum(['compact', 'medium', 'expanded']),
 })
 
+/**
+ * Layouts saved before a column existed lack it. Append the missing columns
+ * (hidden, at their default width) so the rest of the layout survives.
+ */
+function withMissingColumns(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw
+  const columns = (raw as { columns?: unknown }).columns
+  if (!Array.isArray(columns) || columns.length >= TASK_SORT_COLUMNS.length) {
+    return raw
+  }
+  const present = new Set(
+    columns.map((column) => (column as { id?: unknown } | null)?.id)
+  )
+  const missing = TASK_SORT_COLUMNS.filter((id) => !present.has(id))
+  if (columns.length + missing.length !== TASK_SORT_COLUMNS.length) return raw
+  return {
+    ...raw,
+    columns: [
+      ...columns,
+      ...missing.map((id) => ({
+        id,
+        width: defaultTaskColumns().find((column) => column.id === id)?.width,
+        visible: false,
+      })),
+    ],
+  }
+}
+
 function defaults() {
   return {
     version: 2 as const,
@@ -46,7 +74,9 @@ function defaults() {
 function readPreferences() {
   try {
     const saved = ViewPreferencesSchema.parse(
-      JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+      withMissingColumns(
+        JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+      )
     )
     const columns = saved.columns.map((column) => ({
       ...column,
@@ -62,7 +92,7 @@ function readPreferences() {
         const oldWidth = PREVIOUS_DEFAULT_WIDTHS[column.id] ?? current.width
         return (
           column.id === current.id &&
-          column.visible &&
+          column.visible === current.visible &&
           column.width === oldWidth
         )
       })

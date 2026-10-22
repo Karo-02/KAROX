@@ -8,7 +8,13 @@ use super::secure_fs::read_limited;
 use super::{CompanionError, NATIVE_MESSAGING_HOST_NAME};
 use crate::broker_protocol::MAX_BROKER_MESSAGE_BYTES;
 
-const MANIFEST_DESCRIPTION: &str = "Motrix browser download bridge";
+fn manifest_description(host_name: &str) -> &'static str {
+    if host_name == NATIVE_MESSAGING_HOST_NAME {
+        "Motrix browser download bridge"
+    } else {
+        "KAROX browser download bridge"
+    }
+}
 
 #[derive(Serialize)]
 struct ChromiumManifest<'a> {
@@ -35,8 +41,8 @@ pub(super) fn manifest_bytes(
 ) -> Result<Vec<u8>, CompanionError> {
     let value = match target.family {
         ManifestFamily::Chromium => serde_json::to_value(ChromiumManifest {
-            name: NATIVE_MESSAGING_HOST_NAME,
-            description: MANIFEST_DESCRIPTION,
+            name: target.host_name,
+            description: manifest_description(target.host_name),
             path: binary,
             r#type: "stdio",
             allowed_origins: allowlist
@@ -46,8 +52,8 @@ pub(super) fn manifest_bytes(
                 .collect(),
         }),
         ManifestFamily::Firefox => serde_json::to_value(FirefoxManifest {
-            name: NATIVE_MESSAGING_HOST_NAME,
-            description: MANIFEST_DESCRIPTION,
+            name: target.host_name,
+            description: manifest_description(target.host_name),
             path: binary,
             r#type: "stdio",
             allowed_extensions: &allowlist.firefox,
@@ -66,11 +72,10 @@ struct ManifestOwnership {
     path: PathBuf,
 }
 
-pub(super) fn manifest_points_to(path: &Path, binary: &Path) -> bool {
+pub(super) fn manifest_points_to(path: &Path, binary: &Path, host_name: &str) -> bool {
     let Ok(bytes) = read_limited(path, MAX_BROKER_MESSAGE_BYTES as u64) else {
         return false;
     };
-    serde_json::from_slice::<ManifestOwnership>(&bytes).is_ok_and(|manifest| {
-        manifest.name == NATIVE_MESSAGING_HOST_NAME && manifest.path == binary
-    })
+    serde_json::from_slice::<ManifestOwnership>(&bytes)
+        .is_ok_and(|manifest| manifest.name == host_name && manifest.path == binary)
 }

@@ -34,7 +34,7 @@ describe('prepare-snap-project', () => {
   let outputDir: string
 
   beforeEach(async () => {
-    projectDir = await mkdtemp(path.join(tmpdir(), 'motrix-snap-project-'))
+    projectDir = await mkdtemp(path.join(tmpdir(), 'karox-snap-project-'))
     appDir = path.join(projectDir, 'release', 'linux-unpacked')
     outputDir = path.join(projectDir, 'release', 'snap-amd64')
 
@@ -46,15 +46,15 @@ describe('prepare-snap-project', () => {
       path.join(projectDir, 'build', 'snap', 'snapcraft.yaml.in')
     )
     await copyFile(
-      path.join(REPOSITORY_ROOT, 'build', 'snap', 'gui', 'motrix.desktop'),
-      path.join(projectDir, 'build', 'snap', 'gui', 'motrix.desktop')
+      path.join(REPOSITORY_ROOT, 'build', 'snap', 'gui', 'karox.desktop'),
+      path.join(projectDir, 'build', 'snap', 'gui', 'karox.desktop')
     )
     await copyFile(
       path.join(REPOSITORY_ROOT, 'build', '256x256.png'),
       path.join(projectDir, 'build', '256x256.png')
     )
 
-    await writeElf(path.join(appDir, 'motrix'), 'amd64')
+    await writeElf(path.join(appDir, 'karox'), 'amd64')
     await writeElf(
       path.join(appDir, 'resources', 'bin', 'motrix-native-host'),
       'amd64'
@@ -94,14 +94,16 @@ describe('prepare-snap-project', () => {
       await readFile(path.join(outputDir, 'snap', 'snapcraft.yaml'), 'utf8')
     ) as Record<string, any>
     expect(yaml).toMatchObject({
-      name: 'motrix',
+      name: 'karox',
+      title: 'KAROX',
       version: '2.0.0',
       base: 'core24',
       confinement: 'strict',
       grade: 'stable',
       assumes: ['snapd2.46'],
-      'source-code': 'https://github.com/agalwood/Motrix',
-      issues: 'https://github.com/agalwood/Motrix/issues',
+      website: 'https://github.com/Karo-02/KAROX',
+      'source-code': 'https://github.com/Karo-02/KAROX',
+      issues: 'https://github.com/Karo-02/KAROX/issues',
       platforms: {
         amd64: {
           'build-on': ['amd64'],
@@ -109,16 +111,21 @@ describe('prepare-snap-project', () => {
         },
       },
     })
-    expect(yaml.apps.motrix.command).toBe('app/motrix --no-sandbox')
+    expect(yaml.apps.karox.command).toBe('app/karox --no-sandbox')
+    expect(yaml.apps.karox.environment).toEqual({
+      KAROX_BRIDGE_DATA_DIR: '$SNAP_USER_COMMON/bridge',
+      TMPDIR: '$XDG_RUNTIME_DIR',
+    })
+    expect(yaml.apps.motrix).toBeUndefined()
     expect(yaml.apps['native-host'].command).toBe(
       'app/resources/bin/motrix-native-host'
     )
-    expect(yaml.parts.motrix.plugin).toBe('nil')
-    expect(yaml.parts.motrix['override-build']).toContain(
+    expect(yaml.parts.karox.plugin).toBe('nil')
+    expect(yaml.parts.karox['override-build']).toContain(
       '$CRAFT_PART_INSTALL/app'
     )
-    expect(yaml.parts.motrix.organize).toBeUndefined()
-    expect(yaml.apps.motrix.plugs).toEqual([
+    expect(yaml.parts.karox.organize).toBeUndefined()
+    expect(yaml.apps.karox.plugs).toEqual([
       'audio-playback',
       'browser-native-messaging',
       'browser-support',
@@ -129,14 +136,14 @@ describe('prepare-snap-project', () => {
       'screen-inhibit-control',
       'unity7',
     ])
-    expect(yaml.apps.motrix.extensions).toEqual(['gnome'])
+    expect(yaml.apps.karox.extensions).toEqual(['gnome'])
 
     // The desktop entry ships through snap/gui/, which snapcraft copies into
     // meta/gui/ when it builds the snap. The apps.<name>.desktop key is the
     // other, mutually exclusive route: its path resolves against the prime
     // directory during the prime step, where nothing puts this file. Declaring
-    // both made snapcraft look for prime/meta/gui/motrix.desktop and fail.
-    expect(yaml.apps.motrix.desktop).toBeUndefined()
+    // both made snapcraft look for prime/meta/gui/karox.desktop and fail.
+    expect(yaml.apps.karox.desktop).toBeUndefined()
     expect(yaml.apps['native-host'].plugs).toEqual(['desktop', 'network'])
     expect(yaml.plugs).toEqual({
       'browser-support': {
@@ -149,6 +156,9 @@ describe('prepare-snap-project', () => {
           '$HOME/.config/google-chrome/NativeMessagingHosts/app.motrix.bridge.json',
           '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.motrix.bridge.json',
           '$HOME/.mozilla/native-messaging-hosts/app.motrix.bridge.json',
+          '$HOME/.config/google-chrome/NativeMessagingHosts/app.karox.bridge.json',
+          '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.karox.bridge.json',
+          '$HOME/.mozilla/native-messaging-hosts/app.karox.bridge.json',
         ],
       },
     })
@@ -163,7 +173,7 @@ describe('prepare-snap-project', () => {
   it('maps the arm64 Snap platform to the arm64 Electron payload', async () => {
     await rm(appDir, { recursive: true, force: true })
     outputDir = path.join(projectDir, 'release', 'snap-arm64')
-    await writeElf(path.join(appDir, 'motrix'), 'arm64')
+    await writeElf(path.join(appDir, 'karox'), 'arm64')
     await writeElf(
       path.join(appDir, 'resources', 'bin', 'motrix-native-host'),
       'arm64'

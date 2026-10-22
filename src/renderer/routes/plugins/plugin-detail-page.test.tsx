@@ -257,7 +257,7 @@ describe('PluginDetailPage', () => {
   })
 
   it('scans for plugin updates on mount under the electron platform', () => {
-    // Deeplinks (motrix://plugins/<id>) land straight on this sibling route,
+    // Deeplinks (karox://plugins/<id>) land straight on this sibling route,
     // so PluginsPage never mounts — the detail page must itself kick off the
     // update scan or the "Update to vX" affordance can never appear here.
     renderAt('/plugins/test.demo')
@@ -443,7 +443,7 @@ describe('PluginDetailPage', () => {
 
     expect(toastAddMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Update installed. Restart Motrix to finish applying it.',
+        title: 'Update installed. Restart KAROX to finish applying it.',
       })
     )
   })

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 160 704 704" width="704" height="704">
+  <title>KAROX mark</title>
+  <!-- KAROX mark without the tile, for full-bleed surfaces (store tiles,
+       touch icons, installer artwork). Same geometry and glow as
+       karox-icon.svg; the square view box is centred on the mark, which fills
+       520/704 of its height, and leaves room for the glow. -->
+  <defs>
+    <linearGradient id="accent" x1="280" y1="280" x2="720" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <linearGradient id="stream" x1="0" y1="252" x2="0" y2="772" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF" stop-opacity=".1"/>
+      <stop offset=".55" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <g id="mark">
+      <path d="M331 381V751M387 327V751M443 273V751" stroke="url(#stream)" stroke-width="42" stroke-linecap="round"/>
+      <path d="M670 296L458 512L670 728" fill="none" stroke="url(#accent)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <use href="#mark" opacity=".55" filter="url(#glow)"/>
+  <use href="#mark"/>
+</svg>

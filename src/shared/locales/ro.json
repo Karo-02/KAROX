@@ -31,11 +31,13 @@
         "rangeNotSatisfiable": "Reluarea a eșuat; repornește descărcarea",
         "transientFailure": "Descărcarea a eșuat după mai multe încercări: {{detail}}",
         "unsupportedEncryption": "Conținutul protejat prin DRM nu poate fi descărcat",
-        "unsupportedKind": "Descărcările de tip {{kind}} nu sunt acceptate în această versiune Motrix",
+        "unsupportedKind": "Descărcările de tip {{kind}} nu sunt acceptate în această versiune KAROX",
         "unsupportedLive": "Transmisiunile în direct nu pot fi descărcate",
         "unsupportedMaster": "Extensia a trimis lista de redare principală; era așteptată o variantă"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Întreabă înainte de a descărca din browser",
+    "confirmBrowserDownloadsDesc": "Afișează dialogul de descărcare pentru fiecare descărcare transmisă de extensia browserului."
   },
   "chrome": {
     "close": "Închide",
@@ -171,14 +173,14 @@
   },
   "menu": {
     "app": {
-      "about": "Despre Motrix",
+      "about": "Despre KAROX",
       "checkForUpdates": "Caută actualizări",
-      "hide": "Ascunde Motrix",
+      "hide": "Ascunde KAROX",
       "hideOthers": "Ascunde celelalte",
       "preferences": "Setări…",
-      "quit": "Ieși din Motrix",
-      "show": "Arată Motrix",
-      "title": "Motrix",
+      "quit": "Ieși din KAROX",
+      "show": "Arată KAROX",
+      "title": "KAROX",
       "unhide": "Arată tot"
     },
     "edit": {
@@ -196,8 +198,8 @@
     },
     "help": {
       "changelog": "Notele versiunii",
-      "manual": "Ajutor Motrix",
-      "officialWebsite": "Site-ul Motrix",
+      "manual": "Ajutor KAROX",
+      "officialWebsite": "Site-ul KAROX",
       "reportProblem": "Raportează o problemă",
       "title": "Ajutor",
       "toggleDevTools": "Arată sau ascunde instrumentele pentru dezvoltatori"
@@ -235,7 +237,107 @@
     "notifications": "Notificări",
     "plugins": "Module",
     "settings": "Setări",
-    "trackers": "Trackere"
+    "trackers": "Trackere",
+    "queues": "Cozi"
+  },
+  "queues": {
+    "title": "Cozi",
+    "main": "Coada principală",
+    "newQueue": "Coadă nouă",
+    "rename": "Redenumește",
+    "delete": "Șterge",
+    "deleteConfirm": "Ștergi coada „{{name}}”?",
+    "deleteConfirmDesc": "Descărcările ei se mută în coada principală. Fișierele nu se șterg.",
+    "name": "Nume",
+    "icon": "Pictogramă",
+    "changeIcon": "Schimbă pictograma",
+    "tabs": {
+      "schedule": "Programare",
+      "files": "Fișiere"
+    },
+    "icons": {
+      "default": "Implicită",
+      "scheduled": "Programată",
+      "periodic": "Periodică",
+      "night": "Nocturnă",
+      "limited": "Viteză limitată",
+      "priority": "Prioritară",
+      "archive": "Arhivă"
+    },
+    "start": "Pornește acum",
+    "stop": "Oprește",
+    "running": "În execuție",
+    "stopped": "Oprită",
+    "waitingCount_one": "{{count}} în așteptare",
+    "waitingCount_few": "{{count}} în așteptare",
+    "waitingCount_other": "{{count}} în așteptare",
+    "activeCount_one": "{{count}} activă",
+    "activeCount_few": "{{count}} active",
+    "activeCount_other": "{{count}} active",
+    "schedule": {
+      "general": "General",
+      "maxConcurrent": "Descărcări simultane",
+      "maxConcurrentDesc": "Câte fișiere din această coadă se descarcă simultan. Limita globală din Setări se aplică în continuare.",
+      "retries": "Reîncercări per fișier în caz de eșec",
+      "speedLimit": "Limita de viteză a cozii",
+      "mode": "Programare",
+      "modeNone": "Fără programare",
+      "modeOnce": "O dată",
+      "modeDaily": "Zilnic",
+      "date": "Data",
+      "startTime": "Începe descărcarea la",
+      "stopTime": "Oprește descărcarea la",
+      "days": "Zile",
+      "weekday": {
+        "0": "Duminică",
+        "1": "Luni",
+        "2": "Marți",
+        "3": "Miercuri",
+        "4": "Joi",
+        "5": "Vineri",
+        "6": "Sâmbătă"
+      },
+      "startOnAppStartup": "Pornește la lansarea aplicației",
+      "nextStart": "Următoarea pornire: {{time}}",
+      "nextStop": "Următoarea oprire: {{time}}"
+    },
+    "postActions": {
+      "title": "Când coada se termină",
+      "openPath": "Deschide acest fișier",
+      "browse": "Răsfoiește",
+      "power": "Acțiune de alimentare",
+      "none": "Nu face nimic",
+      "quit": "Închide aplicația",
+      "sleep": "Repaus",
+      "shutdown": "Oprește calculatorul",
+      "unavailableOnServer": "Indisponibil în ediția pentru server"
+    },
+    "files": {
+      "moveUp": "Mută în sus",
+      "moveDown": "Mută în jos",
+      "moveTop": "Mută la început",
+      "moveBottom": "Mută la sfârșit",
+      "moveTo": "Mută în coadă…",
+      "remove": "Elimină din coadă",
+      "showCompleted": "Arată finalizatele",
+      "empty": "Nicio descărcare în această coadă",
+      "attempts": "Încercări"
+    },
+    "errors": {
+      "notFound": "Această coadă nu mai există.",
+      "builtinImmutable": "Coada principală nu poate fi redenumită sau ștearsă.",
+      "nameTaken": "O altă coadă folosește deja acest nume.",
+      "nameReserved": "Acest nume este rezervat pentru coada principală.",
+      "limitReached": "Ai atins numărul maxim de cozi.",
+      "invalid": "Unele setări ale cozii nu sunt valide.",
+      "unsupportedAction": "Această acțiune nu este acceptată aici.",
+      "invalidDirectory": "Acest dosar nu este valid.",
+      "unavailable": "Cozile nu sunt disponibile momentan."
+    },
+    "completed": "Coada „{{name}}” s-a terminat",
+    "state": {
+      "waiting": "În așteptare"
+    }
   },
   "notification": {
     "center": {
@@ -258,7 +360,7 @@
       "viewTask": "Vezi sarcina"
     },
     "dnsFallback": {
-      "body": "Motrix nu a putut contacta un server DNS și a trecut la DNS-ul sistemului pentru această sesiune.",
+      "body": "KAROX nu a putut contacta un server DNS și a trecut la DNS-ul sistemului pentru această sesiune.",
       "title": "Descărcarea {{name}} a fost reîncercată cu DNS-ul sistemului"
     },
     "engineCompatibility": {
@@ -283,7 +385,7 @@
   "onboarding": {
     "disclaimer": {
       "agree": "Acceptă și continuă",
-      "body": "Motrix oferă doar gestionarea descărcărilor. Nu furnizează, nu stochează, nu găzduiește și nu recomandă conținut de descărcat. Trebuie să te asiguri că ai dreptul legal de a accesa, utiliza sau distribui orice conținut prin Motrix și că respecți legislația aplicabilă privind drepturile de autor și celelalte legi. Ești responsabil pentru orice consecințe ale descărcării, utilizării sau distribuirii conținutului. Selectând „Acceptă și continuă”, confirmi că ai citit și ai înțeles această notă.",
+      "body": "KAROX oferă doar gestionarea descărcărilor. Nu furnizează, nu stochează, nu găzduiește și nu recomandă conținut de descărcat. Trebuie să te asiguri că ai dreptul legal de a accesa, utiliza sau distribui orice conținut prin KAROX și că respecți legislația aplicabilă privind drepturile de autor și celelalte legi. Ești responsabil pentru orice consecințe ale descărcării, utilizării sau distribuirii conținutului. Selectând „Acceptă și continuă”, confirmi că ai citit și ai înțeles această notă.",
       "highlights": {
         "authorized": "dreptul legal",
         "downloadManagement": "oferă doar gestionarea descărcărilor",
@@ -307,34 +409,34 @@
       "approve": "{{userCode}} aprobat pentru {{clientName}} ({{clientVersion}}).",
       "deny": "{{userCode}} respins pentru {{clientName}} ({{clientVersion}})."
     },
-    "errorPrefix": "motrix-admin: {{message}}",
+    "errorPrefix": "karox-admin: {{message}}",
     "errors": {
       "credential": {
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR trebuie să fie o cale absolută.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR trebuie să fie o cale absolută.",
         "invalid": "Fișierul cu datele de autentificare ale operatorului nu este valid.",
         "notFile": "Calea datelor de autentificare ale operatorului nu indică un fișier obișnuit.",
-        "rejected": "Datele de autentificare ale operatorului au fost respinse de Motrix.",
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN nu poate fi folosit într-un antet HTTP.",
-        "unavailable": "Datele de autentificare ale operatorului nu sunt disponibile. Setează MOTRIX_OPERATOR_TOKEN sau asigură-te că operator-token există în dosarul de date.",
+        "rejected": "Datele de autentificare ale operatorului au fost respinse de KAROX.",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN nu poate fi folosit într-un antet HTTP.",
+        "unavailable": "Datele de autentificare ale operatorului nu sunt disponibile. Setează KAROX_OPERATOR_TOKEN sau asigură-te că operator-token există în dosarul de date.",
         "unreadable": "Datele de autentificare ale operatorului nu au putut fi citite."
       },
       "server": {
         "ambiguousRequest": "Mai multe cereri de asociere în așteptare corespund codului {{userCode}}; nu a fost aplicată nicio decizie.",
-        "approvalUnavailable": "Aprobarea asocierilor nu este disponibilă pe serverul Motrix activ.",
+        "approvalUnavailable": "Aprobarea asocierilor nu este disponibilă pe serverul KAROX activ.",
         "decisionOutcomeUnknown": "Rezultatul deciziei de asociere este necunoscut. Rulează pairing pending înainte de a încerca din nou.",
-        "decisionResponseInvalid": "Motrix a returnat un răspuns nevalid la decizia de asociere.",
+        "decisionResponseInvalid": "KAROX a returnat un răspuns nevalid la decizia de asociere.",
         "noMatchingRequest": "Nicio cerere de asociere în așteptare nu corespunde codului {{userCode}}.",
-        "pendingResponseInvalid": "Motrix a returnat un răspuns nevalid privind asocierile în așteptare.",
+        "pendingResponseInvalid": "KAROX a returnat un răspuns nevalid privind asocierile în așteptare.",
         "requestNoLongerPending": "Cererea de asociere nu mai este în așteptare.",
-        "responseInvalidJson": "Motrix a returnat un răspuns JSON nevalid.",
-        "responseOversized": "Motrix a returnat un răspuns prea mare.",
-        "responseUnreadable": "Motrix a returnat un răspuns care nu poate fi citit.",
-        "rpcHttp": "RPC-ul de asociere Motrix a eșuat cu HTTP {{status}}.",
-        "unexpected": "Eroare neașteptată în motrix-admin."
+        "responseInvalidJson": "KAROX a returnat un răspuns JSON nevalid.",
+        "responseOversized": "KAROX a returnat un răspuns prea mare.",
+        "responseUnreadable": "KAROX a returnat un răspuns care nu poate fi citit.",
+        "rpcHttp": "RPC-ul de asociere KAROX a eșuat cu HTTP {{status}}.",
+        "unexpected": "Eroare neașteptată în karox-admin."
       },
       "unavailable": {
-        "approvalNotReady": "Aprobarea asocierilor nu este pregătită pe serverul Motrix activ.",
-        "loopback": "Serverul Motrix activ nu este disponibil prin interfața loopback a containerului."
+        "approvalNotReady": "Aprobarea asocierilor nu este pregătită pe serverul KAROX activ.",
+        "loopback": "Serverul KAROX activ nu este disponibil prin interfața loopback a containerului."
       },
       "usage": {
         "jsonRepeated": "--json poate fi specificat o singură dată.",
@@ -345,20 +447,20 @@
         "unknownOption": "Opțiune necunoscută a liniei de comandă."
       }
     },
-    "help": "Utilizare:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nComanda comunică doar cu serverul Motrix activ, prin interfața loopback a containerului.",
+    "help": "Utilizare:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nComanda comunică doar cu serverul KAROX activ, prin interfața loopback a containerului.",
     "pending": {
       "none": "Nu există cereri de asociere în așteptare.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  expiră în {{ttl}}",
       "ttl": "{{minutes}}m {{seconds}}s"
     },
-    "usageHint": "Rulează `motrix-admin --help` pentru instrucțiuni de utilizare."
+    "usageHint": "Rulează `karox-admin --help` pentru instrucțiuni de utilizare."
   },
   "operatorUnlock": {
-    "error": "Token de operator nevalid. Verifică MOTRIX_OPERATOR_TOKEN sau <dataDir>/operator-token pe gazdă și încearcă din nou.",
-    "help": "Acest server necesită tokenul operatorului. Pe gazdă, setează MOTRIX_OPERATOR_TOKEN sau citește tokenul din <dataDir>/operator-token, apoi lipește-l mai jos.",
+    "error": "Token de operator nevalid. Verifică KAROX_OPERATOR_TOKEN sau <dataDir>/operator-token pe gazdă și încearcă din nou.",
+    "help": "Acest server necesită tokenul operatorului. Pe gazdă, setează KAROX_OPERATOR_TOKEN sau citește tokenul din <dataDir>/operator-token, apoi lipește-l mai jos.",
     "placeholder": "Token operator",
     "submit": "Deblochează",
-    "title": "Deblochează Motrix"
+    "title": "Deblochează KAROX"
   },
   "panel": {
     "completed": {
@@ -483,32 +585,32 @@
             "rpc": "Port RPC"
           },
           "communication": {
-            "ready": "Motrix poate comunica cu aria2."
+            "ready": "KAROX poate comunica cu aria2."
           },
           "confirmForce": {
             "action": "Oprește forțat și restabilește",
-            "description": "PID {{pid}} corespunde executabilului inclus în Motrix, secretului RPC privat și căilor de date. Va fi oprit imediat, apoi aria2 va reporni pe portul RPC al Motrix.",
+            "description": "PID {{pid}} corespunde executabilului inclus în KAROX, secretului RPC privat și căilor de date. Va fi oprit imediat, apoi aria2 va reporni pe portul RPC al KAROX.",
             "title": "Oprești forțat procesul aria2 rămas?"
           },
           "copied": "Copiat",
           "copy": "Copiază diagnosticul",
           "copyFailed": "Diagnosticul nu a putut fi copiat. Încearcă din nou.",
           "currentStatus": "Stare curentă",
-          "description": "Verifică motorul, identifică procesul care folosește portul RPC al Motrix și restabilește funcționarea în siguranță.",
+          "description": "Verifică motorul, identifică procesul care folosește portul RPC al KAROX și restabilește funcționarea în siguranță.",
           "details": "Detalii de diagnosticare",
           "fallback": {
-            "available": "Portul implicit {{port}} al Motrix este disponibil și poate fi restabilit acum.",
-            "blocked": "Portul implicit {{port}} este folosit de PID {{pid}} ({{name}}), dar Motrix nu poate verifica apartenența procesului. Procesul nu va fi oprit.",
+            "available": "Portul implicit {{port}} al KAROX este disponibil și poate fi restabilit acum.",
+            "blocked": "Portul implicit {{port}} este folosit de PID {{pid}} ({{name}}), dar KAROX nu poate verifica apartenența procesului. Procesul nu va fi oprit.",
             "confirm": {
               "action": "Oprește și restabilește portul {{port}}",
-              "description": "PID {{pid}} a fost verificat ca proces aria2 Motrix rămas. Acesta va fi oprit, portul implicit {{port}} va fi salvat, iar aria2 va reporni.",
+              "description": "PID {{pid}} a fost verificat ca proces aria2 KAROX rămas. Acesta va fi oprit, portul implicit {{port}} va fi salvat, iar aria2 va reporni.",
               "title": "Oprești procesul rămas și restabilești portul {{port}}?"
             },
-            "restore": "Restabilește portul implicit {{port}} al Motrix",
-            "restoredDefault": "Portul RPC implicit {{port}} al Motrix a fost restabilit.",
-            "restoring": "Se restabilește portul implicit {{port}} al Motrix…",
-            "unidentified": "Procesul care folosește portul implicit {{port}} nu a putut fi identificat. Motrix va continua să folosească portul curent.",
-            "verifiedOrphan": "Un proces aria2 Motrix rămas, verificat (PID {{pid}}), folosește portul implicit {{port}}. Motrix îl poate opri în siguranță înainte de a restabili portul."
+            "restore": "Restabilește portul implicit {{port}} al KAROX",
+            "restoredDefault": "Portul RPC implicit {{port}} al KAROX a fost restabilit.",
+            "restoring": "Se restabilește portul implicit {{port}} al KAROX…",
+            "unidentified": "Procesul care folosește portul implicit {{port}} nu a putut fi identificat. KAROX va continua să folosească portul curent.",
+            "verifiedOrphan": "Un proces aria2 KAROX rămas, verificat (PID {{pid}}), folosește portul implicit {{port}}. KAROX îl poate opri în siguranță înainte de a restabili portul."
           },
           "features": {
             "none": "Neraportate",
@@ -530,25 +632,25 @@
             "occupied": "{{port}} (în uz)"
           },
           "process": {
-            "current_app": "PID {{pid}} ({{name}}), gestionat de Motrix",
+            "current_app": "PID {{pid}} ({{name}}), gestionat de KAROX",
             "external_aria2": "PID {{pid}} ({{name}}), apartenență neverificată; nu va fi oprit",
             "none": "Niciun conflict de port",
             "other": "PID {{pid}} ({{name}}), apartenență neverificată; nu va fi oprit",
             "unidentified": "Neidentificat; nu va fi oprit",
             "unknown": "PID {{pid}}, neidentificat; nu va fi oprit",
-            "verified_orphan": "PID {{pid}} ({{name}}), proces Motrix rămas, verificat; poate fi oprit în siguranță"
+            "verified_orphan": "PID {{pid}} ({{name}}), proces KAROX rămas, verificat; poate fi oprit în siguranță"
           },
           "reason": {
             "binary_unavailable": "Executabilul aria2 inclus lipsește sau nu este disponibil.",
-            "health_check_failed": "aria2 nu mai răspunde la cererile Motrix.",
-            "port_in_use": "Portul RPC al Motrix este ocupat, astfel că motorul aria2 nu a putut porni.",
-            "rpc_unavailable": "Motorul aria2 a pornit, dar nu a acceptat conexiunile RPC ale Motrix.",
+            "health_check_failed": "aria2 nu mai răspunde la cererile KAROX.",
+            "port_in_use": "Portul RPC al KAROX este ocupat, astfel că motorul aria2 nu a putut porni.",
+            "rpc_unavailable": "Motorul aria2 a pornit, dar nu a acceptat conexiunile RPC ale KAROX.",
             "spawn_failed": "Procesul aria2 nu a putut fi creat.",
             "unexpected_exit": "Motorul aria2 s-a închis neașteptat.",
             "unknown": "Motorul aria2 nu a putut porni dintr-un motiv necunoscut."
           },
           "recommendation": {
-            "force_terminate": "S-a verificat că acest proces aparține Motrix. Oprește forțat PID {{pid}}, apoi repornește aria2 pe portul RPC {{rpcPort}} al Motrix.",
+            "force_terminate": "S-a verificat că acest proces aparține KAROX. Oprește forțat PID {{pid}}, apoi repornește aria2 pe portul RPC {{rpcPort}} al KAROX.",
             "retry": "Portul este liber. Încearcă să pornești aria2 din nou fără să schimbi setările.",
             "switch_port": "Procesul nu poate fi oprit în siguranță. Folosește portul {{port}} doar ca soluție de rezervă sau închide manual procesul care produce conflictul.",
             "title": "Restabilire recomandată"
@@ -1226,7 +1328,37 @@
         "unavailable": "Oprirea automată nu este disponibilă sau permisiunea a fost refuzată.",
         "failed": "Nu s-a putut pregăti sau solicita oprirea. Oprirea nu a fost forțată.",
         "preparing": "Se pregătește oprirea…",
-        "requested": "Oprire solicitată"
+        "requested": "Oprire solicitată",
+        "sleep": {
+          "enable": "Intră în repaus după toate descărcările",
+          "disable": "Anulează repausul după descărcări",
+          "countdown": "Intrare în repaus în {{seconds}} secunde",
+          "detail": "Se aplică o singură dată. Sarcinile oprite sau eșuate împiedică intrarea în repaus.",
+          "unavailable": "Repausul automat nu este disponibil sau permisiunea a fost refuzată.",
+          "failed": "Nu s-a putut pregăti sau solicita repausul. Calculatorul nu a fost forțat să intre în repaus.",
+          "preparing": "Se pregătește repausul…",
+          "requested": "Repaus solicitat"
+        },
+        "quit": {
+          "enable": "Închide aplicația după toate descărcările",
+          "disable": "Anulează închiderea după descărcări",
+          "countdown": "Închidere în {{seconds}} secunde",
+          "detail": "Se aplică o singură dată. Sarcinile oprite sau eșuate împiedică închiderea.",
+          "failed": "Nu s-a putut pregăti închiderea aplicației.",
+          "preparing": "Se pregătește închiderea…",
+          "requested": "Închidere solicitată"
+        },
+        "queue": {
+          "waiting": "Se așteaptă terminarea cozii „{{name}}”",
+          "finished": "Coada „{{name}}” s-a terminat",
+          "detail": "Pornit de coada „{{name}}”. Se iau în calcul doar descărcările acestei cozi."
+        }
+      },
+      "queue": {
+        "filterLabel": "Coadă",
+        "column": "Coadă",
+        "moveTo": "Mută în coadă",
+        "waitingIn": "În așteptare în {{queue}}"
       }
     },
     "trackers": {
@@ -1286,7 +1418,7 @@
       "calleeMissing": "Neinstalat",
       "confirm": "Permite și instalează",
       "diff": {
-        "engines": "Versiunea motorului Motrix",
+        "engines": "Versiunea motorului KAROX",
         "heap": "Memorie solicitată",
         "hostPermissions": "Acces la site-uri adăugat",
         "invokesCommands": "Apeluri noi de comenzi între module",
@@ -1343,12 +1475,12 @@
         "purpose": "Scop"
       },
       "overview": "Prezentare generală",
-      "removeDesc": "Eliminarea acestui modul șterge și datele sale stocate în Motrix.",
+      "removeDesc": "Eliminarea acestui modul șterge și datele sale stocate în KAROX.",
       "removeTitle": "Elimină modulul",
       "settings": "Setări",
       "uninstall": "Dezinstalează",
       "uninstallConfirm": "Dezinstalezi acest modul? Datele sale vor fi eliminate.",
-      "uninstallConfirmDesc": "Această acțiune elimină modulul și setările sale salvate din Motrix.",
+      "uninstallConfirmDesc": "Această acțiune elimină modulul și setările sale salvate din KAROX.",
       "uninstallConfirmTitle": "Dezinstalezi {{name}}?",
       "viewIssue": "Vezi problema"
     },
@@ -1511,7 +1643,7 @@
       "url.spec": "URL pachet (.moext)",
       "warning": "Înainte de instalare: continuă doar dacă ai încredere în autor și te aștepți ca modulul să folosească accesul indicat mai sus."
     },
-    "lead": "Adaugă funcții mici în Motrix. Păstrează active modulele în care ai încredere și dezactivează-le pe celelalte.",
+    "lead": "Adaugă funcții mici în KAROX. Păstrează active modulele în care ai încredere și dezactivează-le pe celelalte.",
     "logs": {
       "clear": "Șterge",
       "copy": "Copiază",
@@ -1620,8 +1752,8 @@
       "permissionsPreviewNote": "Previzualizare din înregistrarea registrului. Solicitarea efectivă de acord se bazează întotdeauna pe manifestul din pachetul modulului.",
       "permissionsTitle": "Permisiuni",
       "refresh": "Caută actualizări",
-      "requires": "Necesită Motrix {{range}}",
-      "restartRequired": "Actualizare instalată. Repornește Motrix pentru a încheia aplicarea ei.",
+      "requires": "Necesită KAROX {{range}}",
+      "restartRequired": "Actualizare instalată. Repornește KAROX pentru a încheia aplicarea ei.",
       "revertToBundled": "Revino la versiunea inclusă",
       "updateAvailable": "Actualizare disponibilă",
       "updateInstalled": "Actualizare instalată.",
@@ -1657,7 +1789,7 @@
   },
   "settings": {
     "about": {
-      "appIconAlt": "Pictograma aplicației Motrix",
+      "appIconAlt": "Pictograma aplicației KAROX",
       "details": {
         "author": "Autor",
         "createdBy": "Creat de",
@@ -1666,7 +1798,7 @@
       },
       "resources": {
         "acknowledgments": "Mulțumiri",
-        "acknowledgmentsDescription": "Vezi contributorii proiectului pe motrix.app",
+        "acknowledgmentsDescription": "Vezi contributorii proiectului pe GitHub",
         "changelog": "Jurnal de modificări",
         "manual": "Manual",
         "manualDescription": "Citește manualul de utilizare",
@@ -1675,16 +1807,16 @@
         "repositoryDescription": "Răsfoiește codul pe GitHub",
         "title": "Resurse",
         "website": "Site oficial",
-        "websiteDescription": "Vizitează motrix.app"
+        "websiteDescription": "Vizitează GitHub"
       },
       "tagline": "Înainte ca tot conținutul să dispară, păstrează ceea ce contează cu adevărat și fă loc frumuseții în colecția ta.",
       "update": {
         "automaticChecks": "Verifică automat",
-        "automaticChecksDescription": "La deschiderea Motrix",
+        "automaticChecksDescription": "La deschiderea KAROX",
         "automaticChecksError": "Această setare nu a putut fi salvată",
-        "available": "Motrix {{version}} este disponibil.",
+        "available": "KAROX {{version}} este disponibil.",
         "availableDescription": "Descarcă acum și alege când să repornești pentru instalare.",
-        "availableTitle": "Motrix {{version}} este disponibil",
+        "availableTitle": "KAROX {{version}} este disponibil",
         "cancelled": "Descărcarea actualizării a fost anulată.",
         "cancelledDescription": "Încearcă din nou descărcarea când ești pregătit.",
         "cancelledTitle": "Descărcare anulată",
@@ -1697,20 +1829,20 @@
         "check": "Caută actualizări",
         "checkAction": "Verifică",
         "checking": "Se verifică…",
-        "checkingDescription": "Se contactează serviciul de actualizare Motrix…",
+        "checkingDescription": "Se contactează serviciul de actualizare KAROX…",
         "checkingTitle": "Se caută actualizări…",
         "currentVersion": "Versiunea curentă {{version}}",
         "download": "Descarcă actualizarea",
-        "downloaded": "Motrix {{version}} este pregătit pentru instalare.",
+        "downloaded": "KAROX {{version}} este pregătit pentru instalare.",
         "downloadedTitle": "Actualizare pregătită pentru instalare",
         "downloading": "Se descarcă…",
         "downloadingDescription": "Poți închide această fereastră. Descărcarea va continua în fundal.",
-        "downloadingTitle": "Se descarcă Motrix {{version}}",
+        "downloadingTitle": "Se descarcă KAROX {{version}}",
         "error": "Actualizarea a eșuat: {{message}}",
         "errorDescription": "Verifică conexiunea și încearcă din nou.",
-        "errorTitle": "Motrix nu a putut fi actualizat",
-        "idle": "Este instalată versiunea {{version}}. Verifică acum sau lasă Motrix să verifice la deschidere.",
-        "idleTitle": "Menține Motrix la zi",
+        "errorTitle": "KAROX nu a putut fi actualizat",
+        "idle": "Este instalată versiunea {{version}}. Verifică acum sau lasă KAROX să verifice la deschidere.",
+        "idleTitle": "Menține KAROX la zi",
         "restart": "Repornește și instalează",
         "retry": "Încearcă din nou",
         "title": "Actualizările aplicației",
@@ -1719,7 +1851,7 @@
         "managedDescription": "Această ediție Windows împachetată se actualizează prin sursa de instalare originală. Actualizările din aplicație nu sunt disponibile.",
         "unsupportedTitle": "Actualizările automate nu sunt disponibile",
         "upToDate": "Versiunea {{version}} este cea mai nouă versiune disponibilă.",
-        "upToDateTitle": "Motrix este la zi"
+        "upToDateTitle": "KAROX este la zi"
       },
       "version": "Versiunea {{version}}",
       "webVersionNote": "Această ediție web este actualizată de administratorul instalării."
@@ -1770,7 +1902,7 @@
       "reduceMotionDesc": "Folosește mai puține animații în aplicație.",
       "runMode": "Arată aplicația în",
       "runModeHideTray": "Doar Dock",
-      "runModeLaunch": "La deschiderea Motrix",
+      "runModeLaunch": "La deschiderea KAROX",
       "runModeLinuxDesc": "Disponibilitatea și comportamentul zonei de notificare depind de mediul desktop.",
       "runModeStandard": "Dock și bara de meniu",
       "runModeStandardDesktop": "Deschide fereastra principală",
@@ -1937,7 +2069,7 @@
       "originMismatchBody": "Actualizările în timp real nu sunt disponibile. Folosește adresa de server configurată sau cere administratorului să o corecteze.",
       "originMismatchTitle": "Adresa de acces a serverului nu corespunde."
     },
-    "desc": "Configurează Motrix",
+    "desc": "Configurează KAROX",
     "downloads": {
       "autofillFromClipboard": "Completează automat linkurile din clipboard",
       "defaultDownloadFolder": "Dosar de descărcare implicit",
@@ -2044,7 +2176,7 @@
         "autoSection": "Reguli automate",
         "autoSectionDesc": "Aceste reguli se aplică doar în modul Automat.",
         "bandwidthPending": "Introdu ambele viteze ale conexiunii pentru a aplica această limită.",
-        "bandwidthUsed": "Motrix poate folosi până la {{motrix}}%.",
+        "bandwidthUsed": "KAROX poate folosi până la {{motrix}}%.",
         "baseDownload": "Descărcare",
         "baseDownloadDesc": "Viteza maximă obișnuită de descărcare.",
         "baseSection": "Limite standard",
@@ -2054,7 +2186,7 @@
         "effect": {
           "adaptiveRule": "rezerva {{reserved}}% din lățimea de bandă pentru alte aplicații",
           "adaptiveRulePending": "rezerva {{reserved}}% din lățimea de bandă pentru alte aplicații după introducerea lățimii de bandă a conexiunii",
-          "autoRules": "Motrix va {{rules}}.",
+          "autoRules": "KAROX va {{rules}}.",
           "lowSpeed": "Se folosesc acum limitele de viteză redusă: descărcare {{download}}, încărcare {{upload}}.",
           "lowerWins": "Se aplică cea mai mică limită activă.",
           "nextDay": " în ziua următoare",
@@ -2071,13 +2203,13 @@
         "fillFromPeak": "Estimează viteza conexiunii",
         "fillFromPeakHint": "Pe baza celor mai rapide descărcări și încărcări recente.",
         "headroomPercent": "Rezervă pentru alte aplicații",
-        "headroomPercentDesc": "În prezent se rezervă {{reserved}}%; Motrix poate folosi până la {{motrix}}%.",
+        "headroomPercentDesc": "În prezent se rezervă {{reserved}}%; KAROX poate folosi până la {{motrix}}%.",
         "linkDown": "Viteza de descărcare a conexiunii",
         "linkDownDesc": "Viteza de descărcare pe care o poate atinge conexiunea ta la internet.",
         "linkUp": "Viteza de încărcare a conexiunii",
         "linkUpDesc": "Viteza de încărcare pe care o poate atinge conexiunea ta la internet.",
         "modeSection": "Mod de viteză",
-        "modeSectionDesc": "Alege cum ar trebui să folosească Motrix conexiunea.",
+        "modeSectionDesc": "Alege cum ar trebui să folosească KAROX conexiunea.",
         "scheduleDays": "Zile",
         "scheduleDaysHint": "Dacă ora de sfârșit este înaintea celei de început, intervalul se încheie în ziua următoare.",
         "scheduleEnabled": "Programează viteza redusă",
@@ -2088,7 +2220,7 @@
         "setUnlimited": "Setează nelimitat",
         "standardLimit": "Folosește valoarea standard",
         "title": "Limite de viteză",
-        "titleDesc": "Alege cum folosește Motrix conexiunea în modurile Standard, Viteză redusă și Automat.",
+        "titleDesc": "Alege cum folosește KAROX conexiunea în modurile Standard, Viteză redusă și Automat.",
         "turtle": "Mod de viteză",
         "turtleDesc_auto": "Ajustează automat viteza în funcție de oră și lățimea de bandă a conexiunii.",
         "turtleDesc_off": "Folosește limitele de viteză standard.",
@@ -2131,8 +2263,8 @@
       }
     },
     "feedback": {
-      "appRestartBody": "Setările sunt salvate. Repornește Motrix când îți convine.",
-      "appRestartTitle": "Repornește Motrix pentru a aplica setările",
+      "appRestartBody": "Setările sunt salvate. Repornește KAROX când îți convine.",
+      "appRestartTitle": "Repornește KAROX pentru a aplica setările",
       "applyFailedBody": "Configurația salvată este păstrată. Verifică jurnalele aplicației și repornește serviciul afectat după rezolvarea problemei.",
       "applyFailedTitle": "Setări salvate; unele modificări nu au putut fi aplicate",
       "retrySync": "Reîncearcă sincronizarea",
@@ -2151,7 +2283,7 @@
       "inAppNotifications": "Notificări în aplicație",
       "inAppNotificationsDesc": "Alege notificările de descărcare afișate. Alertele aplicației rămân active.",
       "launchAtStartup": "Deschide la autentificare",
-      "launchAtStartupDesc": "Pornește Motrix automat când te autentifici.",
+      "launchAtStartupDesc": "Pornește KAROX automat când te autentifici.",
       "linuxAutostartDesc": "Configurați pornirea la autentificare în mediul desktop.",
       "linuxAutostartGuide": "Consultați ghidul de configurare",
       "lightweightMode": "Economisește memorie când fereastra este închisă",
@@ -2182,28 +2314,33 @@
       "startupAndQuitting": "Pornire și ieșire",
       "systemNotifications": "Notificări de sistem",
       "warnBeforeQuit": "Confirmă înainte de ieșire",
-      "warnBeforeQuitDesc": "Cere confirmare la ieșire dacă există descărcări active."
+      "warnBeforeQuitDesc": "Cere confirmare la ieșire dacă există descărcări active.",
+      "clipboardMonitoring": "Urmărește clipboardul pentru linkuri de descărcare",
+      "clipboardMonitoringDesc": "Când copiezi un link către un tip de fișier potrivit, se afișează dialogul de descărcare.",
+      "clipboardMonitoringWebDesc": "Browserele permit acest lucru doar când lipești în aplicație sau, în Chromium, după acordarea accesului la clipboard.",
+      "clipboardFileTypes": "Tipuri de fișiere de captat",
+      "clipboardFileTypesDesc": "Extensii de fișiere care deschid dialogul de descărcare atunci când sunt copiate."
     },
     "integration": {
       "appimage": {
-        "desc": "Înregistrează acest AppImage Motrix în mediul desktop, astfel încât browserele și linkurile magnet să îi poată trimite descărcări.",
+        "desc": "Înregistrează acest AppImage KAROX în mediul desktop, astfel încât browserele și linkurile magnet să îi poată trimite descărcări.",
         "enable": "Activează integrarea desktop",
-        "movedHint": "Dacă muți AppImage când Motrix este închis, linkurile pot să nu îl mai pornească până când deschizi Motrix o dată din noua locație.",
+        "movedHint": "Dacă muți AppImage când KAROX este închis, linkurile pot să nu îl mai pornească până când deschizi KAROX o dată din noua locație.",
         "prompt": {
           "accept": "Integrează",
           "decline": "Nu acum",
-          "detail": "Motrix va adăuga o intrare desktop și o pictogramă în dosarul de date al utilizatorului și se va înregistra ca aplicație pentru linkuri motrix:, linkuri magnet și fișiere .torrent. Astfel, browserul și extensia Motrix pot porni Motrix și îi pot trimite descărcări. Nu se scrie nimic în afara dosarului personal, iar acțiunea poate fi anulată din Setări.",
-          "message": "Permiți acestui AppImage Motrix să se înregistreze în mediul desktop?",
-          "title": "Integrezi Motrix în mediul desktop?"
+          "detail": "KAROX va adăuga o intrare desktop și o pictogramă în dosarul de date al utilizatorului și se va înregistra ca aplicație pentru linkuri karox:, linkuri magnet și fișiere .torrent. Astfel, browserul și extensia KAROX pot porni KAROX și îi pot trimite descărcări. Nu se scrie nimic în afara dosarului personal, iar acțiunea poate fi anulată din Setări.",
+          "message": "Permiți acestui AppImage KAROX să se înregistreze în mediul desktop?",
+          "title": "Integrezi KAROX în mediul desktop?"
         },
         "remove": "Elimină integrarea desktop",
         "status": {
-          "externalManaged": "Integrarea desktop este asigurată de altă instalare Motrix.",
-          "failedDetail": "Motrix nu s-a putut înregistra ca aplicație pentru linkurile sale. Trimiterea din browser poate să nu funcționeze până la reactivarea integrării desktop.",
+          "externalManaged": "Integrarea desktop este asigurată de altă instalare KAROX.",
+          "failedDetail": "KAROX nu s-a putut înregistra ca aplicație pentru linkurile sale. Trimiterea din browser poate să nu funcționeze până la reactivarea integrării desktop.",
           "failedTitle": "Integrare desktop incompletă",
           "healthy": "Integrat cu acest mediu desktop.",
           "notIntegrated": "Neintegrat cu acest mediu desktop.",
-          "removeBlockedDetail": "Motrix nu a putut restabili în siguranță o aplicație asociată anterior, verificată, așa că și-a păstrat intrarea desktop pentru a evita o asociere implicită defectă. Alege altă aplicație implicită în setările desktop, apoi încearcă din nou să elimini integrarea."
+          "removeBlockedDetail": "KAROX nu a putut restabili în siguranță o aplicație asociată anterior, verificată, așa că și-a păstrat intrarea desktop pentru a evita o asociere implicită defectă. Alege altă aplicație implicită în setările desktop, apoi încearcă din nou să elimini integrarea."
         },
         "title": "Integrare desktop"
       },
@@ -2238,7 +2375,7 @@
           "labelPlaceholder": "Etichetă (opțional)"
         },
         "degradedPort": {
-          "description": "Porturile 16802–16806 nu erau disponibile, așa că puntea folosește portul {{port}}. Extensiile de browser nu o vor găsi verificând intervalul standard — asociază prin mesagerie nativă sau setează un port fix. CLI-ul Motrix și gazda de mesagerie nativă nu sunt afectate.",
+          "description": "Porturile 16812–16816 nu erau disponibile, așa că puntea folosește portul {{port}}. Extensiile de browser nu o vor găsi verificând intervalul standard — asociază prin mesagerie nativă sau setează un port fix. CLI-ul Motrix și gazda de mesagerie nativă nu sunt afectate.",
           "title": "Puntea rulează pe un port de rezervă"
         },
         "disconnecting": "Se deconectează…",
@@ -2256,26 +2393,26 @@
         },
         "lastActive": "Ultima activitate",
         "masterSwitch": "Conectează extensiile de browser",
-        "masterSwitchDesc": "Trimite descărcările din paginile web către Motrix folosind extensia de browser.",
+        "masterSwitchDesc": "Trimite descărcările din paginile web către KAROX folosind extensia de browser.",
         "pairToast": {
           "copyCode": "Copiază codul de asociere",
           "deny": "Nu permite",
           "extensionId": "ID: {{id}}",
           "identityLabel": {
             "attested": "Extensie verificată",
-            "official": "Extensie Motrix oficială",
+            "official": "Extensie KAROX oficială",
             "unverified": "Extensie neverificată"
           },
           "identityUnverifiedWarning": "Identitatea acestei extensii nu a putut fi verificată. Continuă doar dacă ai încredere în ea.",
           "pairCode": "Cod de asociere",
           "pairCodeHint": "Introdu acest cod în extensie",
-          "title": "O extensie {{browser}} dorește să se conecteze la Motrix"
+          "title": "O extensie {{browser}} dorește să se conecteze la KAROX"
         },
         "pairUnavailable": "Această cerere de asociere nu mai este în așteptare — reîncearcă asocierea din extensia de browser.",
         "pairedEmpty": "Încă nu există extensii conectate.",
         "pairedTitle": "Extensii conectate",
         "pairingStateDegraded": {
-          "description": "Motrix nu a putut actualiza în siguranță înregistrările extensiilor asociate. Sesiunile existente ale extensiilor sunt închise, iar accesul nou este blocat pentru această rulare. Repornește Motrix pentru a reîncerca repararea; nu te baza pe lista de mai jos până când dispare acest mesaj.",
+          "description": "KAROX nu a putut actualiza în siguranță înregistrările extensiilor asociate. Sesiunile existente ale extensiilor sunt închise, iar accesul nou este blocat pentru această rulare. Repornește KAROX pentru a reîncerca repararea; nu te baza pe lista de mai jos până când dispare acest mesaj.",
           "title": "Accesul extensiilor este închis temporar"
         },
         "removeTrusted": "Elimină",
@@ -2303,7 +2440,7 @@
           "allow": "Permite",
           "code": "Cod de verificare: {{code}}",
           "deny": "Nu permite",
-          "title": "{{name}} dorește să se asocieze cu Motrix"
+          "title": "{{name}} dorește să se asocieze cu KAROX"
         },
         "pairUnavailable": "Această cerere de asociere nu mai este în așteptare — rulează din nou motrix pair.",
         "remote": {
@@ -2355,9 +2492,9 @@
             "permission": "Managerul de pachete nu poate scrie în locația globală de instalare. Folosește un manager de versiuni Node.js sau un prefix în care ai drept de scriere; nu folosi sudo.",
             "sandboxed": "Instalarea cu un singur clic nu este disponibilă în acest pachet izolat. Copiază comanda și ruleaz-o într-un terminal.",
             "timeout": "Instalarea a durat prea mult și a fost oprită. Verifică rețeaua, apoi încearcă din nou.",
-            "unknown": "Motrix nu a putut verifica instrumentul de linie de comandă. Încearcă din nou sau rulează manual comanda copiată.",
-            "unsupportedWeb": "Instalarea cu un singur clic este disponibilă doar în aplicația desktop. Copiază comanda și ruleaz-o pe gazda Motrix.",
-            "verifyFailed": "Instalarea s-a încheiat, dar Motrix nu a putut verifica executabilul motrix activ."
+            "unknown": "KAROX nu a putut verifica instrumentul de linie de comandă. Încearcă din nou sau rulează manual comanda copiată.",
+            "unsupportedWeb": "Instalarea cu un singur clic este disponibilă doar în aplicația desktop. Copiază comanda și ruleaz-o pe gazda KAROX.",
+            "verifyFailed": "Instalarea s-a încheiat, dar KAROX nu a putut verifica executabilul motrix activ."
           },
           "status": {
             "checking": "Se verifică",
@@ -2378,17 +2515,17 @@
         "binaryPath": "Cale FFmpeg personalizată",
         "browse": "Răsfoiește…",
         "candidateKind": {
-          "env": "MOTRIX_FFMPEG_BIN",
+          "env": "KAROX_FFMPEG_BIN",
           "manual": "Cale personalizată",
           "path": "PATH al sistemului",
-          "userData": "Dosarul de date Motrix"
+          "userData": "Dosarul de date KAROX"
         },
         "cleanupConfirm": "Elimini toate dosarele temporare FFmpeg?",
         "cleanupStaging": "Curăță fișierele temporare",
         "desc": "Combină sau convertește fișiere media cu FFmpeg.",
-        "desktopSavedHint": "Descărcările media noi folosesc calea salvată. Repornește Motrix pentru ca modulele active să detecteze modificarea.",
+        "desktopSavedHint": "Descărcările media noi folosesc calea salvată. Repornește KAROX pentru ca modulele active să detecteze modificarea.",
         "detection": {
-          "copyManagedPath": "Copiază calea FFmpeg din Motrix",
+          "copyManagedPath": "Copiază calea FFmpeg din KAROX",
           "editCustomPath": "Editează calea FFmpeg personalizată",
           "finishEditingCustomPath": "Încheie editarea căii FFmpeg personalizate",
           "hideDetails": "Ascunde detaliile detectării",
@@ -2414,14 +2551,14 @@
           "installing": "Se verifică…",
           "installed": "Verificat și instalat.",
           "failed": "Descărcarea sau verificarea a eșuat. Instalarea anterioară a fost păstrată.",
-          "disclosure": "Se verifică semnătura proiectului Motrix, nu Authenticode. Windows poate afișa în continuare avertismente.",
-          "projectDisclosure": "Compilare Motrix · GPL. Verificată și instalată în directorul de date Motrix.",
+          "disclosure": "Se verifică semnătura proiectului KAROX, nu Authenticode. Windows poate afișa în continuare avertismente.",
+          "projectDisclosure": "Compilare KAROX · GPL. Verificată și instalată în directorul de date KAROX.",
           "macDisclosure": "Se verifică Developer ID și notarizarea. Protecțiile sistemului rămân active.",
           "progress": "Progresul descărcării FFmpeg",
           "bytes": "{{received}} / {{total}} octeți",
           "directory": "Director de instalare: {{path}}",
           "detectionRefreshFailed": "Detectarea FFmpeg nu a putut fi reîmprospătată. Apasă din nou Reîmprospătare.",
-          "restartPluginHint": "Repornește Motrix pentru ca extensiile active să detecteze instalarea.",
+          "restartPluginHint": "Repornește KAROX pentru ca extensiile active să detecteze instalarea.",
           "phases": {
             "idle": "Pregătit pentru descărcare",
             "metadata": "Se verifică versiunea oficială…",
@@ -2449,7 +2586,7 @@
         "opTimeoutSecDesc": "Timp maxim pentru o operație media, până la 3.600 de secunde.",
         "pipelineUnavailable": "Suportul pentru descărcări media nu este disponibil.",
         "refresh": "Reîmprospătează",
-        "restartHint": "Salvat. Repornește Motrix pentru ca modulele active să detecteze modificările.",
+        "restartHint": "Salvat. Repornește KAROX pentru ca modulele active să detecteze modificările.",
         "restartNow": "Repornește acum",
         "savedTitle": "Setări FFmpeg salvate",
         "stagingMB": "Limită pentru fișiere temporare (MO)",
@@ -2478,16 +2615,16 @@
         "associationStatusLabelLinux": "Starea curentă a asocierilor de fișiere și linkuri în Linux",
         "associationUnavailable": "Nu s-a putut verifica",
         "defaultAssociationsLinux": "Asocieri de fișiere și linkuri în Linux",
-        "defaultAssociationsLinuxAppImageDesc": "Folosește Integrare desktop de mai jos pentru a înregistra sau elimina în siguranță acest AppImage. Motrix restabilește aplicațiile asociate anterior, verificate, înainte de a-și șterge intrarea desktop.",
+        "defaultAssociationsLinuxAppImageDesc": "Folosește Integrare desktop de mai jos pentru a înregistra sau elimina în siguranță acest AppImage. KAROX restabilește aplicațiile asociate anterior, verificate, înainte de a-și șterge intrarea desktop.",
         "defaultAssociationsLinuxCheckingDesc": "Se verifică acest pachet Linux și asocierile sale curente cu mediul desktop…",
-        "defaultAssociationsLinuxDesc": "Motrix se poate seta ca aplicație implicită pentru .torrent dacă este instalat dintr-un pachet deb sau rpm. Modificările pentru magnet se aplică atunci când aplici setările din acest dialog.",
-        "defaultAssociationsLinuxSandboxDesc": "Acest pachet înregistrează Motrix ca aplicație pentru fișiere și linkuri, dar mediul desktop alege aplicația implicită. Eliminarea pachetului poate să nu restabilească automat aplicația implicită anterioară.",
+        "defaultAssociationsLinuxDesc": "KAROX se poate seta ca aplicație implicită pentru .torrent dacă este instalat dintr-un pachet deb sau rpm. Modificările pentru magnet se aplică atunci când aplici setările din acest dialog.",
+        "defaultAssociationsLinuxSandboxDesc": "Acest pachet înregistrează KAROX ca aplicație pentru fișiere și linkuri, dar mediul desktop alege aplicația implicită. Eliminarea pachetului poate să nu restabilească automat aplicația implicită anterioară.",
         "defaultAssociationsLinuxUnavailableDesc": "Starea asocierilor cu mediul desktop nu este disponibilă în acest mediu al aplicației.",
         "defaultAssociationsWindows": "Aplicație implicită pentru torrente și linkuri magnet",
-        "defaultAssociationsWindowsDesc": "Alege Motrix pentru fișierele .torrent și linkurile magnet în setările Windows. Este necesară o copie instalată a Motrix.",
+        "defaultAssociationsWindowsDesc": "Alege KAROX pentru fișierele .torrent și linkurile magnet în setările Windows. Este necesară o copie instalată a KAROX.",
         "linuxActionFailed": "Aplicația implicită din Linux nu a putut fi actualizată. Verifică setările mediului desktop.",
         "linuxActionFallback": "Configurarea automată nu este disponibilă pentru acest pachet. Au fost deschise instrucțiunile de configurare.",
-        "linuxActionSet": "Motrix este acum aplicația implicită pentru fișierele .torrent.",
+        "linuxActionSet": "KAROX este acum aplicația implicită pentru fișierele .torrent.",
         "linuxPackage": {
           "appimage": "AppImage",
           "flatpak": "Flatpak",
@@ -2498,17 +2635,17 @@
         "linuxPackageDetected": "Pachet: {{package}}",
         "magnetLinks": "Linkuri magnet",
         "openWindowsSettings": "Deschide setările Windows",
-        "protocolMagnet": "Deschide linkurile magnet cu Motrix",
+        "protocolMagnet": "Deschide linkurile magnet cu KAROX",
         "protocolMagnetAppImageDesc": "Se aplică imediat după salvare dacă integrarea desktop este activată.",
         "protocolMagnetApplyFailed": "Preferința a fost salvată, dar asocierea desktop nu a putut fi modificată. Alege aplicația implicită în setările sistemului.",
-        "protocolMagnetDesc": "Deschide linkurile magnet din browser în Motrix.",
-        "protocolMagnetSandboxDesc": "Motrix va solicita modificarea la salvare, dar mediul izolat sau mediul desktop poate cere alegerea manuală a aplicației implicite.",
+        "protocolMagnetDesc": "Deschide linkurile magnet din browser în KAROX.",
+        "protocolMagnetSandboxDesc": "KAROX va solicita modificarea la salvare, dar mediul izolat sau mediul desktop poate cere alegerea manuală a aplicației implicite.",
         "repairLinuxAssociations": "Repară asocierile",
         "setTorrentDefaultLinux": "Setează ca implicit pentru .torrent",
         "title": "Aplicație implicită",
-        "torrentAssociation": "Deschide fișierele .torrent cu Motrix",
-        "torrentAssociationDesc": "Fă dublu clic pe un fișier .torrent pentru a-l deschide în Motrix.",
-        "torrentAssociationMacDesc": "În Finder, fă clic dreapta pe un fișier .torrent → Obțineți informații → Deschideți cu → alege Motrix → Aplicați pentru toate…",
+        "torrentAssociation": "Deschide fișierele .torrent cu KAROX",
+        "torrentAssociationDesc": "Fă dublu clic pe un fișier .torrent pentru a-l deschide în KAROX.",
+        "torrentAssociationMacDesc": "În Finder, fă clic dreapta pe un fișier .torrent → Obțineți informații → Deschideți cu → alege KAROX → Aplicați pentru toate…",
         "torrentFiles": "Fișiere .torrent",
         "viewLinuxInstructions": "Vezi pașii de configurare"
       }
@@ -2564,7 +2701,7 @@
         "scopeNone": "Nimic selectat",
         "scopeSeparator": ", ",
         "scopeUpdateApp": "Actualizările aplicației",
-        "scopeUpdateAppDesc": "Caută actualizări Motrix prin proxy.",
+        "scopeUpdateAppDesc": "Caută actualizări KAROX prin proxy.",
         "scopeUpdateTrackers": "Actualizări ale listelor de trackere",
         "scopeUpdateTrackersDesc": "Descarcă listele de trackere prin proxy; traficul BT nu este afectat.",
         "scopes": "Folosește proxy-ul pentru",
@@ -2639,14 +2776,15 @@
       "createdPartial": "Adăugate: {{ok}} · Eșuate: {{failed}}",
       "dlLimit": "Limită descărcare",
       "downloadAllTorrents": "Descarcă tot ({{count}})",
+      "downloadAllTorrentsLater": "Descarcă tot mai târziu ({{count}})",
       "downloadAndContinue": "Descarcă și continuă",
       "dropTorrent": "Trage un fișier .torrent aici sau apasă pentru a-l selecta",
       "duplicate": {
         "active-info-hash": "Torrentul {{name}} este deja activ. aria2 nu poate rula același conținut torrent de două ori simultan.",
         "createCopy": "Creează o copie separată",
-        "existing-files": "{{name}} există deja la această destinație, dar înregistrarea sarcinii nu este disponibilă. Motrix nu va suprascrie conținutul.",
+        "existing-files": "{{name}} există deja la această destinație, dar înregistrarea sarcinii nu este disponibilă. KAROX nu va suprascrie conținutul.",
         "filesOnDisk": "Fișiere torrent",
-        "selection-mismatch": "{{name}} folosește aceeași destinație cu o selecție diferită de fișiere. Motrix nu va suprascrie conținutul și nu va crea automat o copie redenumită fără a te anunța.",
+        "selection-mismatch": "{{name}} folosește aceeași destinație cu o selecție diferită de fișiere. KAROX nu va suprascrie conținutul și nu va crea automat o copie redenumită fără a te anunța.",
         "showExisting": "Arată sarcina existentă",
         "title": "Acest torrent există deja"
       },
@@ -2725,7 +2863,27 @@
       "urlsLabel": "URL-uri",
       "urlsWithInvalid": "Valide: {{valid}}, nevalide: {{invalid}}",
       "userAgent": "User-Agent",
-      "validUrlCount": "Valide: {{count}}"
+      "validUrlCount": "Valide: {{count}}",
+      "queue": "Coadă",
+      "downloadLater": "Descarcă mai târziu",
+      "startDownload": "Începe descărcarea",
+      "description": "Descriere",
+      "rememberPath": "Reține acest dosar pentru această coadă",
+      "capture": {
+        "title": "Informații despre fișierul de descărcat",
+        "size": "Dimensiune",
+        "sizeUnknown": "Necunoscută",
+        "probing": "Se verifică…",
+        "source": {
+          "clipboard": "Din clipboard",
+          "browser": "Din browser",
+          "protocol": "Dintr-un link"
+        },
+        "settled": {
+          "expired": "Această solicitare de descărcare a expirat și a fost adăugată în coadă.",
+          "cancelled": "Solicitarea de descărcare a fost anulată."
+        }
+      }
     },
     "detail": {
       "peers": "Parteneri: {{count}}",
@@ -2773,7 +2931,7 @@
       }
     },
     "recovery": {
-      "finalizeRenameFailed": "Fișierul nu a putut fi redenumit. Fișierul descărcat păstrează sufixul .motrix.",
+      "finalizeRenameFailed": "Fișierul nu a putut fi redenumit. Fișierul descărcat păstrează sufixul .karox.",
       "metaMissing": "Lipsesc metadatele torrentului. Distribuirea nu poate începe.",
       "reseedFailed": "Descărcare finalizată, dar distribuirea nu a putut fi pornită.",
       "startup": {
@@ -2785,7 +2943,7 @@
         "resumePathInvalid": "Fișierul parțial a fost păstrat deoarece calea de ieșire salvată nu este validă.",
         "resumeRangeUnsupported": "Fișierul parțial a fost păstrat deoarece serverul nu acceptă reluarea sigură prin cereri de intervale de octeți.",
         "resumeSourceChanged": "Fișierul parțial a fost păstrat deoarece fișierul de pe server s-a modificat de la începutul descărcării.",
-        "resumeValidationFailed": "Fișierul parțial a fost păstrat deoarece Motrix nu a putut verifica dacă fișierul de pe server a rămas neschimbat.",
+        "resumeValidationFailed": "Fișierul parțial a fost păstrat deoarece KAROX nu a putut verifica dacă fișierul de pe server a rămas neschimbat.",
         "torrentMetaMissing": "Această sarcină BitTorrent nu poate fi recuperată: lipsește fișierul de metadate .torrent. Elimină sarcina și adaug-o din nou."
       },
       "toast": "Sarcini întrerupte recuperate: {{count}}. Apasă pentru a le vedea."
@@ -2917,7 +3075,7 @@
     "openTorrentFile": "Deschide fișier torrent",
     "preferences": "Setări",
     "quit": "Ieși",
-    "showMotrix": "Arată Motrix"
+    "showMotrix": "Arată KAROX"
   },
   "units": {
     "bytes": {
@@ -2938,15 +3096,23 @@
     "perSecond": "{{value}}/s"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "Protocolul mo:// a fost retras. Folosiți motrix://.",
-    "deprecatedCommand": "Această acțiune prin link a fost retrasă. Folosiți comenzile din Motrix.",
+    "title": "KAROX",
+    "deprecatedScheme": "Protocolul mo:// a fost retras. Folosiți karox://.",
+    "deprecatedCommand": "Această acțiune prin link a fost retrasă. Folosiți comenzile din KAROX.",
     "unsupportedCommand": "Această comandă a linkului nu este acceptată.",
     "unsupportedParameters": "Linkul conține parametri neacceptați. Nimic nu a fost deschis sau modificat.",
-    "invalidLink": "Acest link Motrix nu este valid.",
+    "invalidLink": "Acest link KAROX nu este valid.",
     "invalidSource": "Linkul trebuie să conțină o singură adresă HTTP, HTTPS, FTP sau Magnet validă.",
     "waitingMerged": "Sarcinile în așteptare apar acum în Active. Această vizualizare a fost deschisă.",
     "stoppedSplit": "Sarcinile oprite sunt grupate în Finalizate și Erori. Au fost deschise toate descărcările.",
     "invalidStatus": "Categoria nu este validă. Au fost deschise toate descărcările."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix rulează încă",
+      "message": "Închideți Motrix, apoi reporniți KAROX pentru a importa descărcările și setările.",
+      "detail": "Datele dvs. din Motrix nu au fost modificate. Importul are loc doar cât timp KAROX nu are descărcări proprii."
+    },
+    "note": "Acest profil Motrix a fost copiat în KAROX, care folosește acum {{target}}. Nimic din acest dosar nu a fost modificat sau șters, iar Motrix îl poate folosi în continuare."
   }
 }

@@ -9,6 +9,23 @@ interface SocketLike {
   terminate?(): void
 }
 
+/**
+ * Late-bound count of connected renderer event clients (`/rpc/events`
+ * sockets still eligible for delivery). Reads 0 until `createApp` attaches
+ * its broadcaster, so it can be handed to services built before the app.
+ */
+export class EventClientCounter {
+  private source: () => number = () => 0
+
+  attach(source: () => number): void {
+    this.source = source
+  }
+
+  count(): number {
+    return this.source()
+  }
+}
+
 export function bindEventBroadcaster(bus: EventBus) {
   const sockets = new Map<SocketLike, () => boolean>()
 
@@ -45,5 +62,13 @@ export function bindEventBroadcaster(bus: EventBus) {
       sockets.set(s, eligible),
     unregister: (s: SocketLike) => sockets.delete(s),
     count: () => sockets.size,
+    /** Registered sockets whose operator session is still eligible. */
+    eligibleCount: () => {
+      let eligibleSockets = 0
+      for (const isEligible of sockets.values()) {
+        if (isEligible()) eligibleSockets += 1
+      }
+      return eligibleSockets
+    },
   }
 }

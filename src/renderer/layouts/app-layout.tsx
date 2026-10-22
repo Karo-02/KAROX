@@ -15,6 +15,7 @@ import { useEngineRestartRequiredToast } from '@renderer/hooks/use-engine-restar
 import { useIpcEvent } from '@renderer/hooks/use-ipc-event'
 import { useMenuContextSync } from '@renderer/hooks/use-menu-context-sync'
 import { useNotificationToasts } from '@renderer/hooks/use-notification-toasts'
+import { usePasteCapture } from '@renderer/hooks/use-paste-capture'
 import { useSidebarColor } from '@renderer/hooks/use-sidebar-color'
 import { useToastEvents } from '@renderer/hooks/use-toast-events'
 import { cn } from '@renderer/lib/utils'
@@ -44,6 +45,7 @@ export function AppLayout() {
   usePairRequestPrompts()
   useEngineRestartRequiredToast()
   useNotificationToasts()
+  usePasteCapture()
 
   const navigate = useNavigate()
   const matches = useMatches()

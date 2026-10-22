@@ -93,6 +93,151 @@ describe('DirectRecoveryPlanner', () => {
     })
   })
 
+  it('resumes a legacy .motrix partial when only finalPath is known', async () => {
+    const diskPath = '/downloads/archive.zip.motrix'
+    const planner = new DirectRecoveryPlanner(
+      makeFileSystem({
+        [diskPath]: file(4096),
+        [`${diskPath}.aria2`]: file(64),
+      }),
+      path.posix
+    )
+
+    await expect(
+      planner.plan({
+        primary: { diskPath: '' },
+        finalPath: '/downloads/archive.zip',
+      })
+    ).resolves.toMatchObject({
+      kind: 'checkpoint',
+      reason: 'checkpoint-present',
+      diskPath,
+      saveDir: '/downloads',
+      filename: 'archive.zip.motrix',
+      checkpointPath: '/downloads/archive.zip.motrix.aria2',
+      bytesBefore: 4096,
+      diskPathSource: 'final-path',
+    })
+  })
+
+  it('resumes a .karox partial when only finalPath is known', async () => {
+    const diskPath = '/downloads/archive.zip.karox'
+    const planner = new DirectRecoveryPlanner(
+      makeFileSystem({
+        [diskPath]: file(4096),
+        [`${diskPath}.aria2`]: file(64),
+      }),
+      path.posix
+    )
+
+    await expect(
+      planner.plan({ finalPath: '/downloads/archive.zip' })
+    ).resolves.toMatchObject({
+      kind: 'checkpoint',
+      diskPath,
+      filename: 'archive.zip.karox',
+      checkpointPath: '/downloads/archive.zip.karox.aria2',
+      diskPathSource: 'final-path',
+    })
+  })
+
+  it('prefers the current suffix when partials exist under both suffixes', async () => {
+    const planner = new DirectRecoveryPlanner(
+      makeFileSystem({
+        '/downloads/archive.zip.karox': file(10),
+        '/downloads/archive.zip.karox.aria2': file(1),
+        '/downloads/archive.zip.motrix': file(20),
+        '/downloads/archive.zip.motrix.aria2': file(1),
+      }),
+      path.posix
+    )
+
+    await expect(
+      planner.plan({ finalPath: '/downloads/archive.zip' })
+    ).resolves.toMatchObject({
+      kind: 'checkpoint',
+      diskPath: '/downloads/archive.zip.karox',
+      bytesBefore: 10,
+    })
+  })
+
+  it('starts a fresh .karox partial when neither suffix is on disk', async () => {
+    const planner = new DirectRecoveryPlanner(makeFileSystem({}), path.posix)
+
+    await expect(
+      planner.plan({ finalPath: '/downloads/archive.zip' })
+    ).resolves.toMatchObject({
+      kind: 'fresh',
+      reason: 'temp-file-missing',
+      diskPath: '/downloads/archive.zip.karox',
+      filename: 'archive.zip.karox',
+      checkpointPath: '/downloads/archive.zip.karox.aria2',
+      diskPathSource: 'final-path',
+    })
+  })
+
+  it('keeps a persisted legacy diskPath verbatim without probing other suffixes', async () => {
+    const diskPath = '/downloads/archive.zip.motrix'
+    const stat = vi.fn(async (filePath: string) =>
+      filePath === diskPath || filePath === `${diskPath}.aria2`
+        ? file(512)
+        : filePath === '/downloads/archive.zip.karox'
+          ? file(999)
+          : null
+    )
+    const planner = new DirectRecoveryPlanner({ stat }, path.posix)
+
+    await expect(
+      planner.plan({
+        primary: { diskPath },
+        finalPath: '/downloads/archive.zip',
+      })
+    ).resolves.toMatchObject({
+      kind: 'checkpoint',
+      diskPath,
+      filename: 'archive.zip.motrix',
+      diskPathSource: 'primary',
+      bytesBefore: 512,
+    })
+    expect(stat).not.toHaveBeenCalledWith('/downloads/archive.zip.karox')
+  })
+
+  it('reports a failed candidate probe as a failed probe', async () => {
+    const planner = new DirectRecoveryPlanner(
+      makeFileSystem({}, ['/downloads/archive.zip.motrix']),
+      path.posix
+    )
+
+    await expect(
+      planner.plan({ finalPath: '/downloads/archive.zip' })
+    ).resolves.toMatchObject({
+      kind: 'invalid',
+      reason: 'file-probe-failed',
+    })
+  })
+
+  it.each([
+    ['/downloads/notes.motrix', '/downloads/notes.motrix.karox'],
+    ['/downloads/notes.karox', '/downloads/notes.karox.karox'],
+  ])(
+    'never mistakes the suffix-named final file %s for its own partial',
+    async (finalPath, partial) => {
+      // The real final file is on disk and no partial exists: this is a
+      // finished download awaiting its completion commit, not a partial.
+      const planner = new DirectRecoveryPlanner(
+        makeFileSystem({ [finalPath]: file(100) }),
+        path.posix
+      )
+
+      await expect(planner.plan({ finalPath })).resolves.toMatchObject({
+        kind: 'finalization-candidate',
+        reason: 'final-file-present',
+        diskPath: partial,
+        bytesBefore: 100,
+      })
+    }
+  )
+
   it('marks a missing temporary file as fresh', async () => {
     const planner = new DirectRecoveryPlanner(makeFileSystem({}), path.posix)
 
@@ -150,7 +295,8 @@ describe('DirectRecoveryPlanner', () => {
     await expect(planner.plan({ finalPath })).resolves.toMatchObject({
       kind: 'finalization-candidate',
       reason: 'final-file-present',
-      diskPath: '/downloads/file.bin.motrix',
+      // No partial under either suffix: the derived default is the current one.
+      diskPath: '/downloads/file.bin.karox',
       bytesBefore: 2048,
     })
   })

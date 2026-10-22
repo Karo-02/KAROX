@@ -40,71 +40,24 @@ function snapshot(options?: {
 }
 
 describe('container publication state', () => {
-  it('builds only when neither immutable tag exists', () => {
+  it('builds only when the immutable tag does not exist', () => {
     expect(
       resolveContainerPublicationState({
-        dockerHubSnapshot: null,
         ghcrSnapshot: null,
         revision: REVISION,
         version: VERSION,
       })
-    ).toEqual({ action: 'build', digest: '', copySource: '', copyTarget: '' })
+    ).toEqual({ action: 'build', digest: '' })
   })
 
-  it('resumes an identical complete publication', () => {
+  it('resumes an existing complete publication', () => {
     expect(
       resolveContainerPublicationState({
-        dockerHubSnapshot: snapshot(),
         ghcrSnapshot: snapshot(),
         revision: REVISION,
         version: VERSION,
       })
-    ).toEqual({
-      action: 'resume',
-      digest: DIGEST,
-      copySource: '',
-      copyTarget: '',
-    })
-  })
-
-  it.each([
-    [
-      'Docker Hub to GHCR',
-      snapshot(),
-      null,
-      `${CONTAINER_REPOSITORIES.dockerHub}@${DIGEST}`,
-      `${CONTAINER_REPOSITORIES.ghcr}:${VERSION}`,
-    ],
-    [
-      'GHCR to Docker Hub',
-      null,
-      snapshot(),
-      `${CONTAINER_REPOSITORIES.ghcr}@${DIGEST}`,
-      `${CONTAINER_REPOSITORIES.dockerHub}:${VERSION}`,
-    ],
-  ])(
-    'repairs a partial %s publication without rebuilding',
-    (_, dockerHubSnapshot, ghcrSnapshot, copySource, copyTarget) => {
-      expect(
-        resolveContainerPublicationState({
-          dockerHubSnapshot,
-          ghcrSnapshot,
-          revision: REVISION,
-          version: VERSION,
-        })
-      ).toEqual({ action: 'copy', digest: DIGEST, copySource, copyTarget })
-    }
-  )
-
-  it('refuses to replace disagreeing immutable tags', () => {
-    expect(() =>
-      resolveContainerPublicationState({
-        dockerHubSnapshot: snapshot(),
-        ghcrSnapshot: snapshot({ digest: `sha256:${'c'.repeat(64)}` }),
-        revision: REVISION,
-        version: VERSION,
-      })
-    ).toThrow(/Immutable container tags disagree/)
+    ).toEqual({ action: 'resume', digest: DIGEST })
   })
 
   it.each([
@@ -115,22 +68,30 @@ describe('container publication state', () => {
       snapshot({ platforms: ['linux/amd64'] }),
       /missing linux\/arm64/,
     ],
-  ])('refuses %s on an existing immutable tag', (_, dockerHub, error) => {
+  ])('refuses %s on an existing immutable tag', (_, ghcr, error) => {
     expect(() =>
       resolveContainerPublicationState({
-        dockerHubSnapshot: dockerHub,
-        ghcrSnapshot: null,
+        ghcrSnapshot: ghcr,
         revision: REVISION,
         version: VERSION,
       })
     ).toThrow(error)
   })
 
+  it('names the GHCR repository in conflicts', () => {
+    expect(() =>
+      resolveContainerPublicationState({
+        ghcrSnapshot: snapshot({ user: 'root' }),
+        revision: REVISION,
+        version: VERSION,
+      })
+    ).toThrow(CONTAINER_REPOSITORIES.ghcr)
+  })
+
   it('rejects malformed release revisions before publication', () => {
     expect(() =>
       resolveContainerPublicationState({
-        dockerHubSnapshot: snapshot(),
-        ghcrSnapshot: null,
+        ghcrSnapshot: snapshot(),
         revision: 'abc123',
         version: VERSION,
       })

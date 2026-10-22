@@ -1,6 +1,6 @@
 ---
 description: MDXP bridge lifecycle, authorization, transports, and protocol boundaries
-paths: ["src/core/bridge/**", "src/core/bridge-receiver/**", "src/main/bridge/**", "src/server/bridge/**", "src/shared/protocol/bridge.ts", "src/shared/schemas/bridge-settings.ts", "src/shared/config/native-messaging-extensions.json", "packages/native-host/**", "docs/bridge-pairing-protocol.md", "package.json"]
+paths: ["src/core/bridge/**", "src/core/bridge-receiver/**", "packages/bridge-protocol/**", "src/main/bridge/**", "src/server/bridge/**", "src/shared/protocol/bridge.ts", "src/shared/schemas/bridge-settings.ts", "src/shared/config/native-messaging-extensions.json", "packages/native-host/**", "docs/bridge-pairing-protocol.md", "package.json"]
 ---
 
 # Bridge (MDXP / JSON-RPC 2.0)
@@ -81,12 +81,14 @@ Do not reintroduce a loopback-only bootstrap guard: container loopback is not
 reachable through Docker's published-port path.
 
 `GET /discovery` additionally reports unauthenticated compatibility hints:
-`runtime`, `extensionPairing: { protocol: 'mbp1', versions: [1] }`, and
-`applicationProtocols: { mdxp: ['1.0'] }`. They may drive an upgrade message,
-but never trust, downgrade, or a port pin; authenticated initialization remains
-authoritative. The WebSocket parser caps messages at the largest valid active
-envelope (1 MiB plaintext + 24 bytes framing), while the state machines retain
-their stricter 16 KiB pre-authentication check.
+`runtime`, `product: 'karox'`, `extensionPairing: { protocol: 'mbp1',
+versions: [1] }`, and `applicationProtocols: { mdxp: ['1.0'] }`. They may drive
+an upgrade message or an instance filter, but never trust, downgrade, or a port
+pin; authenticated initialization remains authoritative. `app: 'motrix-bridge'`
+stays unchanged next to `product`: it is bound into the pairing transcript.
+The WebSocket parser caps messages at the largest valid active envelope
+(1 MiB plaintext + 24 bytes framing), while the state machines retain their
+stricter 16 KiB pre-authentication check.
 
 Nothing SPAKE2-adjacent may be logged at any level: the pairing code, `w`, any
 PAKE intermediate, derived keys, MACs, or NM tickets (§11). A `pairError` frame
@@ -94,8 +96,11 @@ carries only its nine-code vocabulary (`unsupportedVersion`, `busy`,
 `rateLimited`, `codeMismatch`, `expired`, `aborted`, `authFailed`,
 `protocolViolation`, `pairingFailed`) and never a step-identifying detail.
 
-The bridge tries the candidate port range 16802–16806 in order and falls back
+The bridge tries the candidate port range 16812–16816 in order and falls back
 to an ephemeral port, reported as `degraded`, once every candidate is taken.
+The range is `BRIDGE_CANDIDATE_PORTS` in `@karox/bridge-protocol`, shared
+with the extension's sweep; it stays clear of Motrix's 16802–16806 so a
+side-by-side Motrix never contends for it.
 `bridge.fixedPort` pins a single port instead and is applied by restarting the
 runtime. `endpoint.json` stays the authoritative discovery record for both the
 CLI and the Native Messaging host regardless of which port was chosen. The
@@ -214,6 +219,40 @@ then sends MDXP `url/probe` / `url/resolve` requests to ready extensions. Use
 the shared channel constants. For cancellation, renderer supplies a request ID,
 main owns its `CancellationTokenSource`, and the matching cancel query aborts it.
 
+### KAROX extension methods (`karox/*`)
+
+KAROX's own extension methods live in the `karox/` namespace, never under
+`motrix/*` and never in `@motrix/mdxp`. Their method constants, zod schemas,
+limits, `busy` error helper, and conformance vectors are defined once in
+`packages/bridge-protocol` (`@karox/bridge-protocol`, a root devDependency so
+Vite bundles it), which the extension consumes too; the server never redefines
+them. `kxp` is additive only: a breaking change ships under new method names,
+served alongside the old ones for one release.
+
+- They are extension-WebSocket only: wired in `applyHandlers` from the
+  `EXTENSION_WS_KAROX` list behind `dispatcher.has()` and `authorizedDispatch`,
+  exactly like the control plane. They are never agent-facing, so unary
+  `/mdxp` refuses them; tests must prove that refusal for every `karox/*`
+  method.
+- Shells register them only through
+  `WebSocketBridgeServer.registerKaroxMethods(deps)` before `start()`. `karox/capabilities` is always registered there;
+  `karox/links/offer` and `karox/links/add` only when the composition supplies
+  their handlers, and the `features` flags are derived from that registration
+  (`dispatcher.has()`), never hard-coded.
+- `offerId` / `addId` retransmits are deduplicated per extension identity with
+  `IdempotencyCache`; payload limits are enforced by the shared schemas, so an
+  over-limit request is `InvalidParams` before any handler runs. Handlers
+  refuse saturation with `makeKaroxBusyError()` (MDXP `RateLimited`,
+  `data.appCode: 'karox.busy'`) and never mint numeric codes.
+- `karox/capabilitiesChanged` and `karox/links/settled` are published through
+  `BridgeEventBus` and delivered by `attachKaroxNotifications` to ready,
+  authorized sessions only. The Electron shell reports `clipboardMonitor` as
+  `active`/`off` from settings; the server shell reports `unavailable`.
+
+Do not rename MBP1/MDXP protocol identifiers for KAROX branding:
+`'motrix-bridge'`, `X-Motrix-Bridge`, the `MBP1/...` labels, and `motrix/*`
+method names are wire contracts.
+
 ## Native Messaging host
 
 `packages/native-host/` is a standalone Rust executable spawned by Chromium or
@@ -287,6 +326,10 @@ Run the global gate in `commit-and-quality.md`, then the scoped bridge checks;
 do not encode a fixed test count:
 
 ```bash
-pnpm exec biome check src/core/bridge/ src/core/bridge-receiver/ src/main/bridge/ src/server/bridge/
-pnpm exec vitest run src/core/bridge/ src/core/bridge-receiver/ src/main/bridge/ src/server/bridge/
+pnpm exec biome check src/core/bridge/ src/core/bridge-receiver/ src/main/bridge/ src/server/bridge/ packages/bridge-protocol/
+pnpm exec vitest run src/core/bridge/ src/core/bridge-receiver/ src/main/bridge/ src/server/bridge/ packages/bridge-protocol/
 ```
+
+`packages/bridge-protocol` tests run under the root Vitest config and its
+sources are part of the root `tsc` project; `pnpm --filter
+@karox/bridge-protocol typecheck` additionally checks it without Node types.

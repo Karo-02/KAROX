@@ -7,6 +7,16 @@ import type {
 import type { AppUpdateChannel } from '@shared/types/settings'
 import type { VerifyUpdateSupport } from 'electron-updater'
 
+/**
+ * GitHub Releases update source, the same shape as electron-builder's
+ * `publish` entry. Production passes `BRAND.updates`.
+ */
+export interface UpdateFeed {
+  provider: 'github'
+  owner: string
+  repo: string
+}
+
 export interface Updater {
   autoDownload: boolean
   autoInstallOnAppQuit: boolean
@@ -18,6 +28,11 @@ export interface Updater {
   checkForUpdates(): Promise<unknown>
   downloadUpdate(): Promise<unknown>
   quitAndInstall(): void
+  /**
+   * electron-updater's runtime feed override. Optional because the
+   * development update simulator has no remote feed.
+   */
+  setFeedURL?(options: UpdateFeed): void
 }
 
 export interface UpdateManagerOptions {
@@ -25,6 +40,11 @@ export interface UpdateManagerOptions {
   updater: Updater
   currentVersion: string
   channel: AppUpdateChannel
+  /**
+   * Release feed applied at startup, so the update source comes from the
+   * brand definition rather than whatever `app-update.yml` a package carries.
+   */
+  feed?: UpdateFeed
   /**
    * Whether this build can update itself. False for builds packaged
    * without update metadata (electron-builder only writes
@@ -76,6 +96,13 @@ export class UpdateManager {
     // recover the latest snapshot whenever the About dialog is reopened.
     this.updater.autoDownload = false
     this.updater.autoInstallOnAppQuit = false
+    if (options.feed) {
+      this.updater.setFeedURL?.({
+        provider: options.feed.provider,
+        owner: options.feed.owner,
+        repo: options.feed.repo,
+      })
+    }
     const baseIsUpdateSupported = this.updater.isUpdateSupported
     this.updater.isUpdateSupported = async (updateInfo) => {
       if (!isVersionAllowedForChannel(updateInfo.version, this.channel)) {
@@ -277,7 +304,7 @@ export class UpdateManager {
   private configureUpdaterChannel(): void {
     this.updater.channel = this.channel === 'stable' ? 'latest' : 'beta'
     this.updater.allowPrerelease = this.channel === 'beta'
-    // electron-updater's channel setter turns this on implicitly. Motrix uses
+    // electron-updater's channel setter turns this on implicitly. KAROX uses
     // roll-forward-only channel changes to avoid application/data downgrades.
     this.updater.allowDowngrade = false
   }

@@ -1,14 +1,14 @@
 # 插件 Hook 运行时规范
 
-状态：Motrix 2.x 插件 Hook 执行的规范性文档。独立设计评审已于 2026-08-31
+状态：KAROX 插件 Hook 执行的规范性文档。独立设计评审已于 2026-08-31
 通过。
 
-本文定义 Motrix 如何发现、激活、调度、校验、提交、恢复并观测插件
+本文定义 KAROX 如何发现、激活、调度、校验、提交、恢复并观测插件
 Hook。Electron 和 Server 主机必须遵循同一套规则。
 
 ## 1. 问题陈述
 
-Motrix 提供四个任务生命周期 Hook：`beforeCreate`、`beforeFinalize`、
+KAROX 提供四个任务生命周期 Hook：`beforeCreate`、`beforeFinalize`、
 `afterComplete` 和 `onError`。可靠实现必须同时跨越已安装 manifest、可能
 已经回收的 QuickJS Worker、Guest 侧 SDK 对象、Host capability、任务与
 SQLite 生命周期，以及两套独立装配的应用外壳。
@@ -35,7 +35,7 @@ SQLite 生命周期，以及两套独立装配的应用外壳。
 - 本文不增加新的 manifest Hook 名称或 role band。
 - 本文不授予插件有效权限集合以外的 capability。
 - 本文不承诺任意外部副作用 exactly-once。在 Guest、远程服务和 SQLite
-  之间没有共享事务时，这一承诺无法实现。Motrix 提供 at-least-once
+  之间没有共享事务时，这一承诺无法实现。KAROX 提供 at-least-once
   投递和稳定 delivery ID；需要去重的外部操作必须使用该 ID。
 - 本文不允许插件在任务保存目录之外完成最终化，也不允许覆盖无关的既有
   路径。
@@ -356,7 +356,7 @@ resolver 可以只请求 `commons.wikimedia.org`，同时返回经过独立验�
   进制或 32 位 base32 info hash 使用 `urn:btih:<infoHash>`，否则使用
   `urn:motrix:bt:<base64url(taskId)>`。torrent 文件路径、原始 magnet query、
   tracker URL 与凭据绝不能跨越此边界；
-- `inputFilePath`：Motrix 当前拥有的已完成产物；
+- `inputFilePath`：KAROX 当前拥有的已完成产物；
 - `filePath`：建议的最终目标，保留用于 SDK 2.0 兼容；
 - `targetFilePath`：同一个目标的显式字段名；
 - 完整插件任务快照和公共上下文。
@@ -452,7 +452,7 @@ lease，关闭该 task 的 plugin filesystem admission，并成功 quiesce engin
 所有 Host 自有 writer。Engine stop 失败或存在未计入 writer 时必须 fail closed；
 禁止只记录日志后继续。Lease 与持有的 no-follow artifact/directory handle 保持
 到 `db_committed` 和补偿结束；对 cleanup 可能删除的每条路径则保持到其清理
-完成。Lease 协调所有 Motrix/engine writer；外部变化由下述 identity check
+完成。Lease 协调所有 KAROX/engine writer；外部变化由下述 identity check
 发现，绝不能当作已知数据删除。
 
 只有当某插件通过 invocation 私有 staging adapter 生成普通文件，且 adapter
@@ -492,7 +492,7 @@ prepared -> target_staged -> source_preserved? -> target_installed
   -> db_committed -> cleaned
 ```
 
-任何文件系统变更之前，Motrix 都会持久写入 `prepared`，其中包含规范化路径、
+任何文件系统变更之前，KAROX 都会持久写入 `prepared`，其中包含规范化路径、
 大小写等价判断、预期强身份、plan identity、精确 staging mapping、rollback
 path 和 metadata 操作。Database commit/WAL durability point 必须先于任何文件
 操作完成。
@@ -518,7 +518,7 @@ no-replace 安装为 target。文件需要 fsync 自身与父目录；目录在
 `target_installed` 前 fsync 已重命名 root 与受影响父目录。数据库失败或恢复
 补偿时，adapter 把该精确身份 no-replace rename 回去。跨设备 source 在
 `db_committed` 前保持不变，并走私有 copy 路径。
-当 `source == target` 且没有 replacement 时，Motrix 重新验证 artifact 并确保
+当 `source == target` 且没有 replacement 时，KAROX 重新验证 artifact 并确保
 durable，然后不改变路径，直接从 `prepared` 前进到 `target_installed`。
 
 目标安装完成后，一个 SQLite 事务同时提交：
@@ -529,7 +529,7 @@ durable，然后不改变路径，直接从 `prepared` 前进到 `target_install
 - terminal occurrence；
 - journal phase `db_committed`。
 
-只有事务成功后，Motrix 才能删除 rollback artifact、已经过时的原 source、
+只有事务成功后，KAROX 才能删除 rollback artifact、已经过时的原 source、
 target-local 临时文件与未使用 staging。每次删除前都要通过持有的 handle，把
 当前 type 与完整身份和 journal 重验；不一致时保持路径不动并记录 cleanup
 quarantine。随后 fsync 受影响目录；只有全部已知清理完成（或 mismatch 已持久
@@ -538,7 +538,7 @@ quarantine）才记录 `cleaned`，释放 mutation lease，并按 quarantine pol
 
 ### 10.3 补偿与崩溃恢复
 
-Target staging 或安装失败时，Motrix 在必要时从 rollback path 恢复 source，
+Target staging 或安装失败时，KAROX 在必要时从 rollback path 恢复 source，
 并让任务保持可恢复状态。数据库提交失败时，只删除强身份与 journal 匹配的
 target，并恢复记录的 source。补偿也失败时保留 journal 供启动恢复，绝不能
 把任务标为 Completed。
@@ -636,7 +636,7 @@ finalize journal、occurrence 与 quota tombstone 写入，plugin payload 不能
 全系统可重试 storage error，不能归因或伪装为 plugin delivery 结果。
 
 `deliveryId` 在所有 attempt 中保持稳定。只有收到匹配的 Hook exit 后，
-Motrix 才记录 receipt。若主进程在 Guest 外部副作用完成后、receipt 写入前
+KAROX 才记录 receipt。若主进程在 Guest 外部副作用完成后、receipt 写入前
 崩溃，可能发生重新投递；调用外部系统的插件必须使用 delivery ID 配合
 `storage.compareAndSet` 或外部系统的幂等机制。
 

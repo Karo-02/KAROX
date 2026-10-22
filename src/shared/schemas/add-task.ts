@@ -1,6 +1,7 @@
 import { analyzeDownloadInput } from '@shared/lib/download-source-input'
 import { MAX_TORRENT_BASE64_SIZE } from '@shared/lib/torrent-meta'
 import { z } from 'zod'
+import { MAX_TASK_DESCRIPTION_LENGTH, queueIdSchema } from './download-queue'
 import { MAX_MIRROR_URIS, type SourceFailure } from './download-source'
 import { infoHashToMagnetUri } from './magnet-input'
 
@@ -25,6 +26,30 @@ const httpHeaderSchema = z.object({
   value: z.string(),
 })
 
+const taskDescriptionSchema = z.string().max(MAX_TASK_DESCRIPTION_LENGTH)
+
+/** Queue placement fields shared by both add-task tabs. */
+const queueFormFields = {
+  queueId: queueIdSchema.optional(),
+  description: taskDescriptionSchema.optional(),
+  /** Whether to save the chosen directory as the queue's default. Form-only;
+   *  never part of a create request. */
+  rememberQueueDir: z.boolean().optional(),
+}
+
+/**
+ * Queue placement fields shared by both create requests: the target queue,
+ * whether to start immediately (`false` asks for a paused "download later"
+ * task), and a description. The create-task handler adds a `start: false`
+ * task to the engine paused and hands the queue id and description to its
+ * optional queue admission dependency.
+ */
+const queueRequestFields = {
+  queueId: queueIdSchema.optional(),
+  start: z.boolean().default(true),
+  description: taskDescriptionSchema.optional(),
+}
+
 const linksTabSchema = z.object({
   tab: z.literal('links'),
   urls: z.string().min(1, { message: 'task.add.errors.urlsRequired' }),
@@ -37,6 +62,7 @@ const linksTabSchema = z.object({
   cookie: z.string().optional(),
   authorization: z.string().optional(),
   allProxy: z.string().optional(),
+  ...queueFormFields,
 })
 
 const torrentTabSchema = z
@@ -60,6 +86,7 @@ const torrentTabSchema = z
     // list position). Present only on submits originating from a
     // MagnetFileSelection event payload.
     existingTaskId: z.string().min(1).optional(),
+    ...queueFormFields,
   })
   .refine(
     (v) =>
@@ -85,6 +112,7 @@ const httpTaskRequestSchema = z.object({
   connections: z.number().int().min(1).max(128).optional(),
   headers: z.array(httpHeaderSchema).default([]),
   proxy: z.string().optional(),
+  ...queueRequestFields,
 })
 
 const btTaskRequestSchema = z
@@ -121,6 +149,7 @@ const btTaskRequestSchema = z
     // Duplicate torrent handling is conservative by default. A separate copy
     // is created only after the user explicitly confirms the conflict.
     duplicatePolicy: z.enum(['reuse', 'create-copy']).default('reuse'),
+    ...queueRequestFields,
   })
   .superRefine((value, ctx) => {
     if (
@@ -185,9 +214,12 @@ export const torrentBatchCreateOptionsSchema = z.object({
   dlLimit: z.number().int().nonnegative().optional(),
   ulLimit: z.number().int().nonnegative().optional(),
   seedRatio: z.number().nonnegative().optional(),
+  // The same placement fields a single create request carries; every torrent
+  // in the batch goes to this queue, held when `start` is `false`.
+  ...queueRequestFields,
 })
 
-export type TorrentBatchCreateOptions = z.infer<
+export type TorrentBatchCreateOptions = z.input<
   typeof torrentBatchCreateOptionsSchema
 >
 
@@ -196,6 +228,16 @@ export interface TorrentQueueAdvanceResult {
 }
 
 // ── URL params ──────────────────────────────────────────────
+
+export const addTaskIntentSchema = z.enum(['add', 'capture'])
+export type AddTaskIntent = z.infer<typeof addTaskIntentSchema>
+export const addTaskSourceSchema = z.enum([
+  'user',
+  'clipboard',
+  'protocol',
+  'browser',
+])
+export type AddTaskSource = z.infer<typeof addTaskSourceSchema>
 
 export const addTaskUrlParamsSchema = z.object({
   w: z.literal('add-task').optional(),
@@ -206,8 +248,20 @@ export const addTaskUrlParamsSchema = z.object({
   userAgent: z.string().optional(),
   referer: z.string().optional(),
   cookie: z.string().optional(),
+  /** `capture` asks for the "download file info" presentation. */
+  intent: addTaskIntentSchema.default('add'),
+  source: addTaskSourceSchema.optional(),
+  filename: z.string().trim().min(1).optional(),
+  queueId: queueIdSchema.optional(),
+  /** Identifies a pending browser capture awaiting the user's decision. */
+  captureId: z.uuid().optional(),
+  // Window URL parameters arrive as strings.
+  sizeBytes: z.coerce.number<number | string>().int().nonnegative().optional(),
+  description: taskDescriptionSchema.optional(),
 })
-export type AddTaskUrlParams = z.infer<typeof addTaskUrlParamsSchema>
+/** Producer-side shape: defaulted fields such as `mode` and `intent` may be
+ *  omitted. Parsed values always carry them. */
+export type AddTaskUrlParams = z.input<typeof addTaskUrlParamsSchema>
 
 // ── Event payloads (reused from URL params + runtime validation) ─
 
@@ -270,30 +324,52 @@ function splitUrlLines(raw: string): string[] {
     .filter((l) => l.length > 0)
 }
 
+export interface TaskCreateRequestOptions {
+  /** `false` asks for paused tasks ("download later"); omitted leaves the
+   *  request's default, which is to start. */
+  start?: boolean
+}
+
+function queueRequestFieldsFrom(
+  v: AddTaskFormValues,
+  options: TaskCreateRequestOptions | undefined
+): { queueId?: string; start?: boolean; description?: string } {
+  const description = trimmed(v.description)
+  return {
+    ...(v.queueId === undefined ? {} : { queueId: v.queueId }),
+    ...(options?.start === undefined ? {} : { start: options.start }),
+    ...(description === undefined ? {} : { description }),
+  }
+}
+
 /**
  * One request per pasted link line. Each line is an independent download —
  * a magnet line becomes its own bt request, everything else an http request
  * with the shared advanced options. The filename override only applies when
  * exactly one line is present (the same name on several tasks would collide).
  * Mirror semantics (several uris feeding one task) remain available to API
- * callers via the singular converter below.
+ * callers via the singular converter below. Queue placement, the start flag,
+ * and the description apply to every line.
  */
 export function formValuesToTaskCreateRequests(
-  v: AddTaskFormValues
+  v: AddTaskFormValues,
+  options?: TaskCreateRequestOptions
 ): TaskCreateRequest[] {
-  if (v.tab !== 'links') return [formValuesToTaskCreateRequest(v)]
+  if (v.tab !== 'links') return [formValuesToTaskCreateRequest(v, options)]
   const lines = analyzeDownloadInput(v.urls)
     .filter((line) => line.valid)
     .map((line) => line.url)
   const filename = lines.length === 1 ? v.filename : undefined
   return lines.map((line) =>
-    formValuesToTaskCreateRequest({ ...v, urls: line, filename })
+    formValuesToTaskCreateRequest({ ...v, urls: line, filename }, options)
   )
 }
 
 export function formValuesToTaskCreateRequest(
-  v: AddTaskFormValues
+  v: AddTaskFormValues,
+  options?: TaskCreateRequestOptions
 ): TaskCreateRequest {
+  const queueFields = queueRequestFieldsFrom(v, options)
   if (v.tab === 'links') {
     const uris = splitUrlLines(v.urls)
     if (uris.length === 1 && uris[0]?.startsWith('magnet:?')) {
@@ -305,6 +381,7 @@ export function formValuesToTaskCreateRequest(
         dlLimit: undefined,
         ulLimit: undefined,
         seedRatio: undefined,
+        ...queueFields,
       }
     }
     const headers = [
@@ -322,6 +399,7 @@ export function formValuesToTaskCreateRequest(
       ...(v.split === undefined ? {} : { connections: v.split }),
       headers,
       proxy: trimmed(v.allProxy),
+      ...queueFields,
     }
   }
 
@@ -347,23 +425,36 @@ export function formValuesToTaskCreateRequest(
     // handler can swap the magnet_metadata_resolution instance in
     // place instead of creating a new task.
     existingTaskId: v.existingTaskId,
+    ...queueFields,
   }
 }
 
 export function urlParamsToFormDefaults(
   p: AddTaskUrlParams
 ): DeepPartial<AddTaskFormValues> {
+  // Presentation-only params (intent, source, captureId, sizeBytes) are not
+  // form values.
+  const queueDefaults = {
+    ...(p.queueId === undefined ? {} : { queueId: p.queueId }),
+    ...(p.description === undefined ? {} : { description: p.description }),
+  }
   if (p.magnet) {
     return {
       tab: 'links',
       urls: p.magnet,
       saveDir: p.saveDir,
+      ...queueDefaults,
     }
   }
+  const tab = p.mode ?? 'links'
   return {
-    tab: p.mode ?? 'links',
+    tab,
     urls: p.url ?? '',
     saveDir: p.saveDir,
+    ...(tab === 'links' && p.filename !== undefined
+      ? { filename: p.filename }
+      : {}),
+    ...queueDefaults,
   }
 }
 

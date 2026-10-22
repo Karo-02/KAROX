@@ -16,12 +16,18 @@ afterEach(async () => {
 })
 
 describe('Server community plugin policy', () => {
+  it('names KAROX_ALLOW_UNMANAGED_PLUGINS in its parse error', () => {
+    expect(() => parseAllowUnmanagedPlugins('maybe')).toThrow(
+      'KAROX_ALLOW_UNMANAGED_PLUGINS must be true, false, 1, or 0'
+    )
+  })
+
   it('parses the explicit unmanaged-plugin override strictly', () => {
     expect(parseAllowUnmanagedPlugins(undefined)).toBe(false)
     expect(parseAllowUnmanagedPlugins('true')).toBe(true)
     expect(parseAllowUnmanagedPlugins('0')).toBe(false)
     expect(() => parseAllowUnmanagedPlugins('yes')).toThrow(
-      'MOTRIX_ALLOW_UNMANAGED_PLUGINS'
+      'KAROX_ALLOW_UNMANAGED_PLUGINS'
     )
   })
 

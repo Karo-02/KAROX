@@ -46,7 +46,12 @@ vi.mock('react-router', async () => {
 })
 
 vi.mock('@renderer/lib/transport', () => ({
-  transport: { platform: 'darwin', invoke: mocks.invoke },
+  transport: {
+    platform: 'darwin',
+    invoke: mocks.invoke,
+    on: vi.fn(),
+    off: vi.fn(),
+  },
 }))
 vi.mock('@renderer/components/ui/toast', () => ({
   toast: { add: mocks.toast },

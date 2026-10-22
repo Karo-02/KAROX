@@ -21,6 +21,8 @@ interface UrlEditorProps
   controlRef: RefObject<HTMLTextAreaElement | null>
   lines: DownloadInputLine[]
   onCorrect: (line: DownloadInputLine, correction: SourceCorrection) => void
+  /** One-line control for a single link, instead of the multi-line draft. */
+  compact?: boolean
 }
 
 interface Marker {
@@ -35,6 +37,7 @@ export function UrlEditor({
   controlRef,
   lines,
   onCorrect,
+  compact = false,
   ...props
 }: UrlEditorProps) {
   const mirrorRef = useRef<HTMLDivElement>(null)
@@ -125,7 +128,7 @@ export function UrlEditor({
   }, [controlRef, measure])
 
   return (
-    <div className="url-editor" data-enhanced={enhanced}>
+    <div className="url-editor" data-enhanced={enhanced} data-compact={compact}>
       <div
         className="url-editor-viewport"
         aria-hidden="true"

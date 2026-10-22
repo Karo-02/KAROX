@@ -2160,6 +2160,120 @@ describe('SessionManager', () => {
       expect(restored?.engineTaskId).not.toBe('lost-http')
     })
 
+    it.each([
+      ['.karox', 'archive.zip.karox'],
+      ['.motrix', 'archive.zip.motrix'],
+    ])(
+      'resumes a %s checkpoint in place at its exact partial name',
+      async (_suffix, filename) => {
+        const tempDir = fs.mkdtempSync(
+          path.join(os.tmpdir(), 'motrix-http-suffix-resume-')
+        )
+        const diskPath = path.join(tempDir, filename)
+        const resourceValidator = {
+          kind: 'strong-etag' as const,
+          value: '"release-v1"',
+          contentLength: 4096,
+          capturedAt: 7,
+        }
+        try {
+          fs.writeFileSync(diskPath, Buffer.alloc(32, 0x61))
+          fs.writeFileSync(`${diskPath}.aria2`, Buffer.alloc(16, 0x62))
+          seedAsPair(db, {
+            motrixId: 'm-http-suffix-resume',
+            gid: 'lost-http-suffix-resume',
+            name: 'archive.zip',
+            diskPath,
+            finalPath: path.join(tempDir, 'archive.zip'),
+            finalName: 'archive.zip',
+            uris: ['https://example.com/archive.zip'],
+            status: TaskStatus.Downloading,
+            payload: {
+              directReplay: {
+                version: 1,
+                requestModifiers: [],
+                replayability: 'uri-only',
+                resourceValidator,
+              },
+            },
+          })
+          sessionManager = new SessionManager(
+            taskManager,
+            rpc,
+            db,
+            adapter,
+            undefined,
+            undefined,
+            {
+              verify: vi.fn(async () => ({
+                outcome: 'unchanged' as const,
+                ifRange: resourceValidator.value,
+              })),
+            },
+            () => ({ proxy: '', noProxy: '', userAgent: 'UA' })
+          )
+          ;(
+            adapter.createDownload as ReturnType<typeof vi.fn>
+          ).mockImplementation(async ({ gid }: { gid?: string }) => gid ?? '')
+
+          await sessionManager.restore()
+
+          expect(adapter.createDownload).toHaveBeenCalledWith(
+            expect.objectContaining({
+              saveDir: tempDir,
+              filename,
+              resumePolicy: 'checkpoint',
+            })
+          )
+          const restored = taskManager.getById('m-http-suffix-resume')
+          // The persisted partial is kept verbatim: finalize renames this
+          // exact file onto finalPath.
+          expect(restored?.diskPath).toBe(diskPath)
+          expect(restored?.finalPath).toBe(path.join(tempDir, 'archive.zip'))
+          expect(fs.existsSync(diskPath)).toBe(true)
+          expect(fs.existsSync(`${diskPath}.aria2`)).toBe(true)
+        } finally {
+          fs.rmSync(tempDir, { recursive: true, force: true })
+        }
+      }
+    )
+
+    it('re-adds a legacy .motrix partial when the instance row lost its diskPath', async () => {
+      const tempDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), 'motrix-http-legacy-derived-')
+      )
+      const legacyPartial = path.join(tempDir, 'file.zip.motrix')
+      try {
+        // Empty partial: resumable from byte zero without a checkpoint.
+        fs.writeFileSync(legacyPartial, '')
+        seedAsPair(db, {
+          motrixId: 'm-http-legacy-derived',
+          gid: 'lost-http-legacy-derived',
+          name: 'file.zip',
+          diskPath: '',
+          finalPath: path.join(tempDir, 'file.zip'),
+          finalName: 'file.zip',
+          uris: ['http://example.com/file.zip'],
+          status: TaskStatus.Downloading,
+        })
+        ;(
+          adapter.createDownload as ReturnType<typeof vi.fn>
+        ).mockImplementation(async ({ gid }: { gid?: string }) => gid ?? '')
+
+        await sessionManager.restore()
+
+        expect(adapter.createDownload).toHaveBeenCalledWith(
+          expect.objectContaining({
+            saveDir: tempDir,
+            filename: 'file.zip.motrix',
+            resumePolicy: 'sequential-prefix',
+          })
+        )
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true })
+      }
+    })
+
     it('blocks an HTTP checkpoint that has no captured resource validator', async () => {
       const tempDir = fs.mkdtempSync(
         path.join(os.tmpdir(), 'motrix-http-checkpoint-')
@@ -2836,6 +2950,57 @@ describe('SessionManager', () => {
       const restored = taskManager.getAll().find((t) => t.id === 'm-completed')
       expect(restored?.status).toBe(TaskStatus.Completed)
     })
+
+    it.each(['/dl/movie.mkv.karox', '/dl/movie.mkv.motrix'])(
+      'heals a Completed task whose instance row still holds the partial %s',
+      async (partial) => {
+        seedAsPair(db, {
+          motrixId: 'm-partial-completed',
+          gid: 'partial-gid',
+          name: 'movie.mkv',
+          diskPath: partial,
+          finalPath: '/dl/movie-final.mkv',
+          finalName: 'movie-final.mkv',
+          uris: ['https://example.com/movie.mkv'],
+          status: TaskStatus.Completed,
+        })
+        rpc.tellActive = vi.fn(async () => [])
+        rpc.tellWaiting = vi.fn(async () => [])
+        rpc.tellStopped = vi.fn(async () => [])
+
+        await sessionManager.restore()
+
+        const restored = taskManager.getById('m-partial-completed')
+        expect(restored?.diskPath).toBe('/dl/movie-final.mkv')
+        expect(restored?.instances[0]?.diskPath).toBe('/dl/movie-final.mkv')
+      }
+    )
+
+    it.each(['/dl/notes.motrix', '/dl/notes.karox'])(
+      'keeps the Completed suffix-named final file %s as-is',
+      async (finalPath) => {
+        seedAsPair(db, {
+          motrixId: 'm-suffix-named-completed',
+          gid: 'suffix-named-gid',
+          name: 'notes',
+          diskPath: finalPath,
+          finalPath,
+          finalName: path.posix.basename(finalPath),
+          uris: ['https://example.com/notes'],
+          status: TaskStatus.Completed,
+        })
+        rpc.tellActive = vi.fn(async () => [])
+        rpc.tellWaiting = vi.fn(async () => [])
+        rpc.tellStopped = vi.fn(async () => [])
+
+        await sessionManager.restore()
+
+        const restored = taskManager.getById('m-suffix-named-completed')
+        expect(restored?.diskPath).toBe(finalPath)
+        expect(restored?.finalPath).toBe(finalPath)
+        expect(restored?.instances[0]?.diskPath).toBe(finalPath)
+      }
+    )
 
     it('heals a Completed task whose legacy instance row still holds the .motrix path', async () => {
       // Rows persisted before finalizeTask synced instance diskPath keep

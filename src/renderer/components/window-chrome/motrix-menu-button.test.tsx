@@ -51,7 +51,7 @@ const menuSnapshot: ApplicationMenuSnapshot = {
     {
       id: 'app.about',
       type: 'normal',
-      label: 'About Motrix',
+      label: 'About KAROX',
       accelerator: 'CommandOrControl+,',
       enabled: true,
       visible: true,
@@ -154,7 +154,7 @@ describe('MotrixMenuButton', () => {
     const user = userEvent.setup()
     render(<MotrixMenuButton />)
 
-    const trigger = screen.getByRole('button', { name: 'Motrix' })
+    const trigger = screen.getByRole('button', { name: 'KAROX' })
     expect(trigger).toHaveAttribute('data-slot', 'motrix-menu-trigger')
     expect(trigger).toHaveClass(
       'app-no-drag',
@@ -164,13 +164,15 @@ describe('MotrixMenuButton', () => {
       'pe-1'
     )
     const logo = trigger.querySelector('[data-slot="motrix-menu-logo"]')
-    expect(logo).toHaveClass('h-2.5', 'w-11', 'bg-foreground')
-    expect(logo).toHaveStyle({ maskImage: 'url("./mo-logo.svg")' })
+    expect(logo?.tagName.toLowerCase()).toBe('svg')
+    expect(logo).toHaveAttribute('aria-hidden', 'true')
+    expect(logo).toHaveAttribute('viewBox', '0 0 62 14')
+    expect(logo).toHaveClass('h-2.5', 'w-11', 'text-foreground')
 
     await user.click(trigger)
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1))
     expect(
-      await screen.findByRole('menuitem', { name: /About Motrix/ })
+      await screen.findByRole('menuitem', { name: /About KAROX/ })
     ).toBeInTheDocument()
     expect(screen.getByText('Ctrl+,')).toBeInTheDocument()
   })
@@ -178,7 +180,7 @@ describe('MotrixMenuButton', () => {
   it('renders visibility, checkbox, radio, separator, and submenu state', async () => {
     const user = userEvent.setup()
     const { container } = render(<MotrixMenuButton />)
-    await user.click(screen.getByRole('button', { name: 'Motrix' }))
+    await user.click(screen.getByRole('button', { name: 'KAROX' }))
 
     const checkbox = await screen.findByRole('menuitemcheckbox', {
       name: 'Show Sidebar',
@@ -204,13 +206,13 @@ describe('MotrixMenuButton', () => {
     const user = userEvent.setup()
     render(<MotrixMenuButton />)
 
-    await user.click(screen.getByRole('button', { name: 'Motrix' }))
+    await user.click(screen.getByRole('button', { name: 'KAROX' }))
     await user.click(
       await screen.findByRole('menuitemcheckbox', { name: 'Show Sidebar' })
     )
     await waitFor(() => expect(mocks.executeItem).toHaveBeenCalledTimes(1))
 
-    await user.click(screen.getByRole('button', { name: 'Motrix' }))
+    await user.click(screen.getByRole('button', { name: 'KAROX' }))
     await user.click(
       await screen.findByRole('menuitemradio', { name: 'Compact' })
     )
@@ -236,10 +238,10 @@ describe('MotrixMenuButton', () => {
     const sourceInput = screen.getByRole('textbox', { name: 'Source input' })
     sourceInput.focus()
 
-    const trigger = screen.getByRole('button', { name: 'Motrix' })
+    const trigger = screen.getByRole('button', { name: 'KAROX' })
     fireEvent.pointerDown(trigger)
     fireEvent.click(trigger)
-    const item = await screen.findByRole('menuitem', { name: /About Motrix/ })
+    const item = await screen.findByRole('menuitem', { name: /About KAROX/ })
     fireEvent.click(item, { altKey: true, ctrlKey: true, shiftKey: true })
 
     await waitFor(() => expect(mocks.executeItem).toHaveBeenCalledTimes(1))
@@ -260,7 +262,7 @@ describe('MotrixMenuButton', () => {
     const user = userEvent.setup()
     render(<MotrixMenuButton />)
 
-    const trigger = screen.getByRole('button', { name: 'Motrix' })
+    const trigger = screen.getByRole('button', { name: 'KAROX' })
     trigger.focus()
     await user.keyboard('{ArrowDown}')
     expect(await screen.findByRole('menu')).toBeInTheDocument()

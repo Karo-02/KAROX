@@ -1,8 +1,8 @@
-name: motrix
+name: karox
 
 services:
   server:
-    image: "${MOTRIX_IMAGE:-motrixapp/motrix-server:latest}"
+    image: "${KAROX_IMAGE:-ghcr.io/karo-02/karox-server:latest}"
     init: true
     read_only: true
     user: "1000:1000"
@@ -13,26 +13,26 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m,mode=1777
     environment:
-      MOTRIX_DATA_DIR: /data
-      MOTRIX_TEMP_DIR: /data/tmp
-      MOTRIX_PLUGIN_DIR: /data/plugins
-      MOTRIX_DEFAULT_SAVE_DIR: /downloads
-      MOTRIX_ALLOWED_SAVE_DIRS: /downloads
-      MOTRIX_ARIA2_RPC_LISTEN_ALL: "${MOTRIX_ARIA2_RPC_LISTEN_ALL:-false}"
-      MOTRIX_TORRENT_BODY_LIMIT_MIB: "${MOTRIX_TORRENT_BODY_LIMIT_MIB:-8}"
-      MOTRIX_MDXP_HOST: 0.0.0.0
-      MOTRIX_MDXP_PORT: 16801
-      MOTRIX_PUBLIC_URL: "${MOTRIX_PUBLIC_URL:-}"
-      MOTRIX_REMOTE_EXTENSION_ENABLED: "${MOTRIX_REMOTE_EXTENSION_ENABLED:-false}"
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: "${MOTRIX_REMOTE_EXTENSION_PUBLIC_URL:-}"
-      MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP: "${MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP:-false}"
+      KAROX_DATA_DIR: /data
+      KAROX_TEMP_DIR: /data/tmp
+      KAROX_PLUGIN_DIR: /data/plugins
+      KAROX_DEFAULT_SAVE_DIR: /downloads
+      KAROX_ALLOWED_SAVE_DIRS: /downloads
+      KAROX_ARIA2_RPC_LISTEN_ALL: "${KAROX_ARIA2_RPC_LISTEN_ALL:-false}"
+      KAROX_TORRENT_BODY_LIMIT_MIB: "${KAROX_TORRENT_BODY_LIMIT_MIB:-8}"
+      KAROX_MDXP_HOST: 0.0.0.0
+      KAROX_MDXP_PORT: 16801
+      KAROX_PUBLIC_URL: "${KAROX_PUBLIC_URL:-}"
+      KAROX_REMOTE_EXTENSION_ENABLED: "${KAROX_REMOTE_EXTENSION_ENABLED:-false}"
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: "${KAROX_REMOTE_EXTENSION_PUBLIC_URL:-}"
+      KAROX_ALLOW_INSECURE_OPERATOR_HTTP: "${KAROX_ALLOW_INSECURE_OPERATOR_HTTP:-false}"
     ports:
-      - "${MOTRIX_WEB_BIND_IP:-${MOTRIX_BIND_IP:-0.0.0.0}}:${MOTRIX_HTTP_PORT:-8080}:8080"
-      - "${MOTRIX_MDXP_BIND_IP:-${MOTRIX_BIND_IP:-0.0.0.0}}:${MOTRIX_MDXP_PUBLIC_PORT:-16801}:16801"
+      - "${KAROX_WEB_BIND_IP:-${KAROX_BIND_IP:-0.0.0.0}}:${KAROX_HTTP_PORT:-8080}:8080"
+      - "${KAROX_MDXP_BIND_IP:-${KAROX_BIND_IP:-0.0.0.0}}:${KAROX_MDXP_PUBLIC_PORT:-16801}:16801"
     volumes:
-      - motrix-data:/data
-      - motrix-downloads:/downloads
+      - karox-data:/data
+      - karox-downloads:/downloads
 
 volumes:
-  motrix-data:
-  motrix-downloads:
+  karox-data:
+  karox-downloads:

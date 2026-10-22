@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
+import { BRAND } from '@shared/brand'
 import type {
   AppImageIntegrationDecision,
   AppImageIntegrationHealth,
@@ -9,7 +10,7 @@ import { z } from 'zod'
 
 // AppImage desktop self-integration (Layer 2).
 //
-// When Motrix runs as a packaged Linux AppImage it is not installed through a
+// When KAROX runs as a packaged Linux AppImage it is not installed through a
 // package manager, so nothing registers its desktop entry, icon, or the URL
 // scheme / mime handlers a browser needs to hand downloads back to it. This
 // module owns an opt-in, self-healing integration into the user-scope XDG data
@@ -115,14 +116,16 @@ export function parseIntegrationRecord(value: unknown): IntegrationRecord {
 
 // ── Identity / paths ────────────────────────────────────
 
-// Deliberately unique names so removal never touches a `motrix.desktop` or icon
-// installed by a deb/rpm/Flatpak alongside this AppImage.
-export const DESKTOP_ENTRY_ID = 'motrix-appimage.desktop'
-export const ICON_NAME = 'motrix-appimage'
-export const OWNERSHIP_MARKER_KEY = 'X-Motrix-Integration'
+// Deliberately unique names so removal never touches a `karox.desktop` or icon
+// installed by a deb/rpm/Flatpak alongside this AppImage, nor anything a
+// side-by-side Motrix AppImage (`motrix-appimage.desktop`,
+// `X-Motrix-Integration`) integrated.
+export const ICON_NAME = `${BRAND.scheme}-appimage`
+export const DESKTOP_ENTRY_ID = `${ICON_NAME}.desktop`
+export const OWNERSHIP_MARKER_KEY = `X-${BRAND.productName}-Integration`
 export const OWNERSHIP_MARKER_VALUE = 'appimage'
 // Per-install ownership proof embedded alongside the marker (see IntegrationRecord.installId).
-export const OWNERSHIP_ID_KEY = 'X-Motrix-Integration-Id'
+export const OWNERSHIP_ID_KEY = `${OWNERSHIP_MARKER_KEY}-Id`
 
 export function sha256Hex(data: string | Uint8Array): string {
   return createHash('sha256').update(data).digest('hex')
@@ -165,11 +168,10 @@ export function isSafeInstallId(id: string | null): id is string {
   )
 }
 
-const SCHEME_MIME = 'x-scheme-handler/motrix'
+const SCHEME_MIME = `x-scheme-handler/${BRAND.scheme}`
 const TORRENT_MIME = 'application/x-bittorrent'
 const MAGNET_MIME = 'x-scheme-handler/magnet'
-const MIME_TYPES =
-  'application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/motrix;'
+const MIME_TYPES = `application/x-bittorrent;x-scheme-handler/magnet;${SCHEME_MIME};`
 
 export function resolveXdgDataHome(
   env: NodeJS.ProcessEnv,
@@ -318,7 +320,7 @@ export function buildDesktopEntry(opts: BuildDesktopEntryOptions): string {
   const lines = [
     '[Desktop Entry]',
     'Type=Application',
-    'Name=Motrix',
+    `Name=${BRAND.productName}`,
     'GenericName=Download Manager',
     'Comment=Full-featured download manager',
     `Exec=${exec}`,
@@ -327,7 +329,7 @@ export function buildDesktopEntry(opts: BuildDesktopEntryOptions): string {
     'Categories=Network;FileTransfer;',
     'Keywords=download;bittorrent;magnet;aria2;',
     `MimeType=${MIME_TYPES}`,
-    'StartupWMClass=Motrix',
+    `StartupWMClass=${BRAND.productName}`,
     'StartupNotify=true',
     `${OWNERSHIP_MARKER_KEY}=${OWNERSHIP_MARKER_VALUE}`,
     `${OWNERSHIP_ID_KEY}=${opts.installId}`,
@@ -374,7 +376,7 @@ export function isOwnedBySelf(
 
 // The Exec launches THIS AppImage only when the program (argv[0]) IS the
 // AppImage path — not merely when the path appears somewhere in the argv (an
-// `Exec=/usr/bin/echo /path/Motrix.AppImage` handler must not count).
+// `Exec=/usr/bin/echo /path/KAROX.AppImage` handler must not count).
 export function execTargetsAppImage(
   execValue: string,
   appImagePath: string
@@ -410,10 +412,10 @@ export interface ClassifyDefaultHandlerOptions {
   installId: string | null
 }
 
-// Decide who owns the current `x-scheme-handler/motrix` default. `external` is
+// Decide who owns the current `x-scheme-handler/karox` default. `external` is
 // only reported when the resolved desktop file is a launchable application
 // whose program (argv[0]) actually IS this AppImage — so a stale entry, a deb
-// Motrix (which points elsewhere), a disabled entry, or a handler that merely
+// install (which points elsewhere), a disabled entry, or a handler that merely
 // mentions the path as an argument is never mistaken for a working
 // integration. The handler id must also be a safe flat `*.desktop` name.
 export function classifyDefaultHandler(

@@ -1,15 +1,15 @@
 {
   "operatorUnlock": {
-    "title": "Buka akses Motrix",
-    "help": "Server ini memerlukan token operator. Pada host, atur MOTRIX_OPERATOR_TOKEN atau baca token dari <dataDir>/operator-token, lalu tempelkan di bawah ini.",
+    "title": "Buka akses KAROX",
+    "help": "Server ini memerlukan token operator. Pada host, atur KAROX_OPERATOR_TOKEN atau baca token dari <dataDir>/operator-token, lalu tempelkan di bawah ini.",
     "placeholder": "Token operator",
-    "error": "Token operator tidak valid. Periksa MOTRIX_OPERATOR_TOKEN atau <dataDir>/operator-token pada host dan coba lagi.",
+    "error": "Token operator tidak valid. Periksa KAROX_OPERATOR_TOKEN atau <dataDir>/operator-token pada host dan coba lagi.",
     "submit": "Buka akses"
   },
   "operatorAdmin": {
-    "help": "Penggunaan:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nPerintah ini hanya berkomunikasi dengan server Motrix yang berjalan melalui loopback kontainer.",
-    "errorPrefix": "motrix-admin: {{message}}",
-    "usageHint": "Jalankan `motrix-admin --help` untuk petunjuk penggunaan.",
+    "help": "Penggunaan:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nPerintah ini hanya berkomunikasi dengan server KAROX yang berjalan melalui loopback kontainer.",
+    "errorPrefix": "karox-admin: {{message}}",
+    "usageHint": "Jalankan `karox-admin --help` untuk petunjuk penggunaan.",
     "pending": {
       "none": "Tidak ada permintaan pemasangan yang tertunda.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  kedaluwarsa dalam {{ttl}}",
@@ -29,31 +29,31 @@
         "portInvalid": "PORT harus berupa bilangan bulat antara 1 dan 65535."
       },
       "credential": {
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN tidak dapat digunakan dalam header HTTP.",
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR harus berupa jalur absolut.",
-        "unavailable": "Kredensial operator tidak tersedia. Atur MOTRIX_OPERATOR_TOKEN atau pastikan operator-token ada di direktori data.",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN tidak dapat digunakan dalam header HTTP.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR harus berupa jalur absolut.",
+        "unavailable": "Kredensial operator tidak tersedia. Atur KAROX_OPERATOR_TOKEN atau pastikan operator-token ada di direktori data.",
         "notFile": "Jalur kredensial operator bukan berkas biasa.",
         "unreadable": "Kredensial operator tidak dapat dibaca.",
         "invalid": "Berkas kredensial operator tidak valid.",
-        "rejected": "Kredensial operator ditolak oleh Motrix."
+        "rejected": "Kredensial operator ditolak oleh KAROX."
       },
       "server": {
-        "responseUnreadable": "Motrix mengembalikan respons yang tidak dapat dibaca.",
-        "responseOversized": "Motrix mengembalikan respons yang terlalu besar.",
-        "responseInvalidJson": "Motrix mengembalikan respons JSON yang tidak valid.",
-        "rpcHttp": "RPC pemasangan Motrix gagal dengan HTTP {{status}}.",
-        "approvalUnavailable": "Persetujuan pemasangan tidak tersedia pada server Motrix yang berjalan.",
-        "pendingResponseInvalid": "Motrix mengembalikan respons permintaan pemasangan tertunda yang tidak valid.",
+        "responseUnreadable": "KAROX mengembalikan respons yang tidak dapat dibaca.",
+        "responseOversized": "KAROX mengembalikan respons yang terlalu besar.",
+        "responseInvalidJson": "KAROX mengembalikan respons JSON yang tidak valid.",
+        "rpcHttp": "RPC pemasangan KAROX gagal dengan HTTP {{status}}.",
+        "approvalUnavailable": "Persetujuan pemasangan tidak tersedia pada server KAROX yang berjalan.",
+        "pendingResponseInvalid": "KAROX mengembalikan respons permintaan pemasangan tertunda yang tidak valid.",
         "decisionOutcomeUnknown": "Hasil keputusan pemasangan tidak diketahui. Jalankan pairing pending sebelum mencoba lagi.",
-        "decisionResponseInvalid": "Motrix mengembalikan respons keputusan pemasangan yang tidak valid.",
+        "decisionResponseInvalid": "KAROX mengembalikan respons keputusan pemasangan yang tidak valid.",
         "requestNoLongerPending": "Permintaan pemasangan tidak lagi tertunda.",
         "noMatchingRequest": "Tidak ada permintaan pemasangan tertunda yang cocok dengan {{userCode}}.",
         "ambiguousRequest": "Lebih dari satu permintaan pemasangan tertunda cocok dengan {{userCode}}; tidak ada keputusan yang diterapkan.",
-        "unexpected": "Kegagalan motrix-admin yang tidak terduga."
+        "unexpected": "Kegagalan karox-admin yang tidak terduga."
       },
       "unavailable": {
-        "loopback": "Server Motrix yang berjalan tidak tersedia melalui loopback kontainer.",
-        "approvalNotReady": "Persetujuan pemasangan belum siap pada server Motrix yang berjalan."
+        "loopback": "Server KAROX yang berjalan tidak tersedia melalui loopback kontainer.",
+        "approvalNotReady": "Persetujuan pemasangan belum siap pada server KAROX yang berjalan."
       }
     }
   },
@@ -93,7 +93,103 @@
     "trackers": "Pelacak",
     "plugins": "Plugin",
     "notifications": "Notifikasi",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "queues": "Antrean"
+  },
+  "queues": {
+    "title": "Antrean",
+    "main": "Antrean utama",
+    "newQueue": "Antrean baru",
+    "rename": "Ubah nama",
+    "delete": "Hapus",
+    "deleteConfirm": "Hapus antrean “{{name}}”?",
+    "deleteConfirmDesc": "Unduhannya dipindahkan ke antrean Utama. File tidak dihapus.",
+    "name": "Nama",
+    "icon": "Ikon",
+    "changeIcon": "Ubah ikon",
+    "tabs": {
+      "schedule": "Jadwal",
+      "files": "File"
+    },
+    "icons": {
+      "default": "Bawaan",
+      "scheduled": "Terjadwal",
+      "periodic": "Berkala",
+      "night": "Malam",
+      "limited": "Kecepatan terbatas",
+      "priority": "Prioritas",
+      "archive": "Arsip"
+    },
+    "start": "Mulai sekarang",
+    "stop": "Hentikan",
+    "running": "Berjalan",
+    "stopped": "Dihentikan",
+    "waitingCount_other": "{{count}} menunggu",
+    "activeCount_other": "{{count}} aktif",
+    "schedule": {
+      "general": "Umum",
+      "maxConcurrent": "Unduhan simultan",
+      "maxConcurrentDesc": "Berapa banyak file dari antrean ini yang diunduh sekaligus. Batas global di Pengaturan tetap berlaku.",
+      "retries": "Percobaan ulang per file jika gagal",
+      "speedLimit": "Batas kecepatan antrean",
+      "mode": "Jadwal",
+      "modeNone": "Tanpa jadwal",
+      "modeOnce": "Sekali",
+      "modeDaily": "Setiap hari",
+      "date": "Tanggal",
+      "startTime": "Mulai mengunduh pada",
+      "stopTime": "Hentikan unduhan pada",
+      "days": "Hari",
+      "weekday": {
+        "0": "Minggu",
+        "1": "Senin",
+        "2": "Selasa",
+        "3": "Rabu",
+        "4": "Kamis",
+        "5": "Jumat",
+        "6": "Sabtu"
+      },
+      "startOnAppStartup": "Mulai saat aplikasi dibuka",
+      "nextStart": "Mulai berikutnya: {{time}}",
+      "nextStop": "Berhenti berikutnya: {{time}}"
+    },
+    "postActions": {
+      "title": "Saat antrean selesai",
+      "openPath": "Buka file ini",
+      "browse": "Telusuri",
+      "power": "Tindakan daya",
+      "none": "Jangan lakukan apa pun",
+      "quit": "Keluar dari aplikasi",
+      "sleep": "Tidur",
+      "shutdown": "Matikan",
+      "unavailableOnServer": "Tidak tersedia di edisi server"
+    },
+    "files": {
+      "moveUp": "Naikkan",
+      "moveDown": "Turunkan",
+      "moveTop": "Pindahkan ke paling atas",
+      "moveBottom": "Pindahkan ke paling bawah",
+      "moveTo": "Pindahkan ke antrean…",
+      "remove": "Hapus dari antrean",
+      "showCompleted": "Tampilkan yang selesai",
+      "empty": "Tidak ada unduhan di antrean ini",
+      "attempts": "Percobaan"
+    },
+    "errors": {
+      "notFound": "Antrean ini sudah tidak ada.",
+      "builtinImmutable": "Antrean Utama tidak dapat diganti namanya atau dihapus.",
+      "nameTaken": "Antrean lain sudah memakai nama ini.",
+      "nameReserved": "Nama ini dicadangkan untuk antrean utama.",
+      "limitReached": "Anda telah mencapai jumlah antrean maksimum.",
+      "invalid": "Beberapa pengaturan antrean tidak valid.",
+      "unsupportedAction": "Tindakan ini tidak didukung di sini.",
+      "invalidDirectory": "Folder ini tidak valid.",
+      "unavailable": "Antrean tidak tersedia saat ini."
+    },
+    "completed": "Antrean “{{name}}” selesai",
+    "state": {
+      "waiting": "Menunggu"
+    }
   },
   "chrome": {
     "minimize": "Minimalkan",
@@ -109,7 +205,7 @@
     "newTask": "Tugas baru",
     "newTorrentTask": "Tugas torrent baru",
     "openTorrentFile": "Buka berkas torrent",
-    "showMotrix": "Tampilkan Motrix",
+    "showMotrix": "Tampilkan KAROX",
     "manual": "Panduan",
     "checkUpdates": "Periksa pembaruan",
     "preferences": "Pengaturan",
@@ -142,7 +238,7 @@
         "listenPort": "Port penerima",
         "diagnostics": {
           "title": "Diagnostik mesin",
-          "description": "Periksa mesin, identifikasi proses yang menggunakan port RPC Motrix, dan pulihkan dengan aman.",
+          "description": "Periksa mesin, identifikasi proses yang menggunakan port RPC KAROX, dan pulihkan dengan aman.",
           "open": "Diagnosis",
           "checking": "Memeriksa mesin…",
           "runAgain": "Jalankan lagi",
@@ -172,28 +268,28 @@
           "process": {
             "none": "Tidak ada konflik port",
             "unidentified": "Tidak teridentifikasi, tidak akan dihentikan",
-            "current_app": "PID {{pid}} ({{name}}), dikelola oleh Motrix",
-            "verified_orphan": "PID {{pid}} ({{name}}), terverifikasi sebagai proses sisa Motrix; aman untuk dihentikan",
+            "current_app": "PID {{pid}} ({{name}}), dikelola oleh KAROX",
+            "verified_orphan": "PID {{pid}} ({{name}}), terverifikasi sebagai proses sisa KAROX; aman untuk dihentikan",
             "external_aria2": "PID {{pid}} ({{name}}), kepemilikan belum terverifikasi; tidak akan dihentikan",
             "other": "PID {{pid}} ({{name}}), kepemilikan belum terverifikasi; tidak akan dihentikan",
             "unknown": "PID {{pid}}, tidak teridentifikasi; tidak akan dihentikan"
           },
           "communication": {
-            "ready": "Motrix dapat berkomunikasi dengan aria2."
+            "ready": "KAROX dapat berkomunikasi dengan aria2."
           },
           "reason": {
-            "port_in_use": "Port RPC Motrix sedang digunakan, sehingga mesin aria2 tidak dapat dimulai.",
+            "port_in_use": "Port RPC KAROX sedang digunakan, sehingga mesin aria2 tidak dapat dimulai.",
             "binary_unavailable": "Berkas eksekusi aria2 bawaan tidak ditemukan atau tidak tersedia.",
             "spawn_failed": "Proses aria2 tidak dapat dibuat.",
-            "rpc_unavailable": "Mesin aria2 telah dimulai, tetapi tidak menerima koneksi RPC Motrix.",
+            "rpc_unavailable": "Mesin aria2 telah dimulai, tetapi tidak menerima koneksi RPC KAROX.",
             "unexpected_exit": "Mesin aria2 berhenti secara tak terduga.",
-            "health_check_failed": "aria2 berhenti merespons Motrix.",
+            "health_check_failed": "aria2 berhenti merespons KAROX.",
             "unknown": "Mesin aria2 tidak dapat dimulai karena alasan yang tidak diketahui."
           },
           "recommendation": {
             "title": "Pemulihan yang disarankan",
             "retry": "Port tersedia. Coba jalankan aria2 lagi tanpa mengubah pengaturan.",
-            "force_terminate": "Proses ini terverifikasi sebagai milik Motrix. Hentikan paksa proses dengan PID {{pid}}, lalu mulai ulang aria2 pada port RPC Motrix {{rpcPort}}.",
+            "force_terminate": "Proses ini terverifikasi sebagai milik KAROX. Hentikan paksa proses dengan PID {{pid}}, lalu mulai ulang aria2 pada port RPC KAROX {{rpcPort}}.",
             "switch_port": "Proses tidak dapat dihentikan dengan aman. Gunakan port {{port}} hanya sebagai alternatif, atau tutup sendiri proses yang berkonflik."
           },
           "technicalDetails": "Detail teknis",
@@ -205,22 +301,22 @@
           "recoveredOnPort": "Mesin aria2 dipulihkan pada port RPC {{port}}.",
           "recoveryFailed": "Pemulihan mesin gagal. Jalankan diagnostik lagi untuk melihat status terbaru.",
           "fallback": {
-            "available": "Port bawaan Motrix {{port}} tersedia dan dapat dipulihkan sekarang.",
-            "verifiedOrphan": "Proses sisa aria2 Motrix yang terverifikasi (PID {{pid}}) menggunakan port bawaan {{port}}. Motrix dapat menghentikannya dengan aman sebelum memulihkan port.",
-            "blocked": "Port bawaan {{port}} digunakan oleh PID {{pid}} ({{name}}), tetapi Motrix tidak dapat memverifikasi kepemilikannya. Proses tidak akan dihentikan.",
-            "unidentified": "Proses yang menggunakan port bawaan {{port}} tidak dapat diidentifikasi. Motrix akan tetap menggunakan port saat ini.",
-            "restore": "Pulihkan port bawaan Motrix {{port}}",
-            "restoring": "Memulihkan port bawaan Motrix {{port}}…",
-            "restoredDefault": "Port RPC bawaan Motrix {{port}} telah dipulihkan.",
+            "available": "Port bawaan KAROX {{port}} tersedia dan dapat dipulihkan sekarang.",
+            "verifiedOrphan": "Proses sisa aria2 KAROX yang terverifikasi (PID {{pid}}) menggunakan port bawaan {{port}}. KAROX dapat menghentikannya dengan aman sebelum memulihkan port.",
+            "blocked": "Port bawaan {{port}} digunakan oleh PID {{pid}} ({{name}}), tetapi KAROX tidak dapat memverifikasi kepemilikannya. Proses tidak akan dihentikan.",
+            "unidentified": "Proses yang menggunakan port bawaan {{port}} tidak dapat diidentifikasi. KAROX akan tetap menggunakan port saat ini.",
+            "restore": "Pulihkan port bawaan KAROX {{port}}",
+            "restoring": "Memulihkan port bawaan KAROX {{port}}…",
+            "restoredDefault": "Port RPC bawaan KAROX {{port}} telah dipulihkan.",
             "confirm": {
               "title": "Hentikan proses sisa dan pulihkan port {{port}}?",
-              "description": "Proses dengan PID {{pid}} terverifikasi sebagai proses sisa aria2 Motrix. Proses akan dihentikan, port bawaan {{port}} akan disimpan, lalu aria2 akan dimulai ulang.",
+              "description": "Proses dengan PID {{pid}} terverifikasi sebagai proses sisa aria2 KAROX. Proses akan dihentikan, port bawaan {{port}} akan disimpan, lalu aria2 akan dimulai ulang.",
               "action": "Hentikan dan pulihkan port {{port}}"
             }
           },
           "confirmForce": {
             "title": "Hentikan paksa proses sisa aria2?",
-            "description": "Proses dengan PID {{pid}} cocok dengan berkas eksekusi bawaan, rahasia RPC privat, dan jalur data Motrix. Proses akan segera dihentikan, lalu aria2 dimulai ulang pada port RPC Motrix.",
+            "description": "Proses dengan PID {{pid}} cocok dengan berkas eksekusi bawaan, rahasia RPC privat, dan jalur data KAROX. Proses akan segera dihentikan, lalu aria2 dimulai ulang pada port RPC KAROX.",
             "action": "Hentikan paksa dan pulihkan"
           },
           "details": "Detail diagnostik",
@@ -969,7 +1065,37 @@
         "unavailable": "Pematian otomatis tidak tersedia atau izin ditolak.",
         "failed": "Tidak dapat menyiapkan atau meminta pematian. Komputer tidak dimatikan secara paksa.",
         "preparing": "Menyiapkan pematian…",
-        "requested": "Pematian diminta"
+        "requested": "Pematian diminta",
+        "sleep": {
+          "enable": "Tidur setelah semua unduhan selesai",
+          "disable": "Batalkan tidur setelah unduhan",
+          "countdown": "Masuk mode tidur dalam {{seconds}} detik",
+          "detail": "Berlaku sekali. Tugas yang dijeda atau gagal mencegah mode tidur.",
+          "unavailable": "Mode tidur otomatis tidak tersedia atau izin ditolak.",
+          "failed": "Tidak dapat menyiapkan atau meminta mode tidur. Komputer tidak dipaksa tidur.",
+          "preparing": "Menyiapkan mode tidur…",
+          "requested": "Mode tidur diminta"
+        },
+        "quit": {
+          "enable": "Keluar dari aplikasi setelah semua unduhan selesai",
+          "disable": "Batalkan keluar setelah unduhan",
+          "countdown": "Keluar dalam {{seconds}} detik",
+          "detail": "Berlaku sekali. Tugas yang dijeda atau gagal mencegah aplikasi keluar.",
+          "failed": "Tidak dapat menyiapkan keluar dari aplikasi.",
+          "preparing": "Menyiapkan untuk keluar…",
+          "requested": "Keluar diminta"
+        },
+        "queue": {
+          "waiting": "Menunggu antrean “{{name}}” selesai",
+          "finished": "Antrean “{{name}}” selesai",
+          "detail": "Dimulai oleh antrean “{{name}}”. Hanya unduhan di antrean ini yang diperhitungkan."
+        }
+      },
+      "queue": {
+        "filterLabel": "Antrean",
+        "column": "Antrean",
+        "moveTo": "Pindahkan ke antrean",
+        "waitingIn": "Menunggu di {{queue}}"
       }
     }
   },
@@ -1017,13 +1143,14 @@
       "torrentQueueProgress": "Torrent {{current}} dari {{total}}",
       "downloadAndContinue": "Unduh dan lanjutkan",
       "downloadAllTorrents": "Unduh semua ({{count}})",
+      "downloadAllTorrentsLater": "Unduh semua nanti ({{count}})",
       "skipTorrent": "Lewati",
       "queueAdvanceFailed": "Torrent berikutnya tidak dapat dibuka.",
       "duplicate": {
         "title": "Torrent ini sudah ada",
         "active-info-hash": "{{name}} sudah aktif. aria2 tidak dapat menjalankan konten torrent yang sama dua kali secara bersamaan.",
-        "selection-mismatch": "{{name}} menggunakan tujuan yang sama dengan pilihan berkas yang berbeda. Motrix tidak akan menimpanya atau membuat salinan dengan nama lain tanpa pemberitahuan.",
-        "existing-files": "{{name}} sudah ada di tujuan ini, tetapi catatan tugasnya tidak tersedia. Motrix tidak akan menimpanya.",
+        "selection-mismatch": "{{name}} menggunakan tujuan yang sama dengan pilihan berkas yang berbeda. KAROX tidak akan menimpanya atau membuat salinan dengan nama lain tanpa pemberitahuan.",
+        "existing-files": "{{name}} sudah ada di tujuan ini, tetapi catatan tugasnya tidak tersedia. KAROX tidak akan menimpanya.",
         "filesOnDisk": "Berkas torrent",
         "showExisting": "Tampilkan tugas yang sudah ada",
         "createCopy": "Buat salinan terpisah"
@@ -1077,7 +1204,27 @@
         "failed": "{{name}} tidak dapat dimulai secara otomatis. Buka detail tugas untuk memilih berkas dan mencoba lagi."
       },
       "undoCorrection": "Urungkan koreksi URL",
-      "submissionUnconfirmed": "Hasilnya belum terkonfirmasi. Saat dicoba lagi, permintaan awal akan diperiksa sebelum membuat tugas lain."
+      "submissionUnconfirmed": "Hasilnya belum terkonfirmasi. Saat dicoba lagi, permintaan awal akan diperiksa sebelum membuat tugas lain.",
+      "queue": "Antrean",
+      "downloadLater": "Unduh nanti",
+      "startDownload": "Mulai unduh",
+      "description": "Deskripsi",
+      "rememberPath": "Ingat folder ini untuk antrean ini",
+      "capture": {
+        "title": "Info file unduhan",
+        "size": "Ukuran",
+        "sizeUnknown": "Tidak diketahui",
+        "probing": "Memeriksa…",
+        "source": {
+          "clipboard": "Dari papan klip",
+          "browser": "Dari browser",
+          "protocol": "Dari tautan"
+        },
+        "settled": {
+          "expired": "Permintaan unduhan ini kedaluwarsa dan ditambahkan ke antrean.",
+          "cancelled": "Permintaan unduhan dibatalkan."
+        }
+      }
     },
     "detail": {
       "peers": "Peer: {{count}}",
@@ -1107,7 +1254,7 @@
     },
     "recovery": {
       "toast": "{{count}} tugas yang terputus dipulihkan. Klik untuk meninjau.",
-      "finalizeRenameFailed": "Gagal mengganti nama berkas. Berkas unduhan tetap memiliki akhiran .motrix.",
+      "finalizeRenameFailed": "Gagal mengganti nama berkas. Berkas unduhan tetap memiliki akhiran .karox.",
       "reseedFailed": "Unduhan selesai, tetapi seeding gagal dimulai.",
       "metaMissing": "Metadata torrent tidak ada. Seeding tidak dapat dimulai.",
       "startup": {
@@ -1119,7 +1266,7 @@
         "resumePathInvalid": "Berkas parsial tetap disimpan karena jalur keluaran yang tersimpan tidak valid.",
         "resumeSourceChanged": "Berkas parsial tetap disimpan karena berkas di server telah berubah sejak unduhan dimulai.",
         "resumeRangeUnsupported": "Berkas parsial tetap disimpan karena server tidak mendukung pelanjutan unduhan berdasarkan rentang byte secara aman.",
-        "resumeValidationFailed": "Berkas parsial tetap disimpan karena Motrix tidak dapat memastikan bahwa berkas di server belum berubah.",
+        "resumeValidationFailed": "Berkas parsial tetap disimpan karena KAROX tidak dapat memastikan bahwa berkas di server belum berubah.",
         "mediaInterrupted": "Unduhan media ini terputus saat aplikasi dimulai ulang dan tidak dapat dilanjutkan. Tambahkan kembali untuk mencoba lagi."
       }
     },
@@ -1167,7 +1314,7 @@
   },
   "settings": {
     "title": "Pengaturan",
-    "desc": "Atur Motrix",
+    "desc": "Atur KAROX",
     "cards": {
       "general": {
         "title": "Umum",
@@ -1204,7 +1351,7 @@
     },
     "general": {
       "launchAtStartup": "Buka saat login",
-      "launchAtStartupDesc": "Jalankan Motrix secara otomatis saat Anda login.",
+      "launchAtStartupDesc": "Jalankan KAROX secara otomatis saat Anda login.",
       "linuxAutostartDesc": "Atur peluncuran saat masuk melalui lingkungan desktop Anda.",
       "linuxAutostartGuide": "Lihat panduan pengaturan",
       "showMainWindowAtLogin": "Tampilkan jendela saat login",
@@ -1245,7 +1392,12 @@
       "downloadCompleted": "Unduhan selesai",
       "downloadFailed": "Unduhan gagal",
       "description": "Startup, keluar, dan notifikasi",
-      "desktopOnly": "Preferensi startup dan notifikasi tersedia di aplikasi desktop."
+      "desktopOnly": "Preferensi startup dan notifikasi tersedia di aplikasi desktop.",
+      "clipboardMonitoring": "Pantau papan klip untuk tautan unduhan",
+      "clipboardMonitoringDesc": "Saat Anda menyalin tautan ke jenis file yang cocok, dialog unduhan akan ditampilkan.",
+      "clipboardMonitoringWebDesc": "Browser hanya mengizinkan ini saat Anda menempel ke aplikasi, atau di Chromium setelah memberikan akses papan klip.",
+      "clipboardFileTypes": "Jenis file yang ditangkap",
+      "clipboardFileTypesDesc": "Ekstensi file yang membuka dialog unduhan saat disalin."
     },
     "appearance": {
       "theme": "Tema",
@@ -1269,7 +1421,7 @@
       "runModeStandard": "Dock dan bar menu",
       "runModeTray": "Hanya bar menu",
       "runModeHideTray": "Hanya Dock",
-      "runModeLaunch": "Saat membuka Motrix",
+      "runModeLaunch": "Saat membuka KAROX",
       "runModeStandardDesktop": "Buka jendela utama",
       "runModeTrayDesktop": "Mulai di baki sistem",
       "runModeLinuxDesc": "Ketersediaan baki sistem dan perilaku aktivasinya bergantung pada lingkungan desktop.",
@@ -1327,15 +1479,15 @@
       "description": "RPC, progres, dan pemulihan"
     },
     "about": {
-      "appIconAlt": "Ikon aplikasi Motrix",
+      "appIconAlt": "Ikon aplikasi KAROX",
       "version": "Versi {{version}}",
       "tagline": "Sebelum konten lenyap, simpan yang benar-benar berarti dan hadirkan keindahan dalam koleksi Anda.",
       "webVersionNote": "Edisi web ini diperbarui oleh administrator yang mengelolanya.",
       "update": {
         "title": "Pembaruan aplikasi",
         "currentVersion": "Versi saat ini {{version}}",
-        "idleTitle": "Pastikan Motrix selalu terbaru",
-        "idle": "Versi {{version}} terpasang. Periksa sekarang atau izinkan Motrix memeriksa saat dibuka.",
+        "idleTitle": "Pastikan KAROX selalu terbaru",
+        "idle": "Versi {{version}} terpasang. Periksa sekarang atau izinkan KAROX memeriksa saat dibuka.",
         "managedTitle": "Pembaruan melalui sumber instalasi",
         "managedDescription": "Edisi Windows dalam paket ini diperbarui melalui sumber instalasi aslinya. Pembaruan di dalam aplikasi tidak tersedia.",
         "unsupportedTitle": "Pembaruan otomatis tidak tersedia",
@@ -1344,28 +1496,28 @@
         "checkAction": "Periksa",
         "checking": "Memeriksa…",
         "checkingTitle": "Memeriksa pembaruan…",
-        "checkingDescription": "Menghubungi layanan pembaruan Motrix…",
-        "upToDateTitle": "Motrix sudah terbaru",
+        "checkingDescription": "Menghubungi layanan pembaruan KAROX…",
+        "upToDateTitle": "KAROX sudah terbaru",
         "upToDate": "Versi {{version}} adalah rilis terbaru yang tersedia.",
-        "available": "Motrix {{version}} tersedia.",
-        "availableTitle": "Motrix {{version}} tersedia",
+        "available": "KAROX {{version}} tersedia.",
+        "availableTitle": "KAROX {{version}} tersedia",
         "availableDescription": "Unduh sekarang dan pilih kapan memulai ulang untuk memasangnya.",
         "download": "Unduh pembaruan",
         "downloading": "Mengunduh…",
-        "downloadingTitle": "Mengunduh Motrix {{version}}",
+        "downloadingTitle": "Mengunduh KAROX {{version}}",
         "downloadingDescription": "Anda dapat menutup jendela ini. Unduhan akan berlanjut di latar belakang.",
         "downloadedTitle": "Pembaruan siap dipasang",
-        "downloaded": "Motrix {{version}} siap dipasang.",
+        "downloaded": "KAROX {{version}} siap dipasang.",
         "restart": "Mulai ulang dan pasang",
         "cancelledTitle": "Unduhan dibatalkan",
         "cancelled": "Unduhan pembaruan dibatalkan.",
         "cancelledDescription": "Coba unduh lagi saat Anda siap.",
-        "errorTitle": "Motrix tidak dapat diperbarui",
+        "errorTitle": "KAROX tidak dapat diperbarui",
         "errorDescription": "Periksa koneksi dan coba lagi.",
         "error": "Pembaruan gagal: {{message}}",
         "retry": "Coba lagi",
         "automaticChecks": "Periksa secara otomatis",
-        "automaticChecksDescription": "Saat Motrix dibuka",
+        "automaticChecksDescription": "Saat KAROX dibuka",
         "automaticChecksError": "Pengaturan ini tidak dapat disimpan",
         "channelLabel": "Saluran pembaruan",
         "channelDescription": "Pilih rilis stabil atau coba fitur baru dalam versi beta.",
@@ -1389,9 +1541,9 @@
         "plugins": "Plugin",
         "changelog": "Riwayat perubahan",
         "website": "Situs resmi",
-        "websiteDescription": "Kunjungi motrix.app",
+        "websiteDescription": "Kunjungi GitHub",
         "acknowledgments": "Ucapan terima kasih",
-        "acknowledgmentsDescription": "Lihat kontributor dan pendukung proyek di motrix.app"
+        "acknowledgmentsDescription": "Lihat kontributor dan pendukung proyek di GitHub"
       }
     },
     "bittorrent": {
@@ -1562,9 +1714,9 @@
       },
       "speedLimit": {
         "title": "Batas kecepatan",
-        "titleDesc": "Pilih cara Motrix menggunakan koneksi Anda dalam mode Standar, Kecepatan rendah, dan Otomatis.",
+        "titleDesc": "Pilih cara KAROX menggunakan koneksi Anda dalam mode Standar, Kecepatan rendah, dan Otomatis.",
         "modeSection": "Mode kecepatan",
-        "modeSectionDesc": "Pilih cara Motrix menggunakan koneksi Anda.",
+        "modeSectionDesc": "Pilih cara KAROX menggunakan koneksi Anda.",
         "turtle": "Mode kecepatan",
         "turtleDesc_off": "Gunakan batas kecepatan standar.",
         "turtleDesc_on": "Gunakan batas kecepatan rendah sekarang untuk menyisakan kapasitas bagi aplikasi lain.",
@@ -1641,7 +1793,7 @@
         "estimateSuccess": "Bandwidth koneksi diisi berdasarkan kecepatan terbaru.",
         "estimateError": "Riwayat kecepatan terbaru tidak dapat dibaca. Masukkan bandwidth secara manual.",
         "headroomPercent": "Cadangan untuk aplikasi lain",
-        "headroomPercentDesc": "Saat ini dicadangkan {{reserved}}%; Motrix dapat menggunakan hingga {{motrix}}%.",
+        "headroomPercentDesc": "Saat ini dicadangkan {{reserved}}%; KAROX dapat menggunakan hingga {{motrix}}%.",
         "effect": {
           "title": "Efek saat ini",
           "standard": "Menggunakan batas standar: unduh {{download}}, unggah {{upload}}.",
@@ -1653,10 +1805,10 @@
           "adaptiveRule": "mencadangkan {{reserved}}% bandwidth untuk aplikasi lain",
           "adaptiveRulePending": "mencadangkan {{reserved}}% bandwidth untuk aplikasi lain setelah bandwidth koneksi dimasukkan",
           "ruleSeparator": " dan ",
-          "autoRules": "Motrix akan {{rules}}.",
+          "autoRules": "KAROX akan {{rules}}.",
           "lowerWins": "Batas aktif terendah yang berlaku."
         },
-        "bandwidthUsed": "Motrix dapat menggunakan hingga {{motrix}}%.",
+        "bandwidthUsed": "KAROX dapat menggunakan hingga {{motrix}}%.",
         "bandwidthPending": "Masukkan kedua kecepatan koneksi untuk menerapkan batas ini."
       },
       "newTasks": "Tugas baru",
@@ -1698,7 +1850,7 @@
         "scopeDownload": "Unduhan berkas",
         "scopeDownloadDesc": "Untuk BT, hanya HTTP(S) yang menggunakan proxy. Peer, DHT, dan pelacak UDP terhubung langsung.",
         "scopeUpdateApp": "Pembaruan aplikasi",
-        "scopeUpdateAppDesc": "Periksa pembaruan Motrix melalui proxy.",
+        "scopeUpdateAppDesc": "Periksa pembaruan KAROX melalui proxy.",
         "scopeUpdateTrackers": "Pembaruan daftar pelacak",
         "scopeUpdateTrackersDesc": "Unduh daftar pelacak melalui proxy; lalu lintas BT tidak terpengaruh.",
         "importFromSystem": "Impor dari sistem",
@@ -1761,13 +1913,13 @@
     "integration": {
       "system": {
         "title": "Aplikasi bawaan",
-        "protocolMagnet": "Buka tautan magnet dengan Motrix",
-        "protocolMagnetDesc": "Buka tautan magnet dari browser di Motrix.",
-        "torrentAssociation": "Buka berkas .torrent dengan Motrix",
-        "torrentAssociationDesc": "Klik dua kali berkas .torrent untuk membukanya di Motrix.",
-        "torrentAssociationMacDesc": "Di Finder, klik kanan berkas .torrent → Dapatkan Info → Buka Dengan → pilih Motrix → Ubah Semua…",
+        "protocolMagnet": "Buka tautan magnet dengan KAROX",
+        "protocolMagnetDesc": "Buka tautan magnet dari browser di KAROX.",
+        "torrentAssociation": "Buka berkas .torrent dengan KAROX",
+        "torrentAssociationDesc": "Klik dua kali berkas .torrent untuk membukanya di KAROX.",
+        "torrentAssociationMacDesc": "Di Finder, klik kanan berkas .torrent → Dapatkan Info → Buka Dengan → pilih KAROX → Ubah Semua…",
         "defaultAssociationsWindows": "Aplikasi bawaan untuk torrent dan tautan magnet",
-        "defaultAssociationsWindowsDesc": "Pilih Motrix untuk berkas .torrent dan tautan magnet di pengaturan Windows. Motrix harus sudah terpasang.",
+        "defaultAssociationsWindowsDesc": "Pilih KAROX untuk berkas .torrent dan tautan magnet di pengaturan Windows. KAROX harus sudah terpasang.",
         "torrentFiles": "Berkas .torrent",
         "magnetLinks": "Tautan magnet",
         "associationStatusLabel": "Status aplikasi bawaan Windows saat ini",
@@ -1781,9 +1933,9 @@
         "defaultAssociationsLinux": "Asosiasi berkas dan tautan Linux",
         "defaultAssociationsLinuxCheckingDesc": "Memeriksa paket Linux ini dan asosiasinya pada desktop…",
         "defaultAssociationsLinuxUnavailableDesc": "Status asosiasi desktop tidak tersedia dari lingkungan aplikasi ini.",
-        "defaultAssociationsLinuxDesc": "Motrix dapat menjadikan dirinya aplikasi bawaan untuk .torrent jika dipasang melalui paket deb atau rpm. Perubahan magnet berlaku saat Anda menerapkan perubahan dalam dialog ini.",
-        "defaultAssociationsLinuxAppImageDesc": "Gunakan Integrasi desktop di bawah untuk mendaftarkan atau menghapus pendaftaran AppImage ini dengan aman. Motrix memulihkan asosiasi aplikasi sebelumnya yang telah diverifikasi sebelum menghapus entri desktopnya.",
-        "defaultAssociationsLinuxSandboxDesc": "Paket ini mendaftarkan Motrix sebagai aplikasi pembuka, tetapi lingkungan desktop Anda yang menentukan aplikasi bawaan. Menghapus paket mungkin tidak memulihkan aplikasi bawaan sebelumnya secara otomatis.",
+        "defaultAssociationsLinuxDesc": "KAROX dapat menjadikan dirinya aplikasi bawaan untuk .torrent jika dipasang melalui paket deb atau rpm. Perubahan magnet berlaku saat Anda menerapkan perubahan dalam dialog ini.",
+        "defaultAssociationsLinuxAppImageDesc": "Gunakan Integrasi desktop di bawah untuk mendaftarkan atau menghapus pendaftaran AppImage ini dengan aman. KAROX memulihkan asosiasi aplikasi sebelumnya yang telah diverifikasi sebelum menghapus entri desktopnya.",
+        "defaultAssociationsLinuxSandboxDesc": "Paket ini mendaftarkan KAROX sebagai aplikasi pembuka, tetapi lingkungan desktop Anda yang menentukan aplikasi bawaan. Menghapus paket mungkin tidak memulihkan aplikasi bawaan sebelumnya secara otomatis.",
         "associationStatusLabelLinux": "Status asosiasi berkas dan tautan Linux saat ini",
         "linuxPackageDetected": "Paket: {{package}}",
         "linuxPackage": {
@@ -1794,19 +1946,19 @@
           "unknown": "Paket tidak dikenal"
         },
         "protocolMagnetAppImageDesc": "Langsung diterapkan setelah disimpan jika Integrasi desktop aktif.",
-        "protocolMagnetSandboxDesc": "Motrix akan meminta perubahan saat Anda menyimpan, tetapi sandbox atau lingkungan desktop mungkin mengharuskan Anda memilih aplikasi bawaan secara manual.",
+        "protocolMagnetSandboxDesc": "KAROX akan meminta perubahan saat Anda menyimpan, tetapi sandbox atau lingkungan desktop mungkin mengharuskan Anda memilih aplikasi bawaan secara manual.",
         "protocolMagnetApplyFailed": "Preferensi disimpan, tetapi asosiasi desktop tidak dapat diubah. Pilih aplikasi bawaan dalam pengaturan sistem.",
         "setTorrentDefaultLinux": "Jadikan bawaan untuk .torrent",
         "repairLinuxAssociations": "Perbaiki asosiasi",
         "viewLinuxInstructions": "Lihat langkah penyiapan",
-        "linuxActionSet": "Motrix kini menjadi aplikasi bawaan untuk berkas .torrent.",
+        "linuxActionSet": "KAROX kini menjadi aplikasi bawaan untuk berkas .torrent.",
         "linuxActionFallback": "Penyiapan otomatis tidak tersedia untuk paket ini. Petunjuk penyiapan telah dibuka.",
         "linuxActionFailed": "Aplikasi bawaan Linux tidak dapat diperbarui. Periksa pengaturan lingkungan desktop Anda."
       },
       "browser": {
         "title": "Ekstensi browser",
         "masterSwitch": "Hubungkan ekstensi browser",
-        "masterSwitchDesc": "Kirim unduhan halaman web ke Motrix dengan ekstensi browser.",
+        "masterSwitchDesc": "Kirim unduhan halaman web ke KAROX dengan ekstensi browser.",
         "install": {
           "chrome": "Chrome",
           "edge": "Microsoft Edge",
@@ -1832,14 +1984,14 @@
           "addAction": "Tambahkan"
         },
         "pairToast": {
-          "title": "Ekstensi {{browser}} ingin terhubung ke Motrix",
+          "title": "Ekstensi {{browser}} ingin terhubung ke KAROX",
           "extensionId": "ID: {{id}}",
           "deny": "Jangan izinkan",
           "pairCode": "Kode pemasangan",
           "copyCode": "Salin kode pemasangan",
           "pairCodeHint": "Ketik kode ini di ekstensi",
           "identityLabel": {
-            "official": "Ekstensi resmi Motrix",
+            "official": "Ekstensi resmi KAROX",
             "attested": "Ekstensi terverifikasi",
             "unverified": "Ekstensi belum terverifikasi"
           },
@@ -1861,11 +2013,11 @@
         },
         "degradedPort": {
           "title": "Jembatan koneksi berjalan pada port alternatif",
-          "description": "Port 16802–16806 tidak tersedia, sehingga jembatan koneksi menggunakan port {{port}}. Ekstensi browser tidak akan menemukannya dengan memeriksa rentang standar — pasangkan melalui native messaging atau tentukan port tetap. CLI dan host native Motrix tidak terpengaruh."
+          "description": "Port 16812–16816 tidak tersedia, sehingga jembatan koneksi menggunakan port {{port}}. Ekstensi browser tidak akan menemukannya dengan memeriksa rentang standar — pasangkan melalui native messaging atau tentukan port tetap. CLI dan host native Motrix tidak terpengaruh."
         },
         "pairingStateDegraded": {
           "title": "Akses ekstensi ditutup sementara",
-          "description": "Motrix tidak dapat memperbarui catatan ekstensi yang dipasangkan dengan aman. Sesi ekstensi yang ada ditutup dan akses baru diblokir selama aplikasi berjalan kali ini. Mulai ulang Motrix untuk mencoba perbaikan lagi; jangan mengandalkan daftar di bawah hingga pesan ini hilang."
+          "description": "KAROX tidak dapat memperbarui catatan ekstensi yang dipasangkan dengan aman. Sesi ekstensi yang ada ditutup dan akses baru diblokir selama aplikasi berjalan kali ini. Mulai ulang KAROX untuk mencoba perbaikan lagi; jangan mengandalkan daftar di bawah hingga pesan ini hilang."
         }
       },
       "cli": {
@@ -1915,15 +2067,15 @@
             "nodeTooOld": "Diperlukan Node.js 22 atau yang lebih baru. Versi terdeteksi: {{version}}.",
             "managerMissing": "Tidak ditemukan pengelola paket yang didukung. Pasang npm, pnpm, Yarn Classic, Bun, atau Volta, lalu periksa lagi.",
             "sandboxed": "Pemasangan sekali klik tidak tersedia dalam paket sandbox ini. Salin perintah dan jalankan di terminal.",
-            "unsupportedWeb": "Pemasangan sekali klik hanya tersedia di aplikasi desktop. Salin perintah dan jalankan pada host Motrix.",
+            "unsupportedWeb": "Pemasangan sekali klik hanya tersedia di aplikasi desktop. Salin perintah dan jalankan pada host KAROX.",
             "permission": "Pengelola paket tidak dapat menulis ke lokasi pemasangan globalnya. Gunakan pengelola versi Node.js atau prefiks yang dapat ditulis oleh akun Anda; jangan gunakan sudo.",
             "network": "Pengelola paket tidak dapat menjangkau registri. Periksa jaringan atau konfigurasi registri, lalu coba lagi.",
             "timeout": "Pemasangan terlalu lama dan telah dihentikan. Periksa jaringan, lalu coba lagi.",
             "pathMissing": "Paket telah dipasang, tetapi motrix tidak ada dalam PATH. Buka terminal baru atau tambahkan direktori pemasangan yang dilaporkan ke PATH.",
             "pathShadowed": "Berkas eksekusi motrix lain ditemukan lebih awal dalam PATH. Hapus entri lama atau perbaiki PATH, lalu periksa lagi.",
-            "verifyFailed": "Pemasang selesai, tetapi Motrix tidak dapat memverifikasi berkas eksekusi motrix yang aktif.",
+            "verifyFailed": "Pemasang selesai, tetapi KAROX tidak dapat memverifikasi berkas eksekusi motrix yang aktif.",
             "installFailed": "Pengelola paket tidak dapat memasang @motrix/cli. Periksa detailnya, lalu coba lagi atau jalankan perintah secara manual.",
-            "unknown": "Motrix tidak dapat memeriksa alat baris perintah. Coba lagi atau jalankan perintah yang disalin secara manual."
+            "unknown": "KAROX tidak dapat memeriksa alat baris perintah. Coba lagi atau jalankan perintah yang disalin secara manual."
           }
         },
         "remote": {
@@ -1935,7 +2087,7 @@
           "revoke": "Cabut akses"
         },
         "pairToast": {
-          "title": "{{name}} ingin dipasangkan dengan Motrix",
+          "title": "{{name}} ingin dipasangkan dengan KAROX",
           "code": "Kode verifikasi: {{code}}",
           "allow": "Izinkan",
           "deny": "Jangan izinkan"
@@ -1963,14 +2115,14 @@
           "installing": "Memverifikasi…",
           "installed": "Berhasil diverifikasi dan dipasang.",
           "failed": "Unduhan atau verifikasi gagal. Instalasi sebelumnya tetap dipertahankan.",
-          "disclosure": "Menggunakan verifikasi tanda tangan proyek Motrix, bukan Authenticode. Peringatan Windows mungkin tetap muncul.",
-          "projectDisclosure": "Build Motrix · GPL. Diverifikasi lalu dipasang di direktori data Motrix.",
+          "disclosure": "Menggunakan verifikasi tanda tangan proyek KAROX, bukan Authenticode. Peringatan Windows mungkin tetap muncul.",
+          "projectDisclosure": "Build KAROX · GPL. Diverifikasi lalu dipasang di direktori data KAROX.",
           "macDisclosure": "Developer ID dan notarisasi diperiksa. Perlindungan sistem tetap aktif.",
           "progress": "Progres unduhan FFmpeg",
           "bytes": "{{received}} / {{total}} byte",
           "directory": "Direktori pemasangan: {{path}}",
           "detectionRefreshFailed": "Deteksi FFmpeg tidak dapat diperbarui. Klik Segarkan lagi.",
-          "restartPluginHint": "Mulai ulang Motrix agar plugin aktif mendeteksi pemasangan.",
+          "restartPluginHint": "Mulai ulang KAROX agar plugin aktif mendeteksi pemasangan.",
           "phases": {
             "idle": "Siap mengunduh",
             "metadata": "Memeriksa rilis resmi…",
@@ -2005,15 +2157,15 @@
           "source": "Sumber",
           "location": "Lokasi yang diperiksa",
           "result": "Hasil",
-          "copyManagedPath": "Salin jalur FFmpeg Motrix",
+          "copyManagedPath": "Salin jalur FFmpeg KAROX",
           "editCustomPath": "Edit jalur FFmpeg khusus",
           "finishEditingCustomPath": "Selesai mengedit jalur FFmpeg khusus",
           "notConfigured": "Belum diatur"
         },
         "candidateKind": {
           "manual": "Jalur khusus",
-          "userData": "Direktori data Motrix",
-          "env": "MOTRIX_FFMPEG_BIN",
+          "userData": "Direktori data KAROX",
+          "env": "KAROX_FFMPEG_BIN",
           "path": "PATH sistem"
         },
         "state": {
@@ -2030,27 +2182,27 @@
         "opTimeoutSecDesc": "Waktu maksimum untuk satu operasi media, hingga 3.600 detik.",
         "cleanupStaging": "Bersihkan berkas sementara",
         "cleanupConfirm": "Hapus semua direktori sementara FFmpeg?",
-        "restartHint": "Disimpan. Mulai ulang Motrix agar plugin aktif mendeteksi perubahan.",
+        "restartHint": "Disimpan. Mulai ulang KAROX agar plugin aktif mendeteksi perubahan.",
         "restartNow": "Mulai ulang sekarang",
         "validation": {
           "fileMissing": "Berkas tidak ada pada jalur ini."
         },
         "applyHint": "Simpan untuk menggunakan jalur ini pada unduhan media baru. Pindai ulang di ekstensi browser untuk memperbarui dukungan.",
         "savedTitle": "Pengaturan FFmpeg disimpan",
-        "desktopSavedHint": "Unduhan media baru menggunakan jalur yang disimpan. Mulai ulang Motrix agar plugin aktif mendeteksi perubahan.",
+        "desktopSavedHint": "Unduhan media baru menggunakan jalur yang disimpan. Mulai ulang KAROX agar plugin aktif mendeteksi perubahan.",
         "pipelineUnavailable": "Dukungan unduhan media tidak tersedia.",
         "ffmpegRequired": "Unduhan ini memerlukan FFmpeg. Atur di Pengaturan → Integrasi → Alat media, simpan, lalu coba lagi."
       },
       "pairResolveFailed": "Keputusan Anda tidak dapat dikirim — coba lagi.",
       "appimage": {
         "title": "Integrasi desktop",
-        "desc": "Daftarkan AppImage Motrix ini pada desktop agar browser dan tautan magnet dapat meneruskan unduhan kepadanya.",
+        "desc": "Daftarkan AppImage KAROX ini pada desktop agar browser dan tautan magnet dapat meneruskan unduhan kepadanya.",
         "enable": "Aktifkan integrasi desktop",
         "remove": "Hapus integrasi desktop",
         "prompt": {
-          "title": "Integrasikan Motrix dengan desktop?",
-          "message": "Izinkan AppImage Motrix ini mendaftar pada lingkungan desktop Anda?",
-          "detail": "Motrix akan menambahkan entri desktop dan ikon dalam direktori data pengguna, lalu mendaftarkan dirinya untuk membuka tautan motrix:, tautan magnet, dan berkas .torrent. Dengan demikian, browser dan ekstensi Motrix dapat menjalankan Motrix dan meneruskan unduhan kepadanya. Tidak ada yang ditulis di luar direktori home Anda, dan tindakan ini dapat dibatalkan dari Pengaturan.",
+          "title": "Integrasikan KAROX dengan desktop?",
+          "message": "Izinkan AppImage KAROX ini mendaftar pada lingkungan desktop Anda?",
+          "detail": "KAROX akan menambahkan entri desktop dan ikon dalam direktori data pengguna, lalu mendaftarkan dirinya untuk membuka tautan karox:, tautan magnet, dan berkas .torrent. Dengan demikian, browser dan ekstensi KAROX dapat menjalankan KAROX dan meneruskan unduhan kepadanya. Tidak ada yang ditulis di luar direktori home Anda, dan tindakan ini dapat dibatalkan dari Pengaturan.",
           "accept": "Integrasikan",
           "decline": "Nanti saja"
         },
@@ -2058,11 +2210,11 @@
           "healthy": "Terintegrasi dengan desktop ini.",
           "notIntegrated": "Belum terintegrasi dengan desktop ini.",
           "failedTitle": "Integrasi desktop belum lengkap",
-          "failedDetail": "Motrix tidak dapat mendaftarkan dirinya sebagai pembuka tautannya. Penerusan unduhan dari browser mungkin tidak berfungsi hingga Anda mengaktifkan kembali integrasi desktop.",
-          "removeBlockedDetail": "Motrix tidak dapat memulihkan asosiasi aplikasi sebelumnya yang terverifikasi dengan aman, sehingga entri desktopnya dipertahankan agar tidak meninggalkan asosiasi bawaan yang rusak. Pilih aplikasi bawaan lain di pengaturan desktop, lalu coba hapus integrasi lagi.",
-          "externalManaged": "Integrasi desktop disediakan oleh instalasi Motrix lain."
+          "failedDetail": "KAROX tidak dapat mendaftarkan dirinya sebagai pembuka tautannya. Penerusan unduhan dari browser mungkin tidak berfungsi hingga Anda mengaktifkan kembali integrasi desktop.",
+          "removeBlockedDetail": "KAROX tidak dapat memulihkan asosiasi aplikasi sebelumnya yang terverifikasi dengan aman, sehingga entri desktopnya dipertahankan agar tidak meninggalkan asosiasi bawaan yang rusak. Pilih aplikasi bawaan lain di pengaturan desktop, lalu coba hapus integrasi lagi.",
+          "externalManaged": "Integrasi desktop disediakan oleh instalasi KAROX lain."
         },
-        "movedHint": "Jika Anda memindahkan AppImage saat Motrix ditutup, tautan mungkin gagal menjalankannya hingga Anda membuka Motrix sekali dari lokasi barunya."
+        "movedHint": "Jika Anda memindahkan AppImage saat KAROX ditutup, tautan mungkin gagal menjalankannya hingga Anda membuka KAROX sekali dari lokasi barunya."
       },
       "appimageHost": {
         "title": "Jalankan AppImage dari browser",
@@ -2117,8 +2269,8 @@
       "retrySync": "Coba sinkronkan lagi",
       "applyFailedTitle": "Pengaturan disimpan; beberapa perubahan tidak dapat diterapkan",
       "applyFailedBody": "Konfigurasi yang disimpan tetap dipertahankan. Periksa log aplikasi dan mulai ulang layanan yang terdampak setelah menyelesaikan masalahnya.",
-      "appRestartTitle": "Mulai ulang Motrix untuk menerapkan pengaturan",
-      "appRestartBody": "Pengaturan Anda telah disimpan. Mulai ulang Motrix saat Anda siap."
+      "appRestartTitle": "Mulai ulang KAROX untuk menerapkan pengaturan",
+      "appRestartBody": "Pengaturan Anda telah disimpan. Mulai ulang KAROX saat Anda siap."
     },
     "connection": {
       "originMismatchTitle": "Alamat akses server tidak cocok.",
@@ -2137,15 +2289,15 @@
   },
   "menu": {
     "app": {
-      "title": "Motrix",
-      "about": "Tentang Motrix",
+      "title": "KAROX",
+      "about": "Tentang KAROX",
       "preferences": "Pengaturan…",
       "checkForUpdates": "Periksa pembaruan",
-      "show": "Tampilkan Motrix",
-      "hide": "Sembunyikan Motrix",
+      "show": "Tampilkan KAROX",
+      "hide": "Sembunyikan KAROX",
       "hideOthers": "Sembunyikan lainnya",
       "unhide": "Tampilkan semua",
-      "quit": "Keluar dari Motrix"
+      "quit": "Keluar dari KAROX"
     },
     "file": {
       "title": "Berkas"
@@ -2187,8 +2339,8 @@
     },
     "help": {
       "title": "Bantuan",
-      "officialWebsite": "Situs Motrix",
-      "manual": "Bantuan Motrix",
+      "officialWebsite": "Situs KAROX",
+      "manual": "Bantuan KAROX",
       "changelog": "Catatan rilis",
       "reportProblem": "Laporkan masalah",
       "toggleDevTools": "Tampilkan atau sembunyikan alat pengembang"
@@ -2352,7 +2504,7 @@
         "publicCommands": "Perintah publik baru",
         "publicCommandsSchema": "Skema perintah publik berubah",
         "heap": "Memori yang diminta",
-        "engines": "Versi mesin Motrix",
+        "engines": "Versi mesin KAROX",
         "source": "Sumber paket"
       }
     },
@@ -2394,9 +2546,9 @@
       "attentionGeneric": "Lihat log untuk detailnya.",
       "viewIssue": "Lihat masalah",
       "removeTitle": "Hapus plugin",
-      "removeDesc": "Menghapus plugin ini juga menghapus datanya yang tersimpan di Motrix.",
+      "removeDesc": "Menghapus plugin ini juga menghapus datanya yang tersimpan di KAROX.",
       "uninstallConfirmTitle": "Copot {{name}}?",
-      "uninstallConfirmDesc": "Plugin dan pengaturannya yang tersimpan akan dihapus dari Motrix."
+      "uninstallConfirmDesc": "Plugin dan pengaturannya yang tersimpan akan dihapus dari KAROX."
     },
     "permissions": {
       "empty": "Plugin ini tidak meminta izin apa pun.",
@@ -2424,13 +2576,13 @@
       "emptyHint": "Aktivitas terbaru plugin akan muncul di sini secara otomatis.",
       "emptyFiltered": "Tidak ada entri yang cocok dengan tingkat ini."
     },
-    "lead": "Tambahkan fitur kecil ke Motrix. Pertahankan plugin yang Anda percaya dan nonaktifkan sisanya.",
+    "lead": "Tambahkan fitur kecil ke KAROX. Pertahankan plugin yang Anda percaya dan nonaktifkan sisanya.",
     "search": "Cari plugin",
     "registry": {
       "availableTitle": "Plugin tersedia",
       "featured": "Unggulan",
       "byAuthor": "oleh {{name}}",
-      "requires": "Memerlukan Motrix {{range}}",
+      "requires": "Memerlukan KAROX {{range}}",
       "notInstalled": "Belum terpasang",
       "notFound": "Plugin “{{id}}” tidak ditemukan di registri",
       "viewOnWebsite": "Lihat di motrix.app",
@@ -2446,7 +2598,7 @@
       "builtinUpdateTitle": "Perbarui plugin bawaan",
       "builtinConsentLead": "Pembaruan ini meminta akses baru:",
       "revertToBundled": "Kembalikan ke versi bawaan",
-      "restartRequired": "Pembaruan terpasang. Mulai ulang Motrix untuk menyelesaikan penerapannya.",
+      "restartRequired": "Pembaruan terpasang. Mulai ulang KAROX untuk menyelesaikan penerapannya.",
       "updateInstalled": "Pembaruan terpasang.",
       "actionFailed": "Tindakan tidak dapat diselesaikan."
     },
@@ -2686,7 +2838,7 @@
       "error": {
         "invalidPayload": "Permintaan dari ekstensi tidak valid",
         "invalidUrlScheme": "URL harus menggunakan http: atau https:",
-        "unsupportedKind": "Unduhan {{kind}} tidak didukung di versi Motrix ini",
+        "unsupportedKind": "Unduhan {{kind}} tidak didukung di versi KAROX ini",
         "unsupportedLive": "Siaran langsung tidak dapat diunduh",
         "unsupportedMaster": "Ekstensi mengirim daftar putar master; yang diperlukan adalah daftar putar varian",
         "unsupportedEncryption": "Konten yang dilindungi DRM tidak dapat diunduh",
@@ -2701,7 +2853,9 @@
         "cancelled": "Dibatalkan",
         "internalError": "Kesalahan internal: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Tanya sebelum mengunduh dari browser",
+    "confirmBrowserDownloadsDesc": "Tampilkan dialog unduhan untuk setiap unduhan yang diteruskan oleh ekstensi browser."
   },
   "onboarding": {
     "disclaimer": {
@@ -2712,7 +2866,7 @@
         "chinese": "简体中文"
       },
       "summary": "Baca informasi berikut sebelum melanjutkan.",
-      "body": "Motrix hanya menyediakan pengelolaan unduhan. Motrix tidak menyediakan, menyimpan, menghosting, atau merekomendasikan konten untuk diunduh. Anda harus memastikan bahwa setiap tindakan mengakses, menggunakan, atau membagikan konten melalui Motrix memiliki izin yang sah dan mematuhi hukum hak cipta serta hukum lain yang berlaku. Anda bertanggung jawab atas segala konsekuensi dari mengunduh, menggunakan, atau membagikan konten. Dengan memilih “Setuju dan lanjutkan”, Anda menyatakan telah membaca dan memahami pemberitahuan ini.",
+      "body": "KAROX hanya menyediakan pengelolaan unduhan. KAROX tidak menyediakan, menyimpan, menghosting, atau merekomendasikan konten untuk diunduh. Anda harus memastikan bahwa setiap tindakan mengakses, menggunakan, atau membagikan konten melalui KAROX memiliki izin yang sah dan mematuhi hukum hak cipta serta hukum lain yang berlaku. Anda bertanggung jawab atas segala konsekuensi dari mengunduh, menggunakan, atau membagikan konten. Dengan memilih “Setuju dan lanjutkan”, Anda menyatakan telah membaca dan memahami pemberitahuan ini.",
       "highlights": {
         "downloadManagement": "hanya menyediakan pengelolaan unduhan",
         "authorized": "memiliki izin yang sah",
@@ -2746,7 +2900,7 @@
     },
     "dnsFallback": {
       "title": "{{name}} dicoba ulang dengan DNS sistem",
-      "body": "Motrix tidak dapat menjangkau server DNS, sehingga beralih ke DNS sistem untuk sesi ini."
+      "body": "KAROX tidak dapat menjangkau server DNS, sehingga beralih ke DNS sistem untuk sesi ini."
     },
     "center": {
       "title": "Notifikasi",
@@ -2894,15 +3048,23 @@
     "perSecond": "{{value}}/dtk"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "Protokol mo:// telah dihentikan. Gunakan motrix://.",
-    "deprecatedCommand": "Tindakan tautan ini telah dihentikan. Gunakan kontrol di Motrix.",
+    "title": "KAROX",
+    "deprecatedScheme": "Protokol mo:// telah dihentikan. Gunakan karox://.",
+    "deprecatedCommand": "Tindakan tautan ini telah dihentikan. Gunakan kontrol di KAROX.",
     "unsupportedCommand": "Perintah tautan ini tidak didukung.",
     "unsupportedParameters": "Tautan berisi parameter yang tidak didukung. Tidak ada yang dibuka atau diubah.",
-    "invalidLink": "Tautan Motrix ini tidak valid.",
+    "invalidLink": "Tautan KAROX ini tidak valid.",
     "invalidSource": "Tautan harus berisi satu alamat HTTP, HTTPS, FTP, atau Magnet yang valid.",
     "waitingMerged": "Tugas menunggu kini ditampilkan di Aktif. Tampilan Aktif telah dibuka.",
     "stoppedSplit": "Tugas yang dihentikan dikelompokkan ke Selesai dan Galat. Semua unduhan telah dibuka.",
     "invalidStatus": "Kategori unduhan tidak valid. Semua unduhan telah dibuka."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix masih berjalan",
+      "message": "Tutup Motrix, lalu mulai ulang KAROX untuk mengimpor unduhan dan pengaturan Anda.",
+      "detail": "Data Motrix Anda tidak diubah. Impor hanya dilakukan selama KAROX belum memiliki unduhan sendiri."
+    },
+    "note": "Profil Motrix ini telah disalin ke KAROX, yang kini menggunakan {{target}}. Tidak ada isi folder ini yang diubah atau dihapus, dan Motrix masih dapat menggunakannya."
   }
 }

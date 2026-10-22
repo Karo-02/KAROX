@@ -5,7 +5,6 @@ import {
   REQUIRED_CONTAINER_PLATFORMS,
   resolveContainerPublicationState,
 } from './container-publication-state.mjs'
-import { CONTAINER_REPOSITORIES } from './container-release-metadata.mjs'
 
 const DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/
 const INDEX_MEDIA_TYPES = new Set([
@@ -280,7 +279,7 @@ function verifyProvenance(
       }
       if (
         !string(vcs.source, `${repository} ${platform} VCS source`).includes(
-          'agalwood/Motrix'
+          'Karo-02/KAROX'
         )
       ) {
         throw new Error(`${repository} ${platform} provenance source conflicts`)
@@ -428,7 +427,6 @@ function verifyExpectedPlatformMetadata(
 
 export function verifyContainerPublication({
   builderRunId,
-  dockerHub,
   ghcr,
   maximumBuilderAttempt,
   platformMetadata,
@@ -437,7 +435,6 @@ export function verifyContainerPublication({
 }) {
   const identity = verificationIdentity(builderRunId, maximumBuilderAttempt)
   const publication = resolveContainerPublicationState({
-    dockerHubSnapshot: dockerHub.inspect,
     ghcrSnapshot: ghcr.inspect,
     revision,
     version,
@@ -447,13 +444,6 @@ export function verifyContainerPublication({
       `Container publication is incomplete: ${publication.action}`
     )
   }
-  const dockerHubManifests = verifyArtifact(
-    dockerHub,
-    'Docker Hub',
-    revision,
-    identity.builderRunId,
-    identity.maximumBuilderAttempt
-  )
   const ghcrManifests = verifyArtifact(
     ghcr,
     'GHCR',
@@ -461,79 +451,18 @@ export function verifyContainerPublication({
     identity.builderRunId,
     identity.maximumBuilderAttempt
   )
-  for (const field of ['images', 'attestations']) {
-    for (const platform of REQUIRED_CONTAINER_PLATFORMS) {
-      if (
-        dockerHubManifests[field][platform] !== ghcrManifests[field][platform]
-      ) {
-        throw new Error(
-          `${platform} ${field} disagree across Docker Hub and GHCR`
-        )
-      }
-    }
-  }
   if (platformMetadata !== undefined) {
     verifyExpectedPlatformMetadata(
       platformMetadata,
       version,
       revision,
-      dockerHubManifests
+      ghcrManifests
     )
   }
   return {
     digest: publication.digest,
     platforms: REQUIRED_CONTAINER_PLATFORMS,
-    dockerHub: dockerHubManifests.images,
     ghcr: ghcrManifests.images,
-    sbom: 'SPDX-2.x',
-    provenance: 'SLSA BuildKit',
-  }
-}
-
-export function verifyContainerArtifact({
-  artifact,
-  builderRunId,
-  maximumBuilderAttempt,
-  platformMetadata,
-  repository,
-  revision,
-  version,
-}) {
-  if (!Object.values(CONTAINER_REPOSITORIES).includes(repository)) {
-    throw new Error(`unexpected container repository: ${repository}`)
-  }
-  const identity = verificationIdentity(builderRunId, maximumBuilderAttempt)
-  const publication = resolveContainerPublicationState({
-    dockerHubSnapshot:
-      repository === CONTAINER_REPOSITORIES.dockerHub ? artifact.inspect : null,
-    ghcrSnapshot:
-      repository === CONTAINER_REPOSITORIES.ghcr ? artifact.inspect : null,
-    revision,
-    version,
-  })
-  if (publication.action !== 'copy') {
-    throw new Error('single-registry container artifact is incomplete')
-  }
-  const manifests = verifyArtifact(
-    artifact,
-    repository,
-    revision,
-    identity.builderRunId,
-    identity.maximumBuilderAttempt
-  )
-  if (platformMetadata !== undefined) {
-    verifyExpectedPlatformMetadata(
-      platformMetadata,
-      version,
-      revision,
-      manifests
-    )
-  }
-  return {
-    digest: publication.digest,
-    platforms: REQUIRED_CONTAINER_PLATFORMS,
-    repository,
-    manifests,
     sbom: 'SPDX-2.x',
     provenance: 'SLSA BuildKit',
   }
@@ -542,10 +471,6 @@ export function verifyContainerArtifact({
 function parseArgs(argv) {
   const options = {}
   const allowed = new Set([
-    '--docker-hub-inspect',
-    '--docker-hub-index',
-    '--docker-hub-sbom',
-    '--docker-hub-provenance',
     '--ghcr-inspect',
     '--ghcr-index',
     '--ghcr-sbom',
@@ -553,11 +478,6 @@ function parseArgs(argv) {
     '--builder-run-id',
     '--maximum-builder-attempt',
     '--platform-metadata',
-    '--repository',
-    '--inspect',
-    '--index',
-    '--sbom',
-    '--provenance',
     '--version',
     '--revision',
   ])
@@ -604,17 +524,10 @@ function main() {
     revision: options.revision,
     version: options.version,
   }
-  const result = options.repository
-    ? verifyContainerArtifact({
-        ...common,
-        artifact: readArtifact(options, ''),
-        repository: options.repository,
-      })
-    : verifyContainerPublication({
-        ...common,
-        dockerHub: readArtifact(options, 'docker-hub'),
-        ghcr: readArtifact(options, 'ghcr'),
-      })
+  const result = verifyContainerPublication({
+    ...common,
+    ghcr: readArtifact(options, 'ghcr'),
+  })
   process.stdout.write(`${JSON.stringify(result)}\n`)
 }
 

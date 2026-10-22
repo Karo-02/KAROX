@@ -20,3 +20,7 @@ scripts/verify-electron-package.mjs text eol=lf
 scripts/sign-macos.mjs text eol=lf
 build/entitlements.safari.plist text eol=lf
 build/app.motrix.safari.bootstrap.plist text eol=lf
+
+# pnpm parses patch files byte-for-byte; a CRLF checkout (Windows autocrlf)
+# makes them fail with "unexpected line in hunk body".
+patches/*.patch text eol=lf

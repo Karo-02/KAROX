@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 import type { Updater } from '../update-manager'
 
 export interface FakeUpdater extends Updater {
+  setFeedURL: NonNullable<Updater['setFeedURL']>
   fire(event: string, ...args: unknown[]): void
 }
 
@@ -24,6 +25,7 @@ export function createFakeUpdater(): FakeUpdater {
     checkForUpdates: vi.fn().mockResolvedValue(undefined),
     downloadUpdate: vi.fn().mockResolvedValue(undefined),
     quitAndInstall: vi.fn(),
+    setFeedURL: vi.fn(),
     fire(event: string, ...args: unknown[]) {
       for (const h of listeners.get(event) ?? []) h(...args)
     },

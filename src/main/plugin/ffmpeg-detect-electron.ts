@@ -15,6 +15,8 @@ import {
   type FfmpegDetectionResult,
 } from '@core/plugin/capabilities/ffmpeg-detect'
 import type { SettingsManager } from '@core/settings/settings-manager'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import { makeElectronFfmpegProbe } from './ffmpeg-probe-electron'
 
 export interface ElectronFfmpegDetectOptions {
@@ -24,13 +26,18 @@ export interface ElectronFfmpegDetectOptions {
 }
 
 /**
- * Desktop builds document MOTRIX_FFMPEG_BIN. Keep the earlier
- * MOTRIX_FFMPEG_PATH spelling as a fallback for existing installations.
+ * Desktop builds document KAROX_FFMPEG_BIN. Keep the earlier FFMPEG_PATH
+ * spelling as a fallback for existing installations. Each name also accepts
+ * its deprecated MOTRIX_ form, and an empty value counts as unset.
  */
 export function resolveElectronFfmpegEnvPath(
   env: NodeJS.ProcessEnv = process.env
 ): string | null {
-  return env.MOTRIX_FFMPEG_BIN ?? env.MOTRIX_FFMPEG_PATH ?? null
+  return (
+    resolveEnvAlias(env, RuntimeEnv.FFMPEG_BIN).value ??
+    resolveEnvAlias(env, RuntimeEnv.FFMPEG_PATH).value ??
+    null
+  )
 }
 
 export function makeElectronFfmpegDetect(

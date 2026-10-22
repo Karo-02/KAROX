@@ -1,3 +1,4 @@
+import { MAIN_QUEUE_ID, type QueueEntry } from '@shared/schemas/download-queue'
 import type { DownloadTask } from '@shared/types/task'
 import { TaskStatus, TaskType } from '@shared/types/task'
 import { taskMatchesView } from '../../lib/task-views'
@@ -21,16 +22,62 @@ export function taskMatchesTab(task: DownloadTask, tab: DownloadsTab): boolean {
   }
 }
 
-/** Search and protocol filters share the current status tab's scope. */
+/** Queue memberships by task id, as `useQueueEntryMap` provides them. */
+export type QueueEntryLookup = ReadonlyMap<string, Pick<QueueEntry, 'queueId'>>
+
+/** A task without a membership belongs to the Main queue. */
+export function taskQueueId(
+  task: DownloadTask,
+  entryMap: QueueEntryLookup | undefined
+): string {
+  return entryMap?.get(task.id)?.queueId ?? MAIN_QUEUE_ID
+}
+
+/** A missing or empty `queueId` matches every task. */
+export function taskMatchesQueue(
+  task: DownloadTask,
+  queueId: string | null | undefined,
+  entryMap: QueueEntryLookup | undefined
+): boolean {
+  return !queueId || taskQueueId(task, entryMap) === queueId
+}
+
+/** Number of tasks in each queue; queues without tasks have no entry. */
+export function countTasksByQueue(
+  tasks: readonly DownloadTask[],
+  entryMap: QueueEntryLookup | undefined
+): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const task of tasks) {
+    if (task.status === TaskStatus.Removed) continue
+    const queueId = taskQueueId(task, entryMap)
+    counts.set(queueId, (counts.get(queueId) ?? 0) + 1)
+  }
+  return counts
+}
+
+/** Read `?queue=<id>`; blank values mean no queue filter. */
+export function parseQueueParam(value: string | null): string | null {
+  const id = value?.trim()
+  return id ? id : null
+}
+
+/**
+ * Search, protocol and queue filters share the current status tab's scope.
+ * `entryMap` resolves queue membership; without it every task counts as Main.
+ */
 export function applyFilter(
   tasks: readonly DownloadTask[],
   tab: DownloadsTab,
   types: readonly TaskType[],
-  query = ''
+  query = '',
+  queueId?: string | null,
+  entryMap?: QueueEntryLookup
 ): readonly DownloadTask[] {
   return tasks.filter((t) => {
     if (!taskMatchesTab(t, tab)) return false
     if (!taskMatchesQuery(t, query)) return false
+    if (!taskMatchesQueue(t, queueId, entryMap)) return false
     if (types.length === 0) return true
     return types.includes(t.type)
   })

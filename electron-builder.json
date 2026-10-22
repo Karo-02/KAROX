@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "app.motrix.native",
-  "productName": "Motrix",
-  "copyright": "Copyright © 2026 Dr_rOot",
+  "appId": "com.karox.app",
+  "productName": "KAROX",
+  "copyright": "Copyright © 2026 Karo",
   "toolsets": {
     "appimage": "1.0.3"
   },
@@ -78,8 +78,8 @@
   },
   "protocols": [
     {
-      "name": "Motrix Protocol",
-      "schemes": ["motrix"]
+      "name": "KAROX Protocol",
+      "schemes": ["karox"]
     },
     {
       "name": "Magnet Protocol",
@@ -90,7 +90,7 @@
     "category": "public.app-category.utilities",
     "type": "distribution",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
-    "bundleShortVersion": "2.0.0",
+    "bundleShortVersion": "1.0.0",
     "bundleVersion": "2.0.1",
     "minimumSystemVersion": "13.0",
     "hardenedRuntime": true,
@@ -107,8 +107,8 @@
       }
     ],
     "extendInfo": {
-      "NSAppleEventsUsageDescription": "Motrix requests permission to shut down your Mac when all downloads finish, only when you enable this action.",
-      "NSLocalNetworkUsageDescription": "Motrix uses the local network for UPnP port mapping and discovering download peers."
+      "NSAppleEventsUsageDescription": "KAROX requests permission to shut down your Mac when all downloads finish, only when you enable this action.",
+      "NSLocalNetworkUsageDescription": "KAROX uses the local network for UPnP port mapping and discovering download peers."
     },
     "sign": "./scripts/sign-macos.mjs",
     "extraFiles": [
@@ -191,10 +191,11 @@
     "perMachine": false
   },
   "linux": {
-    "executableName": "motrix",
+    "executableName": "karox",
+    "maintainer": "Karo <https://github.com/Karo-02>",
     "category": "Network",
     "synopsis": "Full-featured download manager",
-    "description": "Motrix is a full-featured download manager that supports HTTP, FTP, BitTorrent and Magnet downloads.",
+    "description": "KAROX is a full-featured download manager that supports HTTP, FTP, BitTorrent and Magnet downloads.",
     "fileAssociations": [
       {
         "ext": "torrent",
@@ -206,16 +207,16 @@
     "mimeTypes": [
       "application/x-bittorrent",
       "x-scheme-handler/magnet",
-      "x-scheme-handler/motrix"
+      "x-scheme-handler/karox"
     ],
     "desktop": {
       "entry": {
-        "Name": "Motrix",
+        "Name": "KAROX",
         "GenericName": "Download Manager",
         "Comment": "Full-featured download manager",
         "Keywords": "download;bittorrent;magnet;aria2;",
-        "MimeType": "application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/motrix;",
-        "StartupWMClass": "Motrix"
+        "MimeType": "application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/karox;",
+        "StartupWMClass": "KAROX"
       }
     },
     "target": [
@@ -229,7 +230,7 @@
       { "from": "./dist/builtin-plugins", "to": "./builtin-plugins" },
       {
         "from": "./build/256x256.png",
-        "to": "./icons/motrix-appimage-256.png"
+        "to": "./icons/karox-appimage-256.png"
       },
       { "from": "./extra/linux/${arch}/", "to": "./extra/linux/${arch}/" },
       {
@@ -267,7 +268,7 @@
   },
   "pacman": {
     "artifactName": "${productName}-${version}-${arch}.${ext}",
-    "packageName": "motrix",
+    "packageName": "karox",
     "compression": "zstd",
     "depends": [
       "alsa-lib",
@@ -302,13 +303,7 @@
       "--iteration",
       "1",
       "--provides",
-      "motrix",
-      "--conflicts",
-      "motrix-bin",
-      "--conflicts",
-      "motrix-git",
-      "--conflicts",
-      "motrix-beta-bin",
+      "karox",
       "--pacman-optional-depends",
       "libayatana-appindicator: system tray integration"
     ]
@@ -319,7 +314,8 @@
   "detectUpdateChannel": true,
   "generateUpdatesFilesForAllChannels": true,
   "publish": {
-    "provider": "generic",
-    "url": "https://dl.motrix.app/releases/"
+    "provider": "github",
+    "owner": "Karo-02",
+    "repo": "KAROX"
   }
 }

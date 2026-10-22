@@ -22,6 +22,7 @@ export const TASK_SORT_COLUMNS = [
   'connections',
   'createdAt',
   'finishedAt',
+  'queue',
 ] as const
 
 export type TaskSortColumn = (typeof TASK_SORT_COLUMNS)[number]
@@ -50,6 +51,7 @@ const DEFAULT_DIRECTION: Record<TaskSortColumn, TaskSortDirection> = {
   connections: 'desc',
   createdAt: 'desc',
   finishedAt: 'desc',
+  queue: 'asc',
 }
 
 // Lifecycle order keeps related states together regardless of UI language.
@@ -75,9 +77,16 @@ export function nextTaskSort(
   return { column, direction: sort.direction === 'asc' ? 'desc' : 'asc' }
 }
 
+/**
+ * Position of a task's queue in the queue list, or `null` when unknown. The
+ * Queue column sorts by it so tasks of one queue stay together in list order.
+ */
+export type QueueRank = (task: DownloadTask) => number | null
+
 function numericValue(
   task: DownloadTask,
-  column: Exclude<TaskSortColumn, 'name'>
+  column: Exclude<TaskSortColumn, 'name'>,
+  queueRank: QueueRank | undefined
 ): number | null {
   switch (column) {
     case 'size':
@@ -97,13 +106,16 @@ function numericValue(
     case 'createdAt':
     case 'finishedAt':
       return getTaskTimestamp(task, column)
+    case 'queue':
+      return queueRank?.(task) ?? null
   }
 }
 
 export function sortTasks(
   tasks: readonly DownloadTask[],
   sort: TaskSort,
-  locale: string
+  locale: string,
+  queueRank?: QueueRank
 ): readonly DownloadTask[] {
   const { column, direction } = sort ?? DEFAULT_TASK_SORT
   const multiplier = direction === 'asc' ? 1 : -1
@@ -120,8 +132,8 @@ export function sortTasks(
   // Sort a copy and retain the source order for equal values. The default
   // ordering also applies to new tasks appended to a live snapshot.
   return [...tasks].sort((a, b) => {
-    const left = numericValue(a, column)
-    const right = numericValue(b, column)
+    const left = numericValue(a, column, queueRank)
+    const right = numericValue(b, column, queueRank)
     const leftMissing = left === null || !Number.isFinite(left)
     const rightMissing = right === null || !Number.isFinite(right)
     // Dashes and unavailable estimates stay last in either direction.

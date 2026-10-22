@@ -13,6 +13,11 @@ RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/native-host/package.json ./packages/native-host/package.json
+# Every workspace project and the pnpm patches must be present for the
+# frozen lockfile to install; only their manifests are needed here.
+COPY packages/bridge-protocol/package.json ./packages/bridge-protocol/package.json
+COPY packages/extension/package.json ./packages/extension/package.json
+COPY patches ./patches
 COPY scripts/postinstall.mjs ./scripts/postinstall.mjs
 COPY scripts/fetch-engine.mjs ./scripts/fetch-engine.mjs
 # The Server build fetches its target-specific aria2_motrix release explicitly.
@@ -31,6 +36,11 @@ RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/native-host/package.json ./packages/native-host/package.json
+# Every workspace project and the pnpm patches must be present for the
+# frozen lockfile to install; only their manifests are needed here.
+COPY packages/bridge-protocol/package.json ./packages/bridge-protocol/package.json
+COPY packages/extension/package.json ./packages/extension/package.json
+COPY patches ./patches
 COPY scripts/postinstall.mjs ./scripts/postinstall.mjs
 COPY scripts/fetch-engine.mjs ./scripts/fetch-engine.mjs
 ENV CI=true \
@@ -74,7 +84,9 @@ RUN apk add --no-cache ca-certificates \
            /opt/yarn-v1.22.22 \
  && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
           /usr/local/bin/pnpm /usr/local/bin/yarn /usr/local/bin/yarnpkg \
- && printf '%s\n' '#!/bin/sh' 'exec node /app/dist/server/motrix-admin.mjs "$@"' > /usr/local/bin/motrix-admin \
+ && printf '%s\n' '#!/bin/sh' 'exec node /app/dist/server/karox-admin.mjs "$@"' > /usr/local/bin/karox-admin \
+ && chmod 0755 /usr/local/bin/karox-admin \
+ && printf '%s\n' '#!/bin/sh' 'exec node /app/dist/server/karox-admin.mjs "$@"' > /usr/local/bin/motrix-admin \
  && chmod 0755 /usr/local/bin/motrix-admin \
  && mkdir -p /data/home /data/tmp /downloads \
  && chown -R node:node /data /downloads
@@ -95,19 +107,25 @@ COPY --from=build --chown=node:node /app/THIRD_PARTY_LICENSES ./THIRD_PARTY_LICE
 COPY --from=build --chown=node:node /app/build/legal/THIRD_PARTY_DEPENDENCIES.md ./legal/THIRD_PARTY_DEPENDENCIES.md
 COPY --from=build --chown=node:node /app/build/legal/THIRD_PARTY_LICENSES.txt ./legal/THIRD_PARTY_LICENSES.txt
 COPY --from=build --chown=node:node /app/build/legal/sbom.spdx.json ./legal/sbom.spdx.json
+# The KAROX_* paths below are baked in because they describe the image layout
+# (the /data and /downloads volumes, bundled aria2, renderer, and plugins), so a
+# plain `docker run` needs no configuration. Because KAROX_* wins over the
+# deprecated MOTRIX_* names, an operator's old `-e MOTRIX_DATA_DIR=...` is
+# ignored for these variables; the server logs a warning at startup naming each
+# shadowed variable. Rename such settings to KAROX_*.
 ENV YARN_VERSION= \
     PATH=/app/bin:${PATH} \
     NODE_ENV=production \
-    MOTRIX_DATA_DIR=/data \
-    MOTRIX_TEMP_DIR=/data/tmp \
-    MOTRIX_PLUGIN_DIR=/data/plugins \
-    MOTRIX_EXTRA_DIR=/app/extra \
-    MOTRIX_ARIA2_BIN=/app/bin/aria2c \
-    MOTRIX_FINALIZE_FS_BIN=/app/bin/motrix-finalize-fs \
-    MOTRIX_DEFAULT_SAVE_DIR=/downloads \
-    MOTRIX_ALLOWED_SAVE_DIRS=/downloads \
-    MOTRIX_RENDERER_DIR=/app/dist/renderer-web \
-    MOTRIX_BUILTIN_PLUGIN_DIR=/app/builtin-plugins \
+    KAROX_DATA_DIR=/data \
+    KAROX_TEMP_DIR=/data/tmp \
+    KAROX_PLUGIN_DIR=/data/plugins \
+    KAROX_EXTRA_DIR=/app/extra \
+    KAROX_ARIA2_BIN=/app/bin/aria2c \
+    KAROX_FINALIZE_FS_BIN=/app/bin/motrix-finalize-fs \
+    KAROX_DEFAULT_SAVE_DIR=/downloads \
+    KAROX_ALLOWED_SAVE_DIRS=/downloads \
+    KAROX_RENDERER_DIR=/app/dist/renderer-web \
+    KAROX_BUILTIN_PLUGIN_DIR=/app/builtin-plugins \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     HOME=/data/home \
     TMPDIR=/data/tmp \
@@ -128,33 +146,41 @@ RUN apk add --no-cache ca-certificates \
            /opt/yarn-v1.22.22 \
  && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
           /usr/local/bin/pnpm /usr/local/bin/yarn /usr/local/bin/yarnpkg \
- && printf '%s\n' '#!/bin/sh' 'exec node /app/dist/server/motrix-admin.mjs "$@"' > /usr/local/bin/motrix-admin \
+ && printf '%s\n' '#!/bin/sh' 'exec node /app/dist/server/karox-admin.mjs "$@"' > /usr/local/bin/karox-admin \
+ && chmod 0755 /usr/local/bin/karox-admin \
+ && printf '%s\n' '#!/bin/sh' 'exec node /app/dist/server/karox-admin.mjs "$@"' > /usr/local/bin/motrix-admin \
  && chmod 0755 /usr/local/bin/motrix-admin \
  && mkdir -p /data/home /data/tmp /downloads \
  && chown -R node:node /data /downloads
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist/server-app/ ./
-LABEL org.opencontainers.image.title="Motrix Server" \
-      org.opencontainers.image.description="Motrix Server web download manager for persistent NAS deployments" \
-      org.opencontainers.image.url="https://motrix.app" \
-      org.opencontainers.image.documentation="https://github.com/agalwood/Motrix/blob/main/docs/docker-server.md" \
-      org.opencontainers.image.source="https://github.com/agalwood/Motrix" \
+LABEL org.opencontainers.image.title="KAROX Server" \
+      org.opencontainers.image.description="KAROX Server web download manager for persistent NAS deployments" \
+      org.opencontainers.image.url="https://github.com/Karo-02/KAROX" \
+      org.opencontainers.image.documentation="https://github.com/Karo-02/KAROX/blob/main/docs/docker-server.md" \
+      org.opencontainers.image.source="https://github.com/Karo-02/KAROX" \
       org.opencontainers.image.revision="${OCI_REVISION}" \
       org.opencontainers.image.version="${OCI_VERSION}" \
       org.opencontainers.image.licenses="MIT"
+# The KAROX_* paths below are baked in because they describe the image layout
+# (the /data and /downloads volumes, bundled aria2, renderer, and plugins), so a
+# plain `docker run` needs no configuration. Because KAROX_* wins over the
+# deprecated MOTRIX_* names, an operator's old `-e MOTRIX_DATA_DIR=...` is
+# ignored for these variables; the server logs a warning at startup naming each
+# shadowed variable. Rename such settings to KAROX_*.
 ENV YARN_VERSION= \
     PATH=/app/bin:${PATH} \
     NODE_ENV=production \
-    MOTRIX_DATA_DIR=/data \
-    MOTRIX_TEMP_DIR=/data/tmp \
-    MOTRIX_PLUGIN_DIR=/data/plugins \
-    MOTRIX_EXTRA_DIR=/app/extra \
-    MOTRIX_ARIA2_BIN=/app/bin/aria2c \
-    MOTRIX_FINALIZE_FS_BIN=/app/bin/motrix-finalize-fs \
-    MOTRIX_DEFAULT_SAVE_DIR=/downloads \
-    MOTRIX_ALLOWED_SAVE_DIRS=/downloads \
-    MOTRIX_RENDERER_DIR=/app/dist/renderer-web \
-    MOTRIX_BUILTIN_PLUGIN_DIR=/app/builtin-plugins \
+    KAROX_DATA_DIR=/data \
+    KAROX_TEMP_DIR=/data/tmp \
+    KAROX_PLUGIN_DIR=/data/plugins \
+    KAROX_EXTRA_DIR=/app/extra \
+    KAROX_ARIA2_BIN=/app/bin/aria2c \
+    KAROX_FINALIZE_FS_BIN=/app/bin/motrix-finalize-fs \
+    KAROX_DEFAULT_SAVE_DIR=/downloads \
+    KAROX_ALLOWED_SAVE_DIRS=/downloads \
+    KAROX_RENDERER_DIR=/app/dist/renderer-web \
+    KAROX_BUILTIN_PLUGIN_DIR=/app/builtin-plugins \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     HOME=/data/home \
     TMPDIR=/data/tmp \

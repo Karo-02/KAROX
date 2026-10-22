@@ -1,3 +1,11 @@
+import {
+  createCaptureHandlers,
+  type DownloadCaptureCoordinator,
+} from '@core/capture/download-capture-coordinator'
+import {
+  createLinkBatchHandlers,
+  type LinkBatchHandlerDeps,
+} from '@core/capture/link-batch-handlers'
 import type { Aria2RpcClient } from '@core/engine/aria2/aria2-rpc-client'
 import type { DnsFallbackConsumer } from '@core/engine/aria2/dns-fallback'
 import { dnsModeToAsyncDns } from '@core/engine/aria2/dns-fallback'
@@ -26,6 +34,9 @@ import {
   type AppliedDownloadProxyPolicy,
   UNAVAILABLE_APPLIED_DOWNLOAD_PROXY_POLICY,
 } from '@core/proxy/applied-download-proxy-policy'
+import { createQueueHandlers } from '@core/queue/queue-handlers'
+import type { QueueTaskControls } from '@core/queue/queue-host-actions'
+import type { DownloadQueueService } from '@core/queue/queue-service'
 import type { MotrixDatabase } from '@core/session/motrix-database'
 import type { SessionManager } from '@core/session/session-manager'
 import { applySavedSettings } from '@core/settings/apply-saved-settings'
@@ -34,6 +45,7 @@ import { createSaveDownloadsSettingsHandler } from '@core/settings/downloads-set
 import { createSaveGeneralSettingsHandler } from '@core/settings/general-settings'
 import type { SettingsManager } from '@core/settings/settings-manager'
 import {
+  type BulkQueueControl,
   clearStoppedTasks,
   pauseAllTasks,
   pauseTask,
@@ -184,6 +196,28 @@ export interface ServerCommandContext {
     ServerDirectoryService,
     'create' | 'resolvePreferenceDirectory'
   >
+  /**
+   * Download queues: create-task admission, the user-control marking of
+   * pause/resume, and the queue command channels.
+   */
+  queueService: DownloadQueueService
+  /** Runs a queue scheduler pass after a queue starts or stops. */
+  evaluateQueues?: () => void
+  /**
+   * Late-binds the queue scheduler's task controls. They share the deps of
+   * the pause/resume/retry commands minus the hooks that mark a task as
+   * user-controlled. Called synchronously during handler construction.
+   */
+  bindQueueTaskControls?: (controls: QueueTaskControls) => void
+  /** The queues' part in Pause all / Resume all (`createQueueBulkControl`). */
+  queueBulkControl: BulkQueueControl
+  /** Pending browser captures (`ResolveDownloadCapture`). */
+  captureCoordinator: Pick<
+    DownloadCaptureCoordinator,
+    'resolve' | 'listPending'
+  >
+  /** Pending link batches (`ResolveLinkBatch`, `OfferLinkBatch`). */
+  linkBatch: LinkBatchHandlerDeps
 }
 
 export function buildServerCommandHandlers(
@@ -234,6 +268,8 @@ export function buildServerCommandHandlers(
     publishTaskUpdate,
     publishTaskUpdateNow,
     downloadPathPolicy,
+    queueService,
+    captureCoordinator,
   } = ctx
 
   const persistTask =
@@ -282,13 +318,15 @@ export function buildServerCommandHandlers(
     assertEngineReady: () => supervisor.assertReady(),
     prepareSaveDir: (requested: string) =>
       downloadPathPolicy.prepareSaveDir(requested),
+    queueAdmission: queueService,
   }
 
   const log = getLogger('server:commands')
 
-  // Shared by the singular AND plural task command handlers below — one
-  // deps bundle per action family so the two arities cannot drift.
-  const pauseResumeDeps = {
+  // The queue scheduler's start/hold controls. Explicit engine controls still
+  // supersede a temporary Tracker pause lease, but they never mark the queue
+  // entry as user-controlled.
+  const queueControlDeps = {
     onPauseRequested: (taskId: string) =>
       trackerManager.noteTaskControl?.(taskId, true),
     onResumeRequested: (taskId: string) =>
@@ -304,6 +342,22 @@ export function buildServerCommandHandlers(
     runTaskMutation,
     publishTaskUpdate,
     publishTaskUpdateNow,
+  }
+  // Shared by the singular AND plural task command handlers below — one
+  // deps bundle per action family so the two arities cannot drift. A user's
+  // pause or resume takes the task out of its queue's control, and bulk
+  // resume leaves held tasks to their queue.
+  const pauseResumeDeps = {
+    ...queueControlDeps,
+    onPauseRequested: (taskId: string) => {
+      trackerManager.noteTaskControl?.(taskId, true)
+      queueService.noteUserControl(taskId, 'pause')
+    },
+    onResumeRequested: (taskId: string) => {
+      trackerManager.noteTaskControl?.(taskId, false)
+      queueService.noteUserControl(taskId, 'resume')
+    },
+    isQueueHeld: (taskId: string) => queueService.isHeld(taskId),
   }
   const stopSeedingDeps = {
     taskManager,
@@ -345,6 +399,61 @@ export function buildServerCommandHandlers(
   // The DNS fallback consumer retries through the same deps bundle as
   // Commands.ReAddTasks so the automatic and user-initiated paths match.
   bindTaskRetry?.((id) => reAddTask(id, reAddDeps))
+  /** The Commands.RetryTasks body for one task. */
+  const retryTask = async (id: string): Promise<void> => {
+    const task = taskManager.getById(id)
+    if (task && canRetryMagnetMetadata(task)) {
+      await magnetTracker.retryMetadata(id)
+      return
+    }
+    await reAddTask(id, reAddDeps)
+  }
+  ctx.bindQueueTaskControls?.({
+    start: (id) => resumeTask(id, queueControlDeps),
+    hold: (id) => pauseTask(id, queueControlDeps),
+    retry: retryTask,
+  })
+  // Pause all / Resume all also stop and restart the download queues.
+  const bulkTaskDeps = {
+    ...pauseResumeDeps,
+    queueBulkControl: ctx.queueBulkControl,
+  }
+  /**
+   * Queue placement for a magnet whose metadata MagnetTracker fetches; the
+   * shared create path (and its admission) runs only once files are chosen.
+   */
+  const admitMagnetFetch = (
+    taskId: string,
+    req: { queueId?: string; start: boolean; description?: string }
+  ): void => {
+    try {
+      queueService.assign(taskId, {
+        ...(req.queueId === undefined ? {} : { queueId: req.queueId }),
+        state: req.start ? 'manual' : 'waiting',
+        ...(req.description ? { description: req.description } : {}),
+      })
+    } catch (err) {
+      log.warn({ err, taskId }, 'magnet queue admission failed')
+    }
+  }
+  /**
+   * Whether the BT download that replaces a magnet's metadata fetch starts
+   * paused: its queue holds it, or the files were confirmed with "download
+   * later".
+   */
+  const holdSwappedMagnet = (
+    taskId: string,
+    req: { queueId?: string; start: boolean; description?: string }
+  ): boolean => {
+    if (!req.start && !queueService.isHeld(taskId)) {
+      const queueId = req.queueId ?? queueService.getEntry(taskId)?.queueId
+      admitMagnetFetch(taskId, {
+        ...req,
+        ...(queueId === undefined ? {} : { queueId }),
+      })
+    }
+    return queueService.isHeld(taskId)
+  }
   const removeDeps = {
     taskManager,
     adapter,
@@ -397,6 +506,14 @@ export function buildServerCommandHandlers(
   })
 
   return {
+    ...createQueueHandlers(queueService, {
+      evaluate: () => ctx.evaluateQueues?.(),
+    }).commands,
+    ...createCaptureHandlers(captureCoordinator).commands,
+    ...createLinkBatchHandlers(ctx.linkBatch).commands,
+    // The browser host has no native picker; the renderer offers a typed path.
+    [Commands.PickOpenPath]: async () => null,
+
     [Commands.InstallFfmpeg]: async (payload: unknown) => {
       z.undefined().parse(payload)
       return { ok: false, error: 'unsupported' }
@@ -490,6 +607,9 @@ export function buildServerCommandHandlers(
             }
             if (!taskId) return { ok: true }
             const existing = taskManager.getById(taskId)
+            if (existing?.status === TaskStatus.FetchingMetadata) {
+              admitMagnetFetch(taskId, req)
+            }
             if (
               existing?.status === TaskStatus.Completed ||
               existing?.status === TaskStatus.Error
@@ -565,6 +685,7 @@ export function buildServerCommandHandlers(
                     saveDir,
                     name: req.displayName,
                     duplicatePolicy: req.duplicatePolicy,
+                    pause: holdSwappedMagnet(req.existingTaskId, req),
                   },
                   {
                     db: motrixDatabase,
@@ -619,10 +740,11 @@ export function buildServerCommandHandlers(
     [Commands.MoveTasks]: async (rawPayload: unknown) =>
       moveTasks(moveTasksPayloadSchema.parse(rawPayload), pauseResumeDeps),
 
+    // Also the bodies of the HTTP pause-all / resume-all routes.
     [Commands.PauseAllTasks]: async () =>
-      toBulkTaskCommandResult(await pauseAllTasks(pauseResumeDeps)),
+      toBulkTaskCommandResult(await pauseAllTasks(bulkTaskDeps)),
     [Commands.ResumeAllTasks]: async () =>
-      toBulkTaskCommandResult(await resumeAllTasks(pauseResumeDeps)),
+      toBulkTaskCommandResult(await resumeAllTasks(bulkTaskDeps)),
     [Commands.ClearStoppedTasks]: async (rawPayload: unknown) =>
       clearStoppedTasks(removeDeps, taskIdsPayloadSchema.parse(rawPayload)),
 
@@ -661,14 +783,7 @@ export function buildServerCommandHandlers(
     [Commands.RetryTasks]: async (rawPayload: unknown) => {
       const taskIds = taskIdsPayloadSchema.parse(rawPayload)
       return toBulkTaskCommandResult(
-        await runBulkTaskAction(taskIds, reAddDeps, async (id) => {
-          const task = taskManager.getById(id)
-          if (task && canRetryMagnetMetadata(task)) {
-            await magnetTracker.retryMetadata(id)
-            return
-          }
-          await reAddTask(id, reAddDeps)
-        })
+        await runBulkTaskAction(taskIds, reAddDeps, retryTask)
       )
     },
 

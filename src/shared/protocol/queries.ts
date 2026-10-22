@@ -89,6 +89,22 @@ export const Queries = {
   GetLinuxDefaultAssociations: 'query:getLinuxDefaultAssociations',
   GetWindowsDefaultAssociations: 'query:getWindowsDefaultAssociations',
   GetApplicationMenu: 'query:getApplicationMenu',
+  // Download queues (@shared/schemas/download-queue.ts). Returns
+  // QueuesSnapshot; refetch after QueuesChanged. Both shells register the
+  // queue and capture channels.
+  ListQueues: 'query:listQueues',
+  // {taskId} -> {description}; an absent description is ''.
+  GetTaskDescription: 'query:getTaskDescription',
+  // Download capture (@shared/schemas/download-capture.ts).
+  // ProbeDownloadUrlRequest -> ProbeDownloadUrlResult.
+  ProbeDownloadUrl: 'query:probeDownloadUrl',
+  // Returns DownloadCaptureRequest[] in arrival order.
+  ListPendingDownloadCaptures: 'query:listPendingDownloadCaptures',
+  // Link picker (@shared/schemas/link-batch.ts). Returns LinkBatchRequest[]
+  // in arrival order; refetch after reconnect.
+  ListPendingLinkBatches: 'query:listPendingLinkBatches',
+  // ProbeLinkBatchItemsRequest -> ProbeLinkBatchItemsResult.
+  ProbeLinkBatchItems: 'query:probeLinkBatchItems',
 } as const
 
 export type QueryChannel = (typeof Queries)[keyof typeof Queries]

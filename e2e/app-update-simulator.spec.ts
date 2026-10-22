@@ -11,7 +11,7 @@ test.describe('development update simulator', () => {
       app = await launchMotrix({
         userDataDir,
         rpcPort,
-        extraEnv: { MOTRIX_UPDATE_SIMULATOR: '1' },
+        extraEnv: { KAROX_UPDATE_SIMULATOR: '1' },
       })
       const page = await app.firstWindow()
       await page.waitForLoadState('domcontentloaded')

@@ -24,7 +24,7 @@ const MAX_ZSYNC_BYTES = 32 * 1024 * 1024
 export function expectedAppImageName(version, arch) {
   const architecture = APPIMAGE_ARCH[arch]
   if (!architecture) throw new Error(`Unsupported AppImage arch: ${arch}`)
-  return `Motrix-${version}-${architecture.artifact}.AppImage`
+  return `KAROX-${version}-${architecture.artifact}.AppImage`
 }
 
 export function expectedZsyncName(version, arch) {
@@ -42,8 +42,8 @@ export function nativeUpdateInformation(version, arch) {
   if (!architecture) throw new Error(`Unsupported AppImage arch: ${arch}`)
   const release = metadata.channel === 'stable' ? 'latest' : 'latest-pre'
   return (
-    `gh-releases-zsync|agalwood|Motrix|${release}|` +
-    `Motrix-*-${architecture.artifact}.AppImage.zsync`
+    `gh-releases-zsync|Karo-02|KAROX|${release}|` +
+    `KAROX-*-${architecture.artifact}.AppImage.zsync`
   )
 }
 

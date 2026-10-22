@@ -90,7 +90,7 @@ async function assertDirectRootsResolve(stageRoot, dependencies) {
 }
 
 async function assertOperatorCli(stageRoot, timeoutMs) {
-  const executable = path.join(stageRoot, 'dist/server/motrix-admin.mjs')
+  const executable = path.join(stageRoot, 'dist/server/karox-admin.mjs')
   await withTimeout(
     new Promise((resolve, reject) => {
       const child = spawn(process.execPath, [executable, '--help'], {
@@ -108,7 +108,10 @@ async function assertOperatorCli(stageRoot, timeoutMs) {
       })
       child.once('error', reject)
       child.once('exit', (code) => {
-        if (code === 0 && stdout.includes('motrix-admin pairing pending')) {
+        if (
+          code === 0 &&
+          /(?:karox|motrix)-admin pairing pending/.test(stdout)
+        ) {
           resolve()
           return
         }
@@ -327,7 +330,7 @@ export async function smokeServerPackage(options) {
     process.platform === 'win32' ? 'aria2c.exe' : 'aria2c'
   )
   const aria2Source = path.resolve(
-    options.aria2Bin ?? process.env.MOTRIX_ARIA2_BIN ?? bundledAria2
+    options.aria2Bin ?? process.env.KAROX_ARIA2_BIN ?? bundledAria2
   )
   if (!(await stat(stageRoot)).isDirectory()) {
     throw new Error('staged Server app is not a directory')
@@ -376,14 +379,14 @@ export async function smokeServerPackage(options) {
         ...process.env,
         HOME: homeDir,
         LOG_LEVEL: 'info',
-        MOTRIX_ARIA2_BIN: aria2Bin,
-        MOTRIX_BUILTIN_PLUGIN_DIR: path.join(stageRoot, 'builtin-plugins'),
-        MOTRIX_DATA_DIR: dataDir,
-        MOTRIX_EXTRA_DIR: path.join(stageRoot, 'extra'),
-        MOTRIX_MDXP_PORT: '0',
-        MOTRIX_OPERATOR_TOKEN: operatorToken,
-        MOTRIX_PLUGIN_DIR: path.join(dataDir, 'plugins'),
-        MOTRIX_RENDERER_DIR: path.join(stageRoot, 'dist/renderer-web'),
+        KAROX_ARIA2_BIN: aria2Bin,
+        KAROX_BUILTIN_PLUGIN_DIR: path.join(stageRoot, 'builtin-plugins'),
+        KAROX_DATA_DIR: dataDir,
+        KAROX_EXTRA_DIR: path.join(stageRoot, 'extra'),
+        KAROX_MDXP_PORT: '0',
+        KAROX_OPERATOR_TOKEN: operatorToken,
+        KAROX_PLUGIN_DIR: path.join(dataDir, 'plugins'),
+        KAROX_RENDERER_DIR: path.join(stageRoot, 'dist/renderer-web'),
         NODE_ENV: 'production',
         NODE_PATH: undefined,
         PORT: String(port),

@@ -26,6 +26,12 @@ import {
 import { FilePairingStore } from '@core/bridge/file-pairing-store'
 import type { ReadHandlerDeps } from '@core/bridge/handlers/read-handlers'
 import type { WriteHandlerDeps } from '@core/bridge/handlers/write-handlers'
+import {
+  attachKaroxNotifications,
+  createKaroxSettingsSource,
+  KAROX_UNCONFIGURED_SETTINGS,
+  type KaroxShellOptions,
+} from '@core/bridge/karox-handlers'
 import { PairingService } from '@core/bridge/pairing-service'
 import { FileRegistryStoreAdapter } from '@core/bridge/registry-store-adapter'
 import { resolveCliPair } from '@core/bridge/resolve-cli-pair'
@@ -48,6 +54,9 @@ import type { PluginHost } from '@core/plugin/host/plugin-host'
 import type { PluginRegistry } from '@core/plugin/plugin-registry'
 import { handleCreateTask } from '@core/task/create-task-handler'
 import { Notifications } from '@motrix/mdxp'
+import { BRAND } from '@shared/brand'
+import { RuntimeEnv } from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import {
   BridgeCommands,
   BridgeEvents,
@@ -308,14 +317,14 @@ function createNativeMessagingInstallation(): NativeMessagingInstallation {
     isPackaged: app.isPackaged,
     resourcesPath: process.resourcesPath,
     cwd: process.cwd(),
-    devOverride: process.env.MOTRIX_BRIDGE_HOST_BIN,
+    devOverride: resolveEnvAlias(process.env, RuntimeEnv.BRIDGE_HOST_BIN).value,
     ...(snap ? { snapInstanceName: snap.instanceName } : {}),
   })
   const developmentBridgeDataDir = app.isPackaged
     ? undefined
     : resolveBridgeDataDir(
         app.getPath('userData'),
-        process.env.MOTRIX_BRIDGE_DATA_DIR
+        resolveEnvAlias(process.env, RuntimeEnv.BRIDGE_DATA_DIR).value
       )
 
   return {
@@ -368,7 +377,7 @@ export async function syncNativeMessagingManifests(args: {
     }
 
     warn(
-      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart Motrix.`
+      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart ${BRAND.productName}.`
     )
     return
   }
@@ -382,6 +391,7 @@ export async function syncNativeMessagingManifests(args: {
     permissionDenied ||= code === 'EACCES' || code === 'EPERM'
     warn(
       `Native Messaging registration failed: ${JSON.stringify({
+        host: failure.host,
         browser: failure.browser,
         path: failure.path,
         operation: failure.operation,
@@ -397,7 +407,7 @@ export async function syncNativeMessagingManifests(args: {
     isValidSnapInstanceName(args.snap.instanceName)
   ) {
     warn(
-      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart Motrix.`
+      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart ${BRAND.productName}.`
     )
   }
 }
@@ -461,6 +471,9 @@ export async function bootstrapBridge(args: {
   // engine, so a submit racing SessionManager.restore() can't get clobbered
   // by its clear() + orphan re-adopt. Optional — Node shell / tests omit it.
   waitForReady?: BridgeReceiverDeps['waitForReady']
+  /** "Confirm browser downloads": holds a direct submit for the user's
+   *  decision in the capture dialog. Absent ⇒ submits are never held. */
+  confirmCapture?: BridgeReceiverDeps['confirmCapture']
   // Plugin subsystem — used to build the resolveToMux pre-resolver
   // (youtube + bilibili → mux task via the url-resolver plugin).
   pluginRegistry: PluginRegistry
@@ -470,6 +483,10 @@ export async function bootstrapBridge(args: {
   bridgeSettings: BridgeSettings
   /** Electron single-instance ownership, acquired before bridge bootstrap. */
   bridgeDataDirLockRecoveryAuthority: BridgeDataDirLockRecoveryAuthority
+  /** KAROX `karox/*` extension surface: the clipboard settings mirrored by
+   *  `karox/capabilities`, plus the link handlers once a link-batch
+   *  coordinator is composed. Omitted only by isolated tests. */
+  karox?: KaroxShellOptions
   /** Test-only override for `sweepExpiredProvisionals()`'s cadence —
    *  production always relies on {@link CREDENTIAL_SWEEP_INTERVAL_MS}. */
   credentialSweepIntervalMs?: number
@@ -479,13 +496,16 @@ export async function bootstrapBridge(args: {
   }
   const dataDir = resolveBridgeDataDir(
     app.getPath('userData'),
-    process.env.MOTRIX_BRIDGE_DATA_DIR
+    resolveEnvAlias(process.env, RuntimeEnv.BRIDGE_DATA_DIR).value
   )
   await mkdir(dataDir, { recursive: true })
   await recoverDefaultWindowsDesktopBridgeResidue({
     platform: process.platform,
     dataDirectory: dataDir,
-    bridgeDataDirectoryOverride: process.env.MOTRIX_BRIDGE_DATA_DIR,
+    bridgeDataDirectoryOverride: resolveEnvAlias(
+      process.env,
+      RuntimeEnv.BRIDGE_DATA_DIR
+    ).value,
     authority: args.bridgeDataDirLockRecoveryAuthority,
   })
   const ownership = new BridgeOwnership()
@@ -514,7 +534,7 @@ export async function bootstrapBridge(args: {
     await pairing.load()
 
     const devTrusted = parseDevTrustedExtensions(
-      process.env.MOTRIX_DEV_TRUSTED_EXTENSIONS
+      resolveEnvAlias(process.env, RuntimeEnv.DEV_TRUSTED_EXTENSIONS).value
     )
     const identityResolver = createExtensionIdentityResolver({
       // `app.isPackaged` is authoritative for shipped builds. The NODE_ENV
@@ -629,6 +649,7 @@ export async function bootstrapBridge(args: {
       recordTransition: args.recordTransition,
       runTaskMutation: args.runTaskMutation,
       ...(args.waitForReady ? { waitForReady: args.waitForReady } : {}),
+      ...(args.confirmCapture ? { confirmCapture: args.confirmCapture } : {}),
     })
     // restoreInflight() may resume coordinator-owned jobs before it rejects.
     // Cache cleanup ownership first so every partial restore/start is drained.
@@ -786,6 +807,31 @@ export async function bootstrapBridge(args: {
       trackAsyncWork: args.trackAsyncWork,
     })
 
+    // KAROX extension methods (karox/*), extension WebSocket only. The
+    // Electron shell runs its own clipboard monitor, so the capabilities
+    // report it as active/off from the live setting.
+    const karoxSettings = createKaroxSettingsSource({
+      eventBus: args.eventBus,
+      getAppSettings:
+        args.karox?.getAppSettings ?? (() => KAROX_UNCONFIGURED_SETTINGS),
+    })
+    const karoxLinks = args.karox?.linkHandlers
+    const linkOffer = karoxLinks?.linkOffer
+    const linksAdd = karoxLinks?.linksAdd
+    server.registerKaroxMethods({
+      settings: karoxSettings,
+      clipboardMonitorAvailable: true,
+      bus,
+      ...(linkOffer && {
+        linkOffer: (params, ctx) =>
+          args.trackAsyncWork(() => linkOffer(params, ctx)),
+      }),
+      ...(linksAdd && {
+        linksAdd: (params, ctx) =>
+          args.trackAsyncWork(() => linksAdd(params, ctx)),
+      }),
+    })
+
     const urlResolution = new UrlResolutionService(() =>
       Array.from(server.iterSessions())
         .filter((s) => s.conn.isReady())
@@ -817,6 +863,12 @@ export async function bootstrapBridge(args: {
       const session = server.getSession(sessionKey)
       session?.conn.sendNotification(Notifications.TaskError, params)
     })
+    // karox/capabilitiesChanged + karox/links/settled. Owned because the
+    // settings subscription lives on the process-lifetime core EventBus.
+    ownership.own(
+      'karox-notifications',
+      attachKaroxNotifications({ server, bus, settings: karoxSettings })
+    )
 
     // Spec 5 — global SSE firehose. BridgeStreamSource subscribes the core
     // EventBus (ALL tasks, no session scope) and derives the MDXP $/task/* +

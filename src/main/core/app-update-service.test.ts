@@ -1,4 +1,5 @@
 import { EventBus } from '@core/events/event-bus'
+import { BRAND } from '@shared/brand'
 import { ErrorCode } from '@shared/errors'
 import { describe, expect, it, vi } from 'vitest'
 import { createFakeUpdater } from './__fixtures__/fake-updater'
@@ -17,6 +18,7 @@ describe('createAppUpdateService', () => {
         channel: 'stable',
         isWindowsPackage: true,
         supported,
+        feed: BRAND.updates,
         loadUpdater,
         getManagedMessage: () => 'Updates come from the installation source',
       })
@@ -53,6 +55,7 @@ describe('createAppUpdateService', () => {
       channel: 'beta',
       isWindowsPackage: true,
       supported: false,
+      feed: BRAND.updates,
       loadUpdater: vi.fn(),
       getManagedMessage: () => message,
     })
@@ -73,6 +76,7 @@ describe('createAppUpdateService', () => {
       channel: 'stable',
       isWindowsPackage: false,
       supported: true,
+      feed: BRAND.updates,
       loadUpdater,
       getManagedMessage: vi.fn(),
     })
@@ -85,6 +89,11 @@ describe('createAppUpdateService', () => {
     service.setChannel('beta')
 
     expect(loadUpdater).toHaveBeenCalledOnce()
+    expect(updater.setFeedURL).toHaveBeenCalledExactlyOnceWith({
+      provider: 'github',
+      owner: 'Karo-02',
+      repo: 'KAROX',
+    })
     expect(updater.checkForUpdates).toHaveBeenCalledOnce()
     expect(updater.downloadUpdate).toHaveBeenCalledOnce()
     expect(updater.quitAndInstall).toHaveBeenCalledOnce()
@@ -99,11 +108,13 @@ describe('createAppUpdateService', () => {
       channel: 'stable',
       isWindowsPackage: false,
       supported: false,
+      feed: BRAND.updates,
       loadUpdater: async () => updater,
       getManagedMessage: vi.fn(),
     })
 
     expect(service.getState().phase).toBe('unsupported')
+    expect(updater.setFeedURL).not.toHaveBeenCalled()
     updater.fire('update-downloaded', { version: '2.0.1' })
     expect(() => service.install()).toThrow()
     expect(updater.quitAndInstall).not.toHaveBeenCalled()

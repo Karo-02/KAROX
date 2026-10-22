@@ -2,8 +2,9 @@
 
 ## Project
 
-Motrix Turbo is an Electron and Node/Web download manager. Keep `src/core/`
-host-neutral so it can be reused by both shells and replaced independently.
+KAROX (based on Motrix Turbo) is an Electron and Node/Web download manager.
+Keep `src/core/` host-neutral so it can be reused by both shells and replaced
+independently.
 
 Development happens on **`main`**. The frozen **`master`** branch is the legacy
 Electron 22/Vue 2 application. Branch from and target PRs at `main`, never
@@ -58,3 +59,4 @@ their patterns match the files under inspection or modification.
 | `plugins.md` | Plugin sandbox, capabilities, and builtins |
 | `plugin-registry.md` | Registry compatibility and install integrity |
 | `bridge.md` | MDXP pairing, dispatch, and transports |
+| `extension.md` | Browser extension package (`packages/extension`) |

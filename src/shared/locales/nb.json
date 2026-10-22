@@ -31,11 +31,13 @@
         "rangeNotSatisfiable": "Kunne ikke fortsette; start nedlastingen på nytt",
         "transientFailure": "Nedlastingen mislyktes etter flere forsøk: {{detail}}",
         "unsupportedEncryption": "DRM-beskyttet innhold kan ikke lastes ned",
-        "unsupportedKind": "Nedlastinger av typen {{kind}} støttes ikke i denne Motrix-versjonen",
+        "unsupportedKind": "Nedlastinger av typen {{kind}} støttes ikke i denne KAROX-versjonen",
         "unsupportedLive": "Direktesendinger kan ikke lastes ned",
         "unsupportedMaster": "Utvidelsen sendte en hovedspilleliste; forventet en variant"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Spør før nedlasting fra nettleseren",
+    "confirmBrowserDownloadsDesc": "Vis nedlastingsdialogen for hver nedlasting som nettleserutvidelsen sender over."
   },
   "chrome": {
     "close": "Lukk",
@@ -171,14 +173,14 @@
   },
   "menu": {
     "app": {
-      "about": "Om Motrix",
+      "about": "Om KAROX",
       "checkForUpdates": "Se etter oppdateringer",
-      "hide": "Skjul Motrix",
+      "hide": "Skjul KAROX",
       "hideOthers": "Skjul andre",
       "preferences": "Innstillinger…",
-      "quit": "Avslutt Motrix",
-      "show": "Vis Motrix",
-      "title": "Motrix",
+      "quit": "Avslutt KAROX",
+      "show": "Vis KAROX",
+      "title": "KAROX",
       "unhide": "Vis alle"
     },
     "edit": {
@@ -196,8 +198,8 @@
     },
     "help": {
       "changelog": "Utgivelsesnotater",
-      "manual": "Motrix-hjelp",
-      "officialWebsite": "Motrix-nettstedet",
+      "manual": "KAROX-hjelp",
+      "officialWebsite": "KAROX-nettstedet",
       "reportProblem": "Rapporter et problem",
       "title": "Hjelp",
       "toggleDevTools": "Vis eller skjul utviklerverktøy"
@@ -235,7 +237,105 @@
     "notifications": "Varsler",
     "plugins": "Programtillegg",
     "settings": "Innstillinger",
-    "trackers": "Trackere"
+    "trackers": "Trackere",
+    "queues": "Køer"
+  },
+  "queues": {
+    "title": "Køer",
+    "main": "Hovedkø",
+    "newQueue": "Ny kø",
+    "rename": "Gi nytt navn",
+    "delete": "Slett",
+    "deleteConfirm": "Vil du slette køen «{{name}}»?",
+    "deleteConfirmDesc": "Nedlastingene flyttes til hovedkøen. Filer slettes ikke.",
+    "name": "Navn",
+    "icon": "Ikon",
+    "changeIcon": "Endre ikon",
+    "tabs": {
+      "schedule": "Tidsplan",
+      "files": "Filer"
+    },
+    "icons": {
+      "default": "Standard",
+      "scheduled": "Planlagt",
+      "periodic": "Periodisk",
+      "night": "Natt",
+      "limited": "Fartsbegrenset",
+      "priority": "Prioritet",
+      "archive": "Arkiv"
+    },
+    "start": "Start nå",
+    "stop": "Stopp",
+    "running": "Kjører",
+    "stopped": "Stoppet",
+    "waitingCount_one": "{{count}} venter",
+    "waitingCount_other": "{{count}} venter",
+    "activeCount_one": "{{count}} aktiv",
+    "activeCount_other": "{{count}} aktive",
+    "schedule": {
+      "general": "Generelt",
+      "maxConcurrent": "Samtidige nedlastinger",
+      "maxConcurrentDesc": "Hvor mange filer fra denne køen som lastes ned samtidig. Den globale grensen i Innstillinger gjelder fortsatt.",
+      "retries": "Nye forsøk per fil ved feil",
+      "speedLimit": "Fartsgrense for køen",
+      "mode": "Tidsplan",
+      "modeNone": "Ingen tidsplan",
+      "modeOnce": "Én gang",
+      "modeDaily": "Daglig",
+      "date": "Dato",
+      "startTime": "Start nedlasting kl.",
+      "stopTime": "Stopp nedlasting kl.",
+      "days": "Dager",
+      "weekday": {
+        "0": "Søndag",
+        "1": "Mandag",
+        "2": "Tirsdag",
+        "3": "Onsdag",
+        "4": "Torsdag",
+        "5": "Fredag",
+        "6": "Lørdag"
+      },
+      "startOnAppStartup": "Start når appen åpnes",
+      "nextStart": "Neste start: {{time}}",
+      "nextStop": "Neste stopp: {{time}}"
+    },
+    "postActions": {
+      "title": "Når køen er ferdig",
+      "openPath": "Åpne denne filen",
+      "browse": "Bla gjennom",
+      "power": "Strømhandling",
+      "none": "Ikke gjør noe",
+      "quit": "Avslutt appen",
+      "sleep": "Dvale",
+      "shutdown": "Slå av",
+      "unavailableOnServer": "Ikke tilgjengelig i serverutgaven"
+    },
+    "files": {
+      "moveUp": "Flytt opp",
+      "moveDown": "Flytt ned",
+      "moveTop": "Flytt til toppen",
+      "moveBottom": "Flytt til bunnen",
+      "moveTo": "Flytt til kø…",
+      "remove": "Fjern fra køen",
+      "showCompleted": "Vis fullførte",
+      "empty": "Ingen nedlastinger i denne køen",
+      "attempts": "Forsøk"
+    },
+    "errors": {
+      "notFound": "Denne køen finnes ikke lenger.",
+      "builtinImmutable": "Hovedkøen kan ikke gis nytt navn eller slettes.",
+      "nameTaken": "En annen kø bruker allerede dette navnet.",
+      "nameReserved": "Dette navnet er reservert for hovedkøen.",
+      "limitReached": "Du har nådd maksimalt antall køer.",
+      "invalid": "Noen innstillinger for køen er ugyldige.",
+      "unsupportedAction": "Denne handlingen støttes ikke her.",
+      "invalidDirectory": "Denne mappen er ugyldig.",
+      "unavailable": "Køer er ikke tilgjengelige akkurat nå."
+    },
+    "completed": "Køen «{{name}}» er ferdig",
+    "state": {
+      "waiting": "Venter"
+    }
   },
   "notification": {
     "center": {
@@ -257,7 +357,7 @@
       "viewTask": "Vis oppgave"
     },
     "dnsFallback": {
-      "body": "Motrix kunne ikke nå en DNS-server og byttet derfor til systemets DNS for denne økten.",
+      "body": "KAROX kunne ikke nå en DNS-server og byttet derfor til systemets DNS for denne økten.",
       "title": "{{name}} ble forsøkt på nytt med systemets DNS"
     },
     "engineCompatibility": {
@@ -282,7 +382,7 @@
   "onboarding": {
     "disclaimer": {
       "agree": "Godta og fortsett",
-      "body": "Motrix tilbyr bare nedlastingshåndtering. Det tilbyr, lagrer, er vert for eller anbefaler ikke innhold for nedlasting. Du må sikre at du har lovlig rett til å hente, bruke eller dele innhold gjennom Motrix, og at dette er i samsvar med gjeldende opphavsrett og annen lovgivning. Du er ansvarlig for eventuelle følger av å laste ned, bruke eller dele innhold. Ved å velge «Godta og fortsett» bekrefter du at du har lest og forstått denne informasjonen.",
+      "body": "KAROX tilbyr bare nedlastingshåndtering. Det tilbyr, lagrer, er vert for eller anbefaler ikke innhold for nedlasting. Du må sikre at du har lovlig rett til å hente, bruke eller dele innhold gjennom KAROX, og at dette er i samsvar med gjeldende opphavsrett og annen lovgivning. Du er ansvarlig for eventuelle følger av å laste ned, bruke eller dele innhold. Ved å velge «Godta og fortsett» bekrefter du at du har lest og forstått denne informasjonen.",
       "highlights": {
         "authorized": "har lovlig rett",
         "downloadManagement": "tilbyr bare nedlastingshåndtering",
@@ -306,34 +406,34 @@
       "approve": "Godkjente {{userCode}} for {{clientName}} ({{clientVersion}}).",
       "deny": "Avviste {{userCode}} for {{clientName}} ({{clientVersion}})."
     },
-    "errorPrefix": "motrix-admin: {{message}}",
+    "errorPrefix": "karox-admin: {{message}}",
     "errors": {
       "credential": {
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR må være en absolutt sti.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR må være en absolutt sti.",
         "invalid": "Filen med operatørens autentiseringsopplysninger er ugyldig.",
         "notFile": "Stien til operatørens autentiseringsopplysninger peker ikke til en vanlig fil.",
-        "rejected": "Motrix avviste operatørens autentiseringsopplysninger.",
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN kan ikke brukes i et HTTP-hode.",
-        "unavailable": "Operatørens autentiseringsopplysninger er utilgjengelige. Sett MOTRIX_OPERATOR_TOKEN eller sørg for at operator-token finnes i datamappen.",
+        "rejected": "KAROX avviste operatørens autentiseringsopplysninger.",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN kan ikke brukes i et HTTP-hode.",
+        "unavailable": "Operatørens autentiseringsopplysninger er utilgjengelige. Sett KAROX_OPERATOR_TOKEN eller sørg for at operator-token finnes i datamappen.",
         "unreadable": "Kunne ikke lese operatørens autentiseringsopplysninger."
       },
       "server": {
         "ambiguousRequest": "Flere ventende sammenkoblingsforespørsler samsvarer med {{userCode}}; ingen avgjørelse ble gjennomført.",
-        "approvalUnavailable": "Godkjenning av sammenkobling er ikke tilgjengelig på den kjørende Motrix-serveren.",
+        "approvalUnavailable": "Godkjenning av sammenkobling er ikke tilgjengelig på den kjørende KAROX-serveren.",
         "decisionOutcomeUnknown": "Resultatet av sammenkoblingsavgjørelsen er ukjent. Kjør pairing pending før du prøver igjen.",
-        "decisionResponseInvalid": "Motrix returnerte et ugyldig svar på sammenkoblingsavgjørelsen.",
+        "decisionResponseInvalid": "KAROX returnerte et ugyldig svar på sammenkoblingsavgjørelsen.",
         "noMatchingRequest": "Ingen ventende sammenkoblingsforespørsel samsvarer med {{userCode}}.",
-        "pendingResponseInvalid": "Motrix returnerte et ugyldig svar om ventende sammenkoblinger.",
+        "pendingResponseInvalid": "KAROX returnerte et ugyldig svar om ventende sammenkoblinger.",
         "requestNoLongerPending": "Sammenkoblingsforespørselen venter ikke lenger.",
-        "responseInvalidJson": "Motrix returnerte et ugyldig JSON-svar.",
-        "responseOversized": "Motrix returnerte et for stort svar.",
-        "responseUnreadable": "Motrix returnerte et uleselig svar.",
-        "rpcHttp": "Motrix-RPC for sammenkobling mislyktes med HTTP {{status}}.",
-        "unexpected": "Uventet motrix-admin-feil."
+        "responseInvalidJson": "KAROX returnerte et ugyldig JSON-svar.",
+        "responseOversized": "KAROX returnerte et for stort svar.",
+        "responseUnreadable": "KAROX returnerte et uleselig svar.",
+        "rpcHttp": "KAROX-RPC for sammenkobling mislyktes med HTTP {{status}}.",
+        "unexpected": "Uventet karox-admin-feil."
       },
       "unavailable": {
-        "approvalNotReady": "Godkjenning av sammenkobling er ikke klar på den kjørende Motrix-serveren.",
-        "loopback": "Den kjørende Motrix-serveren er utilgjengelig på containerens loopback-grensesnitt."
+        "approvalNotReady": "Godkjenning av sammenkobling er ikke klar på den kjørende KAROX-serveren.",
+        "loopback": "Den kjørende KAROX-serveren er utilgjengelig på containerens loopback-grensesnitt."
       },
       "usage": {
         "jsonRepeated": "--json kan bare angis én gang.",
@@ -344,20 +444,20 @@
         "unknownOption": "Ukjent kommandolinjealternativ."
       }
     },
-    "help": "Bruk:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nKommandoen kommuniserer bare med den kjørende Motrix-serveren via containerens loopback-grensesnitt.",
+    "help": "Bruk:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nKommandoen kommuniserer bare med den kjørende KAROX-serveren via containerens loopback-grensesnitt.",
     "pending": {
       "none": "Ingen ventende sammenkoblingsforespørsler.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  utløper om {{ttl}}",
       "ttl": "{{minutes}} min {{seconds}} s"
     },
-    "usageHint": "Kjør `motrix-admin --help` for bruksanvisning."
+    "usageHint": "Kjør `karox-admin --help` for bruksanvisning."
   },
   "operatorUnlock": {
-    "error": "Ugyldig operatørtoken. Kontroller MOTRIX_OPERATOR_TOKEN eller <dataDir>/operator-token på vertsmaskinen og prøv igjen.",
-    "help": "Denne serveren krever operatørtokenet. På vertsmaskinen setter du MOTRIX_OPERATOR_TOKEN eller leser tokenet fra <dataDir>/operator-token, og limer det inn nedenfor.",
+    "error": "Ugyldig operatørtoken. Kontroller KAROX_OPERATOR_TOKEN eller <dataDir>/operator-token på vertsmaskinen og prøv igjen.",
+    "help": "Denne serveren krever operatørtokenet. På vertsmaskinen setter du KAROX_OPERATOR_TOKEN eller leser tokenet fra <dataDir>/operator-token, og limer det inn nedenfor.",
     "placeholder": "Operatørtoken",
     "submit": "Lås opp",
-    "title": "Lås opp Motrix"
+    "title": "Lås opp KAROX"
   },
   "panel": {
     "completed": {
@@ -482,32 +582,32 @@
             "rpc": "RPC-port"
           },
           "communication": {
-            "ready": "Motrix kan kommunisere med aria2."
+            "ready": "KAROX kan kommunisere med aria2."
           },
           "confirmForce": {
             "action": "Tvangsstopp og gjenopprett",
-            "description": "PID {{pid}} samsvarer med Motrix sin medfølgende programfil, private RPC-hemmelighet og datastier. Prosessen avsluttes umiddelbart, og aria2 startes deretter på nytt på Motrix sin RPC-port.",
+            "description": "PID {{pid}} samsvarer med KAROX sin medfølgende programfil, private RPC-hemmelighet og datastier. Prosessen avsluttes umiddelbart, og aria2 startes deretter på nytt på KAROX sin RPC-port.",
             "title": "Tvangsstoppe den gjenværende aria2-prosessen?"
           },
           "copied": "Kopiert",
           "copy": "Kopier diagnostikk",
           "copyFailed": "Kunne ikke kopiere diagnostikken. Prøv igjen.",
           "currentStatus": "Gjeldende status",
-          "description": "Kontroller motoren, identifiser prosessen som bruker Motrix sin RPC-port, og gjenopprett trygt.",
+          "description": "Kontroller motoren, identifiser prosessen som bruker KAROX sin RPC-port, og gjenopprett trygt.",
           "details": "Diagnostikkdetaljer",
           "fallback": {
-            "available": "Motrix sin standardport {{port}} er ledig og kan gjenopprettes nå.",
-            "blocked": "Standardport {{port}} brukes av PID {{pid}} ({{name}}), men Motrix kan ikke bekrefte eierskapet. Prosessen vil ikke bli avsluttet.",
+            "available": "KAROX sin standardport {{port}} er ledig og kan gjenopprettes nå.",
+            "blocked": "Standardport {{port}} brukes av PID {{pid}} ({{name}}), men KAROX kan ikke bekrefte eierskapet. Prosessen vil ikke bli avsluttet.",
             "confirm": {
               "action": "Stopp og gjenopprett port {{port}}",
-              "description": "PID {{pid}} er bekreftet som en gjenværende aria2-prosess fra Motrix. Den stoppes, standardport {{port}} lagres, og aria2 startes på nytt.",
+              "description": "PID {{pid}} er bekreftet som en gjenværende aria2-prosess fra KAROX. Den stoppes, standardport {{port}} lagres, og aria2 startes på nytt.",
               "title": "Stoppe restprosessen og gjenopprette port {{port}}?"
             },
-            "restore": "Gjenopprett Motrix sin standardport {{port}}",
-            "restoredDefault": "Motrix sin standard-RPC-port {{port}} er gjenopprettet.",
-            "restoring": "Gjenoppretter Motrix sin standardport {{port}}…",
-            "unidentified": "Prosessen som bruker standardport {{port}}, kunne ikke identifiseres. Motrix fortsetter å bruke gjeldende port.",
-            "verifiedOrphan": "En bekreftet gjenværende aria2-prosess fra Motrix (PID {{pid}}) bruker standardport {{port}}. Motrix kan stoppe den trygt før porten gjenopprettes."
+            "restore": "Gjenopprett KAROX sin standardport {{port}}",
+            "restoredDefault": "KAROX sin standard-RPC-port {{port}} er gjenopprettet.",
+            "restoring": "Gjenoppretter KAROX sin standardport {{port}}…",
+            "unidentified": "Prosessen som bruker standardport {{port}}, kunne ikke identifiseres. KAROX fortsetter å bruke gjeldende port.",
+            "verifiedOrphan": "En bekreftet gjenværende aria2-prosess fra KAROX (PID {{pid}}) bruker standardport {{port}}. KAROX kan stoppe den trygt før porten gjenopprettes."
           },
           "features": {
             "none": "Ikke rapportert",
@@ -529,25 +629,25 @@
             "occupied": "{{port}} (i bruk)"
           },
           "process": {
-            "current_app": "PID {{pid}} ({{name}}), administreres av Motrix",
+            "current_app": "PID {{pid}} ({{name}}), administreres av KAROX",
             "external_aria2": "PID {{pid}} ({{name}}), ubekreftet eierskap; vil ikke bli stoppet",
             "none": "Ingen portkonflikt",
             "other": "PID {{pid}} ({{name}}), ubekreftet eierskap; vil ikke bli stoppet",
             "unidentified": "Uidentifisert, vil ikke bli stoppet",
             "unknown": "PID {{pid}}, uidentifisert; vil ikke bli stoppet",
-            "verified_orphan": "PID {{pid}} ({{name}}), bekreftet restprosess fra Motrix; trygg å stoppe"
+            "verified_orphan": "PID {{pid}} ({{name}}), bekreftet restprosess fra KAROX; trygg å stoppe"
           },
           "reason": {
             "binary_unavailable": "Den medfølgende aria2-programfilen mangler eller er utilgjengelig.",
-            "health_check_failed": "aria2 sluttet å svare Motrix.",
-            "port_in_use": "Motrix sin RPC-port er opptatt, så aria2-motoren kunne ikke starte.",
-            "rpc_unavailable": "aria2-motoren startet, men godtok ikke RPC-tilkoblinger fra Motrix.",
+            "health_check_failed": "aria2 sluttet å svare KAROX.",
+            "port_in_use": "KAROX sin RPC-port er opptatt, så aria2-motoren kunne ikke starte.",
+            "rpc_unavailable": "aria2-motoren startet, men godtok ikke RPC-tilkoblinger fra KAROX.",
             "spawn_failed": "aria2-prosessen kunne ikke opprettes.",
             "unexpected_exit": "aria2-motoren avsluttet uventet.",
             "unknown": "aria2-motoren kunne ikke starte av en ukjent årsak."
           },
           "recommendation": {
-            "force_terminate": "Det er bekreftet at denne prosessen tilhører Motrix. Tvangsstopp PID {{pid}}, og start deretter aria2 på nytt på Motrix sin RPC-port {{rpcPort}}.",
+            "force_terminate": "Det er bekreftet at denne prosessen tilhører KAROX. Tvangsstopp PID {{pid}}, og start deretter aria2 på nytt på KAROX sin RPC-port {{rpcPort}}.",
             "retry": "Porten er ledig. Prøv aria2 igjen uten å endre innstillingene.",
             "switch_port": "Prosessen kan ikke avsluttes trygt. Bruk port {{port}} bare som reserve, eller avslutt den motstridende prosessen selv.",
             "title": "Anbefalt gjenoppretting"
@@ -1214,7 +1314,37 @@
         "unavailable": "Automatisk avslåing er utilgjengelig eller tillatelse ble avslått.",
         "failed": "Kunne ikke forberede eller be om avslåing. Ingen tvungen avslåing ble utført.",
         "preparing": "Forbereder avslåing…",
-        "requested": "Avslåing forespurt"
+        "requested": "Avslåing forespurt",
+        "sleep": {
+          "enable": "Gå i dvale når alle nedlastinger er ferdige",
+          "disable": "Avbryt dvale etter nedlastinger",
+          "countdown": "Går i dvale om {{seconds}} sekunder",
+          "detail": "Gjelder én gang. Pausede eller mislykkede oppgaver hindrer dvale.",
+          "unavailable": "Automatisk dvale er utilgjengelig, eller tillatelsen ble nektet.",
+          "failed": "Kunne ikke forberede eller be om dvale. Datamaskinen er ikke tvunget i dvale.",
+          "preparing": "Forbereder dvale…",
+          "requested": "Dvale forespurt"
+        },
+        "quit": {
+          "enable": "Avslutt appen når alle nedlastinger er ferdige",
+          "disable": "Avbryt avslutning etter nedlastinger",
+          "countdown": "Avslutter om {{seconds}} sekunder",
+          "detail": "Gjelder én gang. Pausede eller mislykkede oppgaver hindrer avslutning.",
+          "failed": "Kunne ikke forberede avslutning av appen.",
+          "preparing": "Forbereder avslutning…",
+          "requested": "Avslutning forespurt"
+        },
+        "queue": {
+          "waiting": "Venter på at køen «{{name}}» blir ferdig",
+          "finished": "Køen «{{name}}» er ferdig",
+          "detail": "Startet av køen «{{name}}». Bare nedlastinger fra denne køen tas med."
+        }
+      },
+      "queue": {
+        "filterLabel": "Kø",
+        "column": "Kø",
+        "moveTo": "Flytt til kø",
+        "waitingIn": "Venter i {{queue}}"
       }
     },
     "trackers": {
@@ -1274,7 +1404,7 @@
       "calleeMissing": "Ikke installert",
       "confirm": "Tillat og installer",
       "diff": {
-        "engines": "Påkrevd Motrix-versjon",
+        "engines": "Påkrevd KAROX-versjon",
         "heap": "Minneforespørsel",
         "hostPermissions": "Ny tilgang til nettsteder",
         "invokesCommands": "Nye kommandokall mellom programtillegg",
@@ -1329,12 +1459,12 @@
         "purpose": "Formål"
       },
       "overview": "Oversikt",
-      "removeDesc": "Hvis du fjerner dette programtillegget, slettes også dataene det har lagret i Motrix.",
+      "removeDesc": "Hvis du fjerner dette programtillegget, slettes også dataene det har lagret i KAROX.",
       "removeTitle": "Fjern programtillegg",
       "settings": "Innstillinger",
       "uninstall": "Avinstaller",
       "uninstallConfirm": "Avinstallere dette programtillegget? Dataene blir fjernet.",
-      "uninstallConfirmDesc": "Dette fjerner programtillegget og de lagrede innstillingene fra Motrix.",
+      "uninstallConfirmDesc": "Dette fjerner programtillegget og de lagrede innstillingene fra KAROX.",
       "uninstallConfirmTitle": "Avinstallere {{name}}?",
       "viewIssue": "Vis problem"
     },
@@ -1494,7 +1624,7 @@
       "url.spec": "Pakke-URL (.moext)",
       "warning": "Før installering: Fortsett bare hvis du stoler på utvikleren og forventer at tillegget bruker tilgangen som er oppført ovenfor."
     },
-    "lead": "Legg til små funksjoner i Motrix. Behold dem du stoler på, og slå av resten.",
+    "lead": "Legg til små funksjoner i KAROX. Behold dem du stoler på, og slå av resten.",
     "logs": {
       "clear": "Tøm",
       "copy": "Kopier",
@@ -1602,8 +1732,8 @@
       "permissionsPreviewNote": "Forhåndsvisning fra registeroppføringen. Den faktiske samtykkeforespørselen er alltid basert på manifestet i programtilleggspakken.",
       "permissionsTitle": "Tillatelser",
       "refresh": "Se etter oppdateringer",
-      "requires": "Krever Motrix {{range}}",
-      "restartRequired": "Oppdateringen er installert. Start Motrix på nytt for å fullføre aktiveringen.",
+      "requires": "Krever KAROX {{range}}",
+      "restartRequired": "Oppdateringen er installert. Start KAROX på nytt for å fullføre aktiveringen.",
       "revertToBundled": "Gå tilbake til den medfølgende versjonen",
       "updateAvailable": "Oppdatering tilgjengelig",
       "updateInstalled": "Oppdateringen er installert.",
@@ -1638,7 +1768,7 @@
   },
   "settings": {
     "about": {
-      "appIconAlt": "Motrix-appikon",
+      "appIconAlt": "KAROX-appikon",
       "details": {
         "author": "Utvikler",
         "createdBy": "Laget av",
@@ -1647,7 +1777,7 @@
       },
       "resources": {
         "acknowledgments": "Takk til",
-        "acknowledgmentsDescription": "Se bidragsyterne på motrix.app",
+        "acknowledgmentsDescription": "Se bidragsyterne på GitHub",
         "changelog": "Endringslogg",
         "manual": "Brukerhåndbok",
         "manualDescription": "Les brukerhåndboken",
@@ -1656,16 +1786,16 @@
         "repositoryDescription": "Se koden på GitHub",
         "title": "Ressurser",
         "website": "Offisielt nettsted",
-        "websiteDescription": "Besøk motrix.app"
+        "websiteDescription": "Besøk GitHub"
       },
       "tagline": "Før innhold går tapt, ta vare på det som virkelig betyr noe, og gi skjønnheten en plass i samlingen din.",
       "update": {
         "automaticChecks": "Se etter oppdateringer automatisk",
-        "automaticChecksDescription": "Når Motrix åpnes",
+        "automaticChecksDescription": "Når KAROX åpnes",
         "automaticChecksError": "Kunne ikke lagre denne innstillingen",
-        "available": "Motrix {{version}} er tilgjengelig.",
+        "available": "KAROX {{version}} er tilgjengelig.",
         "availableDescription": "Last ned nå, og velg når du vil starte på nytt og installere.",
-        "availableTitle": "Motrix {{version}} er tilgjengelig",
+        "availableTitle": "KAROX {{version}} er tilgjengelig",
         "cancelled": "Nedlastingen av oppdateringen ble avbrutt.",
         "cancelledDescription": "Prøv nedlastingen igjen når du er klar.",
         "cancelledTitle": "Nedlasting avbrutt",
@@ -1678,20 +1808,20 @@
         "check": "Se etter oppdateringer",
         "checkAction": "Kontroller",
         "checking": "Kontrollerer…",
-        "checkingDescription": "Kontakter Motrix sin oppdateringstjeneste…",
+        "checkingDescription": "Kontakter KAROX sin oppdateringstjeneste…",
         "checkingTitle": "Ser etter oppdateringer…",
         "currentVersion": "Gjeldende versjon {{version}}",
         "download": "Last ned oppdatering",
-        "downloaded": "Motrix {{version}} er klar til installering.",
+        "downloaded": "KAROX {{version}} er klar til installering.",
         "downloadedTitle": "Oppdateringen er klar til installering",
         "downloading": "Laster ned…",
         "downloadingDescription": "Du kan lukke dette vinduet. Nedlastingen fortsetter i bakgrunnen.",
-        "downloadingTitle": "Laster ned Motrix {{version}}",
+        "downloadingTitle": "Laster ned KAROX {{version}}",
         "error": "Oppdateringen mislyktes: {{message}}",
         "errorDescription": "Kontroller tilkoblingen og prøv igjen.",
-        "errorTitle": "Kunne ikke oppdatere Motrix",
-        "idle": "Versjon {{version}} er installert. Se etter oppdateringer nå, eller la Motrix gjøre det ved oppstart.",
-        "idleTitle": "Hold Motrix oppdatert",
+        "errorTitle": "Kunne ikke oppdatere KAROX",
+        "idle": "Versjon {{version}} er installert. Se etter oppdateringer nå, eller la KAROX gjøre det ved oppstart.",
+        "idleTitle": "Hold KAROX oppdatert",
         "restart": "Start på nytt og installer",
         "retry": "Prøv igjen",
         "title": "Appoppdateringer",
@@ -1700,7 +1830,7 @@
         "managedDescription": "Denne pakkede Windows-utgaven oppdateres via den opprinnelige installasjonskilden. Oppdatering fra appen er ikke tilgjengelig.",
         "unsupportedTitle": "Automatiske oppdateringer er utilgjengelige",
         "upToDate": "Versjon {{version}} er den nyeste tilgjengelige utgaven.",
-        "upToDateTitle": "Motrix er oppdatert"
+        "upToDateTitle": "KAROX er oppdatert"
       },
       "version": "Versjon {{version}}",
       "webVersionNote": "Denne nettutgaven oppdateres av administratoren for installasjonen."
@@ -1751,7 +1881,7 @@
       "reduceMotionDesc": "Bruk færre animasjoner i hele appen.",
       "runMode": "Vis appen i",
       "runModeHideTray": "Bare Dock",
-      "runModeLaunch": "Når Motrix åpnes",
+      "runModeLaunch": "Når KAROX åpnes",
       "runModeLinuxDesc": "Tilgjengelighet og aktivering av systemstatusfeltet avhenger av skrivebordsmiljøet.",
       "runModeStandard": "Dock og menylinje",
       "runModeStandardDesktop": "Åpne hovedvindu",
@@ -1918,7 +2048,7 @@
       "originMismatchBody": "Sanntidsoppdateringer er utilgjengelige. Bruk den konfigurerte serveradressen eller be administratoren rette den.",
       "originMismatchTitle": "Serverens tilgangsadresse stemmer ikke."
     },
-    "desc": "Konfigurer Motrix",
+    "desc": "Konfigurer KAROX",
     "downloads": {
       "autofillFromClipboard": "Fyll inn lenker fra utklippstavlen automatisk",
       "defaultDownloadFolder": "Standard nedlastingsmappe",
@@ -2025,7 +2155,7 @@
         "autoSection": "Automatiske regler",
         "autoSectionDesc": "Disse reglene gjelder bare i automatisk modus.",
         "bandwidthPending": "Angi begge tilkoblingshastighetene for å ta i bruk denne grensen.",
-        "bandwidthUsed": "Motrix kan bruke opptil {{motrix}}%.",
+        "bandwidthUsed": "KAROX kan bruke opptil {{motrix}}%.",
         "baseDownload": "Nedlasting",
         "baseDownloadDesc": "Maksimal nedlastingshastighet til daglig bruk.",
         "baseSection": "Standardgrenser",
@@ -2035,7 +2165,7 @@
         "effect": {
           "adaptiveRule": "reservere {{reserved}}% av båndbredden til andre apper",
           "adaptiveRulePending": "reservere {{reserved}}% av båndbredden til andre apper etter at tilkoblingens båndbredde er angitt",
-          "autoRules": "Motrix vil {{rules}}.",
+          "autoRules": "KAROX vil {{rules}}.",
           "lowSpeed": "Bruker nå grensene for lav hastighet: nedlasting {{download}}, opplasting {{upload}}.",
           "lowerWins": "Den laveste aktive grensen gjelder.",
           "nextDay": " neste dag",
@@ -2052,13 +2182,13 @@
         "fillFromPeak": "Anslå tilkoblingshastighet",
         "fillFromPeakHint": "Basert på de raskeste nylige nedlastingene og opplastingene.",
         "headroomPercent": "Reserver til andre apper",
-        "headroomPercentDesc": "Reserverer nå {{reserved}}%; Motrix kan bruke opptil {{motrix}}%.",
+        "headroomPercentDesc": "Reserverer nå {{reserved}}%; KAROX kan bruke opptil {{motrix}}%.",
         "linkDown": "Tilkoblingens nedlastingshastighet",
         "linkDownDesc": "Nedlastingshastigheten internettilkoblingen kan oppnå.",
         "linkUp": "Tilkoblingens opplastingshastighet",
         "linkUpDesc": "Opplastingshastigheten internettilkoblingen kan oppnå.",
         "modeSection": "Hastighetsmodus",
-        "modeSectionDesc": "Velg hvordan Motrix skal bruke tilkoblingen.",
+        "modeSectionDesc": "Velg hvordan KAROX skal bruke tilkoblingen.",
         "scheduleDays": "Dager",
         "scheduleDaysHint": "Hvis sluttiden er før starttiden, varer perioden til neste dag.",
         "scheduleEnabled": "Planlegg lav hastighet",
@@ -2069,7 +2199,7 @@
         "setUnlimited": "Sett til ubegrenset",
         "standardLimit": "Bruk standard",
         "title": "Hastighetsgrenser",
-        "titleDesc": "Velg hvordan Motrix bruker tilkoblingen i modusene Standard, Lav hastighet og Automatisk.",
+        "titleDesc": "Velg hvordan KAROX bruker tilkoblingen i modusene Standard, Lav hastighet og Automatisk.",
         "turtle": "Hastighetsmodus",
         "turtleDesc_auto": "Juster hastigheten automatisk etter tidspunkt og tilkoblingens båndbredde.",
         "turtleDesc_off": "Bruk standard hastighetsgrenser.",
@@ -2112,8 +2242,8 @@
       }
     },
     "feedback": {
-      "appRestartBody": "Innstillingene er lagret. Start Motrix på nytt når det passer.",
-      "appRestartTitle": "Start Motrix på nytt for å ta i bruk innstillingene",
+      "appRestartBody": "Innstillingene er lagret. Start KAROX på nytt når det passer.",
+      "appRestartTitle": "Start KAROX på nytt for å ta i bruk innstillingene",
       "applyFailedBody": "Den lagrede konfigurasjonen beholdes. Kontroller appens logger og start den berørte tjenesten på nytt etter at problemet er løst.",
       "applyFailedTitle": "Innstillingene er lagret; noen endringer kunne ikke tas i bruk",
       "retrySync": "Prøv synkronisering igjen",
@@ -2132,7 +2262,7 @@
       "inAppNotifications": "Varsler i appen",
       "inAppNotificationsDesc": "Velg hvilke nedlastingsvarsler som skal vises. Appvarsler forblir på.",
       "launchAtStartup": "Åpne ved pålogging",
-      "launchAtStartupDesc": "Start Motrix automatisk når du logger på.",
+      "launchAtStartupDesc": "Start KAROX automatisk når du logger på.",
       "linuxAutostartDesc": "Konfigurer oppstart ved innlogging i skrivebordsmiljøet ditt.",
       "linuxAutostartGuide": "Se oppsettsveiledningen",
       "lightweightMode": "Spar minne når vinduet er lukket",
@@ -2163,28 +2293,33 @@
       "startupAndQuitting": "Oppstart og avslutning",
       "systemNotifications": "Systemvarsler",
       "warnBeforeQuit": "Bekreft før avslutning",
-      "warnBeforeQuitDesc": "Spør før avslutning hvis nedlastinger fortsatt pågår."
+      "warnBeforeQuitDesc": "Spør før avslutning hvis nedlastinger fortsatt pågår.",
+      "clipboardMonitoring": "Se etter nedlastingslenker på utklippstavlen",
+      "clipboardMonitoringDesc": "Når du kopierer en lenke til en samsvarende filtype, vises nedlastingsdialogen.",
+      "clipboardMonitoringWebDesc": "Nettlesere tillater dette bare når du limer inn i appen, eller i Chromium etter at du har gitt tilgang til utklippstavlen.",
+      "clipboardFileTypes": "Filtyper som skal fanges opp",
+      "clipboardFileTypesDesc": "Filendelser som åpner nedlastingsdialogen når de kopieres."
     },
     "integration": {
       "appimage": {
-        "desc": "Registrer dette Motrix-AppImage i skrivebordsmiljøet, slik at nettlesere og magnetlenker kan overføre nedlastinger til det.",
+        "desc": "Registrer dette KAROX-AppImage i skrivebordsmiljøet, slik at nettlesere og magnetlenker kan overføre nedlastinger til det.",
         "enable": "Aktiver skrivebordsintegrasjon",
-        "movedHint": "Hvis du flytter AppImage mens Motrix er lukket, kan lenker slutte å starte appen inntil du starter Motrix én gang fra den nye plasseringen.",
+        "movedHint": "Hvis du flytter AppImage mens KAROX er lukket, kan lenker slutte å starte appen inntil du starter KAROX én gang fra den nye plasseringen.",
         "prompt": {
           "accept": "Integrer",
           "decline": "Ikke nå",
-          "detail": "Motrix legger til en skrivebordsoppføring og et ikon under brukerdatamappen og registrerer seg som behandler for motrix:-lenker, magnetlenker og .torrent-filer. Da kan nettleseren og Motrix-utvidelsen starte Motrix og overføre nedlastinger til det. Ingenting skrives utenfor hjemmemappen, og du kan angre dette fra Innstillinger.",
-          "message": "La dette Motrix-AppImage registrere seg i skrivebordsmiljøet?",
-          "title": "Integrere Motrix med skrivebordet?"
+          "detail": "KAROX legger til en skrivebordsoppføring og et ikon under brukerdatamappen og registrerer seg som behandler for karox:-lenker, magnetlenker og .torrent-filer. Da kan nettleseren og KAROX-utvidelsen starte KAROX og overføre nedlastinger til det. Ingenting skrives utenfor hjemmemappen, og du kan angre dette fra Innstillinger.",
+          "message": "La dette KAROX-AppImage registrere seg i skrivebordsmiljøet?",
+          "title": "Integrere KAROX med skrivebordet?"
         },
         "remove": "Fjern skrivebordsintegrasjon",
         "status": {
-          "externalManaged": "Skrivebordsintegrasjonen leveres av en annen Motrix-installasjon.",
-          "failedDetail": "Motrix kunne ikke registrere seg som behandler for lenkene sine. Overføring fra nettleseren fungerer kanskje ikke før du aktiverer skrivebordsintegrasjonen på nytt.",
+          "externalManaged": "Skrivebordsintegrasjonen leveres av en annen KAROX-installasjon.",
+          "failedDetail": "KAROX kunne ikke registrere seg som behandler for lenkene sine. Overføring fra nettleseren fungerer kanskje ikke før du aktiverer skrivebordsintegrasjonen på nytt.",
           "failedTitle": "Skrivebordsintegrasjonen er ufullstendig",
           "healthy": "Integrert med dette skrivebordet.",
           "notIntegrated": "Ikke integrert med dette skrivebordet.",
-          "removeBlockedDetail": "Motrix kunne ikke trygt gjenopprette en bekreftet tidligere behandler og beholdt derfor skrivebordsoppføringen for å unngå en standardapp som ikke virker. Velg en annen standardapp i skrivebordsinnstillingene, og prøv deretter å fjerne integrasjonen igjen."
+          "removeBlockedDetail": "KAROX kunne ikke trygt gjenopprette en bekreftet tidligere behandler og beholdt derfor skrivebordsoppføringen for å unngå en standardapp som ikke virker. Velg en annen standardapp i skrivebordsinnstillingene, og prøv deretter å fjerne integrasjonen igjen."
         },
         "title": "Skrivebordsintegrasjon"
       },
@@ -2219,7 +2354,7 @@
           "labelPlaceholder": "Etikett (valgfritt)"
         },
         "degradedPort": {
-          "description": "Portene 16802–16806 var utilgjengelige, så broen tok i bruk port {{port}}. Nettleserutvidelser finner den ikke ved å søke i standardområdet — koble sammen via native messaging, eller angi en fast port. Motrix CLI og den lokale native messaging-verten påvirkes ikke.",
+          "description": "Portene 16812–16816 var utilgjengelige, så broen tok i bruk port {{port}}. Nettleserutvidelser finner den ikke ved å søke i standardområdet — koble sammen via native messaging, eller angi en fast port. Motrix CLI og den lokale native messaging-verten påvirkes ikke.",
           "title": "Broen kjører på en reserveport"
         },
         "disconnecting": "Kobler fra…",
@@ -2237,26 +2372,26 @@
         },
         "lastActive": "Sist aktiv",
         "masterSwitch": "Koble til nettleserutvidelser",
-        "masterSwitchDesc": "Send nedlastinger fra nettsider til Motrix med nettleserutvidelsen.",
+        "masterSwitchDesc": "Send nedlastinger fra nettsider til KAROX med nettleserutvidelsen.",
         "pairToast": {
           "copyCode": "Kopier sammenkoblingskode",
           "deny": "Ikke tillat",
           "extensionId": "ID: {{id}}",
           "identityLabel": {
             "attested": "Bekreftet utvidelse",
-            "official": "Offisiell Motrix-utvidelse",
+            "official": "Offisiell KAROX-utvidelse",
             "unverified": "Ubekreftet utvidelse"
           },
           "identityUnverifiedWarning": "Identiteten til denne utvidelsen kunne ikke bekreftes. Fortsett bare hvis du stoler på den.",
           "pairCode": "Sammenkoblingskode",
           "pairCodeHint": "Skriv inn denne koden i utvidelsen",
-          "title": "En {{browser}}-utvidelse vil koble til Motrix"
+          "title": "En {{browser}}-utvidelse vil koble til KAROX"
         },
         "pairUnavailable": "Denne sammenkoblingsforespørselen venter ikke lenger — prøv sammenkoblingen på nytt fra nettleserutvidelsen.",
         "pairedEmpty": "Ingen utvidelser er tilkoblet ennå.",
         "pairedTitle": "Tilkoblede utvidelser",
         "pairingStateDegraded": {
-          "description": "Motrix kunne ikke oppdatere registreringene for sammenkoblede utvidelser trygt. Eksisterende utvidelsesøkter er lukket, og ny tilgang er blokkert for denne kjøringen. Start Motrix på nytt for å prøve reparasjonen igjen; ikke stol på listen nedenfor før denne meldingen forsvinner.",
+          "description": "KAROX kunne ikke oppdatere registreringene for sammenkoblede utvidelser trygt. Eksisterende utvidelsesøkter er lukket, og ny tilgang er blokkert for denne kjøringen. Start KAROX på nytt for å prøve reparasjonen igjen; ikke stol på listen nedenfor før denne meldingen forsvinner.",
           "title": "Tilgang for utvidelser er midlertidig stengt"
         },
         "removeTrusted": "Fjern",
@@ -2284,7 +2419,7 @@
           "allow": "Tillat",
           "code": "Bekreftelseskode: {{code}}",
           "deny": "Ikke tillat",
-          "title": "{{name}} vil kobles sammen med Motrix"
+          "title": "{{name}} vil kobles sammen med KAROX"
         },
         "pairUnavailable": "Denne sammenkoblingsforespørselen venter ikke lenger — kjør motrix pair på nytt.",
         "remote": {
@@ -2336,9 +2471,9 @@
             "permission": "Pakkebehandleren kan ikke skrive til den globale installasjonsplasseringen. Bruk en Node.js-versjonsbehandler eller et installasjonsprefiks brukeren kan skrive til; ikke bruk sudo.",
             "sandboxed": "Installering med ett klikk er utilgjengelig i denne sandkassepakken. Kopier kommandoen og kjør den i en terminal.",
             "timeout": "Installeringen tok for lang tid og ble stoppet. Kontroller nettverket og prøv igjen.",
-            "unknown": "Motrix kunne ikke kontrollere kommandolinjeverktøyet. Prøv igjen eller kjør den kopierte kommandoen manuelt.",
-            "unsupportedWeb": "Installering med ett klikk er bare tilgjengelig i skrivebordsappen. Kopier kommandoen og kjør den på Motrix-verten.",
-            "verifyFailed": "Installeringen ble fullført, men Motrix kunne ikke bekrefte den aktive motrix-programfilen."
+            "unknown": "KAROX kunne ikke kontrollere kommandolinjeverktøyet. Prøv igjen eller kjør den kopierte kommandoen manuelt.",
+            "unsupportedWeb": "Installering med ett klikk er bare tilgjengelig i skrivebordsappen. Kopier kommandoen og kjør den på KAROX-verten.",
+            "verifyFailed": "Installeringen ble fullført, men KAROX kunne ikke bekrefte den aktive motrix-programfilen."
           },
           "status": {
             "checking": "Kontrollerer",
@@ -2359,17 +2494,17 @@
         "binaryPath": "Egendefinert FFmpeg-sti",
         "browse": "Bla gjennom…",
         "candidateKind": {
-          "env": "MOTRIX_FFMPEG_BIN",
+          "env": "KAROX_FFMPEG_BIN",
           "manual": "Egendefinert sti",
           "path": "Systemets PATH",
-          "userData": "Motrix-datamappe"
+          "userData": "KAROX-datamappe"
         },
         "cleanupConfirm": "Slette alle midlertidige FFmpeg-mapper?",
         "cleanupStaging": "Rydd midlertidige filer",
         "desc": "Slå sammen eller konverter medier med FFmpeg.",
-        "desktopSavedHint": "Nye medienedlastinger leser den lagrede stien. Start Motrix på nytt slik at aktive programtillegg oppdager endringen.",
+        "desktopSavedHint": "Nye medienedlastinger leser den lagrede stien. Start KAROX på nytt slik at aktive programtillegg oppdager endringen.",
         "detection": {
-          "copyManagedPath": "Kopier Motrix sin FFmpeg-sti",
+          "copyManagedPath": "Kopier KAROX sin FFmpeg-sti",
           "editCustomPath": "Rediger egendefinert FFmpeg-sti",
           "finishEditingCustomPath": "Fullfør redigering av egendefinert FFmpeg-sti",
           "hideDetails": "Skjul søkedetaljer",
@@ -2394,14 +2529,14 @@
           "installing": "Kontrollerer…",
           "installed": "Kontrollert og installert.",
           "failed": "Nedlasting eller kontroll mislyktes. Den forrige installasjonen ble beholdt.",
-          "disclosure": "Motrix-prosjektsignaturen verifiseres, ikke Authenticode. Windows kan fortsatt vise advarsler.",
-          "projectDisclosure": "Motrix-bygg · GPL. Verifiseres og installeres i Motrix’ datamappe.",
+          "disclosure": "KAROX-prosjektsignaturen verifiseres, ikke Authenticode. Windows kan fortsatt vise advarsler.",
+          "projectDisclosure": "KAROX-bygg · GPL. Verifiseres og installeres i KAROX’ datamappe.",
           "macDisclosure": "Developer ID og notarisering kontrolleres. Systembeskyttelsen forblir aktiv.",
           "progress": "Fremdrift for FFmpeg-nedlasting",
           "bytes": "{{received}} / {{total}} byte",
           "directory": "Installasjonsmappe: {{path}}",
           "detectionRefreshFailed": "Kunne ikke oppdatere FFmpeg-gjenkjenningen. Klikk på Oppdater igjen.",
-          "restartPluginHint": "Start Motrix på nytt slik at aktive programtillegg oppdager installasjonen.",
+          "restartPluginHint": "Start KAROX på nytt slik at aktive programtillegg oppdager installasjonen.",
           "phases": {
             "idle": "Klar til å laste ned",
             "metadata": "Kontrollerer den offisielle utgivelsen…",
@@ -2429,7 +2564,7 @@
         "opTimeoutSecDesc": "Maksimal tid for én medieoperasjon, opptil 3 600 sekunder.",
         "pipelineUnavailable": "Støtte for medienedlasting er utilgjengelig.",
         "refresh": "Oppdater",
-        "restartHint": "Lagret. Start Motrix på nytt slik at aktive programtillegg oppdager endringene.",
+        "restartHint": "Lagret. Start KAROX på nytt slik at aktive programtillegg oppdager endringene.",
         "restartNow": "Start på nytt nå",
         "savedTitle": "FFmpeg-innstillingene er lagret",
         "stagingMB": "Grense for midlertidige filer (MB)",
@@ -2458,16 +2593,16 @@
         "associationStatusLabelLinux": "Gjeldende status for fil- og lenketilknytninger i Linux",
         "associationUnavailable": "Kunne ikke bekrefte",
         "defaultAssociationsLinux": "Fil- og lenketilknytninger i Linux",
-        "defaultAssociationsLinuxAppImageDesc": "Bruk Skrivebordsintegrasjon nedenfor for å registrere eller fjerne dette AppImage trygt. Motrix gjenoppretter bekreftede tidligere behandlere før skrivebordsoppføringen slettes.",
+        "defaultAssociationsLinuxAppImageDesc": "Bruk Skrivebordsintegrasjon nedenfor for å registrere eller fjerne dette AppImage trygt. KAROX gjenoppretter bekreftede tidligere behandlere før skrivebordsoppføringen slettes.",
         "defaultAssociationsLinuxCheckingDesc": "Kontrollerer denne Linux-pakken og gjeldende skrivebordstilknytninger…",
-        "defaultAssociationsLinuxDesc": "Motrix kan sette seg selv som standard for .torrent når det er installert som deb- eller rpm-pakke. Magnetendringer trer i kraft når du bruker innstillingene i denne dialogen.",
-        "defaultAssociationsLinuxSandboxDesc": "Denne pakken registrerer Motrix som behandler, men skrivebordsmiljøet velger standardappen. Hvis pakken fjernes, gjenopprettes ikke nødvendigvis den tidligere standardappen automatisk.",
+        "defaultAssociationsLinuxDesc": "KAROX kan sette seg selv som standard for .torrent når det er installert som deb- eller rpm-pakke. Magnetendringer trer i kraft når du bruker innstillingene i denne dialogen.",
+        "defaultAssociationsLinuxSandboxDesc": "Denne pakken registrerer KAROX som behandler, men skrivebordsmiljøet velger standardappen. Hvis pakken fjernes, gjenopprettes ikke nødvendigvis den tidligere standardappen automatisk.",
         "defaultAssociationsLinuxUnavailableDesc": "Status for skrivebordstilknytninger er ikke tilgjengelig fra dette appmiljøet.",
         "defaultAssociationsWindows": "Standardapp for torrenter og magnetlenker",
-        "defaultAssociationsWindowsDesc": "Velg Motrix for .torrent-filer og magnetlenker i Windows-innstillingene. Krever en installert kopi av Motrix.",
+        "defaultAssociationsWindowsDesc": "Velg KAROX for .torrent-filer og magnetlenker i Windows-innstillingene. Krever en installert kopi av KAROX.",
         "linuxActionFailed": "Kunne ikke oppdatere standardappen i Linux. Kontroller innstillingene for skrivebordsmiljøet.",
         "linuxActionFallback": "Automatisk oppsett er ikke tilgjengelig for denne pakken. Oppsettveiledningen ble åpnet i stedet.",
-        "linuxActionSet": "Motrix er nå standard for .torrent-filer.",
+        "linuxActionSet": "KAROX er nå standard for .torrent-filer.",
         "linuxPackage": {
           "appimage": "AppImage",
           "flatpak": "Flatpak",
@@ -2478,17 +2613,17 @@
         "linuxPackageDetected": "Pakke: {{package}}",
         "magnetLinks": "Magnetlenker",
         "openWindowsSettings": "Åpne Windows-innstillinger",
-        "protocolMagnet": "Åpne magnetlenker med Motrix",
+        "protocolMagnet": "Åpne magnetlenker med KAROX",
         "protocolMagnetAppImageDesc": "Tas i bruk umiddelbart etter lagring når Skrivebordsintegrasjon er aktivert.",
         "protocolMagnetApplyFailed": "Innstillingen ble lagret, men skrivebordstilknytningen kunne ikke endres. Velg standardappen i systeminnstillingene.",
-        "protocolMagnetDesc": "Åpne magnetlenker fra nettleseren i Motrix.",
-        "protocolMagnetSandboxDesc": "Motrix ber om endringen når du lagrer, men sandkassen eller skrivebordsmiljøet kan kreve at du velger standardappen manuelt.",
+        "protocolMagnetDesc": "Åpne magnetlenker fra nettleseren i KAROX.",
+        "protocolMagnetSandboxDesc": "KAROX ber om endringen når du lagrer, men sandkassen eller skrivebordsmiljøet kan kreve at du velger standardappen manuelt.",
         "repairLinuxAssociations": "Reparer tilknytninger",
         "setTorrentDefaultLinux": "Sett som standard for .torrent",
         "title": "Standardapp",
-        "torrentAssociation": "Åpne .torrent-filer med Motrix",
-        "torrentAssociationDesc": "Dobbeltklikk på en .torrent-fil for å åpne den i Motrix.",
-        "torrentAssociationMacDesc": "I Finder høyreklikker du på en .torrent-fil → Vis info → Åpne med → velg Motrix → Endre alle…",
+        "torrentAssociation": "Åpne .torrent-filer med KAROX",
+        "torrentAssociationDesc": "Dobbeltklikk på en .torrent-fil for å åpne den i KAROX.",
+        "torrentAssociationMacDesc": "I Finder høyreklikker du på en .torrent-fil → Vis info → Åpne med → velg KAROX → Endre alle…",
         "torrentFiles": ".torrent-filer",
         "viewLinuxInstructions": "Vis oppsettstrinn"
       }
@@ -2544,7 +2679,7 @@
         "scopeNone": "Ingen valgt",
         "scopeSeparator": ", ",
         "scopeUpdateApp": "Appoppdateringer",
-        "scopeUpdateAppDesc": "Se etter Motrix-oppdateringer gjennom mellomtjeneren.",
+        "scopeUpdateAppDesc": "Se etter KAROX-oppdateringer gjennom mellomtjeneren.",
         "scopeUpdateTrackers": "Oppdateringer av trackerlister",
         "scopeUpdateTrackersDesc": "Last ned trackerlister gjennom mellomtjeneren; BT-trafikk påvirkes ikke.",
         "scopes": "Bruk mellomtjener for",
@@ -2619,14 +2754,15 @@
       "createdPartial": "Lagt til: {{ok}} · Mislyktes: {{failed}}",
       "dlLimit": "Nedlastingsgrense",
       "downloadAllTorrents": "Last ned alle ({{count}})",
+      "downloadAllTorrentsLater": "Last ned alle senere ({{count}})",
       "downloadAndContinue": "Last ned og fortsett",
       "dropTorrent": "Slipp en .torrent-fil her, eller klikk for å velge",
       "duplicate": {
         "active-info-hash": "{{name}} er allerede aktiv. aria2 kan ikke kjøre det samme torrentinnholdet to ganger samtidig.",
         "createCopy": "Opprett separat kopi",
-        "existing-files": "{{name}} finnes allerede på dette målet, men oppgaveregistreringen er utilgjengelig. Motrix vil ikke overskrive den.",
+        "existing-files": "{{name}} finnes allerede på dette målet, men oppgaveregistreringen er utilgjengelig. KAROX vil ikke overskrive den.",
         "filesOnDisk": "Torrentfiler",
-        "selection-mismatch": "{{name}} bruker samme mål med et annet filvalg. Motrix vil ikke overskrive den eller opprette en kopi med nytt navn uten å varsle.",
+        "selection-mismatch": "{{name}} bruker samme mål med et annet filvalg. KAROX vil ikke overskrive den eller opprette en kopi med nytt navn uten å varsle.",
         "showExisting": "Vis eksisterende oppgave",
         "title": "Denne torrenten finnes allerede"
       },
@@ -2704,7 +2840,27 @@
       "urlsLabel": "URL-er",
       "urlsWithInvalid": "Gyldige: {{valid}}, ugyldige: {{invalid}}",
       "userAgent": "User-Agent",
-      "validUrlCount": "Gyldige: {{count}}"
+      "validUrlCount": "Gyldige: {{count}}",
+      "queue": "Kø",
+      "downloadLater": "Last ned senere",
+      "startDownload": "Start nedlasting",
+      "description": "Beskrivelse",
+      "rememberPath": "Husk denne mappen for denne køen",
+      "capture": {
+        "title": "Informasjon om nedlastingsfil",
+        "size": "Størrelse",
+        "sizeUnknown": "Ukjent",
+        "probing": "Sjekker…",
+        "source": {
+          "clipboard": "Fra utklippstavlen",
+          "browser": "Fra nettleseren",
+          "protocol": "Fra lenke"
+        },
+        "settled": {
+          "expired": "Denne nedlastingsforespørselen utløp og ble lagt til i køen.",
+          "cancelled": "Nedlastingsforespørselen ble avbrutt."
+        }
+      }
     },
     "detail": {
       "peers": "Noder: {{count}}",
@@ -2752,7 +2908,7 @@
       }
     },
     "recovery": {
-      "finalizeRenameFailed": "Kunne ikke endre filnavnet. Nedlastingsfilen beholder endelsen .motrix.",
+      "finalizeRenameFailed": "Kunne ikke endre filnavnet. Nedlastingsfilen beholder endelsen .karox.",
       "metaMissing": "Torrentmetadata mangler. Kan ikke starte deling.",
       "reseedFailed": "Nedlastingen er fullført, men deling kunne ikke startes.",
       "startup": {
@@ -2764,7 +2920,7 @@
         "resumePathInvalid": "Den delvise filen er beholdt fordi den lagrede utdatastien er ugyldig.",
         "resumeRangeUnsupported": "Den delvise filen er beholdt fordi serveren ikke støtter trygg gjenopptakelse med byteområder.",
         "resumeSourceChanged": "Den delvise filen er beholdt fordi den eksterne filen har blitt endret siden nedlastingen startet.",
-        "resumeValidationFailed": "Den delvise filen er beholdt fordi Motrix ikke kunne bekrefte at den eksterne filen er uendret.",
+        "resumeValidationFailed": "Den delvise filen er beholdt fordi KAROX ikke kunne bekrefte at den eksterne filen er uendret.",
         "torrentMetaMissing": "Kan ikke gjenopprette denne BitTorrent-oppgaven: metadatafilen .torrent mangler. Fjern oppgaven og legg den til på nytt."
       },
       "toast": "Gjenopprettede avbrutte oppgaver: {{count}}. Klikk for å se gjennom dem."
@@ -2895,7 +3051,7 @@
     "openTorrentFile": "Åpne torrentfil",
     "preferences": "Innstillinger",
     "quit": "Avslutt",
-    "showMotrix": "Vis Motrix"
+    "showMotrix": "Vis KAROX"
   },
   "units": {
     "bytes": {
@@ -2916,15 +3072,23 @@
     "perSecond": "{{value}}/s"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "Protokollen mo:// er avviklet. Bruk motrix://.",
-    "deprecatedCommand": "Denne lenkehandlingen er avviklet. Bruk kontrollene i Motrix.",
+    "title": "KAROX",
+    "deprecatedScheme": "Protokollen mo:// er avviklet. Bruk karox://.",
+    "deprecatedCommand": "Denne lenkehandlingen er avviklet. Bruk kontrollene i KAROX.",
     "unsupportedCommand": "Denne lenkekommandoen støttes ikke.",
     "unsupportedParameters": "Lenken inneholder parametere som ikke støttes. Ingenting ble åpnet eller endret.",
-    "invalidLink": "Denne Motrix-lenken er ugyldig.",
+    "invalidLink": "Denne KAROX-lenken er ugyldig.",
     "invalidSource": "Lenken må inneholde én gyldig HTTP-, HTTPS-, FTP- eller Magnet-adresse.",
     "waitingMerged": "Ventende oppgaver vises nå under Aktive. Denne visningen er åpnet.",
     "stoppedSplit": "Stoppede oppgaver er gruppert under Fullførte og Feil. Alle nedlastinger er åpnet.",
     "invalidStatus": "Ugyldig nedlastingskategori. Alle nedlastinger er åpnet."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix kjører fortsatt",
+      "message": "Avslutt Motrix, og start KAROX på nytt for å importere nedlastingene og innstillingene dine.",
+      "detail": "Motrix-dataene dine er ikke endret. Importen skjer bare så lenge KAROX ikke har egne nedlastinger."
+    },
+    "note": "Denne Motrix-profilen ble kopiert til KAROX, som nå bruker {{target}}. Ingenting i denne mappen ble endret eller slettet, og Motrix kan fortsatt bruke den."
   }
 }

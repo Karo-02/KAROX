@@ -126,7 +126,7 @@ async function assertContainedSymlinks(root) {
 
 function renderTemplate(template, { arch, version }) {
   const rendered = template
-    .replaceAll('@MOTRIX_VERSION@', version)
+    .replaceAll('@KAROX_VERSION@', version)
     .replaceAll('@SNAP_ARCH@', arch)
   if (/@[A-Z][A-Z0-9_]*@/.test(rendered)) {
     throw new Error('Snapcraft template contains an unresolved placeholder')
@@ -179,8 +179,8 @@ export async function prepareSnapProject({
 
   const binaries = [
     {
-      path: path.join(canonicalAppDir, 'motrix'),
-      label: 'Motrix executable',
+      path: path.join(canonicalAppDir, 'karox'),
+      label: 'KAROX executable',
     },
     {
       path: path.join(
@@ -222,7 +222,7 @@ export async function prepareSnapProject({
     'build',
     'snap',
     'gui',
-    'motrix.desktop'
+    'karox.desktop'
   )
   const iconPath = path.join(canonicalProject, 'build', '256x256.png')
   await Promise.all([
@@ -254,7 +254,7 @@ export async function prepareSnapProject({
         renderTemplate(template, { arch, version }),
         { encoding: 'utf8', mode: 0o644 }
       ),
-      copyFile(desktopPath, path.join(stagedGui, 'motrix.desktop')),
+      copyFile(desktopPath, path.join(stagedGui, 'karox.desktop')),
       copyFile(iconPath, path.join(stagedGui, 'icon.png')),
     ])
 

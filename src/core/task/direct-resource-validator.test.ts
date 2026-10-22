@@ -1,6 +1,6 @@
 import {
-  INCOMPLETE_SUFFIX,
   MAX_DEDUP_ATTEMPTS,
+  RECOGNIZED_INCOMPLETE_SUFFIXES,
 } from '@shared/constants/incomplete'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -772,9 +772,13 @@ describe('sanitizeRemoteFilename', () => {
       expect(sanitized?.endsWith(extension)).toBe(true)
       const base = sanitized?.slice(0, -extension.length) ?? ''
       const maxDeduped = `${base} (${MAX_DEDUP_ATTEMPTS})${extension}`
-      expect(
-        Buffer.byteLength(`${maxDeduped}${INCOMPLETE_SUFFIX}`, 'utf8')
-      ).toBeLessThanOrEqual(255)
+      // Fits under every recognized suffix, including the longer legacy
+      // `.motrix` an imported task may still resume into.
+      for (const suffix of RECOGNIZED_INCOMPLETE_SUFFIXES) {
+        expect(
+          Buffer.byteLength(`${maxDeduped}${suffix}`, 'utf8')
+        ).toBeLessThanOrEqual(255)
+      }
       expect(Buffer.from(sanitized as string, 'utf8').toString('utf8')).toBe(
         sanitized
       )

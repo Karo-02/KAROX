@@ -1,3 +1,4 @@
+import { DEFAULT_CAPTURE_FILE_TYPES } from '@shared/constants/capture'
 import { describe, expect, it } from 'vitest'
 import {
   appSettingsInputSchema,
@@ -180,6 +181,49 @@ it('defaults byte units for old settings and preserves explicit choices', () => 
   for (const byteUnitSystem of ['system', 'decimal', 'binary']) {
     expect(appSettingsSchema.parse({ byteUnitSystem }).byteUnitSystem).toBe(
       byteUnitSystem
+    )
+  }
+})
+
+it('defaults download capture settings and rejects malformed writes', () => {
+  expect(DEFAULT_APP_SETTINGS.clipboardMonitoring).toBe(true)
+  expect(DEFAULT_APP_SETTINGS.confirmBrowserDownloads).toBe(false)
+  expect(DEFAULT_APP_SETTINGS.clipboardFileTypes).toEqual([
+    ...DEFAULT_CAPTURE_FILE_TYPES,
+  ])
+  const first = appSettingsSchema.parse({})
+  first.clipboardFileTypes.push('mutated')
+  expect(appSettingsSchema.parse({}).clipboardFileTypes).not.toContain(
+    'mutated'
+  )
+  for (const clipboardFileTypes of [
+    null,
+    'zip',
+    ['ZIP'],
+    ['.zip'],
+    ['toolongextension'],
+    Array.from({ length: 201 }, (_, index) => `x${index}`),
+  ]) {
+    expect(
+      appSettingsSchema.parse({ clipboardFileTypes }).clipboardFileTypes
+    ).toEqual([...DEFAULT_CAPTURE_FILE_TYPES])
+    expect(
+      appSettingsInputSchema.partial().safeParse({ clipboardFileTypes }).success
+    ).toBe(false)
+  }
+  const choices = {
+    clipboardMonitoring: false,
+    clipboardFileTypes: ['zip', '7z'],
+    confirmBrowserDownloads: true,
+  }
+  expect(appSettingsSchema.parse(choices)).toMatchObject(choices)
+  expect(appSettingsInputSchema.partial().safeParse(choices).success).toBe(true)
+  for (const invalid of [
+    { clipboardMonitoring: 'false' },
+    { confirmBrowserDownloads: 1 },
+  ]) {
+    expect(appSettingsInputSchema.partial().safeParse(invalid).success).toBe(
+      false
     )
   }
 })

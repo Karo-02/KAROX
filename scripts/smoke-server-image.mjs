@@ -609,19 +609,19 @@ async function startServerContainer(options) {
     '--user',
     identity.user,
     '--env',
-    `MOTRIX_OPERATOR_TOKEN=${operatorToken}`,
+    `KAROX_OPERATOR_TOKEN=${operatorToken}`,
     '--env',
-    'MOTRIX_MDXP_HOST=0.0.0.0',
+    'KAROX_MDXP_HOST=0.0.0.0',
     '--env',
-    'MOTRIX_MDXP_PORT=16801',
+    'KAROX_MDXP_PORT=16801',
     '--env',
-    `MOTRIX_PUBLIC_URL=http://${name}:8080`,
+    `KAROX_PUBLIC_URL=http://${name}:8080`,
     '--env',
-    'MOTRIX_REMOTE_EXTENSION_ENABLED=true',
+    'KAROX_REMOTE_EXTENSION_ENABLED=true',
     '--env',
-    `MOTRIX_REMOTE_EXTENSION_PUBLIC_URL=ws://${name}:16801`,
+    `KAROX_REMOTE_EXTENSION_PUBLIC_URL=ws://${name}:16801`,
     '--env',
-    'MOTRIX_ALLOW_INSECURE_OPERATOR_HTTP=true',
+    'KAROX_ALLOW_INSECURE_OPERATOR_HTTP=true',
     '--mount',
     `type=bind,source=${dataDir},target=/data`,
     '--mount',
@@ -640,17 +640,20 @@ async function startServerContainer(options) {
 
 async function assertRuntimeContract(name, url, token, identity, timeoutMs) {
   await assertOperatorAuth(url, token)
-  const operatorCliOutput = await docker([
-    'exec',
-    name,
-    'motrix-admin',
-    'pairing',
-    'pending',
-    '--json',
-  ])
-  const operatorCli = JSON.parse(operatorCliOutput)
-  if (operatorCli.ok !== true || !Array.isArray(operatorCli.requests)) {
-    throw new Error(`unexpected motrix-admin response: ${operatorCliOutput}`)
+  // `motrix-admin` is the compatibility wrapper for the pre-KAROX CLI name.
+  for (const cli of ['karox-admin', 'motrix-admin']) {
+    const operatorCliOutput = await docker([
+      'exec',
+      name,
+      cli,
+      'pairing',
+      'pending',
+      '--json',
+    ])
+    const operatorCli = JSON.parse(operatorCliOutput)
+    if (operatorCli.ok !== true || !Array.isArray(operatorCli.requests)) {
+      throw new Error(`unexpected ${cli} response: ${operatorCliOutput}`)
+    }
   }
   const diagnostics = await requestJson(`${url}/api/diagnostics`, {
     headers: { authorization: `Bearer ${token}` },
@@ -694,7 +697,7 @@ async function assertRuntimeContract(name, url, token, identity, timeoutMs) {
       'test -s /app/LICENSE',
       'test -s /app/THIRD_PARTY_NOTICES.md',
       'test -s /data/motrix.db',
-      'test "$MOTRIX_ARIA2_BIN" = "/app/bin/aria2c"',
+      'test "$KAROX_ARIA2_BIN" = "/app/bin/aria2c"',
       'test "$SSL_CERT_FILE" = "/etc/ssl/certs/ca-certificates.crt"',
       'test -s "$SSL_CERT_FILE"',
       'test ! -e /usr/bin/aria2c',
@@ -877,9 +880,9 @@ async function assertPermissionFailure(options) {
       '--user',
       options.identity.user,
       '--env',
-      'MOTRIX_OPERATOR_TOKEN=permission-smoke-token',
+      'KAROX_OPERATOR_TOKEN=permission-smoke-token',
       '--env',
-      'MOTRIX_MDXP_PORT=0',
+      'KAROX_MDXP_PORT=0',
       '--mount',
       `type=bind,source=${options.dataDir},target=/data`,
       '--mount',

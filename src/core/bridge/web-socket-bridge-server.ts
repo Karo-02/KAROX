@@ -6,6 +6,12 @@ import { BridgeReceiverError } from '@core/bridge-receiver/errors'
 import { AsyncWorkTracker } from '@core/inspector-activity/async-work-tracker'
 import { DownloadSourceError } from '@core/task/source-admission'
 import {
+  BRIDGE_CANDIDATE_PORTS,
+  KAROX_PRODUCT,
+  type KaroxCapabilities,
+  KaroxMethods,
+} from '@karox/bridge-protocol'
+import {
   type DownloadCancelParams,
   DownloadCancelParamsSchema,
   type DownloadSubmitParams,
@@ -29,6 +35,7 @@ import {
   makeSessionKey,
   type PairRequestPayload,
 } from '@shared/protocol/bridge'
+import { ParameterStructures, RequestType, RequestType0 } from 'vscode-jsonrpc'
 import { type RawData, type WebSocket, WebSocketServer } from 'ws'
 import { BridgeConnection } from './bridge-connection'
 import type { Mbp1CredentialStore } from './credential-store'
@@ -42,6 +49,12 @@ import {
   registerWriteHandlers,
   type WriteHandlerDeps,
 } from './handlers/write-handlers'
+import {
+  buildKaroxCapabilities,
+  type KaroxMethodDeps,
+  type KaroxServerFacts,
+  registerKaroxHandlers,
+} from './karox-handlers'
 import { MAX_ENVELOPE_FRAME_BYTES } from './mbp1/envelope'
 import {
   type EnvelopeChannel,
@@ -103,7 +116,7 @@ export interface BridgeServerOptions {
    * from the request Host, because the approval UI is a DIFFERENT service from
    * this bridge: on the desktop it is the Electron renderer (no URL → omit), on
    * the server shell it is the Fastify web app on a different port (set via
-   * `MOTRIX_PUBLIC_URL`). When unset, `verificationUri` is omitted entirely
+   * `KAROX_PUBLIC_URL`). When unset, `verificationUri` is omitted entirely
    * rather than pointing the user at this bridge (which 404s `/`).
    */
   verificationUri?: string
@@ -320,13 +333,30 @@ const EXTENSION_WS_CONTROL_PLANE = [
   Methods.EngineStatus,
 ] as const
 
+/**
+ * KAROX-owned `karox/*` methods (`packages/bridge-protocol`), exposed ONLY over
+ * the extension WebSocket to an authorized session, behind the same
+ * `authorizedDispatch` gate and `dispatcher.has()` check as the control plane.
+ * They are never agent-facing: MDXP's `Tools` catalog does not list them, so
+ * unary `POST /mdxp` refuses them like any unknown method. Present only after
+ * the shell calls `registerKaroxMethods()`; `karox/links/*` additionally need
+ * the shell's handlers.
+ */
+const EXTENSION_WS_KAROX = [
+  KaroxMethods.Capabilities,
+  KaroxMethods.LinksOffer,
+  KaroxMethods.LinksAdd,
+] as const
+
 const SSE_HEARTBEAT_MS = 15_000
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost'])
 
-/** §4: the candidate range the bridge tries in order before falling back. */
-export const BRIDGE_CANDIDATE_PORTS = [
-  16802, 16803, 16804, 16805, 16806,
-] as const
+/**
+ * §4: the candidate range the bridge tries in order before falling back. The
+ * range is KAROX's own (16812–16816) and shared with the KAROX extension's
+ * sweep through `@karox/bridge-protocol`.
+ */
+export { BRIDGE_CANDIDATE_PORTS }
 
 /** §4: total pre-authentication connections admitted per route at once. */
 const PRE_AUTH_CAP = 32
@@ -567,6 +597,11 @@ export class WebSocketBridgeServer {
     { heartbeat: NodeJS.Timeout; identity: ClientIdentity }
   >()
   private readonly dispatcher = new MdxpDispatcher()
+  /** Set by `registerKaroxMethods()`; null while the KAROX surface is absent. */
+  private karox: {
+    facts: KaroxServerFacts
+    deps: KaroxMethodDeps
+  } | null = null
   private readonly requestWork = new AsyncWorkTracker()
   private stopPromise: Promise<void> | null = null
 
@@ -730,7 +765,10 @@ export class WebSocketBridgeServer {
           return
         }
         writeJson(res, 200, {
+          // `app` is a protocol id bound into the pairing transcript — never
+          // rename it. `product` is the unauthenticated KAROX routing hint.
           app: 'motrix-bridge',
+          product: KAROX_PRODUCT,
           apiVersion: 1,
           instanceId: mbp1.instanceId,
           appVersion: mbp1.appVersion,
@@ -1139,6 +1177,29 @@ export class WebSocketBridgeServer {
    */
   registerWriteMethods(deps: WriteHandlerDeps): void {
     registerWriteHandlers(this.dispatcher, deps)
+  }
+
+  /**
+   * Register the KAROX `karox/*` methods. Call BEFORE start(), like
+   * setHandlers(). `karox/capabilities` is always registered here; its
+   * `features` flags are derived from which `karox/links/*` handlers `deps`
+   * carries. Exposed over the paired extension WebSocket only — never unary.
+   */
+  registerKaroxMethods(deps: KaroxMethodDeps): void {
+    const facts: KaroxServerFacts = {
+      appVersion: this.opts.motrixVersion,
+      runtime: this.opts.runtime,
+      has: (method) => this.dispatcher.has(method),
+    }
+    this.karox = { facts, deps }
+    registerKaroxHandlers(this.dispatcher, facts, deps)
+  }
+
+  /** The current `karox/capabilities` payload, or null when the KAROX surface
+   *  was never registered. */
+  getKaroxCapabilities(): KaroxCapabilities | null {
+    if (this.karox === null) return null
+    return buildKaroxCapabilities(this.karox.facts, this.karox.deps)
   }
 
   /**
@@ -2258,6 +2319,24 @@ export class WebSocketBridgeServer {
       }
     }
     for (const method of EXTENSION_WS_CONTROL_PLANE) wireDispatched(method)
+    // KAROX methods sit outside MDXP's typed request map. `karox/capabilities`
+    // takes no params (RequestType0 tolerates them absent); the link methods
+    // are declared by-name, so vscode-jsonrpc itself refuses positional or
+    // missing params before the dispatcher's schema check runs.
+    for (const method of EXTENSION_WS_KAROX) {
+      if (!this.dispatcher.has(method)) continue
+      const type =
+        method === KaroxMethods.Capabilities
+          ? new RequestType0<unknown, unknown>(method)
+          : new RequestType<unknown, unknown, unknown>(
+              method,
+              ParameterStructures.byName
+            )
+      // vscode-jsonrpc calls `(token)` without params, `(params, token)` with.
+      conn.onExtensionRequest(type, (...args) =>
+        authorizedDispatch(method, args.length > 1 ? args[0] : undefined)
+      )
+    }
     // system/ping is universal — wire it unconditionally.
     conn.onRequest('system/ping', (params) => ({
       sentAt: params.sentAt,

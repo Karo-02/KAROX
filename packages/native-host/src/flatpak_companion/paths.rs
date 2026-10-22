@@ -1,9 +1,14 @@
 use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 
-use super::{CompanionError, FLATPAK_COMPANION_BINARY};
+use super::{
+    CompanionError, FLATPAK_COMPANION_BINARY, KAROX_NATIVE_MESSAGING_HOST_NAME,
+    NATIVE_MESSAGING_HOST_NAME,
+};
 
-const MANIFEST_FILE_NAME: &str = "app.motrix.bridge.json";
+/// Host names registered next to each other, the shared name first.
+const HOST_NAMES: [&str; 2] = [NATIVE_MESSAGING_HOST_NAME, KAROX_NATIVE_MESSAGING_HOST_NAME];
+const COMPANION_DIR_NAME: &str = "karox";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ManifestFamily {
@@ -13,8 +18,18 @@ pub enum ManifestFamily {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ManifestTarget {
+    /// Native Messaging host name this manifest registers.
+    pub host_name: &'static str,
     pub family: ManifestFamily,
     pub path: PathBuf,
+}
+
+impl ManifestTarget {
+    /// Whether the name is shared with a possible side-by-side Motrix, so an
+    /// existing manifest may belong to another program.
+    pub fn is_shared_host(&self) -> bool {
+        self.host_name == NATIVE_MESSAGING_HOST_NAME
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -64,44 +79,44 @@ pub fn resolve_companion_paths(
         Some(value) if !value.is_empty() => absolute_root(value, "XDG_CONFIG_HOME")?,
         Some(_) | None => home.join(".config"),
     };
+    // KAROX-owned directories: a side-by-side Motrix companion lives under
+    // `motrix/native-messaging` with the same file names, and its config would
+    // otherwise read as ours and let an install silently replace it.
     let binary = data_home
-        .join("motrix")
+        .join(COMPANION_DIR_NAME)
         .join("native-messaging")
         .join(FLATPAK_COMPANION_BINARY);
     let config = config_home
-        .join("motrix")
+        .join(COMPANION_DIR_NAME)
         .join("native-messaging")
         .join("flatpak-companion.json");
-    let manifests = vec![
-        ManifestTarget {
-            family: ManifestFamily::Chromium,
-            path: config_home
-                .join("google-chrome")
-                .join("NativeMessagingHosts")
-                .join(MANIFEST_FILE_NAME),
-        },
-        ManifestTarget {
-            family: ManifestFamily::Chromium,
-            path: config_home
-                .join("chromium")
-                .join("NativeMessagingHosts")
-                .join(MANIFEST_FILE_NAME),
-        },
-        ManifestTarget {
-            family: ManifestFamily::Chromium,
-            path: config_home
-                .join("microsoft-edge")
-                .join("NativeMessagingHosts")
-                .join(MANIFEST_FILE_NAME),
-        },
-        ManifestTarget {
-            family: ManifestFamily::Firefox,
-            path: home
-                .join(".mozilla")
-                .join("native-messaging-hosts")
-                .join(MANIFEST_FILE_NAME),
-        },
-    ];
+    let manifests = HOST_NAMES
+        .into_iter()
+        .flat_map(|host_name| {
+            let file_name = format!("{host_name}.json");
+            let chromium = |browser: &str| ManifestTarget {
+                host_name,
+                family: ManifestFamily::Chromium,
+                path: config_home
+                    .join(browser)
+                    .join("NativeMessagingHosts")
+                    .join(&file_name),
+            };
+            [
+                chromium("google-chrome"),
+                chromium("chromium"),
+                chromium("microsoft-edge"),
+                ManifestTarget {
+                    host_name,
+                    family: ManifestFamily::Firefox,
+                    path: home
+                        .join(".mozilla")
+                        .join("native-messaging-hosts")
+                        .join(&file_name),
+                },
+            ]
+        })
+        .collect();
     Ok(CompanionPaths {
         home_root: home,
         data_root: data_home,

@@ -13,12 +13,12 @@ fn run() -> Result<(), String> {
 
     // Validate the sandbox identity and its private config namespace before
     // consuming any caller-controlled input. There is deliberately no HOME or
-    // MOTRIX_BRIDGE_DATA_DIR fallback in this broker.
+    // KAROX_BRIDGE_DATA_DIR/MOTRIX_BRIDGE_DATA_DIR fallback in this broker.
     let bridge_data = resolve_flatpak_bridge_data_dir(
         std::env::var_os("FLATPAK_ID").as_deref(),
         std::env::var_os("XDG_CONFIG_HOME").as_deref(),
     )
-    .ok_or_else(|| "invalid Motrix Flatpak environment".to_owned())?;
+    .ok_or_else(|| "invalid KAROX Flatpak environment".to_owned())?;
 
     let request: BrokerRequest =
         read_broker_message_with_timeout(io::stdin(), BROKER_INPUT_TIMEOUT)

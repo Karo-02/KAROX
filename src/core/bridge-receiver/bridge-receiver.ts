@@ -3,6 +3,10 @@ import path from 'node:path'
 import type { BridgeEventBus } from '@core/bridge/bridge-event-bus'
 import { IdempotencyCache } from '@core/bridge/idempotency-cache'
 import type { MdxpSessionContext } from '@core/bridge/mdxp-session-context'
+import type {
+  CaptureCancellationToken,
+  CaptureDecision,
+} from '@core/capture/download-capture-coordinator'
 import type { SegmentAria2 } from '@core/download/segment-downloader'
 import { SegmentDownloader } from '@core/download/segment-downloader'
 import { FfmpegService } from '@core/ffmpeg/ffmpeg-service'
@@ -10,6 +14,7 @@ import { newTaskId } from '@core/lib/ids'
 import { fetchManifest } from '@core/media/manifest-fetcher'
 import { assembleSegments } from '@core/media/segment-assembler'
 import { SegmentDecryptor } from '@core/media/segment-decryptor'
+import { sanitizeRemoteFilename } from '@core/task/direct-resource-validator'
 import { MediaTaskCoordinator } from '@core/task/media-task-coordinator'
 import type { TaskManager } from '@core/task/task-manager'
 import {
@@ -24,7 +29,10 @@ import type { TaskActivityRecorder } from '@shared/types/task-activity'
 import type { BridgeErrorCode } from './errors'
 import { BridgeReceiverError } from './errors'
 import { stripHopByHopHeaders } from './header-replay'
-import { DirectPipeline } from './pipelines/direct-pipeline'
+import {
+  DirectPipeline,
+  type DirectTaskPlacement,
+} from './pipelines/direct-pipeline'
 import { HlsDashPipeline } from './pipelines/hls-dash-pipeline'
 import { MagnetPipeline } from './pipelines/magnet-pipeline'
 import { ensureMediaExtension } from './pipelines/media-final-name'
@@ -35,11 +43,23 @@ import {
 } from './progress-mapping'
 import { ProgressPublisher } from './progress-publisher'
 import {
+  type AdaptedDirect,
   type AdaptedMux,
   type AdapterDeps,
   SubmitDownloadAdapter,
   sanitizeFilename,
 } from './submit-download-adapter'
+
+/**
+ * Asks the user about a direct browser download before its task exists.
+ * Resolves `null` when confirmation is off, so the submit proceeds exactly as
+ * if no confirmer were wired.
+ */
+export type ConfirmDirectCapture = (
+  adapted: AdaptedDirect,
+  params: DownloadSubmitParams,
+  token?: CaptureCancellationToken
+) => Promise<CaptureDecision | null>
 
 /**
  * Serialize a list of Cookie objects (from @motrix/mdxp Resource.cookies) into
@@ -164,6 +184,16 @@ export interface BridgeReceiverDeps {
    * (tests, Node shell back-compat).
    */
   waitForReady?: () => Promise<void>
+  /**
+   * Optional "confirm browser downloads" gate, consulted only for submits
+   * that stay direct downloads (after the mux pre-resolve has declined them).
+   * The submit is held until it resolves. `cancel` rejects the submit with
+   * MDXP `RequestCancelled`; `start` / `later` apply the dialog's overrides
+   * and create the task with that placement. A retransmit with the same
+   * idempotencyKey joins the pending decision through `submitsByKey`.
+   * Absent or resolving `null` ⇒ unchanged behavior.
+   */
+  confirmCapture?: ConfirmDirectCapture
 }
 
 /**
@@ -294,10 +324,15 @@ export class BridgeReceiver {
     return this.coordinator?.getActiveSegmentGids(taskId) ?? []
   }
 
-  /** SubmitDownloadHandler: the bridge dispatcher injects this. */
+  /**
+   * SubmitDownloadHandler: the bridge dispatcher injects this. `token` only
+   * matters while a capture confirmation is pending: cancelling it settles
+   * the capture as cancelled. The WebSocket server does not pass one yet.
+   */
   async handle(
     params: DownloadSubmitParams,
-    ctx: MdxpSessionContext
+    ctx: MdxpSessionContext,
+    token?: CaptureCancellationToken
   ): Promise<{ taskId: string }> {
     // download/submit is extension-only. The agent-facing gate already keeps a
     // cli off this method at the unary layer; this is the defense-in-depth
@@ -310,12 +345,12 @@ export class BridgeReceiver {
     }
     const identity = ctx.identity
     const key = params.idempotencyKey
-    if (!key) return this.dispatchSubmit(params, identity)
+    if (!key) return this.dispatchSubmit(params, identity, token)
 
     const result = await this.submitsByKey.run(
       JSON.stringify([clientKey(identity), key]),
       async () => ({
-        ...(await this.dispatchSubmit(params, identity)),
+        ...(await this.dispatchSubmit(params, identity, token)),
         requestedSaveDir: params.saveDir,
       })
     )
@@ -330,7 +365,8 @@ export class BridgeReceiver {
 
   private async dispatchSubmit(
     params: DownloadSubmitParams,
-    identity: Extract<MdxpSessionContext['identity'], { kind: 'extension' }>
+    identity: Extract<MdxpSessionContext['identity'], { kind: 'extension' }>,
+    token?: CaptureCancellationToken
   ): Promise<{ taskId: string }> {
     // Hold the submit until startup restore has settled (see the dep doc).
     // Awaited before adapt so even the name pick sees the
@@ -343,18 +379,30 @@ export class BridgeReceiver {
       browser: identity.browser,
     })
 
-    const result = await this.dispatchAdapted(adapted, params)
+    const { saveDir, ...result } = await this.dispatchAdapted(
+      adapted,
+      params,
+      token
+    )
     // A history-write failure must never turn an accepted task into a retry.
     void Promise.resolve()
-      .then(() => this.deps.recordDirectory?.(adapted.saveDir))
+      .then(() => this.deps.recordDirectory?.(saveDir))
       .catch(() => {})
     return result
   }
 
+  /** Returns the created task and the directory it was created in, which a
+   *  capture decision may have changed. */
   private async dispatchAdapted(
     adapted: Awaited<ReturnType<SubmitDownloadAdapter['adapt']>>,
-    params: DownloadSubmitParams
-  ): Promise<{ taskId: string }> {
+    params: DownloadSubmitParams,
+    token: CaptureCancellationToken | undefined
+  ): Promise<{ taskId: string; saveDir: string }> {
+    // Pipeline results pass through unchanged; dispatchSubmit strips saveDir.
+    const created = <T extends { taskId: string }>(result: T) => ({
+      ...result,
+      saveDir: adapted.saveDir,
+    })
     // Submit-path pre-resolve: if the adapted result is a direct download and
     // a resolveToMux factory is wired (bootstrap only), call it. On a non-null
     // mux pair the direct submit is transparently re-routed to MuxPipeline.
@@ -406,12 +454,12 @@ export class BridgeReceiver {
             ? { durationSec: adapted.sourceMeta.durationSec }
             : {}),
         }
-        return this.mux.dispatch(muxAdapted)
+        return created(await this.mux.dispatch(muxAdapted))
       }
     }
 
     if (adapted.kind === 'magnet') {
-      return this.magnet.dispatch(adapted)
+      return created(await this.magnet.dispatch(adapted))
     }
     if (adapted.kind === 'hls' || adapted.kind === 'dash') {
       if (!this.hlsDash) {
@@ -420,7 +468,7 @@ export class BridgeReceiver {
           'ffmpeg unavailable — hls/dash pipeline not active'
         )
       }
-      return this.hlsDash.dispatch(adapted)
+      return created(await this.hlsDash.dispatch(adapted))
     }
     if (adapted.kind === 'mux') {
       if (!this.mux) {
@@ -429,9 +477,72 @@ export class BridgeReceiver {
           'ffmpeg unavailable — mux pipeline not active'
         )
       }
-      return this.mux.dispatch(adapted)
+      return created(await this.mux.dispatch(adapted))
     }
-    return this.direct.dispatch(adapted)
+
+    const decision = this.deps.confirmCapture
+      ? await this.deps.confirmCapture(adapted, params, token)
+      : null
+    if (decision === null) return created(await this.direct.dispatch(adapted))
+    if (decision.action === 'cancel') {
+      throw makeMdxpError(
+        ErrorCodes.RequestCancelled,
+        'The download was cancelled in the app'
+      )
+    }
+    const confirmed = await this.applyCaptureOverrides(adapted, decision)
+    const description = decision.description?.trim()
+    const placement: DirectTaskPlacement = {
+      start: decision.action === 'start',
+      ...(decision.queueId === undefined ? {} : { queueId: decision.queueId }),
+      ...(description ? { description } : {}),
+    }
+    return {
+      ...(await this.direct.dispatch(confirmed, placement)),
+      saveDir: confirmed.saveDir,
+    }
+  }
+
+  /**
+   * Rebuild a direct submit from the capture dialog's answer. The directory
+   * goes through the same `resolveSaveDir` validation as a submitted one, and
+   * the name is picked again because the target directory, the requested
+   * name, or the files on disk may all have changed while the dialog was open.
+   */
+  private async applyCaptureOverrides(
+    adapted: AdaptedDirect,
+    decision: Exclude<CaptureDecision, { action: 'cancel' }>
+  ): Promise<AdaptedDirect> {
+    let saveDir = adapted.saveDir
+    if (decision.saveDir !== undefined && decision.saveDir !== saveDir) {
+      if (!this.deps.resolveSaveDir) {
+        throw makeMdxpError(
+          ErrorCodes.CapabilityNotSupported,
+          'Directory selection is unsupported'
+        )
+      }
+      saveDir = await this.deps.resolveSaveDir(decision.saveDir)
+    }
+
+    // An unchanged name keeps filename discovery for submits that had none;
+    // a name the user typed is authoritative.
+    const requestedName =
+      decision.filename !== undefined && decision.filename !== adapted.finalName
+        ? sanitizeRemoteFilename(decision.filename)
+        : null
+    const finalName = await this.deps.pickName(
+      saveDir,
+      requestedName ?? adapted.finalName
+    )
+    const { discoverFilename: _discover, ...rest } = adapted
+    return {
+      ...rest,
+      saveDir,
+      finalName,
+      ...(requestedName === null && adapted.discoverFilename
+        ? { discoverFilename: true as const }
+        : {}),
+    }
   }
 
   private readonly sink: TaskNotificationSink = {

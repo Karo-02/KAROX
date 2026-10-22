@@ -1,15 +1,15 @@
 {
   "operatorUnlock": {
-    "title": "Motrix 잠금 해제",
-    "help": "이 서버에는 관리자 토큰이 필요합니다. 호스트에서 MOTRIX_OPERATOR_TOKEN을 설정하거나 <dataDir>/operator-token에서 토큰을 읽어 아래에 붙여넣으세요.",
+    "title": "KAROX 잠금 해제",
+    "help": "이 서버에는 관리자 토큰이 필요합니다. 호스트에서 KAROX_OPERATOR_TOKEN을 설정하거나 <dataDir>/operator-token에서 토큰을 읽어 아래에 붙여넣으세요.",
     "placeholder": "관리자 토큰",
-    "error": "관리자 토큰이 올바르지 않습니다. 호스트의 MOTRIX_OPERATOR_TOKEN 또는 <dataDir>/operator-token을 확인하고 다시 시도하세요.",
+    "error": "관리자 토큰이 올바르지 않습니다. 호스트의 KAROX_OPERATOR_TOKEN 또는 <dataDir>/operator-token을 확인하고 다시 시도하세요.",
     "submit": "잠금 해제"
   },
   "operatorAdmin": {
-    "help": "사용법:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\n이 명령은 컨테이너 루프백을 통해 실행 중인 Motrix 서버와만 통신합니다.",
-    "errorPrefix": "motrix-admin: {{message}}",
-    "usageHint": "사용법을 보려면 `motrix-admin --help`를 실행하세요.",
+    "help": "사용법:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\n이 명령은 컨테이너 루프백을 통해 실행 중인 KAROX 서버와만 통신합니다.",
+    "errorPrefix": "karox-admin: {{message}}",
+    "usageHint": "사용법을 보려면 `karox-admin --help`를 실행하세요.",
     "pending": {
       "none": "대기 중인 페어링 요청이 없습니다.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  {{ttl}} 후 만료",
@@ -29,31 +29,31 @@
         "portInvalid": "PORT는 1~65535 사이의 정수여야 합니다."
       },
       "credential": {
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN의 값을 HTTP 헤더에 사용할 수 없습니다.",
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR은 절대 경로여야 합니다.",
-        "unavailable": "관리자 인증 정보를 사용할 수 없습니다. MOTRIX_OPERATOR_TOKEN을 설정하거나 데이터 디렉터리에 operator-token이 있는지 확인하세요.",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN의 값을 HTTP 헤더에 사용할 수 없습니다.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR은 절대 경로여야 합니다.",
+        "unavailable": "관리자 인증 정보를 사용할 수 없습니다. KAROX_OPERATOR_TOKEN을 설정하거나 데이터 디렉터리에 operator-token이 있는지 확인하세요.",
         "notFile": "관리자 인증 정보 경로가 일반 파일이 아닙니다.",
         "unreadable": "관리자 인증 정보를 읽지 못했습니다.",
         "invalid": "관리자 인증 정보 파일이 올바르지 않습니다.",
-        "rejected": "Motrix가 관리자 인증 정보를 거부했습니다."
+        "rejected": "KAROX가 관리자 인증 정보를 거부했습니다."
       },
       "server": {
-        "responseUnreadable": "Motrix가 읽을 수 없는 응답을 반환했습니다.",
-        "responseOversized": "Motrix의 응답이 크기 제한을 초과했습니다.",
-        "responseInvalidJson": "Motrix가 올바르지 않은 JSON 응답을 반환했습니다.",
-        "rpcHttp": "Motrix 페어링 RPC가 HTTP {{status}} 오류로 실패했습니다.",
-        "approvalUnavailable": "실행 중인 Motrix 서버에서 페어링 승인을 사용할 수 없습니다.",
-        "pendingResponseInvalid": "Motrix가 대기 중인 페어링에 대해 올바르지 않은 응답을 반환했습니다.",
+        "responseUnreadable": "KAROX가 읽을 수 없는 응답을 반환했습니다.",
+        "responseOversized": "KAROX의 응답이 크기 제한을 초과했습니다.",
+        "responseInvalidJson": "KAROX가 올바르지 않은 JSON 응답을 반환했습니다.",
+        "rpcHttp": "KAROX 페어링 RPC가 HTTP {{status}} 오류로 실패했습니다.",
+        "approvalUnavailable": "실행 중인 KAROX 서버에서 페어링 승인을 사용할 수 없습니다.",
+        "pendingResponseInvalid": "KAROX가 대기 중인 페어링에 대해 올바르지 않은 응답을 반환했습니다.",
         "decisionOutcomeUnknown": "페어링 승인 또는 거부 결과를 확인할 수 없습니다. 다시 시도하기 전에 pairing pending을 실행하세요.",
-        "decisionResponseInvalid": "Motrix가 페어링 승인 또는 거부에 대해 올바르지 않은 응답을 반환했습니다.",
+        "decisionResponseInvalid": "KAROX가 페어링 승인 또는 거부에 대해 올바르지 않은 응답을 반환했습니다.",
         "requestNoLongerPending": "이 페어링 요청은 더 이상 대기 상태가 아닙니다.",
         "noMatchingRequest": "{{userCode}}와(과) 일치하는 대기 중인 페어링 요청이 없습니다.",
         "ambiguousRequest": "{{userCode}}와(과) 일치하는 대기 중인 페어링 요청이 여러 개여서 승인 또는 거부를 적용하지 않았습니다.",
-        "unexpected": "motrix-admin에서 예기치 않은 오류가 발생했습니다."
+        "unexpected": "karox-admin에서 예기치 않은 오류가 발생했습니다."
       },
       "unavailable": {
-        "loopback": "컨테이너 루프백에서 실행 중인 Motrix 서버에 연결할 수 없습니다.",
-        "approvalNotReady": "실행 중인 Motrix 서버의 페어링 승인이 아직 준비되지 않았습니다."
+        "loopback": "컨테이너 루프백에서 실행 중인 KAROX 서버에 연결할 수 없습니다.",
+        "approvalNotReady": "실행 중인 KAROX 서버의 페어링 승인이 아직 준비되지 않았습니다."
       }
     }
   },
@@ -93,7 +93,103 @@
     "trackers": "트래커",
     "plugins": "플러그인",
     "notifications": "알림",
-    "settings": "설정"
+    "settings": "설정",
+    "queues": "대기열"
+  },
+  "queues": {
+    "title": "대기열",
+    "main": "기본 대기열",
+    "newQueue": "새 대기열",
+    "rename": "이름 바꾸기",
+    "delete": "삭제",
+    "deleteConfirm": "대기열 “{{name}}”을(를) 삭제할까요?",
+    "deleteConfirmDesc": "이 대기열의 다운로드는 기본 대기열로 이동합니다. 파일은 삭제되지 않습니다.",
+    "name": "이름",
+    "icon": "아이콘",
+    "changeIcon": "아이콘 변경",
+    "tabs": {
+      "schedule": "일정",
+      "files": "파일"
+    },
+    "icons": {
+      "default": "기본",
+      "scheduled": "예약",
+      "periodic": "주기적",
+      "night": "야간",
+      "limited": "속도 제한",
+      "priority": "우선",
+      "archive": "보관"
+    },
+    "start": "지금 시작",
+    "stop": "중지",
+    "running": "실행 중",
+    "stopped": "중지됨",
+    "waitingCount_other": "대기 {{count}}개",
+    "activeCount_other": "진행 {{count}}개",
+    "schedule": {
+      "general": "일반",
+      "maxConcurrent": "동시 다운로드",
+      "maxConcurrentDesc": "이 대기열에서 한 번에 다운로드할 파일 수입니다. 설정의 전체 제한도 계속 적용됩니다.",
+      "retries": "실패 시 파일당 재시도 횟수",
+      "speedLimit": "대기열 속도 제한",
+      "mode": "일정",
+      "modeNone": "일정 없음",
+      "modeOnce": "한 번",
+      "modeDaily": "매일",
+      "date": "날짜",
+      "startTime": "다운로드 시작 시간",
+      "stopTime": "다운로드 중지 시간",
+      "days": "요일",
+      "weekday": {
+        "0": "일요일",
+        "1": "월요일",
+        "2": "화요일",
+        "3": "수요일",
+        "4": "목요일",
+        "5": "금요일",
+        "6": "토요일"
+      },
+      "startOnAppStartup": "앱 실행 시 시작",
+      "nextStart": "다음 시작: {{time}}",
+      "nextStop": "다음 중지: {{time}}"
+    },
+    "postActions": {
+      "title": "대기열이 끝나면",
+      "openPath": "이 파일 열기",
+      "browse": "찾아보기",
+      "power": "전원 동작",
+      "none": "아무 작업도 하지 않음",
+      "quit": "앱 종료",
+      "sleep": "절전",
+      "shutdown": "시스템 종료",
+      "unavailableOnServer": "서버 에디션에서는 사용할 수 없습니다"
+    },
+    "files": {
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동",
+      "moveTop": "맨 위로 이동",
+      "moveBottom": "맨 아래로 이동",
+      "moveTo": "대기열로 이동…",
+      "remove": "대기열에서 제거",
+      "showCompleted": "완료된 항목 표시",
+      "empty": "이 대기열에 다운로드가 없습니다",
+      "attempts": "시도 횟수"
+    },
+    "errors": {
+      "notFound": "이 대기열이 더 이상 존재하지 않습니다.",
+      "builtinImmutable": "기본 대기열은 이름을 바꾸거나 삭제할 수 없습니다.",
+      "nameTaken": "다른 대기열에서 이미 이 이름을 사용 중입니다.",
+      "nameReserved": "이 이름은 기본 대기열용으로 예약되어 있습니다.",
+      "limitReached": "대기열의 최대 개수에 도달했습니다.",
+      "invalid": "일부 대기열 설정이 올바르지 않습니다.",
+      "unsupportedAction": "여기서는 이 작업이 지원되지 않습니다.",
+      "invalidDirectory": "이 폴더는 올바르지 않습니다.",
+      "unavailable": "지금은 대기열을 사용할 수 없습니다."
+    },
+    "completed": "대기열 “{{name}}”이(가) 완료되었습니다",
+    "state": {
+      "waiting": "대기 중"
+    }
   },
   "chrome": {
     "minimize": "최소화",
@@ -109,7 +205,7 @@
     "newTask": "새 작업",
     "newTorrentTask": "새 토렌트 작업",
     "openTorrentFile": "토렌트 파일 열기",
-    "showMotrix": "Motrix 표시",
+    "showMotrix": "KAROX 표시",
     "manual": "사용 설명서",
     "checkUpdates": "업데이트 확인",
     "preferences": "설정",
@@ -142,7 +238,7 @@
         "listenPort": "수신 포트",
         "diagnostics": {
           "title": "엔진 진단",
-          "description": "엔진을 점검하고 Motrix의 RPC 포트를 사용하는 프로세스를 확인하여 안전하게 복구합니다.",
+          "description": "엔진을 점검하고 KAROX의 RPC 포트를 사용하는 프로세스를 확인하여 안전하게 복구합니다.",
           "open": "진단",
           "checking": "엔진 점검 중…",
           "runAgain": "다시 실행",
@@ -172,28 +268,28 @@
           "process": {
             "none": "포트 충돌 없음",
             "unidentified": "확인되지 않음, 중지하지 않음",
-            "current_app": "PID {{pid}}({{name}}), Motrix에서 관리 중",
-            "verified_orphan": "PID {{pid}}({{name}}), 남아 있는 Motrix 프로세스로 확인됨; 안전하게 중지 가능",
+            "current_app": "PID {{pid}}({{name}}), KAROX에서 관리 중",
+            "verified_orphan": "PID {{pid}}({{name}}), 남아 있는 KAROX 프로세스로 확인됨; 안전하게 중지 가능",
             "external_aria2": "PID {{pid}}({{name}}), 소유 관계가 확인되지 않아 중지하지 않음",
             "other": "PID {{pid}}({{name}}), 소유 관계가 확인되지 않아 중지하지 않음",
             "unknown": "PID {{pid}}, 확인되지 않아 중지하지 않음"
           },
           "communication": {
-            "ready": "Motrix가 aria2와 통신할 수 있습니다."
+            "ready": "KAROX가 aria2와 통신할 수 있습니다."
           },
           "reason": {
-            "port_in_use": "Motrix의 RPC 포트가 사용 중이어서 aria2 엔진을 시작하지 못했습니다.",
+            "port_in_use": "KAROX의 RPC 포트가 사용 중이어서 aria2 엔진을 시작하지 못했습니다.",
             "binary_unavailable": "기본 제공되는 aria2 실행 파일이 없거나 사용할 수 없습니다.",
             "spawn_failed": "aria2 프로세스를 만들지 못했습니다.",
-            "rpc_unavailable": "aria2 엔진이 시작되었지만 Motrix의 RPC 연결을 수락하지 않았습니다.",
+            "rpc_unavailable": "aria2 엔진이 시작되었지만 KAROX의 RPC 연결을 수락하지 않았습니다.",
             "unexpected_exit": "aria2 엔진이 예기치 않게 종료되었습니다.",
-            "health_check_failed": "aria2가 Motrix에 응답하지 않습니다.",
+            "health_check_failed": "aria2가 KAROX에 응답하지 않습니다.",
             "unknown": "알 수 없는 이유로 aria2 엔진을 시작하지 못했습니다."
           },
           "recommendation": {
             "title": "권장 복구 방법",
             "retry": "포트를 사용할 수 있습니다. 설정을 변경하지 않고 aria2 시작을 다시 시도하세요.",
-            "force_terminate": "이 프로세스가 Motrix 소유임을 확인했습니다. PID {{pid}}을(를) 강제 종료한 후 Motrix RPC 포트 {{rpcPort}}에서 aria2를 다시 시작합니다.",
+            "force_terminate": "이 프로세스가 KAROX 소유임을 확인했습니다. PID {{pid}}을(를) 강제 종료한 후 KAROX RPC 포트 {{rpcPort}}에서 aria2를 다시 시작합니다.",
             "switch_port": "이 프로세스를 안전하게 종료할 수 없습니다. 대안으로 포트 {{port}}을(를) 사용하거나 충돌하는 프로세스를 직접 종료하세요."
           },
           "technicalDetails": "기술 세부 정보",
@@ -205,22 +301,22 @@
           "recoveredOnPort": "RPC 포트 {{port}}에서 aria2 엔진을 복구했습니다.",
           "recoveryFailed": "엔진 복구에 실패했습니다. 최신 상태를 확인하려면 진단을 다시 실행하세요.",
           "fallback": {
-            "available": "Motrix 기본 포트 {{port}}을(를) 사용할 수 있으며 지금 복원할 수 있습니다.",
-            "verifiedOrphan": "종료 후 남아 있는 것으로 확인된 Motrix aria2 프로세스(PID {{pid}})가 기본 포트 {{port}}을(를) 사용 중입니다. 포트를 복원하기 전에 Motrix가 이 프로세스를 안전하게 중지할 수 있습니다.",
-            "blocked": "PID {{pid}}({{name}})이(가) 기본 포트 {{port}}을(를) 사용 중이지만 Motrix가 소유 관계를 확인할 수 없습니다. 해당 프로세스는 종료하지 않습니다.",
-            "unidentified": "기본 포트 {{port}}을(를) 사용하는 프로세스를 확인하지 못했습니다. Motrix는 현재 포트를 계속 사용합니다.",
-            "restore": "Motrix 기본 포트 {{port}} 복원",
-            "restoring": "Motrix 기본 포트 {{port}} 복원 중…",
-            "restoredDefault": "Motrix 기본 RPC 포트 {{port}}을(를) 복원했습니다.",
+            "available": "KAROX 기본 포트 {{port}}을(를) 사용할 수 있으며 지금 복원할 수 있습니다.",
+            "verifiedOrphan": "종료 후 남아 있는 것으로 확인된 KAROX aria2 프로세스(PID {{pid}})가 기본 포트 {{port}}을(를) 사용 중입니다. 포트를 복원하기 전에 KAROX가 이 프로세스를 안전하게 중지할 수 있습니다.",
+            "blocked": "PID {{pid}}({{name}})이(가) 기본 포트 {{port}}을(를) 사용 중이지만 KAROX가 소유 관계를 확인할 수 없습니다. 해당 프로세스는 종료하지 않습니다.",
+            "unidentified": "기본 포트 {{port}}을(를) 사용하는 프로세스를 확인하지 못했습니다. KAROX는 현재 포트를 계속 사용합니다.",
+            "restore": "KAROX 기본 포트 {{port}} 복원",
+            "restoring": "KAROX 기본 포트 {{port}} 복원 중…",
+            "restoredDefault": "KAROX 기본 RPC 포트 {{port}}을(를) 복원했습니다.",
             "confirm": {
               "title": "남아 있는 프로세스를 중지하고 포트 {{port}}을(를) 복원하시겠습니까?",
-              "description": "PID {{pid}}은(는) 종료 후 남아 있는 Motrix aria2 프로세스로 확인되었습니다. 이 프로세스를 중지하고 기본 포트 {{port}}을(를) 저장한 후 aria2를 재시작합니다.",
+              "description": "PID {{pid}}은(는) 종료 후 남아 있는 KAROX aria2 프로세스로 확인되었습니다. 이 프로세스를 중지하고 기본 포트 {{port}}을(를) 저장한 후 aria2를 재시작합니다.",
               "action": "중지 후 포트 {{port}} 복원"
             }
           },
           "confirmForce": {
             "title": "남아 있는 aria2 프로세스를 강제 종료하시겠습니까?",
-            "description": "PID {{pid}} 프로세스의 바이너리, 비공개 RPC 비밀 키 및 데이터 경로가 Motrix의 기본 제공 엔진과 일치합니다. 이 프로세스를 즉시 종료한 후 Motrix RPC 포트에서 aria2를 재시작합니다.",
+            "description": "PID {{pid}} 프로세스의 바이너리, 비공개 RPC 비밀 키 및 데이터 경로가 KAROX의 기본 제공 엔진과 일치합니다. 이 프로세스를 즉시 종료한 후 KAROX RPC 포트에서 aria2를 재시작합니다.",
             "action": "강제 종료 후 복구"
           },
           "details": "진단 세부 정보",
@@ -969,7 +1065,37 @@
         "unavailable": "자동 종료를 사용할 수 없거나 권한이 거부되었습니다.",
         "failed": "시스템 종료를 준비하거나 요청하지 못했습니다. 강제 종료는 수행하지 않았습니다.",
         "preparing": "시스템 종료 준비 중…",
-        "requested": "시스템 종료 요청됨"
+        "requested": "시스템 종료 요청됨",
+        "sleep": {
+          "enable": "모든 다운로드 완료 후 절전",
+          "disable": "다운로드 후 절전 취소",
+          "countdown": "{{seconds}}초 후 절전 모드로 전환",
+          "detail": "한 번만 적용됩니다. 일시 정지되었거나 실패한 작업이 있으면 절전 모드로 전환되지 않습니다.",
+          "unavailable": "자동 절전을 사용할 수 없거나 권한이 거부되었습니다.",
+          "failed": "절전을 준비하거나 요청하지 못했습니다. 컴퓨터가 강제로 절전 모드로 전환되지는 않았습니다.",
+          "preparing": "절전 준비 중…",
+          "requested": "절전 요청됨"
+        },
+        "quit": {
+          "enable": "모든 다운로드 완료 후 앱 종료",
+          "disable": "다운로드 후 앱 종료 취소",
+          "countdown": "{{seconds}}초 후 앱 종료",
+          "detail": "한 번만 적용됩니다. 일시 정지되었거나 실패한 작업이 있으면 종료되지 않습니다.",
+          "failed": "앱 종료를 준비하지 못했습니다.",
+          "preparing": "종료 준비 중…",
+          "requested": "종료 요청됨"
+        },
+        "queue": {
+          "waiting": "대기열 “{{name}}”이(가) 끝나기를 기다리는 중",
+          "finished": "대기열 “{{name}}”이(가) 완료되었습니다",
+          "detail": "대기열 “{{name}}”에서 시작되었습니다. 이 대기열의 다운로드만 고려합니다."
+        }
+      },
+      "queue": {
+        "filterLabel": "대기열",
+        "column": "대기열",
+        "moveTo": "대기열로 이동",
+        "waitingIn": "{{queue}}에서 대기 중"
       }
     }
   },
@@ -1017,13 +1143,14 @@
       "torrentQueueProgress": "토렌트 {{current}}/{{total}}",
       "downloadAndContinue": "다운로드하고 계속",
       "downloadAllTorrents": "모두 다운로드({{count}}개)",
+      "downloadAllTorrentsLater": "모두 나중에 다운로드({{count}}개)",
       "skipTorrent": "건너뛰기",
       "queueAdvanceFailed": "다음 토렌트를 열지 못했습니다.",
       "duplicate": {
         "title": "이 토렌트가 이미 있습니다",
         "active-info-hash": "{{name}} 작업이 이미 진행 중입니다. aria2는 같은 토렌트 콘텐츠의 작업을 동시에 두 개 실행할 수 없습니다.",
-        "selection-mismatch": "{{name}} 작업에서 선택한 파일이 다르지만 저장 위치는 같습니다. Motrix는 이를 덮어쓰거나 알리지 않고 이름을 바꾼 사본을 만들지 않습니다.",
-        "existing-files": "이 저장 위치에 {{name}}이(가) 이미 있지만 작업 기록을 찾을 수 없습니다. Motrix는 이를 덮어쓰지 않습니다.",
+        "selection-mismatch": "{{name}} 작업에서 선택한 파일이 다르지만 저장 위치는 같습니다. KAROX는 이를 덮어쓰거나 알리지 않고 이름을 바꾼 사본을 만들지 않습니다.",
+        "existing-files": "이 저장 위치에 {{name}}이(가) 이미 있지만 작업 기록을 찾을 수 없습니다. KAROX는 이를 덮어쓰지 않습니다.",
         "filesOnDisk": "토렌트 파일",
         "showExisting": "기존 작업 보기",
         "createCopy": "별도 사본 만들기"
@@ -1077,7 +1204,27 @@
         "failed": "{{name}} 작업을 자동으로 시작하지 못했습니다. 작업 상세 정보에서 파일을 선택하고 다시 시도하세요."
       },
       "undoCorrection": "URL 수정 실행 취소",
-      "submissionUnconfirmed": "결과가 확인되지 않았습니다. 다시 시도하면 새 작업을 만들기 전에 원래 요청의 처리 결과를 확인합니다."
+      "submissionUnconfirmed": "결과가 확인되지 않았습니다. 다시 시도하면 새 작업을 만들기 전에 원래 요청의 처리 결과를 확인합니다.",
+      "queue": "대기열",
+      "downloadLater": "나중에 다운로드",
+      "startDownload": "다운로드 시작",
+      "description": "설명",
+      "rememberPath": "이 대기열에 이 폴더 기억",
+      "capture": {
+        "title": "다운로드 파일 정보",
+        "size": "크기",
+        "sizeUnknown": "알 수 없음",
+        "probing": "확인 중…",
+        "source": {
+          "clipboard": "클립보드에서",
+          "browser": "브라우저에서",
+          "protocol": "링크에서"
+        },
+        "settled": {
+          "expired": "이 다운로드 요청이 만료되어 대기열에 추가되었습니다.",
+          "cancelled": "다운로드 요청이 취소되었습니다."
+        }
+      }
     },
     "detail": {
       "peers": "피어: {{count}}",
@@ -1107,7 +1254,7 @@
     },
     "recovery": {
       "toast": "중단된 작업 {{count}}개를 복구했습니다. 클릭하여 확인하세요.",
-      "finalizeRenameFailed": "파일 이름을 변경하지 못했습니다. 다운로드 파일은 이름 끝에 .motrix가 붙은 상태로 남아 있습니다.",
+      "finalizeRenameFailed": "파일 이름을 변경하지 못했습니다. 다운로드 파일은 이름 끝에 .karox가 붙은 상태로 남아 있습니다.",
       "reseedFailed": "다운로드는 완료되었지만 시딩을 시작하지 못했습니다.",
       "metaMissing": "토렌트 메타데이터가 없어 시딩을 시작할 수 없습니다.",
       "startup": {
@@ -1167,7 +1314,7 @@
   },
   "settings": {
     "title": "설정",
-    "desc": "Motrix 설정",
+    "desc": "KAROX 설정",
     "cards": {
       "general": {
         "title": "일반",
@@ -1204,7 +1351,7 @@
     },
     "general": {
       "launchAtStartup": "로그인 시 열기",
-      "launchAtStartupDesc": "로그인하면 Motrix를 자동으로 시작합니다.",
+      "launchAtStartupDesc": "로그인하면 KAROX를 자동으로 시작합니다.",
       "linuxAutostartDesc": "데스크톱 환경에서 로그인 시 자동 시작을 설정하세요.",
       "linuxAutostartGuide": "설정 가이드 보기",
       "showMainWindowAtLogin": "로그인 시 창 표시",
@@ -1245,7 +1392,12 @@
       "downloadCompleted": "다운로드 완료",
       "downloadFailed": "다운로드 실패",
       "description": "시작, 종료 및 알림",
-      "desktopOnly": "시작 및 알림 설정은 데스크톱 앱에서 사용할 수 있습니다."
+      "desktopOnly": "시작 및 알림 설정은 데스크톱 앱에서 사용할 수 있습니다.",
+      "clipboardMonitoring": "클립보드에서 다운로드 링크 감시",
+      "clipboardMonitoringDesc": "일치하는 파일 형식의 링크를 복사하면 다운로드 대화 상자를 표시합니다.",
+      "clipboardMonitoringWebDesc": "브라우저에서는 앱에 붙여넣을 때만 가능하며, Chromium에서는 클립보드 접근 권한을 허용한 후에 가능합니다.",
+      "clipboardFileTypes": "가져올 파일 형식",
+      "clipboardFileTypesDesc": "복사하면 다운로드 대화 상자를 여는 파일 확장자입니다."
     },
     "appearance": {
       "theme": "테마",
@@ -1269,7 +1421,7 @@
       "runModeStandard": "Dock 및 메뉴 막대",
       "runModeTray": "메뉴 막대만",
       "runModeHideTray": "Dock만",
-      "runModeLaunch": "Motrix를 열 때",
+      "runModeLaunch": "KAROX를 열 때",
       "runModeStandardDesktop": "기본 창 열기",
       "runModeTrayDesktop": "시스템 트레이에서 시작",
       "runModeLinuxDesc": "시스템 트레이 지원 여부와 활성화 동작은 데스크톱 환경에 따라 다릅니다.",
@@ -1327,15 +1479,15 @@
       "description": "RPC, 진행 상황 및 복구"
     },
     "about": {
-      "appIconAlt": "Motrix 앱 아이콘",
+      "appIconAlt": "KAROX 앱 아이콘",
       "version": "버전 {{version}}",
       "tagline": "콘텐츠가 사라지기 전에 소중한 것을 간직하고, 아름다움이 머물 자리를 만들어 보세요.",
       "webVersionNote": "이 웹 버전은 배포 관리자가 업데이트합니다.",
       "update": {
         "title": "앱 업데이트",
         "currentVersion": "현재 버전 {{version}}",
-        "idleTitle": "Motrix를 최신 상태로 유지하세요",
-        "idle": "현재 설치된 버전은 {{version}}입니다. 지금 업데이트를 확인하거나 Motrix를 열 때 확인하도록 설정하세요.",
+        "idleTitle": "KAROX를 최신 상태로 유지하세요",
+        "idle": "현재 설치된 버전은 {{version}}입니다. 지금 업데이트를 확인하거나 KAROX를 열 때 확인하도록 설정하세요.",
         "managedTitle": "설치 출처를 통한 업데이트",
         "managedDescription": "이 Windows 패키지 버전은 원래 설치 출처를 통해 업데이트됩니다. 앱 내 업데이트는 사용할 수 없습니다.",
         "unsupportedTitle": "자동 업데이트를 사용할 수 없음",
@@ -1344,28 +1496,28 @@
         "checkAction": "확인",
         "checking": "확인 중…",
         "checkingTitle": "업데이트 확인 중…",
-        "checkingDescription": "Motrix 업데이트 서비스에 연결하는 중…",
-        "upToDateTitle": "Motrix가 최신 상태입니다",
+        "checkingDescription": "KAROX 업데이트 서비스에 연결하는 중…",
+        "upToDateTitle": "KAROX가 최신 상태입니다",
         "upToDate": "현재 사용할 수 있는 최신 릴리스는 버전 {{version}}입니다.",
-        "available": "Motrix {{version}} 업데이트가 있습니다.",
-        "availableTitle": "Motrix {{version}} 업데이트가 있습니다",
+        "available": "KAROX {{version}} 업데이트가 있습니다.",
+        "availableTitle": "KAROX {{version}} 업데이트가 있습니다",
         "availableDescription": "지금 다운로드하고 재시작하여 설치할 시점을 선택하세요.",
         "download": "업데이트 다운로드",
         "downloading": "다운로드 중…",
-        "downloadingTitle": "Motrix {{version}} 다운로드 중",
+        "downloadingTitle": "KAROX {{version}} 다운로드 중",
         "downloadingDescription": "이 창을 닫아도 됩니다. 다운로드는 백그라운드에서 계속됩니다.",
         "downloadedTitle": "업데이트 설치 준비 완료",
-        "downloaded": "Motrix {{version}} 설치 준비가 완료되었습니다.",
+        "downloaded": "KAROX {{version}} 설치 준비가 완료되었습니다.",
         "restart": "재시작 및 설치",
         "cancelledTitle": "다운로드 취소됨",
         "cancelled": "업데이트 다운로드가 취소되었습니다.",
         "cancelledDescription": "준비가 되면 다운로드를 다시 시도하세요.",
-        "errorTitle": "Motrix를 업데이트하지 못했습니다",
+        "errorTitle": "KAROX를 업데이트하지 못했습니다",
         "errorDescription": "연결 상태를 확인하고 다시 시도하세요.",
         "error": "업데이트 실패: {{message}}",
         "retry": "다시 시도",
         "automaticChecks": "자동으로 확인",
-        "automaticChecksDescription": "Motrix를 열 때",
+        "automaticChecksDescription": "KAROX를 열 때",
         "automaticChecksError": "이 설정을 저장하지 못했습니다",
         "channelLabel": "업데이트 채널",
         "channelDescription": "안정 버전을 사용하거나 베타에서 새 기능을 미리 사용해 보세요.",
@@ -1389,9 +1541,9 @@
         "plugins": "플러그인",
         "changelog": "변경 기록",
         "website": "공식 웹사이트",
-        "websiteDescription": "motrix.app 방문",
+        "websiteDescription": "GitHub 방문",
         "acknowledgments": "감사의 말",
-        "acknowledgmentsDescription": "motrix.app에서 프로젝트 기여자 확인"
+        "acknowledgmentsDescription": "GitHub에서 프로젝트 기여자 확인"
       }
     },
     "bittorrent": {
@@ -1562,9 +1714,9 @@
       },
       "speedLimit": {
         "title": "속도 제한",
-        "titleDesc": "표준, 저속 및 자동 모드에서 Motrix가 네트워크 연결을 사용하는 방식을 선택하세요.",
+        "titleDesc": "표준, 저속 및 자동 모드에서 KAROX가 네트워크 연결을 사용하는 방식을 선택하세요.",
         "modeSection": "속도 모드",
-        "modeSectionDesc": "Motrix가 네트워크 연결을 사용하는 방식을 선택하세요.",
+        "modeSectionDesc": "KAROX가 네트워크 연결을 사용하는 방식을 선택하세요.",
         "turtle": "속도 모드",
         "turtleDesc_off": "표준 속도 제한을 사용합니다.",
         "turtleDesc_on": "지금 저속 제한을 적용하여 다른 앱에 대역폭을 남겨 둡니다.",
@@ -1641,7 +1793,7 @@
         "estimateSuccess": "최근 속도를 기준으로 회선 대역폭을 입력했습니다.",
         "estimateError": "최근 속도 기록을 읽지 못했습니다. 대역폭을 직접 입력하세요.",
         "headroomPercent": "다른 앱에 남겨 둘 비율",
-        "headroomPercentDesc": "현재 {{reserved}}%를 남겨 두며 Motrix는 최대 {{motrix}}%를 사용할 수 있습니다.",
+        "headroomPercentDesc": "현재 {{reserved}}%를 남겨 두며 KAROX는 최대 {{motrix}}%를 사용할 수 있습니다.",
         "effect": {
           "title": "현재 적용 내용",
           "standard": "표준 제한 사용 중: 다운로드 {{download}}, 업로드 {{upload}}.",
@@ -1653,10 +1805,10 @@
           "adaptiveRule": "다른 앱을 위해 대역폭의 {{reserved}}%를 확보",
           "adaptiveRulePending": "회선 대역폭을 입력하면 다른 앱을 위해 대역폭의 {{reserved}}%를 확보",
           "ruleSeparator": "하고 ",
-          "autoRules": "Motrix가 {{rules}}합니다.",
+          "autoRules": "KAROX가 {{rules}}합니다.",
           "lowerWins": "활성 제한 중 가장 낮은 값이 적용됩니다."
         },
-        "bandwidthUsed": "Motrix는 최대 {{motrix}}%를 사용할 수 있습니다.",
+        "bandwidthUsed": "KAROX는 최대 {{motrix}}%를 사용할 수 있습니다.",
         "bandwidthPending": "이 제한을 적용하려면 다운로드와 업로드 회선 속도를 모두 입력하세요."
       },
       "newTasks": "새 작업",
@@ -1698,7 +1850,7 @@
         "scopeDownload": "파일 다운로드",
         "scopeDownloadDesc": "BT에서는 HTTP(S)만 프록시를 사용합니다. 피어, DHT 및 UDP 트래커는 직접 연결합니다.",
         "scopeUpdateApp": "앱 업데이트",
-        "scopeUpdateAppDesc": "프록시를 통해 Motrix 업데이트를 확인합니다.",
+        "scopeUpdateAppDesc": "프록시를 통해 KAROX 업데이트를 확인합니다.",
         "scopeUpdateTrackers": "트래커 목록 업데이트",
         "scopeUpdateTrackersDesc": "프록시를 통해 트래커 목록을 다운로드합니다. BT 트래픽에는 영향을 주지 않습니다.",
         "importFromSystem": "시스템에서 가져오기",
@@ -1761,13 +1913,13 @@
     "integration": {
       "system": {
         "title": "기본 앱",
-        "protocolMagnet": "Motrix로 마그넷 링크 열기",
-        "protocolMagnetDesc": "브라우저의 마그넷 링크를 Motrix에서 엽니다.",
-        "torrentAssociation": "Motrix로 .torrent 파일 열기",
-        "torrentAssociationDesc": ".torrent 파일을 이중 클릭하면 Motrix에서 엽니다.",
-        "torrentAssociationMacDesc": "Finder에서 .torrent 파일을 마우스 오른쪽 버튼으로 클릭 → 정보 가져오기 → 다음으로 열기 → Motrix 선택 → 모두 변경…",
+        "protocolMagnet": "KAROX로 마그넷 링크 열기",
+        "protocolMagnetDesc": "브라우저의 마그넷 링크를 KAROX에서 엽니다.",
+        "torrentAssociation": "KAROX로 .torrent 파일 열기",
+        "torrentAssociationDesc": ".torrent 파일을 이중 클릭하면 KAROX에서 엽니다.",
+        "torrentAssociationMacDesc": "Finder에서 .torrent 파일을 마우스 오른쪽 버튼으로 클릭 → 정보 가져오기 → 다음으로 열기 → KAROX 선택 → 모두 변경…",
         "defaultAssociationsWindows": "토렌트 및 마그넷 링크의 기본 앱",
-        "defaultAssociationsWindowsDesc": "Windows 설정에서 .torrent 파일과 마그넷 링크에 사용할 앱으로 Motrix를 선택하세요. Motrix가 설치되어 있어야 합니다.",
+        "defaultAssociationsWindowsDesc": "Windows 설정에서 .torrent 파일과 마그넷 링크에 사용할 앱으로 KAROX를 선택하세요. KAROX가 설치되어 있어야 합니다.",
         "torrentFiles": ".torrent 파일",
         "magnetLinks": "마그넷 링크",
         "associationStatusLabel": "현재 Windows 기본 앱 상태",
@@ -1781,9 +1933,9 @@
         "defaultAssociationsLinux": "Linux 파일 및 링크 연결",
         "defaultAssociationsLinuxCheckingDesc": "이 Linux 패키지와 현재 데스크톱 연결 설정을 확인하는 중…",
         "defaultAssociationsLinuxUnavailableDesc": "이 앱 환경에서는 데스크톱 연결 상태를 확인할 수 없습니다.",
-        "defaultAssociationsLinuxDesc": "설치된 deb 또는 rpm 패키지에서는 Motrix를 .torrent 기본 앱으로 설정할 수 있습니다. 마그넷 설정 변경은 이 대화상자에서 적용하면 반영됩니다.",
-        "defaultAssociationsLinuxAppImageDesc": "아래의 데스크톱 통합 기능으로 이 AppImage를 안전하게 등록하거나 등록 해제하세요. Motrix는 데스크톱 항목을 삭제하기 전에 확인된 이전 처리 앱을 복원합니다.",
-        "defaultAssociationsLinuxSandboxDesc": "이 패키지는 Motrix를 처리 앱으로 등록하지만 기본 앱은 데스크톱 환경에서 선택합니다. 패키지를 제거해도 이전 기본 앱이 자동으로 복원되지 않을 수 있습니다.",
+        "defaultAssociationsLinuxDesc": "설치된 deb 또는 rpm 패키지에서는 KAROX를 .torrent 기본 앱으로 설정할 수 있습니다. 마그넷 설정 변경은 이 대화상자에서 적용하면 반영됩니다.",
+        "defaultAssociationsLinuxAppImageDesc": "아래의 데스크톱 통합 기능으로 이 AppImage를 안전하게 등록하거나 등록 해제하세요. KAROX는 데스크톱 항목을 삭제하기 전에 확인된 이전 처리 앱을 복원합니다.",
+        "defaultAssociationsLinuxSandboxDesc": "이 패키지는 KAROX를 처리 앱으로 등록하지만 기본 앱은 데스크톱 환경에서 선택합니다. 패키지를 제거해도 이전 기본 앱이 자동으로 복원되지 않을 수 있습니다.",
         "associationStatusLabelLinux": "현재 Linux 파일 및 링크 연결 상태",
         "linuxPackageDetected": "패키지: {{package}}",
         "linuxPackage": {
@@ -1794,19 +1946,19 @@
           "unknown": "알 수 없는 패키지"
         },
         "protocolMagnetAppImageDesc": "데스크톱 통합이 활성화되어 있으면 저장 후 즉시 적용됩니다.",
-        "protocolMagnetSandboxDesc": "저장하면 Motrix가 변경을 요청하지만 샌드박스나 데스크톱 환경에 따라 기본 앱을 직접 선택해야 할 수 있습니다.",
+        "protocolMagnetSandboxDesc": "저장하면 KAROX가 변경을 요청하지만 샌드박스나 데스크톱 환경에 따라 기본 앱을 직접 선택해야 할 수 있습니다.",
         "protocolMagnetApplyFailed": "설정은 저장되었지만 데스크톱 연결을 변경하지 못했습니다. 시스템 설정에서 기본 앱을 선택하세요.",
         "setTorrentDefaultLinux": ".torrent 기본 앱으로 설정",
         "repairLinuxAssociations": "연결 설정 복구",
         "viewLinuxInstructions": "설정 방법 보기",
-        "linuxActionSet": "이제 Motrix가 .torrent 파일의 기본 앱입니다.",
+        "linuxActionSet": "이제 KAROX가 .torrent 파일의 기본 앱입니다.",
         "linuxActionFallback": "이 패키지는 자동 설정을 지원하지 않아 설정 안내를 열었습니다.",
         "linuxActionFailed": "Linux 기본 앱을 변경하지 못했습니다. 데스크톱 환경 설정을 확인하세요."
       },
       "browser": {
         "title": "브라우저 확장 프로그램",
         "masterSwitch": "브라우저 확장 프로그램 연결",
-        "masterSwitchDesc": "브라우저 확장 프로그램으로 웹페이지의 다운로드를 Motrix에 보냅니다.",
+        "masterSwitchDesc": "브라우저 확장 프로그램으로 웹페이지의 다운로드를 KAROX에 보냅니다.",
         "install": {
           "chrome": "Chrome",
           "edge": "Microsoft Edge",
@@ -1832,14 +1984,14 @@
           "addAction": "추가"
         },
         "pairToast": {
-          "title": "{{browser}} 확장 프로그램이 Motrix에 연결하려고 합니다",
+          "title": "{{browser}} 확장 프로그램이 KAROX에 연결하려고 합니다",
           "extensionId": "ID: {{id}}",
           "deny": "허용 안 함",
           "pairCode": "페어링 코드",
           "copyCode": "페어링 코드 복사",
           "pairCodeHint": "확장 프로그램에 이 코드를 입력하세요",
           "identityLabel": {
-            "official": "공식 Motrix 확장 프로그램",
+            "official": "공식 KAROX 확장 프로그램",
             "attested": "검증된 확장 프로그램",
             "unverified": "검증되지 않은 확장 프로그램"
           },
@@ -1861,11 +2013,11 @@
         },
         "degradedPort": {
           "title": "브리지가 대체 포트에서 실행 중입니다",
-          "description": "16802~16806 포트를 사용할 수 없어 브리지가 대신 {{port}} 포트에 바인딩되었습니다. 브라우저 확장 프로그램은 표준 포트 범위를 검색해도 브리지를 찾지 못합니다. 네이티브 메시징으로 페어링하거나 고정 포트를 설정하세요. Motrix CLI와 네이티브 호스트에는 영향을 주지 않습니다."
+          "description": "16812~16816 포트를 사용할 수 없어 브리지가 대신 {{port}} 포트에 바인딩되었습니다. 브라우저 확장 프로그램은 표준 포트 범위를 검색해도 브리지를 찾지 못합니다. 네이티브 메시징으로 페어링하거나 고정 포트를 설정하세요. Motrix CLI와 네이티브 호스트에는 영향을 주지 않습니다."
         },
         "pairingStateDegraded": {
           "title": "확장 프로그램 접근이 일시적으로 차단되었습니다",
-          "description": "Motrix가 페어링된 확장 프로그램 기록을 안전하게 업데이트하지 못했습니다. 기존 확장 프로그램 세션은 종료되었으며 이번 실행에서는 새로운 접근이 차단됩니다. 복구를 다시 시도하려면 Motrix를 재시작하세요. 이 메시지가 사라질 때까지 아래 목록을 신뢰하지 마세요."
+          "description": "KAROX가 페어링된 확장 프로그램 기록을 안전하게 업데이트하지 못했습니다. 기존 확장 프로그램 세션은 종료되었으며 이번 실행에서는 새로운 접근이 차단됩니다. 복구를 다시 시도하려면 KAROX를 재시작하세요. 이 메시지가 사라질 때까지 아래 목록을 신뢰하지 마세요."
         }
       },
       "cli": {
@@ -1915,7 +2067,7 @@
             "nodeTooOld": "Node.js 22 이상이 필요합니다. 감지된 버전: {{version}}.",
             "managerMissing": "지원되는 패키지 관리자를 찾을 수 없습니다. npm, pnpm, Yarn Classic, Bun 또는 Volta를 설치한 후 다시 확인하세요.",
             "sandboxed": "이 샌드박스 패키지에서는 원클릭 설치를 사용할 수 없습니다. 명령을 복사하여 터미널에서 실행하세요.",
-            "unsupportedWeb": "원클릭 설치는 데스크톱 앱에서만 사용할 수 있습니다. 명령을 복사하여 Motrix 호스트에서 실행하세요.",
+            "unsupportedWeb": "원클릭 설치는 데스크톱 앱에서만 사용할 수 있습니다. 명령을 복사하여 KAROX 호스트에서 실행하세요.",
             "permission": "패키지 관리자가 전역 설치 위치에 쓸 수 없습니다. Node.js 버전 관리자 또는 사용자 쓰기 권한이 있는 설치 경로를 사용하세요. sudo는 사용하지 마세요.",
             "network": "패키지 관리자가 레지스트리에 연결하지 못했습니다. 네트워크 또는 레지스트리 설정을 확인한 후 다시 시도하세요.",
             "timeout": "설치 시간이 너무 오래 걸려 중단되었습니다. 네트워크를 확인한 후 다시 시도하세요.",
@@ -1923,7 +2075,7 @@
             "pathShadowed": "PATH에서 다른 motrix 실행 파일이 먼저 발견되었습니다. 이전 항목을 제거하거나 PATH를 수정한 후 다시 확인하세요.",
             "verifyFailed": "설치 프로그램은 완료되었지만 현재 사용되는 motrix 실행 파일을 확인하지 못했습니다.",
             "installFailed": "패키지 관리자가 @motrix/cli를 설치하지 못했습니다. 세부 정보를 확인한 후 다시 시도하거나 명령을 직접 실행하세요.",
-            "unknown": "Motrix가 명령줄 도구를 확인하지 못했습니다. 다시 시도하거나 복사한 명령을 직접 실행하세요."
+            "unknown": "KAROX가 명령줄 도구를 확인하지 못했습니다. 다시 시도하거나 복사한 명령을 직접 실행하세요."
           }
         },
         "remote": {
@@ -1935,7 +2087,7 @@
           "revoke": "권한 철회"
         },
         "pairToast": {
-          "title": "{{name}}이(가) Motrix와 페어링하려고 합니다",
+          "title": "{{name}}이(가) KAROX와 페어링하려고 합니다",
           "code": "확인 코드: {{code}}",
           "allow": "허용",
           "deny": "허용 안 함"
@@ -1963,14 +2115,14 @@
           "installing": "검증 중…",
           "installed": "검증 후 설치되었습니다.",
           "failed": "다운로드 또는 검증에 실패했습니다. 기존 설치는 유지됩니다.",
-          "disclosure": "Authenticode가 아닌 Motrix 프로젝트 서명으로 검증합니다. Windows 경고는 계속 표시될 수 있습니다.",
-          "projectDisclosure": "Motrix 빌드 · GPL. 검증 후 Motrix 데이터 폴더에 설치합니다.",
+          "disclosure": "Authenticode가 아닌 KAROX 프로젝트 서명으로 검증합니다. Windows 경고는 계속 표시될 수 있습니다.",
+          "projectDisclosure": "KAROX 빌드 · GPL. 검증 후 KAROX 데이터 폴더에 설치합니다.",
           "macDisclosure": "Developer ID와 공증을 확인합니다. 시스템 보호 기능은 유지됩니다.",
           "progress": "FFmpeg 다운로드 진행 상황",
           "bytes": "{{received}} / {{total}}바이트",
           "directory": "설치 디렉터리: {{path}}",
           "detectionRefreshFailed": "FFmpeg 감지 상태를 새로 고치지 못했습니다. 새로 고침을 다시 눌러 주세요.",
-          "restartPluginHint": "활성 플러그인이 설치를 감지할 수 있도록 Motrix를 다시 시작하세요.",
+          "restartPluginHint": "활성 플러그인이 설치를 감지할 수 있도록 KAROX를 다시 시작하세요.",
           "phases": {
             "idle": "다운로드 준비 완료",
             "metadata": "정식 릴리스 확인 중…",
@@ -2005,15 +2157,15 @@
           "source": "소스",
           "location": "확인한 위치",
           "result": "결과",
-          "copyManagedPath": "Motrix FFmpeg 경로 복사",
+          "copyManagedPath": "KAROX FFmpeg 경로 복사",
           "editCustomPath": "사용자 지정 FFmpeg 경로 편집",
           "finishEditingCustomPath": "사용자 지정 FFmpeg 경로 편집 완료",
           "notConfigured": "설정되지 않음"
         },
         "candidateKind": {
           "manual": "사용자 지정 경로",
-          "userData": "Motrix 데이터 디렉터리",
-          "env": "MOTRIX_FFMPEG_BIN",
+          "userData": "KAROX 데이터 디렉터리",
+          "env": "KAROX_FFMPEG_BIN",
           "path": "시스템 PATH"
         },
         "state": {
@@ -2030,27 +2182,27 @@
         "opTimeoutSecDesc": "미디어 작업 한 건의 최대 처리 시간입니다. 최대 3,600초.",
         "cleanupStaging": "임시 파일 정리",
         "cleanupConfirm": "모든 FFmpeg 임시 디렉터리를 제거하시겠습니까?",
-        "restartHint": "저장되었습니다. 활성 플러그인이 변경 사항을 감지하도록 Motrix를 재시작하세요.",
+        "restartHint": "저장되었습니다. 활성 플러그인이 변경 사항을 감지하도록 KAROX를 재시작하세요.",
         "restartNow": "지금 재시작",
         "validation": {
           "fileMissing": "이 경로에 파일이 없습니다."
         },
         "applyHint": "새 미디어 다운로드에 이 경로를 사용하려면 저장하세요. 지원 정보를 갱신하려면 브라우저 확장 프로그램에서 다시 검색하세요.",
         "savedTitle": "FFmpeg 설정이 저장되었습니다",
-        "desktopSavedHint": "새 미디어 다운로드는 저장된 경로를 사용합니다. 활성 플러그인이 변경 사항을 감지하도록 Motrix를 재시작하세요.",
+        "desktopSavedHint": "새 미디어 다운로드는 저장된 경로를 사용합니다. 활성 플러그인이 변경 사항을 감지하도록 KAROX를 재시작하세요.",
         "pipelineUnavailable": "미디어 다운로드 기능을 사용할 수 없습니다.",
         "ffmpegRequired": "이 다운로드에는 FFmpeg가 필요합니다. 설정 → 연동 → 미디어 도구에서 설정하고 저장한 후 다시 시도하세요."
       },
       "pairResolveFailed": "승인 또는 거부를 제출하지 못했습니다. 다시 시도하세요.",
       "appimage": {
         "title": "데스크톱 통합",
-        "desc": "이 Motrix AppImage를 데스크톱에 등록하여 브라우저와 마그넷 링크가 다운로드를 전달할 수 있게 합니다.",
+        "desc": "이 KAROX AppImage를 데스크톱에 등록하여 브라우저와 마그넷 링크가 다운로드를 전달할 수 있게 합니다.",
         "enable": "데스크톱 통합 활성화",
         "remove": "데스크톱 통합 제거",
         "prompt": {
-          "title": "Motrix를 데스크톱에 통합하시겠습니까?",
-          "message": "이 Motrix AppImage를 데스크톱 환경에 등록하도록 허용하시겠습니까?",
-          "detail": "Motrix가 사용자 데이터 디렉터리에 데스크톱 항목과 아이콘을 추가하고 motrix: 링크, 마그넷 링크 및 .torrent 파일을 처리하는 앱으로 등록됩니다. 이를 통해 브라우저와 Motrix 확장 프로그램이 Motrix를 실행하고 다운로드를 전달할 수 있습니다. 홈 디렉터리 밖에는 아무것도 기록하지 않으며 설정에서 되돌릴 수 있습니다.",
+          "title": "KAROX를 데스크톱에 통합하시겠습니까?",
+          "message": "이 KAROX AppImage를 데스크톱 환경에 등록하도록 허용하시겠습니까?",
+          "detail": "KAROX가 사용자 데이터 디렉터리에 데스크톱 항목과 아이콘을 추가하고 karox: 링크, 마그넷 링크 및 .torrent 파일을 처리하는 앱으로 등록됩니다. 이를 통해 브라우저와 KAROX 확장 프로그램이 KAROX를 실행하고 다운로드를 전달할 수 있습니다. 홈 디렉터리 밖에는 아무것도 기록하지 않으며 설정에서 되돌릴 수 있습니다.",
           "accept": "통합",
           "decline": "나중에"
         },
@@ -2058,11 +2210,11 @@
           "healthy": "이 데스크톱에 통합되었습니다.",
           "notIntegrated": "이 데스크톱에 통합되지 않았습니다.",
           "failedTitle": "데스크톱 통합이 완료되지 않음",
-          "failedDetail": "Motrix를 해당 링크의 처리 앱으로 등록하지 못했습니다. 데스크톱 통합을 다시 활성화하기 전까지 브라우저의 다운로드 전달이 작동하지 않을 수 있습니다.",
-          "removeBlockedDetail": "확인된 이전 처리 앱을 안전하게 복원하지 못했습니다. 작동하지 않는 기본 앱 설정이 남지 않도록 Motrix의 데스크톱 항목을 유지했습니다. 데스크톱 설정에서 다른 기본 앱을 선택한 후 통합 제거를 다시 시도하세요.",
-          "externalManaged": "다른 Motrix 설치본에서 데스크톱 통합을 제공하고 있습니다."
+          "failedDetail": "KAROX를 해당 링크의 처리 앱으로 등록하지 못했습니다. 데스크톱 통합을 다시 활성화하기 전까지 브라우저의 다운로드 전달이 작동하지 않을 수 있습니다.",
+          "removeBlockedDetail": "확인된 이전 처리 앱을 안전하게 복원하지 못했습니다. 작동하지 않는 기본 앱 설정이 남지 않도록 KAROX의 데스크톱 항목을 유지했습니다. 데스크톱 설정에서 다른 기본 앱을 선택한 후 통합 제거를 다시 시도하세요.",
+          "externalManaged": "다른 KAROX 설치본에서 데스크톱 통합을 제공하고 있습니다."
         },
-        "movedHint": "Motrix가 닫힌 상태에서 AppImage를 이동하면 새 위치에서 Motrix를 한 번 실행하기 전까지 링크로 앱을 실행하지 못할 수 있습니다."
+        "movedHint": "KAROX가 닫힌 상태에서 AppImage를 이동하면 새 위치에서 KAROX를 한 번 실행하기 전까지 링크로 앱을 실행하지 못할 수 있습니다."
       },
       "appimageHost": {
         "title": "브라우저에서 AppImage 실행",
@@ -2117,8 +2269,8 @@
       "retrySync": "동기화 다시 시도",
       "applyFailedTitle": "설정은 저장되었지만 일부 변경 사항을 적용하지 못했습니다",
       "applyFailedBody": "저장된 설정은 유지됩니다. 앱 로그를 확인하여 문제를 해결한 후 해당 서비스를 재시작하세요.",
-      "appRestartTitle": "설정을 적용하려면 Motrix를 재시작하세요",
-      "appRestartBody": "설정이 저장되었습니다. 편리할 때 Motrix를 재시작하세요."
+      "appRestartTitle": "설정을 적용하려면 KAROX를 재시작하세요",
+      "appRestartBody": "설정이 저장되었습니다. 편리할 때 KAROX를 재시작하세요."
     },
     "connection": {
       "originMismatchTitle": "서버 접속 주소가 일치하지 않습니다.",
@@ -2137,15 +2289,15 @@
   },
   "menu": {
     "app": {
-      "title": "Motrix",
-      "about": "Motrix 정보",
+      "title": "KAROX",
+      "about": "KAROX 정보",
       "preferences": "설정…",
       "checkForUpdates": "업데이트 확인",
-      "show": "Motrix 표시",
-      "hide": "Motrix 가리기",
+      "show": "KAROX 표시",
+      "hide": "KAROX 가리기",
       "hideOthers": "기타 가리기",
       "unhide": "모두 보기",
-      "quit": "Motrix 종료"
+      "quit": "KAROX 종료"
     },
     "file": {
       "title": "파일"
@@ -2187,8 +2339,8 @@
     },
     "help": {
       "title": "도움말",
-      "officialWebsite": "Motrix 웹사이트",
-      "manual": "Motrix 도움말",
+      "officialWebsite": "KAROX 웹사이트",
+      "manual": "KAROX 도움말",
       "changelog": "릴리스 노트",
       "reportProblem": "문제 신고",
       "toggleDevTools": "개발자 도구 표시 전환"
@@ -2352,7 +2504,7 @@
         "publicCommands": "새 공개 명령",
         "publicCommandsSchema": "공개 명령 스키마 변경",
         "heap": "메모리 요청",
-        "engines": "Motrix 엔진 버전",
+        "engines": "KAROX 엔진 버전",
         "source": "번들 소스"
       }
     },
@@ -2394,9 +2546,9 @@
       "attentionGeneric": "자세한 내용은 로그를 확인하세요.",
       "viewIssue": "문제 보기",
       "removeTitle": "플러그인 제거",
-      "removeDesc": "이 플러그인을 제거하면 Motrix에 저장된 플러그인 데이터도 삭제됩니다.",
+      "removeDesc": "이 플러그인을 제거하면 KAROX에 저장된 플러그인 데이터도 삭제됩니다.",
       "uninstallConfirmTitle": "{{name}}을(를) 제거하시겠습니까?",
-      "uninstallConfirmDesc": "Motrix에서 플러그인과 저장된 설정을 제거합니다."
+      "uninstallConfirmDesc": "KAROX에서 플러그인과 저장된 설정을 제거합니다."
     },
     "permissions": {
       "empty": "이 플러그인은 권한을 요청하지 않습니다.",
@@ -2424,13 +2576,13 @@
       "emptyHint": "새로운 플러그인 활동이 여기에 자동으로 표시됩니다.",
       "emptyFiltered": "이 수준에 해당하는 항목이 없습니다."
     },
-    "lead": "Motrix에 작은 기능을 추가하세요. 신뢰하는 플러그인을 사용하고 나머지는 끄세요.",
+    "lead": "KAROX에 작은 기능을 추가하세요. 신뢰하는 플러그인을 사용하고 나머지는 끄세요.",
     "search": "플러그인 찾기",
     "registry": {
       "availableTitle": "사용 가능한 플러그인",
       "featured": "추천",
       "byAuthor": "제작: {{name}}",
-      "requires": "Motrix {{range}} 필요",
+      "requires": "KAROX {{range}} 필요",
       "notInstalled": "설치되지 않음",
       "notFound": "레지스트리에서 “{{id}}” 플러그인을 찾을 수 없습니다",
       "viewOnWebsite": "motrix.app에서 보기",
@@ -2446,7 +2598,7 @@
       "builtinUpdateTitle": "기본 제공 플러그인 업데이트",
       "builtinConsentLead": "이 업데이트는 새로운 접근 권한을 요청합니다:",
       "revertToBundled": "기본 제공 버전으로 되돌리기",
-      "restartRequired": "업데이트가 설치되었습니다. 적용을 완료하려면 Motrix를 재시작하세요.",
+      "restartRequired": "업데이트가 설치되었습니다. 적용을 완료하려면 KAROX를 재시작하세요.",
       "updateInstalled": "업데이트가 설치되었습니다.",
       "actionFailed": "작업을 완료하지 못했습니다."
     },
@@ -2686,7 +2838,7 @@
       "error": {
         "invalidPayload": "확장 프로그램의 요청이 올바르지 않습니다",
         "invalidUrlScheme": "URL은 http: 또는 https:로 시작해야 합니다",
-        "unsupportedKind": "이 Motrix 버전에서는 {{kind}} 다운로드를 지원하지 않습니다",
+        "unsupportedKind": "이 KAROX 버전에서는 {{kind}} 다운로드를 지원하지 않습니다",
         "unsupportedLive": "실시간 스트림은 다운로드할 수 없습니다",
         "unsupportedMaster": "확장 프로그램이 개별 재생목록 대신 마스터 재생목록을 보냈습니다",
         "unsupportedEncryption": "DRM으로 보호된 콘텐츠는 다운로드할 수 없습니다",
@@ -2701,7 +2853,9 @@
         "cancelled": "취소됨",
         "internalError": "내부 오류: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "브라우저에서 다운로드하기 전에 확인",
+    "confirmBrowserDownloadsDesc": "브라우저 확장 프로그램이 전달한 다운로드마다 다운로드 대화 상자를 표시합니다."
   },
   "onboarding": {
     "disclaimer": {
@@ -2712,7 +2866,7 @@
         "chinese": "简体中文"
       },
       "summary": "계속하기 전에 다음 내용을 읽어 주세요.",
-      "body": "Motrix는 다운로드 관리 기능만 제공합니다. 다운로드할 콘텐츠를 제공, 저장, 호스팅하거나 추천하지 않습니다. Motrix를 통해 접근, 이용 또는 공유하는 모든 콘텐츠가 법적으로 허용되며 관련 저작권법 및 기타 법률을 준수하는지 확인해야 합니다. 콘텐츠의 다운로드, 이용 또는 공유로 인해 발생하는 결과에 대한 책임은 사용자에게 있습니다. “동의하고 계속”을 선택하면 이 안내를 읽고 이해했음을 확인하는 것입니다.",
+      "body": "KAROX는 다운로드 관리 기능만 제공합니다. 다운로드할 콘텐츠를 제공, 저장, 호스팅하거나 추천하지 않습니다. KAROX를 통해 접근, 이용 또는 공유하는 모든 콘텐츠가 법적으로 허용되며 관련 저작권법 및 기타 법률을 준수하는지 확인해야 합니다. 콘텐츠의 다운로드, 이용 또는 공유로 인해 발생하는 결과에 대한 책임은 사용자에게 있습니다. “동의하고 계속”을 선택하면 이 안내를 읽고 이해했음을 확인하는 것입니다.",
       "highlights": {
         "downloadManagement": "다운로드 관리 기능만 제공합니다",
         "authorized": "법적으로 허용되며",
@@ -2746,7 +2900,7 @@
     },
     "dnsFallback": {
       "title": "{{name}}: 시스템 DNS로 재시도함",
-      "body": "Motrix가 DNS 서버에 연결하지 못해 이번 세션에서는 시스템 DNS로 전환했습니다."
+      "body": "KAROX가 DNS 서버에 연결하지 못해 이번 세션에서는 시스템 DNS로 전환했습니다."
     },
     "center": {
       "title": "알림",
@@ -2894,15 +3048,23 @@
     "perSecond": "{{value}}/초"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "mo:// 프로토콜이 폐기되었습니다. motrix://를 사용하세요.",
-    "deprecatedCommand": "이 링크 동작은 폐기되었습니다. Motrix 내에서 조작하세요.",
+    "title": "KAROX",
+    "deprecatedScheme": "mo:// 프로토콜이 폐기되었습니다. karox://를 사용하세요.",
+    "deprecatedCommand": "이 링크 동작은 폐기되었습니다. KAROX 내에서 조작하세요.",
     "unsupportedCommand": "지원하지 않는 링크 명령입니다.",
     "unsupportedParameters": "링크에 지원하지 않는 매개변수가 있습니다. 대상을 열거나 변경하지 않았습니다.",
-    "invalidLink": "유효하지 않은 Motrix 링크입니다.",
+    "invalidLink": "유효하지 않은 KAROX 링크입니다.",
     "invalidSource": "유효한 HTTP, HTTPS, FTP 또는 Magnet 주소 하나가 필요합니다.",
     "waitingMerged": "대기 작업이 활성 작업에 통합되었습니다. 활성 작업을 열었습니다.",
     "stoppedSplit": "중지된 작업은 완료 및 오류로 분류됩니다. 모든 다운로드를 열었습니다.",
     "invalidStatus": "잘못된 다운로드 분류입니다. 모든 다운로드를 열었습니다."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix가 아직 실행 중입니다",
+      "message": "Motrix를 종료한 다음 KAROX를 다시 시작하면 다운로드와 설정을 가져올 수 있습니다.",
+      "detail": "Motrix 데이터는 변경되지 않았습니다. 가져오기는 KAROX에 자체 다운로드가 없을 때만 실행됩니다."
+    },
+    "note": "이 Motrix 프로필은 KAROX로 복사되었으며, KAROX는 이제 {{target}}을(를) 사용합니다. 이 폴더의 내용은 변경되거나 삭제되지 않았으며 Motrix에서 계속 사용할 수 있습니다."
   }
 }

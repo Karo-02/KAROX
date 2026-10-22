@@ -144,12 +144,12 @@ describe('EngineDiagnosticsDialogHost', () => {
       screen.getByText('Async DNS, BitTorrent, SQLite3-Persistence')
     ).toBeVisible()
     expect(
-      screen.getByText(/Verified Motrix leftover; safe to stop/)
+      screen.getByText(/Verified KAROX leftover; safe to stop/)
     ).toBeVisible()
     expect(screen.getByRole('dialog')).not.toHaveClass('h-[min(84vh,760px)]')
     expect(
       screen.queryByRole('button', {
-        name: 'Restore Motrix default port 16800',
+        name: 'Restore KAROX default port 16800',
       })
     ).not.toBeInTheDocument()
   })
@@ -439,7 +439,7 @@ describe('EngineDiagnosticsDialogHost', () => {
     expect(
       await screen.findByText('Force stop the leftover aria2 process?')
     ).toBeVisible()
-    expect(screen.getByText(/matches Motrix’s bundled binary/i)).toBeVisible()
+    expect(screen.getByText(/matches KAROX’s bundled binary/i)).toBeVisible()
     const actions = screen.getAllByRole('button', {
       name: 'Force stop & recover',
     })
@@ -453,7 +453,7 @@ describe('EngineDiagnosticsDialogHost', () => {
     })
   })
 
-  it('restores a free Motrix default port from a fallback port', async () => {
+  it('restores a free KAROX default port from a fallback port', async () => {
     const user = userEvent.setup()
     invoke.mockImplementation((channel: string) => {
       if (channel === Queries.GetEngineDiagnostics) {
@@ -484,7 +484,7 @@ describe('EngineDiagnosticsDialogHost', () => {
     act(() => requestEngineDiagnostics())
 
     const restoreButton = await screen.findByRole('button', {
-      name: 'Restore Motrix default port 16800',
+      name: 'Restore KAROX default port 16800',
     })
     expect(screen.getByTestId('engine-check-rpc')).toContainElement(
       restoreButton
@@ -540,7 +540,7 @@ describe('EngineDiagnosticsDialogHost', () => {
 
     await user.click(
       await screen.findByRole('button', {
-        name: 'Restore Motrix default port 16800',
+        name: 'Restore KAROX default port 16800',
       })
     )
     expect(
@@ -589,7 +589,7 @@ describe('EngineDiagnosticsDialogHost', () => {
     act(() => requestEngineDiagnostics())
 
     const restoreButton = await screen.findByRole('button', {
-      name: 'Restore Motrix default port 16800',
+      name: 'Restore KAROX default port 16800',
     })
     expect(restoreButton).toBeDisabled()
     expect(screen.getByTestId('engine-check-rpc')).toContainElement(

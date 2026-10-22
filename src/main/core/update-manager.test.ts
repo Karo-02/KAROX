@@ -1,4 +1,5 @@
 import { EventBus } from '@core/events/event-bus'
+import { BRAND } from '@shared/brand'
 import { Events } from '@shared/protocol/events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -425,6 +426,50 @@ describe('UpdateManager', () => {
       expect(fresh.allowDowngrade).toBe(false)
     })
 
+    it('points the updater at the brand release feed', () => {
+      const fresh = createFakeUpdater()
+
+      new UpdateManager({
+        eventBus: new EventBus(),
+        updater: fresh,
+        currentVersion: '2.0.0',
+        channel: 'stable',
+        feed: BRAND.updates,
+      })
+
+      expect(fresh.setFeedURL).toHaveBeenCalledExactlyOnceWith({
+        provider: 'github',
+        owner: 'Karo-02',
+        repo: 'KAROX',
+      })
+    })
+
+    it('leaves the feed alone for unsupported builds and feedless updaters', () => {
+      const unsupportedUpdater = createFakeUpdater()
+      new UpdateManager({
+        eventBus: new EventBus(),
+        updater: unsupportedUpdater,
+        currentVersion: '2.0.0',
+        channel: 'stable',
+        feed: BRAND.updates,
+        supported: false,
+      })
+      expect(unsupportedUpdater.setFeedURL).not.toHaveBeenCalled()
+
+      // The development simulator implements Updater without setFeedURL.
+      const { setFeedURL: _omitted, ...feedless } = createFakeUpdater()
+      expect(
+        () =>
+          new UpdateManager({
+            eventBus: new EventBus(),
+            updater: feedless,
+            currentVersion: '2.0.0',
+            channel: 'stable',
+            feed: BRAND.updates,
+          })
+      ).not.toThrow()
+    })
+
     it('maps beta to its manifest channel without enabling downgrade', () => {
       const betaUpdater = createFakeUpdater()
 
@@ -485,6 +530,10 @@ function supportInfo(version: string) {
 describe('isVersionAllowedForChannel', () => {
   it.each([
     ['2.1.0', 'stable', true],
+    // KAROX's own version line starts at a stable 1.0.0.
+    ['1.0.0', 'stable', true],
+    ['1.0.0', 'beta', true],
+    ['1.1.0-beta.1', 'stable', false],
     ['2.1.0+build.7', 'stable', true],
     ['2.1.0-beta.1', 'stable', false],
     ['2.1.0-beta.1', 'beta', true],

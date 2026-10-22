@@ -16,7 +16,7 @@ import { CONTAINER_LABELS } from '../../scripts/container-release-metadata.mjs'
 const VERSION = '2.3.4-beta.5'
 const REVISION = 'a'.repeat(40)
 const BUILDER_RUN_ID =
-  'https://github.com/agalwood/Motrix/actions/runs/31932206203'
+  'https://github.com/Karo-02/KAROX/actions/runs/31932206203'
 const DIGESTS = {
   'linux/amd64': `sha256:${'b'.repeat(64)}`,
   'linux/arm64': `sha256:${'c'.repeat(64)}`,
@@ -158,7 +158,7 @@ describe('container platform metadata', () => {
     })
   })
 
-  it('records one cross-registry digest after native anonymous smoke', () => {
+  it('records the GHCR digest after native anonymous smoke', () => {
     expect(metadata('linux/arm64')).toMatchObject({
       schemaVersion: 1,
       platform: 'linux/arm64',
@@ -178,27 +178,21 @@ describe('container platform metadata', () => {
         runnerOs: 'Linux',
       },
       repositories: {
-        'docker.io/motrixapp/motrix-server': DIGESTS['linux/arm64'],
-        'ghcr.io/agalwood/motrix-server': DIGESTS['linux/arm64'],
+        'ghcr.io/karo-02/karox-server': DIGESTS['linux/arm64'],
       },
       verification: {
-        anonymousPull: [
-          'docker.io/motrixapp/motrix-server',
-          'ghcr.io/agalwood/motrix-server',
-        ],
+        anonymousPull: ['ghcr.io/karo-02/karox-server'],
         smoke: 'full',
       },
     })
   })
 
-  it('verifies raw digest, platform, labels, and manifests in both registries', () => {
+  it('verifies raw digest, platform, labels, and manifests in GHCR', () => {
     const artifact = platformPublication('linux/arm64')
     const cliIndex = Buffer.concat([artifact.index, Buffer.from('\n')])
     expect(
       inspectContainerPlatformPublication({
         digest: artifact.digest,
-        dockerHubIndex: cliIndex,
-        dockerHubInspect: artifact.inspect,
         ghcrIndex: cliIndex,
         ghcrInspect: artifact.inspect,
         platform: 'linux/arm64',
@@ -216,8 +210,6 @@ describe('container platform metadata', () => {
     expect(
       inspectContainerPlatformPublication({
         digest: artifact.digest,
-        dockerHubIndex: artifact.index,
-        dockerHubInspect: artifact.inspect,
         ghcrIndex: artifact.index,
         ghcrInspect: artifact.inspect,
         platform: 'linux/amd64',
@@ -238,8 +230,6 @@ describe('container platform metadata', () => {
     expect(() =>
       inspectContainerPlatformPublication({
         digest: artifact.digest,
-        dockerHubIndex: artifact.index,
-        dockerHubInspect: artifact.inspect,
         ghcrIndex: artifact.index,
         ghcrInspect: conflicting,
         platform: 'linux/amd64',
@@ -279,10 +269,8 @@ describe('container platform metadata', () => {
     expect(() =>
       inspectContainerPlatformPublication({
         digest: artifact.digest,
-        dockerHubIndex: artifact.index,
-        dockerHubInspect: conflicting,
         ghcrIndex: artifact.index,
-        ghcrInspect: artifact.inspect,
+        ghcrInspect: conflicting,
         platform: 'linux/amd64',
         revision: REVISION,
         version: VERSION,

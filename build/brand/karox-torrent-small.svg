@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>KAROX torrent file</title>
+  <!-- KAROX .torrent document icon, small-size artwork (renders 32 px and
+       smaller). Drawn on a 32-unit grid with even-unit edges so it stays pixel
+       aligned at 32 px and 16 px; the data streaks are omitted at this size. -->
+  <defs>
+    <linearGradient id="page-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232838"/>
+      <stop offset="1" stop-color="#0C0E15"/>
+    </linearGradient>
+    <linearGradient id="fold-fill" x1="20" y1="0" x2="28" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5A6482"/>
+      <stop offset="1" stop-color="#363D54"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="10" y1="12" x2="22" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+  </defs>
+  <path d="M6 0H20L28 8V30A2 2 0 0 1 26 32H6A2 2 0 0 1 4 30V2A2 2 0 0 1 6 0Z" fill="url(#page-fill)"/>
+  <path d="M20 0V6A2 2 0 0 0 22 8H28Z" fill="url(#fold-fill)"/>
+  <path d="M12 14V20A4 4 0 0 0 20 20V14" fill="none" stroke="url(#accent)" stroke-width="4"/>
+  <g fill="#E6EEFA">
+    <rect x="10" y="10" width="4" height="4"/>
+    <rect x="18" y="10" width="4" height="4"/>
+  </g>
+</svg>

@@ -37,7 +37,7 @@ import { FinalNamePickerImpl } from './final-name-picker'
 // in via TorrentMetaStore) so unit tests don't touch the real
 // filesystem. The production code calls
 //   `ensureDirectory(<saveDir-or-diskPath>)`
-// with paths like '/d/foo.bin.motrix' which would either fail with
+// with paths like '/d/foo.bin.karox' which would either fail with
 // EACCES or — worse — actually mutate the runner's filesystem. The
 // mock also lets us assert WHICH path the production code chose,
 // which is the whole point of the BT-vs-HTTP type-gate fix.
@@ -457,7 +457,7 @@ describe('browser direct download filenames', () => {
         [url],
         [],
         expect.objectContaining({
-          out: `${filename}.motrix`,
+          out: `${filename}.karox`,
           header: expect.arrayContaining([
             'Referer: https://origin.example/page',
           ]),
@@ -512,7 +512,7 @@ describe('browser direct download filenames', () => {
     expect(lastAddedTask(deps)).toMatchObject({
       finalName: remoteName,
       finalPath: `/d/${remoteName}`,
-      diskPath: `/d/${remoteName}.motrix`,
+      diskPath: `/d/${remoteName}.karox`,
     })
     expect(fetchMetadata).toHaveBeenCalledTimes(2)
     expect(String(fetchMetadata.mock.calls[1]?.[0])).toBe(finalUrl)
@@ -522,7 +522,7 @@ describe('browser direct download filenames', () => {
     expect(deps.addUriWithCookies).toHaveBeenCalledWith(
       [requestUrl],
       [],
-      expect.objectContaining({ out: `${remoteName}.motrix` })
+      expect.objectContaining({ out: `${remoteName}.karox` })
     )
   })
 
@@ -757,7 +757,7 @@ describe('handleCreateTask', () => {
       method: 'createDownload',
       uriCount: 1,
       saveDir: '/d',
-      filename: 'file.zip.motrix',
+      filename: 'file.zip.karox',
       connections: 8,
     })
     const dispatchFields = dispatch?.[0] as
@@ -1302,7 +1302,7 @@ describe('handleCreateTask', () => {
 })
 
 describe('handleCreateTask download paths', () => {
-  it('HTTP task: taskManager receives task with diskPath=.motrix, finalPath clean', async () => {
+  it('HTTP task: taskManager receives task with diskPath=.karox, finalPath clean', async () => {
     const deps = makeDeps()
     await handleCreateTask(
       {
@@ -1315,7 +1315,7 @@ describe('handleCreateTask download paths', () => {
       deps
     )
     const task = lastAddedTask(deps)
-    expect(task.diskPath).toBe('/d/foo.mp4.motrix')
+    expect(task.diskPath).toBe('/d/foo.mp4.karox')
     expect(task.finalPath).toBe('/d/foo.mp4')
     expect(task.finalName).toBe('foo.mp4')
     expect(task.filename).toBe('foo.mp4')
@@ -1326,7 +1326,7 @@ describe('handleCreateTask download paths', () => {
     expect(task.torrentMetaPath).toBeNull()
   })
 
-  it('HTTP task: overrides aria2 `out` to <finalName>.motrix inside the saveDir', async () => {
+  it('HTTP task: overrides aria2 `out` to <finalName>.karox inside the saveDir', async () => {
     const deps = makeDeps()
     await handleCreateTask(
       {
@@ -1340,8 +1340,39 @@ describe('handleCreateTask download paths', () => {
     )
     const [, options] = deps.addUri.mock.calls[0]
     expect(options.dir).toBe('/d')
-    expect(options.out).toBe('foo.mp4.motrix')
+    expect(options.out).toBe('foo.mp4.karox')
   })
+
+  it.each([
+    ['https://example.com/notes.motrix', 'notes.motrix'],
+    ['https://example.com/notes.karox', 'notes.karox'],
+    ['ftp://example.com/notes.motrix', 'notes.motrix'],
+  ])(
+    '%s: a final name ending in a recognized suffix still gets its own .karox partial',
+    async (uri, filename) => {
+      const deps = makeDeps()
+      await handleCreateTask(
+        {
+          type: 'http',
+          uris: [uri],
+          saveDir: '/d',
+          filename,
+          headers: [],
+        },
+        deps
+      )
+      const task = lastAddedTask(deps)
+      // The user's name is final: it is never mistaken for a partial, and the
+      // persisted diskPath is exactly the file the engine writes.
+      expect(task.finalName).toBe(filename)
+      expect(task.finalPath).toBe(`/d/${filename}`)
+      expect(task.diskPath).toBe(`/d/${filename}.karox`)
+      expect(task.instances[0]?.diskPath).toBe(`/d/${filename}.karox`)
+      const [, options] = deps.addUri.mock.calls[0]
+      expect(options.dir).toBe('/d')
+      expect(options.out).toBe(`${filename}.karox`)
+    }
+  )
 
   it('unparsed BT task: persists the final directory without a temporary output', async () => {
     const deps = makeDeps({
@@ -1479,7 +1510,7 @@ describe('handleCreateTask download paths', () => {
       ['https://update.code.visualstudio.com/latest/win32-x64-user/stable'],
       expect.objectContaining({
         dir: '/d',
-        out: 'VSCodeUserSetup-x64-1.103.2.exe.motrix',
+        out: 'VSCodeUserSetup-x64-1.103.2.exe.karox',
       })
     )
     expect(lastAddedTask(deps).finalName).toBe(
@@ -1792,6 +1823,8 @@ describe('handleCreateTask download paths', () => {
 
       const task = lastAddedTask(deps)
       expect(task.finalName).toMatch(/ \(1\)\.zip$/)
+      // Budgeted against the longer legacy `.motrix`, so the partial also
+      // fits under the shorter `.karox` this build writes.
       expect(
         Buffer.byteLength(`${task.finalName}.motrix`, 'utf8')
       ).toBeLessThanOrEqual(255)
@@ -1945,7 +1978,7 @@ describe('handleCreateTask download paths', () => {
     expect(deps.pick).toHaveBeenCalledWith('/d', 'foo.mp4')
     const task = lastAddedTask(deps)
     expect(task.finalName).toBe('foo (1).mp4')
-    expect(task.diskPath).toBe('/d/foo (1).mp4.motrix')
+    expect(task.diskPath).toBe('/d/foo (1).mp4.karox')
     expect(task.finalPath).toBe('/d/foo (1).mp4')
   })
 
@@ -2017,7 +2050,7 @@ describe('handleCreateTask mkdir target by task type', () => {
     )
     expect(deps.addUri).toHaveBeenCalledWith(
       ['https://a/b'],
-      expect.objectContaining({ dir: saveDir, out: 'archive.zip.motrix' })
+      expect.objectContaining({ dir: saveDir, out: 'archive.zip.karox' })
     )
     expect(deps.add).toHaveBeenCalledOnce()
     expect(logWarn).not.toHaveBeenCalled()
@@ -2070,7 +2103,7 @@ describe('handleCreateTask mkdir target by task type', () => {
   // HTTP/FTP: `diskPath` IS the file path — mkdir'ing it would race
   // with aria2's open(2) for write (EISDIR). Pre-create the parent
   // saveDir instead so aria2's `dir` option is reachable.
-  it('HTTP task: mkdirs the saveDir, NOT the .motrix file path', async () => {
+  it('HTTP task: mkdirs the saveDir, NOT the .karox file path', async () => {
     const deps = makeDeps()
     await handleCreateTask(
       {
@@ -2085,7 +2118,7 @@ describe('handleCreateTask mkdir target by task type', () => {
     expect(mkdirMock).toHaveBeenCalledTimes(1)
     expect(mkdirMock).toHaveBeenCalledWith('/d', { recursive: true })
     expect(mkdirMock).not.toHaveBeenCalledWith(
-      '/d/foo.mp4.motrix',
+      '/d/foo.mp4.karox',
       expect.anything()
     )
   })
@@ -2412,12 +2445,12 @@ describe('handleCreateTask plugin-hook chain (Plan C / T15)', () => {
     expect(deps.pick).toHaveBeenLastCalledWith('/d', 'release.zip')
     expect(deps.addUri).toHaveBeenCalledWith(
       ['https://cdn.example/release.zip'],
-      expect.objectContaining({ out: 'release.zip.motrix' })
+      expect.objectContaining({ out: 'release.zip.karox' })
     )
     expect(lastAddedTask(deps)).toMatchObject({
       finalName: 'release.zip',
       finalPath: '/d/release.zip',
-      diskPath: '/d/release.zip.motrix',
+      diskPath: '/d/release.zip.karox',
     })
   })
 
@@ -2468,7 +2501,7 @@ describe('handleCreateTask plugin-hook chain (Plan C / T15)', () => {
       'Accept: */*',
     ])
     expect(options['all-proxy']).toBe('http://proxy.example:1080')
-    expect(options.out).toBe('rewritten-release.exe.motrix')
+    expect(options.out).toBe('rewritten-release.exe.karox')
     expect(probe).toHaveBeenCalledWith('https://cdn.example/b', {
       headers: { 'X-Plugin': 'on', 'User-Agent': 'rewritten' },
       proxy: 'http://proxy.example:1080',
@@ -3138,6 +3171,7 @@ describe('handleCreateTask mux pre-resolve seam', () => {
 it.each([
   ['foo', 'foo'],
   ['foo', 'foo.aria2'],
+  ['foo.karox', 'foo'],
   ['foo.motrix', 'foo'],
 ])('isolates a pending BT %s from HTTP %s', async (btName, httpName) => {
   const deps = makeDeps()
@@ -3175,5 +3209,143 @@ it.each([
   await Promise.all([bt, http])
   const httpTask = owners.find((task) => task.type === TaskType.Http)!
   expect(httpTask.finalName).not.toBe(httpName)
-  expect(httpTask.diskPath).toBe(`${httpTask.finalPath}.motrix`)
+  expect(httpTask.diskPath).toBe(`${httpTask.finalPath}.karox`)
+})
+
+describe('download queue integration', () => {
+  it('adds a start:false HTTP task paused with a Paused initial status', async () => {
+    const deps = makeDeps()
+    await handleCreateTask({ ...httpRequest(), start: false }, deps)
+
+    expect(deps.addUri).toHaveBeenCalledWith(
+      ['https://a/b'],
+      expect.objectContaining({ pause: 'true' })
+    )
+    const task = lastAddedTask(deps)
+    expect(task.status).toBe(TaskStatus.Paused)
+    expect(task.instances[0]?.status).toBe(TaskStatus.Paused)
+  })
+
+  it('keeps the default start behavior unpaused and Queued', async () => {
+    const deps = makeDeps()
+    await handleCreateTask(httpRequest(), deps)
+
+    const options = deps.addUri.mock.calls[0]?.[1] as Record<string, unknown>
+    expect(options.pause).toBeUndefined()
+    expect(lastAddedTask(deps).status).toBe(TaskStatus.Queued)
+  })
+
+  it('adds a start:false torrent paused', async () => {
+    const deps = makeDeps()
+    await handleCreateTask(
+      {
+        type: 'bt',
+        payload: { kind: 'torrent-base64', base64: 'AAAA' },
+        selectedFiles: [0],
+        saveDir: '/d',
+        displayName: 'later',
+        start: false,
+      },
+      deps
+    )
+
+    expect(deps.addTorrent).toHaveBeenCalledWith(
+      'AAAA',
+      [],
+      expect.objectContaining({ pause: 'true' })
+    )
+    expect(lastAddedTask(deps).status).toBe(TaskStatus.Paused)
+  })
+
+  it('adds a start:false magnet paused', async () => {
+    const deps = makeDeps()
+    await handleCreateTask(
+      {
+        type: 'bt',
+        payload: {
+          kind: 'magnet',
+          uri: 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567',
+        },
+        selectedFiles: [],
+        saveDir: '/d',
+        start: false,
+      },
+      deps
+    )
+
+    expect(deps.addUri).toHaveBeenCalledWith(
+      [expect.stringMatching(/^magnet:/)],
+      expect.objectContaining({ pause: 'true' })
+    )
+  })
+
+  it('assigns the queue after persisting the parent and before publishing', async () => {
+    const deps = makeDeps()
+    const order: string[] = []
+    const assign = vi.fn(() => {
+      order.push('assign')
+    })
+    deps.add.mockImplementation(() => {
+      order.push('engine-owner')
+    })
+    const publishTaskUpdate = vi.fn(() => {
+      order.push('publish')
+    })
+    const persistTask = vi.fn(async () => {
+      order.push('persist')
+    })
+
+    const result = await handleCreateTask(
+      {
+        ...httpRequest(),
+        start: false,
+        queueId: 'night',
+        description: 'later tonight',
+      },
+      {
+        ...deps,
+        persistTask,
+        publishTaskUpdate,
+        queueAdmission: { assign },
+      }
+    )
+
+    expect(order).toEqual(['persist', 'assign', 'engine-owner', 'publish'])
+    expect(assign).toHaveBeenCalledWith(result.taskId, {
+      queueId: 'night',
+      state: 'waiting',
+      description: 'later tonight',
+    })
+  })
+
+  it('admits a started task as user-controlled without a queue id', async () => {
+    const deps = makeDeps()
+    const assign = vi.fn()
+
+    const result = await handleCreateTask(httpRequest(), {
+      ...deps,
+      queueAdmission: { assign },
+    })
+
+    expect(assign).toHaveBeenCalledWith(result.taskId, { state: 'manual' })
+  })
+
+  it('never fails the create when queue admission throws', async () => {
+    const deps = makeDeps()
+    const assign = vi.fn(() => {
+      throw new Error('unknown queue')
+    })
+
+    const result = await handleCreateTask(
+      { ...httpRequest(), queueId: 'gone' },
+      { ...deps, queueAdmission: { assign } }
+    )
+
+    expect(result.outcome).toBe('created')
+    expect(deps.add).toHaveBeenCalledOnce()
+    expect(logWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ taskId: result.taskId }),
+      'queue admission failed'
+    )
+  })
 })

@@ -5,7 +5,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use super::{CompanionError, FLATPAK_BROKER_COMMAND, MOTRIX_FLATPAK_ID};
+use super::{CompanionError, FLATPAK_BROKER_COMMAND, KAROX_FLATPAK_ID};
 use crate::broker_protocol::{
     BROKER_HEADER_BYTES, BrokerOperation, BrokerRequest, MAX_BROKER_MESSAGE_BYTES,
     decode_broker_response, write_broker_message,
@@ -135,7 +135,7 @@ impl FlatpakProcessRuntime {
         let mut child = Command::new(&self.flatpak_bin)
             .arg("run")
             .arg(format!("--command={FLATPAK_BROKER_COMMAND}"))
-            .arg(MOTRIX_FLATPAK_ID)
+            .arg(KAROX_FLATPAK_ID)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
@@ -204,7 +204,7 @@ impl FlatpakRuntime for FlatpakProcessRuntime {
         let mut command = Command::new(&self.flatpak_bin);
         command
             .arg("run")
-            .arg(MOTRIX_FLATPAK_ID)
+            .arg(KAROX_FLATPAK_ID)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());

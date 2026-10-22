@@ -1,10 +1,18 @@
 import '@testing-library/jest-dom/vitest'
 import '@renderer/lib/i18n'
+import { __resetQueuesStoreForTests } from '@renderer/hooks/use-queues'
 import {
   type PlatformServices,
   PlatformServicesProvider,
 } from '@renderer/platform/services'
 import { Queries } from '@shared/protocol/queries'
+import {
+  DEFAULT_QUEUE_CONFIG,
+  DEFAULT_QUEUE_RUNTIME,
+  type DownloadQueueView,
+  MAIN_QUEUE_ID,
+  type QueuesSnapshot,
+} from '@shared/schemas/download-queue'
 import type { DownloadTask } from '@shared/types/task'
 import { TaskStatus, TaskType } from '@shared/types/task'
 import { makeDownloadTask } from '@test-utils/task'
@@ -46,6 +54,10 @@ const taskListMock = vi.hoisted(() => {
   }
 })
 
+const queuesMock = vi.hoisted(() => ({
+  snapshot: null as unknown,
+}))
+
 vi.mock('@renderer/hooks/use-task-list', () => ({
   useTaskList: () => taskListMock.current,
   getTaskListSnapshot: () => taskListMock.current,
@@ -69,7 +81,9 @@ vi.mock('@renderer/lib/transport', () => ({
             effective: { download: 0, upload: 0 },
             activeReason: 'none',
           }
-        : { state: 'ready' }
+        : channel === Queries.ListQueues
+          ? queuesMock.snapshot
+          : { state: 'ready' }
     ),
     on: vi.fn(),
     off: vi.fn(),
@@ -188,6 +202,8 @@ beforeEach(() => {
     inspectorSnap: 'medium',
   })
   taskListMock.retry.mockClear()
+  __resetQueuesStoreForTests()
+  queuesMock.snapshot = null
   setTaskList({})
   useDownloadsSelection.getState().setItems([])
   useDownloadsSelection.getState().clearSelection()
@@ -697,5 +713,172 @@ describe('Downloads inline search', () => {
     expect(
       screen.getByRole('button', { name: 'Search downloads' })
     ).toHaveFocus()
+  })
+})
+
+function queueView(
+  id: string,
+  config: Partial<DownloadQueueView['config']> = {}
+): DownloadQueueView {
+  return {
+    id,
+    builtin: id === MAIN_QUEUE_ID,
+    order: 0,
+    config: { ...DEFAULT_QUEUE_CONFIG, ...config },
+    runtime: DEFAULT_QUEUE_RUNTIME,
+    nextStartAt: null,
+    nextStopAt: null,
+  }
+}
+
+function serveQueues(memberships: Record<string, string>) {
+  const snapshot: QueuesSnapshot = {
+    revision: 1,
+    queues: [
+      queueView(MAIN_QUEUE_ID),
+      queueView('night', { name: 'Night run', icon: 'night' }),
+      queueView('weekend', { name: 'Weekend', icon: 'scheduled' }),
+    ],
+    entries: Object.entries(memberships).map(([taskId, queueId], position) => ({
+      taskId,
+      queueId,
+      position,
+      state: 'released' as const,
+      attempts: 0,
+    })),
+    capabilities: { powerActions: [], openPath: false },
+  }
+  queuesMock.snapshot = snapshot
+}
+
+function listedIds(): string[] {
+  return useDownloadsSelection.getState().items.map((item) => item.id)
+}
+
+describe('Downloads queue filter', () => {
+  const tasks = [
+    task('n-http', TaskStatus.Downloading),
+    task('n-bt', TaskStatus.Paused, TaskType.Bt),
+    task('n-done', TaskStatus.Completed),
+    task('w-http', TaskStatus.Downloading),
+    task('loose', TaskStatus.Downloading),
+  ]
+  const memberships = {
+    'n-http': 'night',
+    'n-bt': 'night',
+    'n-done': 'night',
+    'w-http': 'weekend',
+  }
+
+  it('filters by ?queue= and keeps unassigned tasks in Main', async () => {
+    serveQueues(memberships)
+    setTaskList({ tasks })
+    renderAt('/downloads/all?queue=night')
+    await waitFor(() =>
+      expect(listedIds().sort()).toEqual(['n-bt', 'n-done', 'n-http'])
+    )
+  })
+
+  it('composes with the status tab, the type filter and the search text', async () => {
+    serveQueues(memberships)
+    setTaskList({ tasks })
+    renderAt('/downloads/active?queue=night&type=http')
+    await waitFor(() => expect(listedIds()).toEqual(['n-http']))
+
+    const user = userEvent.setup()
+    await user.type(
+      screen.getByRole('textbox', { name: 'Search downloads' }),
+      'n-http'
+    )
+    expect(listedIds()).toEqual(['n-http'])
+    await user.clear(screen.getByRole('textbox', { name: 'Search downloads' }))
+    await user.type(
+      screen.getByRole('textbox', { name: 'Search downloads' }),
+      'w-http'
+    )
+    expect(listedIds()).toEqual([])
+    expect(screen.getByTestId('location')).toHaveTextContent('queue=night')
+  })
+
+  it('offers queue chips with counts that set and clear ?queue=', async () => {
+    serveQueues(memberships)
+    setTaskList({ tasks })
+    renderAt('/downloads/all?type=http')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Filters/ }))
+    const group = await screen.findByRole('group', { name: 'Queue' })
+    const chip = await within(group).findByRole('button', {
+      name: /Night run/,
+    })
+    // Counts follow the other active filters: only HTTP tasks.
+    expect(chip).toHaveTextContent('2')
+    expect(
+      within(group).getByRole('button', { name: /Main queue/ })
+    ).toHaveTextContent('1')
+    await user.click(chip)
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/downloads/all?type=http&queue=night'
+      )
+    )
+    expect(listedIds().sort()).toEqual(['n-done', 'n-http'])
+    expect(
+      within(screen.getByRole('group', { name: 'Queue' })).getByRole('button', {
+        name: /Night run/,
+      })
+    ).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(
+      within(screen.getByRole('group', { name: 'Queue' })).getByRole('button', {
+        name: /Night run/,
+      })
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/downloads/all?type=http'
+      )
+    )
+    expect(screen.getByTestId('location')).not.toHaveTextContent('queue=')
+  })
+
+  it('keeps the queue when the status tab changes', async () => {
+    serveQueues(memberships)
+    setTaskList({ tasks })
+    renderAt('/downloads/all?queue=weekend')
+    await waitFor(() => expect(listedIds()).toEqual(['w-http']))
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /All/ }))
+    await user.click(await screen.findByRole('menuitem', { name: /Completed/ }))
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/downloads/completed?queue=weekend'
+      )
+    )
+    expect(listedIds()).toEqual([])
+  })
+
+  it('does not show queue chips while only the Main queue exists', async () => {
+    queuesMock.snapshot = {
+      revision: 1,
+      queues: [queueView(MAIN_QUEUE_ID)],
+      entries: [],
+      capabilities: { powerActions: [], openPath: false },
+    }
+    setTaskList({ tasks })
+    renderAt('/downloads/all?type=http')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Filters/ }))
+    await screen.findByText('Reset filters')
+    expect(screen.queryByRole('group', { name: 'Queue' })).toBeNull()
+  })
+
+  it('drops the queue filter to reveal a task deep link outside it', async () => {
+    serveQueues(memberships)
+    setTaskList({ tasks })
+    renderAt('/downloads/all?queue=weekend&task=n-http')
+    await waitFor(() => expect(selectedIds()).toEqual(['n-http']))
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/downloads/all?task=n-http'
+    )
   })
 })

@@ -78,7 +78,9 @@ describe('AddTaskForm', () => {
         saveDir: '/d',
       },
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Download' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Start download' })
+    )
     await waitFor(() =>
       expect(screen.getByRole('textbox')).toHaveValue('sftp://a/file')
     )
@@ -109,12 +111,16 @@ describe('AddTaskForm', () => {
         saveDir: '/d',
       },
     })
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     await waitFor(() =>
       expect(screen.getByRole('textbox')).toHaveValue('https://a/second')
     )
     retry = true
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     const submitted = invokeMock.mock.calls
       .filter(([channel]) => channel === 'command:createTask')
       .map(([, request]) => request)
@@ -143,7 +149,7 @@ describe('AddTaskForm', () => {
     renderForm({ onSubmitSuccess })
     const textbox = screen.getByRole('textbox')
     await user.type(textbox, hash)
-    fireEvent.click(screen.getByRole('button', { name: /download/i }))
+    fireEvent.click(screen.getByRole('button', { name: /start download/i }))
     await waitFor(() =>
       expect(
         invokeMock.mock.calls.map(([, payload]) => payload)
@@ -178,7 +184,9 @@ describe('AddTaskForm', () => {
       },
     }
     const first = renderForm(props)
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent(
         'The result is unconfirmed'
@@ -190,7 +198,9 @@ describe('AddTaskForm', () => {
     first.unmount()
     retry = true
     renderForm(props)
-    await userEvent.click(screen.getByRole('button', { name: /download/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /start download/i })
+    )
     const submissions = invokeMock.mock.calls.filter(
       ([channel]) => channel === 'command:createTask'
     )
@@ -235,7 +245,7 @@ describe('AddTaskForm', () => {
 
   it('disables submit when urls are empty', () => {
     renderForm()
-    const submit = screen.getByRole('button', { name: /download/i })
+    const submit = screen.getByRole('button', { name: /start download/i })
     expect(submit).toBeDisabled()
   })
 
@@ -266,7 +276,9 @@ describe('AddTaskForm', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       })
       expect(screen.getByRole('status')).toBeEmptyDOMElement()
-      expect(screen.getByRole('button', { name: 'Download' })).toBeDisabled()
+      expect(
+        screen.getByRole('button', { name: 'Start download' })
+      ).toBeDisabled()
       expect(
         invokeMock.mock.calls.filter(
           ([channel]) => channel === 'command:createTask'
@@ -280,7 +292,7 @@ describe('AddTaskForm', () => {
     renderForm({ defaultValues: { tab: 'links', urls: '', saveDir: '' } })
 
     await user.type(screen.getByRole('textbox'), 'https://a/b')
-    const submit = screen.getByRole('button', { name: /download/i })
+    const submit = screen.getByRole('button', { name: /start download/i })
     expect(submit).toBeDisabled()
   })
 
@@ -478,7 +490,7 @@ describe('AddTaskForm', () => {
     renderForm({ onSubmitSuccess })
 
     await user.type(screen.getByRole('textbox'), 'https://a/b')
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(transport.invoke).toHaveBeenCalledWith(
@@ -502,7 +514,9 @@ describe('AddTaskForm', () => {
         defaultValues: { tab: 'links', urls: url, saveDir: '/d' },
       })
 
-      await userEvent.click(screen.getByRole('button', { name: 'Download' }))
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Start download' })
+      )
       await waitFor(() =>
         expect(onSubmitSuccess).toHaveBeenCalledWith('test-gid')
       )
@@ -543,7 +557,7 @@ describe('AddTaskForm', () => {
         { ...mockServices, kind }
       )
       const user = userEvent.setup()
-      await user.click(screen.getByRole('button', { name: 'Download' }))
+      await user.click(screen.getByRole('button', { name: 'Start download' }))
       await waitFor(() => expect(accept).toBeDefined())
       await user.click(screen.getByRole('button', { name: 'History' }))
       expect(recordRecentMock).not.toHaveBeenCalled()
@@ -589,7 +603,7 @@ describe('AddTaskForm', () => {
       screen.getByRole('textbox'),
       'https://a/1{Enter}https://b/2'
     )
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(transport.invoke).toHaveBeenCalledWith(
@@ -701,6 +715,82 @@ describe('AddTaskForm', () => {
     }
   )
 
+  it.each([
+    { button: 'Download All (2)', held: undefined },
+    { button: 'Download All Later (2)', held: false },
+  ])(
+    'places every local batch torrent in the selected queue via $button',
+    async ({ button, held }) => {
+      const user = userEvent.setup()
+      const { transport } = await import('@renderer/lib/transport')
+      vi.mocked(readTorrentFile).mockImplementation(async (file) => {
+        const isAlpha = file.name.startsWith('alpha')
+        return {
+          name: file.name,
+          base64: isAlpha ? 'YWxwaGE=' : 'YmV0YQ==',
+          meta: {
+            name: isAlpha ? 'alpha.bin' : 'beta.bin',
+            infoHash: isAlpha ? 'a'.repeat(40) : 'b'.repeat(40),
+            totalSize: 1,
+            comment: '',
+            isPrivate: false,
+            files: [{ index: 0, path: 'f.bin', size: 1, extension: 'bin' }],
+          },
+        }
+      })
+      vi.mocked(transport.invoke).mockImplementation(async (channel) => {
+        if (channel === 'query:getSettings') {
+          return { app: { defaultSaveDir: '/d' } }
+        }
+        if (channel === 'command:createTask') {
+          return { outcome: 'created', gid: 'g', taskId: 't' }
+        }
+        return {}
+      })
+      const { container } = renderForm(
+        {
+          defaultValues: {
+            tab: 'torrent',
+            saveDir: '/d',
+            queueId: 'night',
+            description: 'Season 1',
+          },
+        },
+        { ...mockServices, kind: 'web' as const }
+      )
+      fireEvent.change(
+        container.querySelector('input[type="file"]') as HTMLInputElement,
+        {
+          target: {
+            files: [
+              new File(['alpha'], 'alpha.torrent'),
+              new File(['beta'], 'beta.torrent'),
+            ],
+          },
+        }
+      )
+      expect(await screen.findByText('Torrent 1 of 2')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: button }))
+
+      const placement = {
+        queueId: 'night',
+        description: 'Season 1',
+        ...(held === undefined ? {} : { start: held }),
+      }
+      for (const base64 of ['YWxwaGE=', 'YmV0YQ==']) {
+        await waitFor(() =>
+          expect(transport.invoke).toHaveBeenCalledWith(
+            'command:createTask',
+            expect.objectContaining({
+              payload: { kind: 'torrent-base64', base64 },
+              ...placement,
+            })
+          )
+        )
+      }
+    }
+  )
+
   it.each([2, 1, 0])(
     'closes App batch only if at least one torrent is accepted (%s)',
     async (succeeded) => {
@@ -777,6 +867,102 @@ describe('AddTaskForm', () => {
     }
   )
 
+  it.each([
+    {
+      button: 'Download All (2)',
+      placement: { queueId: 'night', description: 'Season 1' },
+    },
+    {
+      button: 'Download All Later (2)',
+      placement: { queueId: 'night', start: false, description: 'Season 1' },
+    },
+  ])(
+    'sends the selected queue to an App batch via $button',
+    async ({ button, placement }) => {
+      const user = userEvent.setup()
+      const { transport } = await import('@renderer/lib/transport')
+      vi.mocked(transport.invoke).mockImplementation(async (channel) => {
+        if (channel === 'query:getSettings') {
+          return { app: { defaultSaveDir: '/default' } }
+        }
+        if (channel === 'command:downloadAllTorrents') {
+          return { total: 2, succeeded: 2, failed: 0, firstTaskId: 'first' }
+        }
+        return {}
+      })
+      renderForm({
+        subscribeEvents: true,
+        defaultValues: {
+          tab: 'torrent',
+          source: 'file',
+          base64: 'dG9ycmVudA==',
+          torrentMeta: {
+            name: 'current.bin',
+            infoHash: 'a'.repeat(40),
+            totalSize: 1,
+            files: [{ index: 0, path: 'keep.bin', size: 1, extension: '.bin' }],
+          },
+          selectedFiles: [0],
+          saveDir: '/custom',
+          queueId: 'night',
+          description: 'Season 1',
+        },
+      })
+
+      const queueListener = vi
+        .mocked(transport.on)
+        .mock.calls.find(
+          ([channel]) => channel === Events.TorrentQueueSizeChanged
+        )?.[1]
+      act(() => queueListener?.({ queueTotal: 2 }))
+      await user.click(await screen.findByRole('button', { name: button }))
+
+      await waitFor(() =>
+        expect(transport.invoke).toHaveBeenCalledWith(
+          'command:downloadAllTorrents',
+          { selectedFiles: [0], saveDir: '/custom', ...placement }
+        )
+      )
+    }
+  )
+
+  it('hides the held batch action when the submit cannot be held', async () => {
+    const { transport } = await import('@renderer/lib/transport')
+    vi.mocked(transport.invoke).mockImplementation(async (channel) =>
+      channel === 'query:getSettings' ? { app: { defaultSaveDir: '/d' } } : {}
+    )
+    renderForm({
+      subscribeEvents: true,
+      defaultValues: {
+        tab: 'torrent',
+        source: 'file',
+        base64: 'dG9ycmVudA==',
+        torrentMeta: {
+          name: 'current.bin',
+          infoHash: 'a'.repeat(40),
+          totalSize: 1,
+          files: [{ index: 0, path: 'keep.bin', size: 1, extension: '.bin' }],
+        },
+        selectedFiles: [0],
+        saveDir: '/d',
+        existingTaskId: 'resolving-task',
+      },
+    })
+    const queueListener = vi
+      .mocked(transport.on)
+      .mock.calls.find(
+        ([channel]) => channel === Events.TorrentQueueSizeChanged
+      )?.[1]
+    act(() => queueListener?.({ queueTotal: 2 }))
+
+    expect(
+      await screen.findByRole('button', { name: 'Download All (2)' })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Download All Later (2)' })
+    ).not.toBeInTheDocument()
+  })
+
   it('closes an external queue when the shell reports no valid next torrent', async () => {
     const onCancel = vi.fn()
     const user = userEvent.setup()
@@ -838,7 +1024,7 @@ describe('AddTaskForm', () => {
       screen.getByRole('textbox'),
       'https://a/1{Enter}https://bad/2'
     )
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(mockServices.notify).toHaveBeenCalledWith(
@@ -868,7 +1054,7 @@ describe('AddTaskForm', () => {
     renderForm({ onSubmitSuccess })
 
     await user.type(screen.getByRole('textbox'), 'https://a/video')
-    const submit = screen.getByRole('button', { name: /download/i })
+    const submit = screen.getByRole('button', { name: /start download/i })
     await user.click(submit)
 
     await waitFor(() =>
@@ -901,7 +1087,7 @@ describe('AddTaskForm', () => {
       expect(transport.invoke).toHaveBeenCalledWith('query:getSettings')
     )
     await user.type(screen.getByRole('textbox'), 'https://a/profile.zip')
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     await waitFor(() =>
       expect(transport.invoke).toHaveBeenCalledWith(
@@ -945,7 +1131,7 @@ describe('AddTaskForm', () => {
       screen.getByRole('textbox'),
       'magnet:?xt=urn:btih:a03e3f9a05341aa336e9d9d3f06b33cddafe0bdc'
     )
-    await user.click(screen.getByRole('button', { name: /download/i }))
+    await user.click(screen.getByRole('button', { name: /start download/i }))
 
     expect(
       await screen.findByRole('heading', {

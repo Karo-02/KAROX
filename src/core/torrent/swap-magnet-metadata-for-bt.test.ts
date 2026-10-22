@@ -801,6 +801,36 @@ describe('swapMagnetMetadataForBt', () => {
     expect(tmTask.bt?.selectedFiles).toEqual([0, 1])
   })
 
+  it('adds the download paused when a download queue holds the task', async () => {
+    await swapMagnetMetadataForBt(
+      {
+        taskId: 'm-mag',
+        base64: 'BASE64TORRENT==',
+        selectedFiles: [0],
+        saveDir: '/Downloads',
+        name: 'video.mp4',
+        pause: true,
+      },
+      {
+        db,
+        taskManager,
+        adapter: adapter as never,
+        magnetTracker: magnetTracker as never as MagnetTracker,
+        publishTaskUpdate: () => {},
+        publishTaskUpdateNow: () => {},
+        finalNamePicker: finalNamePicker as never,
+        torrentMetaStore: torrentMetaStore as never,
+        runTaskMutation: runImmediately,
+        runExclusivePersistence: persistImmediately,
+      }
+    )
+
+    expect(adapter.addTorrent.mock.calls[0][0]).toMatchObject({ pause: true })
+    const after = db.getTask('m-mag')
+    expect(after?.task.aggStatus).toBe(TaskStatus.Paused)
+    expect(after?.instances[0].status).toBe(TaskStatus.Paused)
+  })
+
   it('persists complete engine file metadata instead of index placeholders', async () => {
     adapter.getTaskFiles.mockResolvedValueOnce([
       {

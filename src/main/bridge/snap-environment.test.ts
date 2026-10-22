@@ -221,7 +221,7 @@ describe('resolveBridgeDataDir', () => {
     '/home/user/common/\0bridge',
   ])('rejects a malformed bridge override: %j', (override) => {
     expect(() => resolveBridgeDataDir('/fallback', override)).toThrow(
-      'MOTRIX_BRIDGE_DATA_DIR must be a canonical absolute directory'
+      'KAROX_BRIDGE_DATA_DIR must be a canonical absolute directory'
     )
   })
 })

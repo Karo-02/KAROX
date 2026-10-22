@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "app.motrix.native",
-  "productName": "Motrix",
-  "copyright": "Copyright © 2026 Dr_rOot",
+  "appId": "com.karox.app",
+  "productName": "KAROX",
+  "copyright": "Copyright © 2026 Karo",
   "extends": null,
   "asar": true,
   "asarUnpack": [
@@ -76,8 +76,8 @@
   },
   "protocols": [
     {
-      "name": "Motrix Protocol",
-      "schemes": ["motrix"]
+      "name": "KAROX Protocol",
+      "schemes": ["karox"]
     },
     {
       "name": "Magnet Protocol",
@@ -88,7 +88,7 @@
     "category": "public.app-category.utilities",
     "type": "distribution",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
-    "bundleShortVersion": "2.0.0",
+    "bundleShortVersion": "1.0.0",
     "bundleVersion": "2.0.1",
     "minimumSystemVersion": "13.0",
     "hardenedRuntime": true,
@@ -105,7 +105,7 @@
       }
     ],
     "extendInfo": {
-      "NSLocalNetworkUsageDescription": "Motrix uses the local network for UPnP port mapping and discovering download peers."
+      "NSLocalNetworkUsageDescription": "KAROX uses the local network for UPnP port mapping and discovering download peers."
     },
     "sign": "./scripts/sign-macos.mjs",
     "extraFiles": [
@@ -197,7 +197,8 @@
   "detectUpdateChannel": true,
   "generateUpdatesFilesForAllChannels": true,
   "publish": {
-    "provider": "generic",
-    "url": "https://dl.motrix.app/releases/"
+    "provider": "github",
+    "owner": "Karo-02",
+    "repo": "KAROX"
   }
 }

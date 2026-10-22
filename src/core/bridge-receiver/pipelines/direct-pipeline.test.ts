@@ -111,6 +111,54 @@ describe('DirectPipeline.dispatch', () => {
   })
 })
 
+describe('DirectPipeline.dispatch placement', () => {
+  it('passes a confirmed capture placement through to the create request', async () => {
+    const createTask = vi.fn(
+      async (_req: unknown, _deps: unknown, _opts: unknown) => ({
+        gid: 'gid',
+        taskId: 'task',
+      })
+    )
+    const pipeline = new DirectPipeline({ createTask, removeTask: vi.fn() })
+    await pipeline.dispatch(buildAdapted(), {
+      start: false,
+      queueId: 'night',
+      description: 'build',
+    })
+    const [request] = createTask.mock.calls[0]!
+    expect(request).toMatchObject({
+      start: false,
+      queueId: 'night',
+      description: 'build',
+    })
+    expect(taskCreateRequestSchema.parse(request)).toMatchObject({
+      start: false,
+      queueId: 'night',
+      description: 'build',
+    })
+  })
+
+  it('adds no placement fields without a placement', async () => {
+    const createTask = vi.fn(
+      async (_req: unknown, _deps: unknown, _opts: unknown) => ({
+        gid: 'gid',
+        taskId: 'task',
+      })
+    )
+    const pipeline = new DirectPipeline({ createTask, removeTask: vi.fn() })
+    await pipeline.dispatch(buildAdapted())
+    await pipeline.dispatch(buildAdapted(), { start: true })
+    const [plain] = createTask.mock.calls[0]!
+    const [placed] = createTask.mock.calls[1]!
+    for (const key of ['start', 'queueId', 'description']) {
+      expect(plain).not.toHaveProperty(key)
+    }
+    expect(placed).toMatchObject({ start: true })
+    expect(placed).not.toHaveProperty('queueId')
+    expect(placed).not.toHaveProperty('description')
+  })
+})
+
 describe('DirectPipeline.cancel', () => {
   it('delegates to removeTask using the public taskId', async () => {
     const createTask = vi.fn(async () => ({

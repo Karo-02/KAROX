@@ -10,9 +10,9 @@ import {
 } from './remote-extension-config'
 
 const ENABLED_CONFIG = parseRemoteExtensionConfig({
-  MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-  MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
-  MOTRIX_PUBLIC_URL: 'https://motrix.example/operator',
+  KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+  KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'wss://motrix.example/bridge',
+  KAROX_PUBLIC_URL: 'https://motrix.example/operator',
 })
 
 function options(
@@ -763,9 +763,9 @@ describe('RemoteExtensionAdmissionPolicy configuration', () => {
   it('requires the exact parser-issued enabled configuration capability', () => {
     const disabled = parseRemoteExtensionConfig({})
     const invalid = parseRemoteExtensionConfig({
-      MOTRIX_REMOTE_EXTENSION_ENABLED: 'true',
-      MOTRIX_REMOTE_EXTENSION_PUBLIC_URL: 'https://motrix.example/bridge',
-      MOTRIX_PUBLIC_URL: 'https://motrix.example/operator',
+      KAROX_REMOTE_EXTENSION_ENABLED: 'true',
+      KAROX_REMOTE_EXTENSION_PUBLIC_URL: 'https://motrix.example/bridge',
+      KAROX_PUBLIC_URL: 'https://motrix.example/operator',
     })
     const copied = { ...ENABLED_CONFIG } as RemoteExtensionConfig
     const forged = {

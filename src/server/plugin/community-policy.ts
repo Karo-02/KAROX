@@ -1,4 +1,5 @@
 import { readInstallRecord } from '@core/plugin/install/install-record'
+import { RuntimeEnv, runtimeEnvName } from '@shared/constants/runtime-env'
 
 export interface ServerCommunityPluginPolicyOptions {
   allowUnmanagedPlugins: boolean
@@ -9,7 +10,9 @@ export function parseAllowUnmanagedPlugins(value: string | undefined): boolean {
   const normalized = value.trim().toLowerCase()
   if (normalized === 'true' || normalized === '1') return true
   if (normalized === 'false' || normalized === '0') return false
-  throw new Error('MOTRIX_ALLOW_UNMANAGED_PLUGINS must be true, false, 1, or 0')
+  throw new Error(
+    `${runtimeEnvName(RuntimeEnv.ALLOW_UNMANAGED_PLUGINS)} must be true, false, 1, or 0`
+  )
 }
 
 export function createServerCommunityPluginPolicy(

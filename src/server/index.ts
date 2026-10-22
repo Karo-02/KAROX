@@ -13,6 +13,15 @@ import { FileRegistryStoreAdapter } from '@core/bridge/registry-store-adapter'
 import { TrustedExtensionRegistry } from '@core/bridge/trusted-extension-registry'
 import { BridgeReceiver } from '@core/bridge-receiver/bridge-receiver'
 import { createDownloadDirectories } from '@core/bridge-receiver/download-directories'
+import { createBridgeCaptureGate } from '@core/capture/bridge-capture-gate'
+import { cancelCapturesBeforeShutdown } from '@core/capture/capture-bridge-shutdown'
+import { DownloadCaptureCoordinator } from '@core/capture/download-capture-coordinator'
+import {
+  createEventClientPresenter,
+  LinkBatchCoordinator,
+} from '@core/capture/link-batch-coordinator'
+import { createKaroxLinkHandlers } from '@core/capture/link-batch-handlers'
+import { LinkBatchService } from '@core/capture/link-batch-service'
 import { Aria2SegmentClient } from '@core/download/aria2-segment-client'
 import { Aria2Adapter } from '@core/engine/aria2/aria2-adapter'
 import { Aria2ConfigBuilder } from '@core/engine/aria2/aria2-config-builder'
@@ -62,6 +71,7 @@ import {
   parsePluginIdleDisposeMs,
 } from '@core/plugin/host/plugin-host'
 import { PluginInstaller } from '@core/plugin/install/plugin-installer'
+import { PLUGIN_HOST_COMPAT_VERSION } from '@core/plugin/manifest/host-compat'
 import { PluginRegistry } from '@core/plugin/plugin-registry'
 import { RegistryClient } from '@core/plugin/registry/registry-client'
 import type { PluginHookRuntime } from '@core/plugin/runtime/plugin-hook-runtime'
@@ -70,6 +80,12 @@ import { PluginRuntimeStartupCoordinator } from '@core/plugin/runtime/startup-co
 import { PluginStateStore } from '@core/plugin/state/plugin-state-store'
 import { AppliedDownloadProxyPolicy } from '@core/proxy/applied-download-proxy-policy'
 import { ProxyBridgeManager } from '@core/proxy/proxy-bridge-manager'
+import { createQueueBulkControl } from '@core/queue/queue-bulk-control'
+import type { QueueTaskControls } from '@core/queue/queue-host-actions'
+import { QueueMembershipSync } from '@core/queue/queue-membership-sync'
+import { QueueRepository } from '@core/queue/queue-repository'
+import { QueueScheduler } from '@core/queue/queue-scheduler'
+import { DownloadQueueService } from '@core/queue/queue-service'
 import { MotrixDatabase } from '@core/session/motrix-database'
 import { SessionManager } from '@core/session/session-manager'
 import { SettingsManager } from '@core/settings/settings-manager'
@@ -103,6 +119,7 @@ import {
 } from '@core/task/merge-engine-task'
 import { createFailureLogConsumer } from '@core/task/occurrences/log-consumer'
 import { OccurrenceDispatcher } from '@core/task/occurrences/occurrence-dispatcher'
+import { createProbeDownloadUrlHandler } from '@core/task/probe-download-url'
 import { shouldSkipEngineCompletionFinalize } from '@core/task/should-skip-engine-completion-finalize'
 import { slimTasksForBroadcast } from '@core/task/slim-task-for-broadcast'
 import { TaskManager } from '@core/task/task-manager'
@@ -124,6 +141,12 @@ import {
 } from '@core/tracker'
 import { TaskTrackerRepository } from '@core/tracker/task-tracker-repository'
 import { resolveSupportedLocale } from '@shared/constants/locales'
+import {
+  RuntimeEnv,
+  type RuntimeEnvSuffix,
+  runtimeEnvName,
+} from '@shared/constants/runtime-env'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import { Commands } from '@shared/protocol/commands'
 import { Events } from '@shared/protocol/events'
 import type { TaskCreateCommandResult } from '@shared/schemas/add-task'
@@ -159,6 +182,7 @@ import {
   parseTorrentBodyLimit,
 } from './environment'
 import { createApp } from './http/app'
+import { EventClientCounter } from './http/events'
 import { buildServerCommandHandlers } from './ipc/commands'
 import { buildServerQueryHandlers } from './ipc/queries'
 import { provisionOperatorToken } from './operator-token'
@@ -175,10 +199,12 @@ import { resolveServerPluginsDir } from './plugin/plugins-dir'
 import { serverBootstrapInstall } from './plugin/server-bootstrap-installer'
 import { PluginUploadStore } from './plugin/upload-store'
 import { createServerProxyApplier } from './proxy/wiring'
+import { createServerQueueHostActions } from './queue-host-actions'
 import { registerServerDiagnosticsRoute } from './routes/diagnostics'
 import { registerPluginUploadRoute } from './routes/plugin-uploads'
 import { registerTasksBulkRoutes } from './routes/tasks-bulk'
 import { prepareServerRuntimeDirectories } from './runtime-directories'
+import { logRuntimeEnvAliasUsage } from './runtime-env-log'
 import { serverHealthSnapshot } from './runtime-health'
 import { ServerDirectoryService } from './server-directory-service'
 import {
@@ -190,22 +216,35 @@ import {
 import { startServerEngine } from './start-engine'
 import { createServerPersistTask } from './task-persistence'
 
+/** Read an app-owned variable: `KAROX_<suffix>` first, then deprecated `MOTRIX_<suffix>`. */
+function readServerEnv(suffix: RuntimeEnvSuffix): string | undefined {
+  return resolveEnvAlias(process.env, suffix).value
+}
+
 let requestActiveServerExit: ((code: number) => Promise<void>) | null = null
 
 async function main() {
   // ─── Logger ───────────────────────────────────────────────────
   initLogger(pino({ level: process.env.LOG_LEVEL ?? 'info' }))
   const log = getLogger('server')
+  logRuntimeEnvAliasUsage(log)
   const torrentBodyLimitBytes = parseTorrentBodyLimit(
-    process.env.MOTRIX_TORRENT_BODY_LIMIT_MIB
+    readServerEnv(RuntimeEnv.TORRENT_BODY_LIMIT_MIB)
   )
 
   // ─── Platform ─────────────────────────────────────────────────
-  const platform = createNodePlatformServices()
-  const appVersion = process.env.MOTRIX_APP_VERSION ?? packageJson.version
+  const platform = createNodePlatformServices({
+    onLegacyDefault: ({ kind, legacyPath, preferredPath, envName }) =>
+      log.warn(
+        { legacyPath, preferredPath },
+        `using the legacy Motrix Server ${kind} ${legacyPath} because ${preferredPath} does not exist; move it to ${preferredPath} or set ${envName} to keep using it explicitly`
+      ),
+  })
+  const appVersion =
+    readServerEnv(RuntimeEnv.APP_VERSION) ?? packageJson.version
   const runtimeDirectories = await prepareServerRuntimeDirectories({
     dataDir: platform.userDataDir,
-    tempDirValue: process.env.MOTRIX_TEMP_DIR,
+    tempDirValue: readServerEnv(RuntimeEnv.TEMP_DIR),
   })
   process.env.TMPDIR = runtimeDirectories.tempDir
   log.info(
@@ -385,14 +424,14 @@ async function main() {
   geoipManager = activeGeoipManager
   shutdownActions.stopGeoIP = () => activeGeoipManager.stop()
   const hasDefaultSaveDirOverride = Boolean(
-    process.env.MOTRIX_DEFAULT_SAVE_DIR?.trim()
+    readServerEnv(RuntimeEnv.DEFAULT_SAVE_DIR)?.trim()
   )
   const effectiveDefaultSaveDir = hasDefaultSaveDirOverride
     ? configuredDefaultSaveDir
     : settingsManager.getApp().defaultSaveDir
   const downloadPathPolicy = await createServerDownloadPathPolicy({
     defaultSaveDir: effectiveDefaultSaveDir,
-    allowedSaveDirsValue: process.env.MOTRIX_ALLOWED_SAVE_DIRS,
+    allowedSaveDirsValue: readServerEnv(RuntimeEnv.ALLOWED_SAVE_DIRS),
   })
   if (
     hasDefaultSaveDirOverride &&
@@ -413,7 +452,7 @@ async function main() {
   const resolveServerLocale = (settingsLanguage: string) =>
     resolveSupportedLocale(
       settingsLanguage,
-      process.env.MOTRIX_HOST_LANGUAGE,
+      readServerEnv(RuntimeEnv.HOST_LANGUAGE),
       process.env.LANG
     )
   let hostLanguage = resolveServerLocale(settingsManager.getApp().language)
@@ -468,8 +507,8 @@ async function main() {
     platform.userDataDir,
     {
       rpcListenAll: parseServerBoolean(
-        process.env.MOTRIX_ARIA2_RPC_LISTEN_ALL,
-        'MOTRIX_ARIA2_RPC_LISTEN_ALL'
+        readServerEnv(RuntimeEnv.ARIA2_RPC_LISTEN_ALL),
+        runtimeEnvName(RuntimeEnv.ARIA2_RPC_LISTEN_ALL)
       ),
       rpcMaxRequestSizeBytes: torrentBodyLimitBytes,
     }
@@ -534,17 +573,17 @@ async function main() {
     await resolveServerPluginsDir(platform.userDataDir)
   if (!shellAsyncWork.isAccepting()) return
   const pluginStateStore = new PluginStateStore(db.database)
-  const devPath = process.env.MOTRIX_PLUGIN_DEV_PATH
+  const devPath = readServerEnv(RuntimeEnv.PLUGIN_DEV_PATH)
   const pluginRegistry = new PluginRegistry({
     pluginsDir,
     builtinDir,
     stateStore: pluginStateStore,
-    hostVersion: appVersion,
+    hostVersion: PLUGIN_HOST_COMPAT_VERSION,
     hostLanguage,
     devPath,
     communityDirectoryPolicy: createServerCommunityPluginPolicy({
       allowUnmanagedPlugins: parseAllowUnmanagedPlugins(
-        process.env.MOTRIX_ALLOW_UNMANAGED_PLUGINS
+        readServerEnv(RuntimeEnv.ALLOW_UNMANAGED_PLUGINS)
       ),
     }),
   })
@@ -598,7 +637,7 @@ async function main() {
     pluginGrants,
     ffmpegDetect: detectPluginFfmpeg,
     idleDisposeMs: parsePluginIdleDisposeMs(
-      process.env.MOTRIX_PLUGIN_IDLE_DISPOSE_MS
+      readServerEnv(RuntimeEnv.PLUGIN_IDLE_DISPOSE_MS)
     ),
   })
   shutdownActions.drainPluginHost = () => pluginHost.shutdown()
@@ -616,7 +655,9 @@ async function main() {
     pluginsDir,
   })
 
-  const hostVersion = appVersion
+  // Plugin and registry `engines.motrix` checks use the Motrix-compatible
+  // plugin host version, not the KAROX product version (see host-compat.ts).
+  const hostVersion = PLUGIN_HOST_COMPAT_VERSION
   const registryClient = new RegistryClient({
     cachePath: path.join(platform.userDataDir, REGISTRY_CACHE_FILENAME),
   })
@@ -884,6 +925,96 @@ async function main() {
 
   shutdownActions.disposeTracker = () => trackerManager.stopAndDrain()
 
+  // ─── Download queues and browser capture ──────────────────────
+  const queueService = new DownloadQueueService({
+    repository: new QueueRepository(db.database),
+    eventBus,
+    host: createServerQueueHostActions({ pathPolicy: downloadPathPolicy }),
+    getTasks: () => taskManager.getAll(),
+  })
+  // Bound by buildServerCommandHandlers to the pause/resume/retry command
+  // deps without the user-control hooks.
+  let queueTaskControls: QueueTaskControls | null = null
+  const queueControl = (
+    action: keyof QueueTaskControls,
+    taskId: string
+  ): Promise<void> =>
+    queueTaskControls
+      ? queueTaskControls[action](taskId)
+      : Promise.reject(new Error('Queue task controls are not bound'))
+  // Resolved once restore and startup recovery have settled (startServer).
+  let markTasksRestored: () => void = () => {}
+  const tasksRestored = new Promise<void>((resolve) => {
+    markTasksRestored = resolve
+  })
+  const queueScheduler = new QueueScheduler({
+    service: queueService,
+    controls: {
+      start: (taskId) => queueControl('start', taskId),
+      hold: (taskId) => queueControl('hold', taskId),
+      retry: (taskId) => queueControl('retry', taskId),
+    },
+    adapterLimits: adapter,
+    getTasks: () => taskManager.getAll(),
+    eventBus,
+    waitForReady: () => tasksRestored,
+    isEngineReady: () => supervisor.getState() === EngineState.Ready,
+  })
+  // Tasks published outside the create path (magnet metadata fetches, engine
+  // orphans) get a Main entry on their first TaskUpdated.
+  const queueMembership = new QueueMembershipSync({
+    service: queueService,
+    getTasks: () => taskManager.getAll(),
+    eventBus,
+  })
+  queueMembership.start()
+  void queueScheduler
+    .start()
+    .catch((err) => log.warn({ err }, 'queue scheduler start failed'))
+  const captureCoordinator = new DownloadCaptureCoordinator({
+    emit: (channel, payload) => eventBus.emit(channel, payload),
+  })
+  // Link batches (extension "download all links", web multi-link paste).
+  // Connected web UI tabs show the picker dialog from LinkBatchRequested.
+  const eventClients = new EventClientCounter()
+  const linkBatchCoordinator = new LinkBatchCoordinator({
+    emit: (channel, payload) => eventBus.emit(channel, payload),
+    presenter: createEventClientPresenter(() => eventClients.count()),
+  })
+  // Bound to the Commands.CreateTask handler once it is built below, so
+  // picked links take the same create path as the add-task form.
+  let createTaskForLinkBatch: ((request: unknown) => Promise<unknown>) | null =
+    null
+  const linkBatchService = new LinkBatchService({
+    coordinator: linkBatchCoordinator,
+    createTask: async (request) => {
+      if (!createTaskForLinkBatch) throw new Error('task creation unavailable')
+      return createTaskForLinkBatch(request)
+    },
+    queues: queueService,
+    getDefaultSaveDir: () => settingsManager.getApp().defaultSaveDir,
+    resolveSaveDir: async (dir) =>
+      (await downloadPathPolicy.authorizeDirectory(dir)).canonicalPath,
+    getSettings: () => settingsManager.getApp().linkPicker,
+    probeUrl: createProbeDownloadUrlHandler({
+      getProxyOptions: () => getDirectResourceProxyOptions(),
+    }),
+  })
+  const linkBatch = {
+    coordinator: linkBatchCoordinator,
+    service: linkBatchService,
+  }
+  const confirmBrowserCapture = createBridgeCaptureGate({
+    coordinator: captureCoordinator,
+    isEnabled: () => settingsManager.getApp().confirmBrowserDownloads,
+  })
+  const getDirectResourceProxyOptions = () => {
+    const snapshot = appliedDownloadProxyPolicy.snapshot()
+    return snapshot
+      ? { ...snapshot, userAgent: settingsManager.getEngine().userAgent }
+      : null
+  }
+
   // ─── Proxy Applier ────────────────────────────────────────────
   // Server runtime has no Electron session, so the applier is
   // constructed without `applyUpdateAppProxy`. The engine supervisor has
@@ -1021,6 +1152,10 @@ async function main() {
     handlePolledTasks
   )
   shutdownActions.stopPolling = async () => {
+    // Stop queue scheduling before the engine goes away.
+    queueScheduler.dispose()
+    queueMembership.dispose()
+    queueService.dispose()
     await Promise.all([
       pollingScheduler.stopAndDrain(),
       completedEngineTaskCleanup.stopAndDrain(),
@@ -1196,9 +1331,21 @@ async function main() {
     publishTaskUpdate,
     publishTaskUpdateNow,
     downloadPathPolicy,
+    queueService,
+    evaluateQueues: () => void queueScheduler.evaluate(),
+    bindQueueTaskControls: (controls) => {
+      queueTaskControls = controls
+    },
+    queueBulkControl: createQueueBulkControl({
+      service: queueService,
+      scheduler: queueScheduler,
+    }),
+    captureCoordinator,
+    linkBatch,
   })
   const createTask = commandHandlers[Commands.CreateTask]
   if (!createTask) throw new Error('CreateTask handler is not registered')
+  createTaskForLinkBatch = async (request) => createTask(request)
   const selectionTimeout = new MagnetSelectionTimeout({
     eventBus,
     getSettings: () => settingsManager.getApp(),
@@ -1240,14 +1387,19 @@ async function main() {
     registryClient,
     pluginsDir,
     hostVersion,
+    appVersion,
     userDataDir: platform.userDataDir,
     speedLimitController,
     downloadPathPolicy,
     environment: process.env,
+    queueService,
+    captureCoordinator,
+    linkBatch,
+    getDirectResourceProxyOptions,
   })
 
   const rendererDir =
-    process.env.MOTRIX_RENDERER_DIR ??
+    readServerEnv(RuntimeEnv.RENDERER_DIR) ??
     path.resolve(serverDir, '..', 'renderer-web')
 
   // Operator (control-plane) secret — provisioned INDEPENDENTLY of the
@@ -1270,11 +1422,12 @@ async function main() {
     bridgeCommandHandlers: bridgeManager.bridgeCommandHandlers,
     bridgeQueryHandlers: bridgeManager.bridgeQueryHandlers,
     eventBus,
+    eventClients,
     pluginLogSource: pluginCapHost,
     rendererDir,
     operatorAuth: {
       operatorToken: operator.token,
-      publicUrl: process.env.MOTRIX_PUBLIC_URL,
+      publicUrl: readServerEnv(RuntimeEnv.PUBLIC_URL),
       onEventSocketRejected: (detail) =>
         log.warn(detail, 'operator event connection rejected'),
     },
@@ -1336,23 +1489,23 @@ async function main() {
     operatorAuth: { source: operator.source },
   }))
 
+  const pauseAllHandler = commandHandlers[Commands.PauseAllTasks]
+  const resumeAllHandler = commandHandlers[Commands.ResumeAllTasks]
+  if (!pauseAllHandler || !resumeAllHandler) {
+    throw new Error('Pause all / Resume all handlers are not registered')
+  }
   registerTasksBulkRoutes(app, {
-    taskManager,
-    adapter,
-    eventBus,
-    log,
-    persistTask,
-    recordTransition: (input) =>
-      taskInspectorActivityRuntime.recordTransition(input),
-    runTaskMutation: (taskIds, operation) =>
-      taskInspectorActivityRuntime.runTaskMutation(taskIds, operation),
-    publishTaskUpdate,
-    publishTaskUpdateNow,
+    pauseAll: () => pauseAllHandler(),
+    resumeAll: () => resumeAllHandler(),
   })
 
   // Startup itself is tracked below so a signal cannot race past cleanup and
   // publish a resource after its corresponding shutdown step has already run.
   shutdownActions.closeBridge = async () => {
+    // A submit held for a capture decision must not delay the bridge drain;
+    // pending link batches settle (cancelled) before shutdown.
+    captureCoordinator.cancelAll()
+    linkBatchCoordinator.cancelAll()
     await bridgeOwnershipSetup
     await bridgeManager.shutdown()
     bridgeRegistryReady = false
@@ -1391,7 +1544,7 @@ async function main() {
           devPath,
           pluginRegistry,
           pluginHost,
-          appVersion
+          PLUGIN_HOST_COMPAT_VERSION
         )
         if (!shellAsyncWork.isAccepting()) {
           await handle.close()
@@ -1704,6 +1857,7 @@ async function main() {
         )
 
         pollingScheduler.start()
+        markTasksRestored()
       })
     } catch (err) {
       if (!shellAsyncWork.isAccepting()) return
@@ -1792,6 +1946,11 @@ async function main() {
     // Agent-facing unary POST /mdxp + SSE GET /mdxp/events, on its OWN port
     // (default loopback:16801), separate from the Fastify web/RPC server above.
     // Non-fatal: a bind failure (e.g. port in use) must not take down the web UI.
+    // The Server deliberately binds exactly its configured port (default 16801,
+    // shared with a Motrix Server) and never walks to another one: Docker
+    // publishes it by number. A taken port makes the bootstrap fail with
+    // EADDRINUSE, logged as 'MDXP bridge bootstrap failed'; set
+    // KAROX_MDXP_PORT to move it.
     // The manager keeps every bridge:* RPC registered while this factory owns
     // only the optional listener/runtime portion.
     bridgeRuntimeFactory = async (): Promise<ServerBridgeRuntime> => {
@@ -1855,6 +2014,7 @@ async function main() {
         assertEngineReady: () => supervisor.assertReady(),
         prepareSaveDir: (requested: string) =>
           downloadPathPolicy.prepareSaveDir(requested),
+        queueAdmission: queueService,
         reuseExistingBt: (taskId: string) =>
           reAddTaskAction(taskId, {
             ...taskActionDeps,
@@ -1862,10 +2022,17 @@ async function main() {
           }),
       }
       const taskActionDeps = {
-        onPauseRequested: (taskId: string) =>
-          trackerManager.noteTaskControl(taskId, true),
-        onResumeRequested: (taskId: string) =>
-          trackerManager.noteTaskControl(taskId, false),
+        // An extension's or agent's pause/resume is the user's: the queue
+        // stops controlling the task.
+        onPauseRequested: (taskId: string) => {
+          trackerManager.noteTaskControl(taskId, true)
+          queueService.noteUserControl(taskId, 'pause')
+        },
+        onResumeRequested: (taskId: string) => {
+          trackerManager.noteTaskControl(taskId, false)
+          queueService.noteUserControl(taskId, 'resume')
+        },
+        isQueueHeld: (taskId: string) => queueService.isHeld(taskId),
         taskManager,
         adapter,
         eventBus,
@@ -1881,27 +2048,22 @@ async function main() {
         ) => taskInspectorActivityRuntime.runTaskMutation(taskIds, operation),
         publishTaskUpdate,
         publishTaskUpdateNow,
-        getDirectResourceProxyOptions: () => {
-          const snapshot = appliedDownloadProxyPolicy.snapshot()
-          return snapshot
-            ? {
-                ...snapshot,
-                userAgent: settingsManager.getEngine().userAgent,
-              }
-            : null
-        },
+        getDirectResourceProxyOptions,
         directResourceProxyPolicy: appliedDownloadProxyPolicy,
       }
-      const configuredMdxpPort = process.env.MOTRIX_MDXP_PORT?.trim()
+      const configuredMdxpPort = readServerEnv(RuntimeEnv.MDXP_PORT)?.trim()
       const fixedPort = settingsManager.get().bridge.fixedPort
       const mdxpPort = configuredMdxpPort
-        ? parseServerPort(configuredMdxpPort, 'MOTRIX_MDXP_PORT', 16801, {
-            allowZero: true,
-          })
+        ? parseServerPort(
+            configuredMdxpPort,
+            runtimeEnvName(RuntimeEnv.MDXP_PORT),
+            16801,
+            { allowZero: true }
+          )
         : fixedPort === 'auto'
           ? 16801
           : fixedPort
-      const mdxpHost = process.env.MOTRIX_MDXP_HOST ?? '127.0.0.1'
+      const mdxpHost = readServerEnv(RuntimeEnv.MDXP_HOST) ?? '127.0.0.1'
       const remoteExtensionConfig = parseRemoteExtensionConfig(process.env)
       if (remoteExtensionConfig.status === 'invalid') {
         log.warn(
@@ -1914,7 +2076,7 @@ async function main() {
       }
       const publicUrlWarning = diagnoseMdxpPublicUrl({
         mdxpHost,
-        publicUrl: process.env.MOTRIX_PUBLIC_URL,
+        publicUrl: readServerEnv(RuntimeEnv.PUBLIC_URL),
       })
       if (publicUrlWarning) {
         log.warn(
@@ -1922,7 +2084,7 @@ async function main() {
             reason: publicUrlWarning.reason,
             publicOrigin: publicUrlWarning.origin,
           },
-          'non-loopback MDXP bind has no usable MOTRIX_PUBLIC_URL; remote clients may not receive a usable approval URL'
+          `non-loopback MDXP bind has no usable ${runtimeEnvName(RuntimeEnv.PUBLIC_URL)}; remote clients may not receive a usable approval URL`
         )
       }
       const dataDirLock = bridgeProcessDataDirLock
@@ -1949,6 +2111,11 @@ async function main() {
         bridgeDataDirLock: dataDirLock,
         remoteExtensionConfig,
         trustedExtensionRegistry,
+        // karox/capabilities mirrors the live paste-capture file types.
+        karox: {
+          getAppSettings: () => settingsManager.getApp(),
+          linkHandlers: createKaroxLinkHandlers(linkBatch),
+        },
         createExtensionReceiver: ({ bridgeBus }) =>
           new BridgeReceiver({
             mediaMetaStore,
@@ -2006,10 +2173,11 @@ async function main() {
               taskInspectorActivityRuntime.runTaskMutation(taskIds, operation),
             waitForReady: () =>
               supervisor.waitUntilReady(ENGINE_READY_TIMEOUT_MS),
+            confirmCapture: confirmBrowserCapture,
           }),
         // The web approval UI is a separate (Fastify) service; the operator points
-        // device-code clients at it via MOTRIX_PUBLIC_URL. Unset → no URL printed.
-        verificationUri: process.env.MOTRIX_PUBLIC_URL,
+        // device-code clients at it via KAROX_PUBLIC_URL. Unset → no URL printed.
+        verificationUri: readServerEnv(RuntimeEnv.PUBLIC_URL),
         readHandlerDeps: {
           taskManager,
           statsAggregator,
@@ -2037,7 +2205,15 @@ async function main() {
       }
       log.info({ port: candidateBridgeRuntime.port }, 'MDXP bridge listening')
       logRemoteExtensionPairingReady(log, remoteExtensionConfig)
-      return candidateBridgeRuntime
+      // A submit held for a capture decision, and every link batch an
+      // extension offered, settle before the listener stops (bridge
+      // disable, restart, or shutdown).
+      return cancelCapturesBeforeShutdown(candidateBridgeRuntime, {
+        cancelAll: () => {
+          captureCoordinator.cancelAll()
+          linkBatchCoordinator.cancelAll({ source: 'extension' })
+        },
+      })
     }
 
     try {

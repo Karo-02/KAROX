@@ -1,15 +1,15 @@
 {
   "operatorUnlock": {
-    "title": "Motrix entsperren",
-    "help": "Dieser Server benötigt das Betreiber-Token. Setzen Sie auf dem Host MOTRIX_OPERATOR_TOKEN oder lesen Sie das Token aus <dataDir>/operator-token und fügen Sie es unten ein.",
+    "title": "KAROX entsperren",
+    "help": "Dieser Server benötigt das Betreiber-Token. Setzen Sie auf dem Host KAROX_OPERATOR_TOKEN oder lesen Sie das Token aus <dataDir>/operator-token und fügen Sie es unten ein.",
     "placeholder": "Betreiber-Token",
-    "error": "Ungültiges Betreiber-Token. Prüfen Sie MOTRIX_OPERATOR_TOKEN oder <dataDir>/operator-token auf dem Host und versuchen Sie es erneut.",
+    "error": "Ungültiges Betreiber-Token. Prüfen Sie KAROX_OPERATOR_TOKEN oder <dataDir>/operator-token auf dem Host und versuchen Sie es erneut.",
     "submit": "Entsperren"
   },
   "operatorAdmin": {
-    "help": "Verwendung:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nDer Befehl kommuniziert ausschließlich über die Loopback-Schnittstelle des Containers mit dem laufenden Motrix-Server.",
-    "errorPrefix": "motrix-admin: {{message}}",
-    "usageHint": "Hinweise zur Verwendung erhalten Sie mit `motrix-admin --help`.",
+    "help": "Verwendung:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nDer Befehl kommuniziert ausschließlich über die Loopback-Schnittstelle des Containers mit dem laufenden KAROX-Server.",
+    "errorPrefix": "karox-admin: {{message}}",
+    "usageHint": "Hinweise zur Verwendung erhalten Sie mit `karox-admin --help`.",
     "pending": {
       "none": "Keine ausstehenden Kopplungsanfragen.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  läuft in {{ttl}} ab",
@@ -29,31 +29,31 @@
         "portInvalid": "PORT muss eine ganze Zahl zwischen 1 und 65535 sein."
       },
       "credential": {
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN kann nicht in einem HTTP-Header verwendet werden.",
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR muss ein absoluter Pfad sein.",
-        "unavailable": "Die Betreiber-Zugangsdaten sind nicht verfügbar. Setzen Sie MOTRIX_OPERATOR_TOKEN oder stellen Sie sicher, dass operator-token im Datenverzeichnis vorhanden ist.",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN kann nicht in einem HTTP-Header verwendet werden.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR muss ein absoluter Pfad sein.",
+        "unavailable": "Die Betreiber-Zugangsdaten sind nicht verfügbar. Setzen Sie KAROX_OPERATOR_TOKEN oder stellen Sie sicher, dass operator-token im Datenverzeichnis vorhanden ist.",
         "notFile": "Der Pfad für die Betreiber-Zugangsdaten verweist nicht auf eine reguläre Datei.",
         "unreadable": "Die Betreiber-Zugangsdaten konnten nicht gelesen werden.",
         "invalid": "Die Datei mit den Betreiber-Zugangsdaten ist ungültig.",
-        "rejected": "Motrix hat die Betreiber-Zugangsdaten abgelehnt."
+        "rejected": "KAROX hat die Betreiber-Zugangsdaten abgelehnt."
       },
       "server": {
-        "responseUnreadable": "Motrix hat eine nicht lesbare Antwort zurückgegeben.",
-        "responseOversized": "Motrix hat eine zu große Antwort zurückgegeben.",
-        "responseInvalidJson": "Motrix hat eine ungültige JSON-Antwort zurückgegeben.",
-        "rpcHttp": "Der Motrix-Kopplungs-RPC ist mit HTTP {{status}} fehlgeschlagen.",
-        "approvalUnavailable": "Die Kopplungsfreigabe ist auf dem laufenden Motrix-Server nicht verfügbar.",
-        "pendingResponseInvalid": "Motrix hat eine ungültige Antwort zu ausstehenden Kopplungen zurückgegeben.",
+        "responseUnreadable": "KAROX hat eine nicht lesbare Antwort zurückgegeben.",
+        "responseOversized": "KAROX hat eine zu große Antwort zurückgegeben.",
+        "responseInvalidJson": "KAROX hat eine ungültige JSON-Antwort zurückgegeben.",
+        "rpcHttp": "Der KAROX-Kopplungs-RPC ist mit HTTP {{status}} fehlgeschlagen.",
+        "approvalUnavailable": "Die Kopplungsfreigabe ist auf dem laufenden KAROX-Server nicht verfügbar.",
+        "pendingResponseInvalid": "KAROX hat eine ungültige Antwort zu ausstehenden Kopplungen zurückgegeben.",
         "decisionOutcomeUnknown": "Das Ergebnis der Kopplungsentscheidung ist unbekannt. Führen Sie pairing pending aus, bevor Sie es erneut versuchen.",
-        "decisionResponseInvalid": "Motrix hat eine ungültige Antwort zur Kopplungsentscheidung zurückgegeben.",
+        "decisionResponseInvalid": "KAROX hat eine ungültige Antwort zur Kopplungsentscheidung zurückgegeben.",
         "requestNoLongerPending": "Die Kopplungsanfrage ist nicht mehr ausstehend.",
         "noMatchingRequest": "Keine ausstehende Kopplungsanfrage passt zu {{userCode}}.",
         "ambiguousRequest": "Mehrere ausstehende Kopplungsanfragen passen zu {{userCode}}; es wurde keine Entscheidung angewendet.",
-        "unexpected": "Unerwarteter Fehler von motrix-admin."
+        "unexpected": "Unerwarteter Fehler von karox-admin."
       },
       "unavailable": {
-        "loopback": "Der laufende Motrix-Server ist über die Loopback-Schnittstelle des Containers nicht erreichbar.",
-        "approvalNotReady": "Die Kopplungsfreigabe ist auf dem laufenden Motrix-Server noch nicht bereit."
+        "loopback": "Der laufende KAROX-Server ist über die Loopback-Schnittstelle des Containers nicht erreichbar.",
+        "approvalNotReady": "Die Kopplungsfreigabe ist auf dem laufenden KAROX-Server noch nicht bereit."
       }
     }
   },
@@ -82,7 +82,7 @@
     "confirm": {
       "message_one": "{{count}} Download ist noch aktiv.",
       "message_other": "{{count}} Downloads sind noch aktiv.",
-      "detail": "Beim Beenden werden laufende Downloads pausiert. Möchten Sie Motrix wirklich beenden?",
+      "detail": "Beim Beenden werden laufende Downloads pausiert. Möchten Sie KAROX wirklich beenden?",
       "quitButton": "Beenden",
       "dontAskAgain": "Nicht erneut fragen"
     }
@@ -94,7 +94,105 @@
     "trackers": "Tracker",
     "plugins": "Plugins",
     "notifications": "Benachrichtigungen",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "queues": "Warteschlangen"
+  },
+  "queues": {
+    "title": "Warteschlangen",
+    "main": "Hauptwarteschlange",
+    "newQueue": "Neue Warteschlange",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "deleteConfirm": "Warteschlange „{{name}}“ löschen?",
+    "deleteConfirmDesc": "Ihre Downloads werden in die Hauptwarteschlange verschoben. Dateien werden nicht gelöscht.",
+    "name": "Name",
+    "icon": "Symbol",
+    "changeIcon": "Symbol ändern",
+    "tabs": {
+      "schedule": "Zeitplan",
+      "files": "Dateien"
+    },
+    "icons": {
+      "default": "Standard",
+      "scheduled": "Geplant",
+      "periodic": "Periodisch",
+      "night": "Nacht",
+      "limited": "Geschwindigkeitsbegrenzt",
+      "priority": "Priorität",
+      "archive": "Archiv"
+    },
+    "start": "Jetzt starten",
+    "stop": "Stoppen",
+    "running": "Läuft",
+    "stopped": "Gestoppt",
+    "waitingCount_one": "{{count}} wartet",
+    "waitingCount_other": "{{count}} warten",
+    "activeCount_one": "{{count}} aktiv",
+    "activeCount_other": "{{count}} aktiv",
+    "schedule": {
+      "general": "Allgemein",
+      "maxConcurrent": "Gleichzeitige Downloads",
+      "maxConcurrentDesc": "Wie viele Dateien aus dieser Warteschlange gleichzeitig heruntergeladen werden. Das globale Limit in den Einstellungen gilt weiterhin.",
+      "retries": "Wiederholungen pro Datei bei Fehlern",
+      "speedLimit": "Geschwindigkeitslimit der Warteschlange",
+      "mode": "Zeitplan",
+      "modeNone": "Kein Zeitplan",
+      "modeOnce": "Einmalig",
+      "modeDaily": "Täglich",
+      "date": "Datum",
+      "startTime": "Download starten um",
+      "stopTime": "Download beenden um",
+      "days": "Tage",
+      "weekday": {
+        "0": "Sonntag",
+        "1": "Montag",
+        "2": "Dienstag",
+        "3": "Mittwoch",
+        "4": "Donnerstag",
+        "5": "Freitag",
+        "6": "Samstag"
+      },
+      "startOnAppStartup": "Beim Start der App starten",
+      "nextStart": "Nächster Start: {{time}}",
+      "nextStop": "Nächster Stopp: {{time}}"
+    },
+    "postActions": {
+      "title": "Wenn die Warteschlange abgeschlossen ist",
+      "openPath": "Diese Datei öffnen",
+      "browse": "Durchsuchen",
+      "power": "Energieaktion",
+      "none": "Nichts tun",
+      "quit": "App beenden",
+      "sleep": "Ruhezustand",
+      "shutdown": "Herunterfahren",
+      "unavailableOnServer": "In der Server-Edition nicht verfügbar"
+    },
+    "files": {
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "moveTop": "An den Anfang verschieben",
+      "moveBottom": "Ans Ende verschieben",
+      "moveTo": "In Warteschlange verschieben…",
+      "remove": "Aus Warteschlange entfernen",
+      "showCompleted": "Abgeschlossene anzeigen",
+      "empty": "Keine Downloads in dieser Warteschlange",
+      "attempts": "Versuche"
+    },
+    "errors": {
+      "notFound": "Diese Warteschlange existiert nicht mehr.",
+      "builtinImmutable": "Die Hauptwarteschlange kann weder umbenannt noch gelöscht werden.",
+      "nameTaken": "Dieser Name wird bereits von einer anderen Warteschlange verwendet.",
+      "nameReserved": "Dieser Name ist für die Hauptwarteschlange reserviert.",
+      "limitReached": "Die maximale Anzahl an Warteschlangen ist erreicht.",
+      "invalid": "Einige Einstellungen der Warteschlange sind ungültig.",
+      "unsupportedAction": "Diese Aktion wird hier nicht unterstützt.",
+      "invalidDirectory": "Dieser Ordner ist ungültig.",
+      "unavailable": "Warteschlangen sind derzeit nicht verfügbar."
+    },
+    "completed": "Warteschlange „{{name}}“ abgeschlossen",
+    "state": {
+      "waiting": "Wartet"
+    }
   },
   "chrome": {
     "minimize": "Minimieren",
@@ -110,7 +208,7 @@
     "newTask": "Neue Aufgabe",
     "newTorrentTask": "Neue Torrent-Aufgabe",
     "openTorrentFile": "Torrent-Datei öffnen",
-    "showMotrix": "Motrix anzeigen",
+    "showMotrix": "KAROX anzeigen",
     "manual": "Handbuch",
     "checkUpdates": "Nach Updates suchen",
     "preferences": "Einstellungen",
@@ -143,7 +241,7 @@
         "listenPort": "Empfangsport",
         "diagnostics": {
           "title": "Engine-Diagnose",
-          "description": "Prüfen Sie die Engine, ermitteln Sie den Prozess am RPC-Port von Motrix und nehmen Sie die Engine sicher wieder in Betrieb.",
+          "description": "Prüfen Sie die Engine, ermitteln Sie den Prozess am RPC-Port von KAROX und nehmen Sie die Engine sicher wieder in Betrieb.",
           "open": "Diagnose",
           "checking": "Engine wird geprüft…",
           "runAgain": "Erneut ausführen",
@@ -173,28 +271,28 @@
           "process": {
             "none": "Kein Portkonflikt",
             "unidentified": "Nicht identifiziert; wird nicht beendet",
-            "current_app": "PID {{pid}} ({{name}}), von Motrix verwaltet",
-            "verified_orphan": "PID {{pid}} ({{name}}), bestätigter verwaister Motrix-Prozess; kann sicher beendet werden",
+            "current_app": "PID {{pid}} ({{name}}), von KAROX verwaltet",
+            "verified_orphan": "PID {{pid}} ({{name}}), bestätigter verwaister KAROX-Prozess; kann sicher beendet werden",
             "external_aria2": "PID {{pid}} ({{name}}), Zugehörigkeit nicht bestätigt; wird nicht beendet",
             "other": "PID {{pid}} ({{name}}), Zugehörigkeit nicht bestätigt; wird nicht beendet",
             "unknown": "PID {{pid}}, nicht identifiziert; wird nicht beendet"
           },
           "communication": {
-            "ready": "Motrix kann mit aria2 kommunizieren."
+            "ready": "KAROX kann mit aria2 kommunizieren."
           },
           "reason": {
-            "port_in_use": "Der RPC-Port von Motrix ist belegt. Daher konnte die aria2-Engine nicht gestartet werden.",
+            "port_in_use": "Der RPC-Port von KAROX ist belegt. Daher konnte die aria2-Engine nicht gestartet werden.",
             "binary_unavailable": "Die mitgelieferte aria2-Programmdatei fehlt oder ist nicht verfügbar.",
             "spawn_failed": "Der aria2-Prozess konnte nicht erstellt werden.",
-            "rpc_unavailable": "Die aria2-Engine wurde gestartet, hat aber keine RPC-Verbindungen von Motrix angenommen.",
+            "rpc_unavailable": "Die aria2-Engine wurde gestartet, hat aber keine RPC-Verbindungen von KAROX angenommen.",
             "unexpected_exit": "Die aria2-Engine wurde unerwartet beendet.",
-            "health_check_failed": "aria2 antwortet nicht mehr auf Motrix.",
+            "health_check_failed": "aria2 antwortet nicht mehr auf KAROX.",
             "unknown": "Die aria2-Engine konnte aus einem unbekannten Grund nicht gestartet werden."
           },
           "recommendation": {
             "title": "Empfohlene Wiederherstellung",
             "retry": "Der Port ist frei. Starten Sie aria2 erneut, ohne Ihre Einstellungen zu ändern.",
-            "force_terminate": "Die Zugehörigkeit dieses Prozesses zu Motrix wurde bestätigt. Erzwingen Sie das Beenden von PID {{pid}} und starten Sie aria2 anschließend am Motrix-RPC-Port {{rpcPort}} neu.",
+            "force_terminate": "Die Zugehörigkeit dieses Prozesses zu KAROX wurde bestätigt. Erzwingen Sie das Beenden von PID {{pid}} und starten Sie aria2 anschließend am KAROX-RPC-Port {{rpcPort}} neu.",
             "switch_port": "Der Prozess kann nicht sicher beendet werden. Verwenden Sie Port {{port}} nur als Ausweichlösung oder beenden Sie den Prozess, der den Konflikt verursacht, selbst."
           },
           "technicalDetails": "Technische Details",
@@ -206,22 +304,22 @@
           "recoveredOnPort": "Die aria2-Engine ist am RPC-Port {{port}} wieder verfügbar.",
           "recoveryFailed": "Die Engine konnte nicht wieder in Betrieb genommen werden. Führen Sie die Diagnose erneut aus, um den aktuellen Status abzurufen.",
           "fallback": {
-            "available": "Der Standardport {{port}} von Motrix ist verfügbar und kann jetzt wiederhergestellt werden.",
-            "verifiedOrphan": "Ein bestätigter verwaister aria2-Prozess von Motrix (PID {{pid}}) verwendet den Standardport {{port}}. Motrix kann ihn sicher beenden, bevor der Port wiederhergestellt wird.",
-            "blocked": "Der Standardport {{port}} wird von PID {{pid}} ({{name}}) verwendet, aber Motrix kann dessen Zugehörigkeit nicht bestätigen. Der Prozess wird nicht beendet.",
-            "unidentified": "Der Prozess am Standardport {{port}} konnte nicht identifiziert werden. Motrix verwendet weiterhin den aktuellen Port.",
-            "restore": "Motrix-Standardport {{port}} wiederherstellen",
-            "restoring": "Motrix-Standardport {{port}} wird wiederhergestellt…",
-            "restoredDefault": "Der Standard-RPC-Port {{port}} von Motrix wurde wiederhergestellt.",
+            "available": "Der Standardport {{port}} von KAROX ist verfügbar und kann jetzt wiederhergestellt werden.",
+            "verifiedOrphan": "Ein bestätigter verwaister aria2-Prozess von KAROX (PID {{pid}}) verwendet den Standardport {{port}}. KAROX kann ihn sicher beenden, bevor der Port wiederhergestellt wird.",
+            "blocked": "Der Standardport {{port}} wird von PID {{pid}} ({{name}}) verwendet, aber KAROX kann dessen Zugehörigkeit nicht bestätigen. Der Prozess wird nicht beendet.",
+            "unidentified": "Der Prozess am Standardport {{port}} konnte nicht identifiziert werden. KAROX verwendet weiterhin den aktuellen Port.",
+            "restore": "KAROX-Standardport {{port}} wiederherstellen",
+            "restoring": "KAROX-Standardport {{port}} wird wiederhergestellt…",
+            "restoredDefault": "Der Standard-RPC-Port {{port}} von KAROX wurde wiederhergestellt.",
             "confirm": {
               "title": "Verwaisten Prozess beenden und Port {{port}} wiederherstellen?",
-              "description": "PID {{pid}} wurde als verwaister aria2-Prozess von Motrix bestätigt. Er wird beendet, der Standardport {{port}} wird gespeichert und aria2 wird neu gestartet.",
+              "description": "PID {{pid}} wurde als verwaister aria2-Prozess von KAROX bestätigt. Er wird beendet, der Standardport {{port}} wird gespeichert und aria2 wird neu gestartet.",
               "action": "Beenden und Port {{port}} wiederherstellen"
             }
           },
           "confirmForce": {
             "title": "Beenden des verwaisten aria2-Prozesses erzwingen?",
-            "description": "PID {{pid}} stimmt mit der mitgelieferten Programmdatei, dem privaten RPC-Schlüssel und den Datenpfaden von Motrix überein. Der Prozess wird sofort beendet. Anschließend wird aria2 am RPC-Port von Motrix neu gestartet.",
+            "description": "PID {{pid}} stimmt mit der mitgelieferten Programmdatei, dem privaten RPC-Schlüssel und den Datenpfaden von KAROX überein. Der Prozess wird sofort beendet. Anschließend wird aria2 am RPC-Port von KAROX neu gestartet.",
             "action": "Beenden erzwingen und wiederherstellen"
           },
           "details": "Diagnosedetails",
@@ -981,7 +1079,37 @@
         "unavailable": "Automatisches Herunterfahren ist nicht verfügbar oder wurde nicht erlaubt.",
         "failed": "Das Herunterfahren konnte nicht vorbereitet oder angefordert werden. Es wurde nicht erzwungen.",
         "preparing": "Herunterfahren wird vorbereitet…",
-        "requested": "Herunterfahren angefordert"
+        "requested": "Herunterfahren angefordert",
+        "sleep": {
+          "enable": "Nach allen Downloads in den Ruhezustand wechseln",
+          "disable": "Ruhezustand nach Downloads abbrechen",
+          "countdown": "Ruhezustand in {{seconds}} Sekunden",
+          "detail": "Gilt einmalig. Pausierte oder fehlgeschlagene Aufgaben verhindern den Ruhezustand.",
+          "unavailable": "Der automatische Ruhezustand ist nicht verfügbar oder die Berechtigung wurde verweigert.",
+          "failed": "Der Ruhezustand konnte nicht vorbereitet oder angefordert werden. Der Computer wurde nicht in den Ruhezustand versetzt.",
+          "preparing": "Ruhezustand wird vorbereitet…",
+          "requested": "Ruhezustand angefordert"
+        },
+        "quit": {
+          "enable": "Nach allen Downloads die App beenden",
+          "disable": "Beenden nach Downloads abbrechen",
+          "countdown": "App wird in {{seconds}} Sekunden beendet",
+          "detail": "Gilt einmalig. Pausierte oder fehlgeschlagene Aufgaben verhindern das Beenden.",
+          "failed": "Das Beenden der App konnte nicht vorbereitet werden.",
+          "preparing": "Beenden wird vorbereitet…",
+          "requested": "Beenden angefordert"
+        },
+        "queue": {
+          "waiting": "Warten auf Abschluss der Warteschlange „{{name}}“",
+          "finished": "Warteschlange „{{name}}“ abgeschlossen",
+          "detail": "Gestartet von der Warteschlange „{{name}}“. Nur Downloads dieser Warteschlange werden berücksichtigt."
+        }
+      },
+      "queue": {
+        "filterLabel": "Warteschlange",
+        "column": "Warteschlange",
+        "moveTo": "In Warteschlange verschieben",
+        "waitingIn": "Wartet in {{queue}}"
       }
     }
   },
@@ -1030,13 +1158,14 @@
       "torrentQueueProgress": "Torrent {{current}} von {{total}}",
       "downloadAndContinue": "Herunterladen und fortfahren",
       "downloadAllTorrents": "Alle herunterladen ({{count}})",
+      "downloadAllTorrentsLater": "Alle später herunterladen ({{count}})",
       "skipTorrent": "Überspringen",
       "queueAdvanceFailed": "Der nächste Torrent konnte nicht geöffnet werden.",
       "duplicate": {
         "title": "Dieser Torrent ist bereits vorhanden",
         "active-info-hash": "{{name}} ist bereits aktiv. aria2 kann denselben Torrent-Inhalt nicht zweimal gleichzeitig verarbeiten.",
-        "selection-mismatch": "{{name}} verwendet denselben Zielordner mit einer anderen Dateiauswahl. Motrix überschreibt diese Dateien nicht und erstellt auch keine umbenannte Kopie ohne Rückfrage.",
-        "existing-files": "{{name}} ist in diesem Zielordner bereits vorhanden, aber der Aufgabeneintrag ist nicht verfügbar. Motrix überschreibt die vorhandenen Dateien nicht.",
+        "selection-mismatch": "{{name}} verwendet denselben Zielordner mit einer anderen Dateiauswahl. KAROX überschreibt diese Dateien nicht und erstellt auch keine umbenannte Kopie ohne Rückfrage.",
+        "existing-files": "{{name}} ist in diesem Zielordner bereits vorhanden, aber der Aufgabeneintrag ist nicht verfügbar. KAROX überschreibt die vorhandenen Dateien nicht.",
         "filesOnDisk": "Torrent-Dateien",
         "showExisting": "Vorhandene Aufgabe anzeigen",
         "createCopy": "Separate Kopie erstellen"
@@ -1090,7 +1219,27 @@
         "failed": "{{name}} konnte nicht automatisch gestartet werden. Öffnen Sie die Aufgabendetails, um Dateien auszuwählen, und versuchen Sie es erneut."
       },
       "undoCorrection": "URL-Korrektur rückgängig machen",
-      "submissionUnconfirmed": "Das Ergebnis ist nicht bestätigt. Ein erneuter Versuch prüft die ursprüngliche Anfrage, bevor eine weitere Aufgabe erstellt wird."
+      "submissionUnconfirmed": "Das Ergebnis ist nicht bestätigt. Ein erneuter Versuch prüft die ursprüngliche Anfrage, bevor eine weitere Aufgabe erstellt wird.",
+      "queue": "Warteschlange",
+      "downloadLater": "Später herunterladen",
+      "startDownload": "Download starten",
+      "description": "Beschreibung",
+      "rememberPath": "Diesen Ordner für diese Warteschlange merken",
+      "capture": {
+        "title": "Dateiinformationen zum Download",
+        "size": "Größe",
+        "sizeUnknown": "Unbekannt",
+        "probing": "Wird geprüft…",
+        "source": {
+          "clipboard": "Aus der Zwischenablage",
+          "browser": "Aus dem Browser",
+          "protocol": "Aus einem Link"
+        },
+        "settled": {
+          "expired": "Diese Download-Anfrage ist abgelaufen und wurde der Warteschlange hinzugefügt.",
+          "cancelled": "Die Download-Anfrage wurde abgebrochen."
+        }
+      }
     },
     "detail": {
       "peers": "Peers: {{count}}",
@@ -1121,7 +1270,7 @@
     },
     "recovery": {
       "toast": "Unterbrochene Aufgaben wiederhergestellt: {{count}}. Zum Prüfen klicken.",
-      "finalizeRenameFailed": "Die Datei konnte nicht umbenannt werden. Die heruntergeladene Datei behält die Endung .motrix.",
+      "finalizeRenameFailed": "Die Datei konnte nicht umbenannt werden. Die heruntergeladene Datei behält die Endung .karox.",
       "reseedFailed": "Download abgeschlossen, aber das Seeding konnte nicht gestartet werden.",
       "metaMissing": "Torrent-Metadaten fehlen. Seeding kann nicht gestartet werden.",
       "startup": {
@@ -1133,7 +1282,7 @@
         "resumePathInvalid": "Die unvollständige Datei wurde beibehalten, weil der gespeicherte Zielpfad ungültig ist.",
         "resumeSourceChanged": "Die unvollständige Datei wurde beibehalten, weil die Datei auf dem Server seit Beginn des Downloads geändert wurde.",
         "resumeRangeUnsupported": "Die unvollständige Datei wurde beibehalten, weil der Server keine sichere Fortsetzung über Bereichsanfragen unterstützt.",
-        "resumeValidationFailed": "Die unvollständige Datei wurde beibehalten, weil Motrix nicht bestätigen konnte, dass die Datei auf dem Server unverändert ist.",
+        "resumeValidationFailed": "Die unvollständige Datei wurde beibehalten, weil KAROX nicht bestätigen konnte, dass die Datei auf dem Server unverändert ist.",
         "mediaInterrupted": "Dieser Mediendownload wurde durch einen Neustart der Anwendung unterbrochen und kann nicht fortgesetzt werden. Fügen Sie ihn erneut hinzu, um es noch einmal zu versuchen."
       }
     },
@@ -1181,7 +1330,7 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "desc": "Motrix konfigurieren",
+    "desc": "KAROX konfigurieren",
     "cards": {
       "general": {
         "title": "Allgemein",
@@ -1200,7 +1349,7 @@
         "desc": "RPC, dauerhafte Speicherung in SQLite"
       },
       "about": {
-        "title": "Über Motrix",
+        "title": "Über KAROX",
         "desc": "Version, Updates, Quellcode und Handbuch"
       },
       "downloads": {
@@ -1218,7 +1367,7 @@
     },
     "general": {
       "launchAtStartup": "Bei der Anmeldung öffnen",
-      "launchAtStartupDesc": "Motrix bei der Anmeldung automatisch starten.",
+      "launchAtStartupDesc": "KAROX bei der Anmeldung automatisch starten.",
       "linuxAutostartDesc": "Verwalte den Autostart in deiner Desktop-Umgebung.",
       "linuxAutostartGuide": "Einrichtungsanleitung öffnen",
       "showMainWindowAtLogin": "Fenster bei der Anmeldung anzeigen",
@@ -1259,7 +1408,12 @@
       "downloadCompleted": "Download abgeschlossen",
       "downloadFailed": "Download fehlgeschlagen",
       "description": "Starten, Beenden und Benachrichtigungen",
-      "desktopOnly": "Einstellungen zum Startverhalten und zu Benachrichtigungen sind in der Desktop-Anwendung verfügbar."
+      "desktopOnly": "Einstellungen zum Startverhalten und zu Benachrichtigungen sind in der Desktop-Anwendung verfügbar.",
+      "clipboardMonitoring": "Zwischenablage auf Download-Links überwachen",
+      "clipboardMonitoringDesc": "Wenn Sie einen Link zu einem passenden Dateityp kopieren, wird der Download-Dialog angezeigt.",
+      "clipboardMonitoringWebDesc": "Browser erlauben dies nur, wenn Sie in die App einfügen, oder in Chromium nach Freigabe des Zugriffs auf die Zwischenablage.",
+      "clipboardFileTypes": "Zu erfassende Dateitypen",
+      "clipboardFileTypesDesc": "Dateiendungen, bei deren Kopieren der Download-Dialog geöffnet wird."
     },
     "appearance": {
       "theme": "Design",
@@ -1283,7 +1437,7 @@
       "runModeStandard": "Dock und Menüleiste",
       "runModeTray": "Nur Menüleiste",
       "runModeHideTray": "Nur Dock",
-      "runModeLaunch": "Beim Öffnen von Motrix",
+      "runModeLaunch": "Beim Öffnen von KAROX",
       "runModeStandardDesktop": "Hauptfenster öffnen",
       "runModeTrayDesktop": "Im Infobereich starten",
       "runModeLinuxDesc": "Die Verfügbarkeit des Infobereichs und das Aktivierungsverhalten hängen von Ihrer Desktop-Umgebung ab.",
@@ -1341,15 +1495,15 @@
       "description": "RPC, Fortschritt und Wiederherstellung"
     },
     "about": {
-      "appIconAlt": "Motrix-App-Symbol",
+      "appIconAlt": "KAROX-App-Symbol",
       "version": "Version {{version}}",
       "tagline": "Bewahren Sie, was wirklich zählt, bevor Inhalte verschwinden. Geben Sie dem Schönen einen Platz in Ihrer Sammlung.",
       "webVersionNote": "Diese Webversion wird von der für die Bereitstellung zuständigen Administration aktualisiert.",
       "update": {
         "title": "App-Updates",
         "currentVersion": "Aktuelle Version {{version}}",
-        "idleTitle": "Motrix aktuell halten",
-        "idle": "Version {{version}} ist installiert. Suchen Sie jetzt nach Updates oder lassen Sie Motrix beim Start danach suchen.",
+        "idleTitle": "KAROX aktuell halten",
+        "idle": "Version {{version}} ist installiert. Suchen Sie jetzt nach Updates oder lassen Sie KAROX beim Start danach suchen.",
         "managedTitle": "Updates über die Installationsquelle",
         "managedDescription": "Diese paketierte Windows-Version wird über ihre ursprüngliche Installationsquelle aktualisiert. Updates innerhalb der App sind nicht verfügbar.",
         "unsupportedTitle": "Automatische Updates nicht verfügbar",
@@ -1358,28 +1512,28 @@
         "checkAction": "Prüfen",
         "checking": "Wird geprüft…",
         "checkingTitle": "Nach Updates wird gesucht…",
-        "checkingDescription": "Verbindung zum Motrix-Update-Dienst wird hergestellt…",
-        "upToDateTitle": "Motrix ist aktuell",
+        "checkingDescription": "Verbindung zum KAROX-Update-Dienst wird hergestellt…",
+        "upToDateTitle": "KAROX ist aktuell",
         "upToDate": "Version {{version}} ist die neueste verfügbare Version.",
-        "available": "Motrix {{version}} ist verfügbar.",
-        "availableTitle": "Motrix {{version}} ist verfügbar",
+        "available": "KAROX {{version}} ist verfügbar.",
+        "availableTitle": "KAROX {{version}} ist verfügbar",
         "availableDescription": "Laden Sie das Update jetzt herunter und entscheiden Sie selbst, wann es durch einen Neustart installiert wird.",
         "download": "Update herunterladen",
         "downloading": "Wird heruntergeladen…",
-        "downloadingTitle": "Motrix {{version}} wird heruntergeladen",
+        "downloadingTitle": "KAROX {{version}} wird heruntergeladen",
         "downloadingDescription": "Sie können dieses Fenster schließen. Der Download wird im Hintergrund fortgesetzt.",
         "downloadedTitle": "Update zur Installation bereit",
-        "downloaded": "Motrix {{version}} ist zur Installation bereit.",
+        "downloaded": "KAROX {{version}} ist zur Installation bereit.",
         "restart": "Neu starten und installieren",
         "cancelledTitle": "Download abgebrochen",
         "cancelled": "Der Download des Updates wurde abgebrochen.",
         "cancelledDescription": "Starten Sie den Download erneut, wenn Sie bereit sind.",
-        "errorTitle": "Motrix konnte nicht aktualisiert werden",
+        "errorTitle": "KAROX konnte nicht aktualisiert werden",
         "errorDescription": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
         "error": "Update fehlgeschlagen: {{message}}",
         "retry": "Erneut versuchen",
         "automaticChecks": "Automatisch prüfen",
-        "automaticChecksDescription": "Beim Start von Motrix",
+        "automaticChecksDescription": "Beim Start von KAROX",
         "automaticChecksError": "Diese Einstellung konnte nicht gespeichert werden",
         "channelLabel": "Update-Kanal",
         "channelDescription": "Wählen Sie stabile Versionen oder testen Sie neue Funktionen in der Beta.",
@@ -1403,9 +1557,9 @@
         "plugins": "Plugins",
         "changelog": "Änderungsprotokoll",
         "website": "Offizielle Website",
-        "websiteDescription": "motrix.app besuchen",
+        "websiteDescription": "GitHub besuchen",
         "acknowledgments": "Danksagungen",
-        "acknowledgmentsDescription": "Mitwirkende und Danksagungen auf motrix.app ansehen"
+        "acknowledgmentsDescription": "Mitwirkende und Danksagungen auf GitHub ansehen"
       }
     },
     "bittorrent": {
@@ -1576,9 +1730,9 @@
       },
       "speedLimit": {
         "title": "Geschwindigkeitslimits",
-        "titleDesc": "Legen Sie fest, wie Motrix Ihre Verbindung im Standardmodus, langsamen Modus und Automatikmodus nutzt.",
+        "titleDesc": "Legen Sie fest, wie KAROX Ihre Verbindung im Standardmodus, langsamen Modus und Automatikmodus nutzt.",
         "modeSection": "Geschwindigkeitsmodus",
-        "modeSectionDesc": "Legen Sie fest, wie Motrix Ihre Verbindung nutzen soll.",
+        "modeSectionDesc": "Legen Sie fest, wie KAROX Ihre Verbindung nutzen soll.",
         "turtle": "Geschwindigkeitsmodus",
         "turtleDesc_off": "Standard-Geschwindigkeitslimits verwenden.",
         "turtleDesc_on": "Jetzt niedrige Geschwindigkeitslimits verwenden, um Bandbreite für andere Apps freizuhalten.",
@@ -1655,7 +1809,7 @@
         "estimateSuccess": "Verbindungsbandbreite anhand der zuletzt gemessenen Geschwindigkeiten eingetragen.",
         "estimateError": "Der Geschwindigkeitsverlauf konnte nicht gelesen werden. Geben Sie die Bandbreite manuell ein.",
         "headroomPercent": "Für andere Apps reservieren",
-        "headroomPercentDesc": "Derzeit werden {{reserved}} % reserviert; Motrix kann bis zu {{motrix}} % nutzen.",
+        "headroomPercentDesc": "Derzeit werden {{reserved}} % reserviert; KAROX kann bis zu {{motrix}} % nutzen.",
         "effect": {
           "title": "Aktuelle Wirkung",
           "standard": "Standardlimits aktiv: Download {{download}}, Upload {{upload}}.",
@@ -1667,10 +1821,10 @@
           "adaptiveRule": "{{reserved}} % der Bandbreite für andere Apps reservieren",
           "adaptiveRulePending": "nach Eingabe der Verbindungsbandbreite {{reserved}} % für andere Apps reservieren",
           "ruleSeparator": " und ",
-          "autoRules": "Motrix wird {{rules}}.",
+          "autoRules": "KAROX wird {{rules}}.",
           "lowerWins": "Es gilt das niedrigste aktive Limit."
         },
-        "bandwidthUsed": "Motrix kann bis zu {{motrix}} % nutzen.",
+        "bandwidthUsed": "KAROX kann bis zu {{motrix}} % nutzen.",
         "bandwidthPending": "Geben Sie beide Verbindungsgeschwindigkeiten ein, um dieses Limit anzuwenden."
       },
       "newTasks": "Neue Aufgaben",
@@ -1712,7 +1866,7 @@
         "scopeDownload": "Datei-Downloads",
         "scopeDownloadDesc": "Bei BT verwendet nur HTTP(S) den Proxy. Peers, DHT und UDP-Tracker verbinden sich direkt.",
         "scopeUpdateApp": "App-Updates",
-        "scopeUpdateAppDesc": "Über den Proxy nach Motrix-Updates suchen.",
+        "scopeUpdateAppDesc": "Über den Proxy nach KAROX-Updates suchen.",
         "scopeUpdateTrackers": "Aktualisierung der Tracker-Listen",
         "scopeUpdateTrackersDesc": "Tracker-Listen über den Proxy herunterladen; der BT-Datenverkehr bleibt unverändert.",
         "importFromSystem": "Vom System importieren",
@@ -1775,13 +1929,13 @@
     "integration": {
       "system": {
         "title": "Standard-App",
-        "protocolMagnet": "Magnet-Links mit Motrix öffnen",
-        "protocolMagnetDesc": "Magnet-Links aus Ihrem Browser in Motrix öffnen.",
-        "torrentAssociation": ".torrent-Dateien mit Motrix öffnen",
-        "torrentAssociationDesc": ".torrent-Dateien per Doppelklick in Motrix öffnen.",
-        "torrentAssociationMacDesc": "Im Finder auf eine .torrent-Datei rechtsklicken → Informationen → Öffnen mit → Motrix wählen → Alle ändern…",
+        "protocolMagnet": "Magnet-Links mit KAROX öffnen",
+        "protocolMagnetDesc": "Magnet-Links aus Ihrem Browser in KAROX öffnen.",
+        "torrentAssociation": ".torrent-Dateien mit KAROX öffnen",
+        "torrentAssociationDesc": ".torrent-Dateien per Doppelklick in KAROX öffnen.",
+        "torrentAssociationMacDesc": "Im Finder auf eine .torrent-Datei rechtsklicken → Informationen → Öffnen mit → KAROX wählen → Alle ändern…",
         "defaultAssociationsWindows": "Standard-App für Torrents und Magnet-Links",
-        "defaultAssociationsWindowsDesc": "Wählen Sie Motrix in den Windows-Einstellungen für .torrent-Dateien und Magnet-Links. Motrix muss dafür installiert sein.",
+        "defaultAssociationsWindowsDesc": "Wählen Sie KAROX in den Windows-Einstellungen für .torrent-Dateien und Magnet-Links. KAROX muss dafür installiert sein.",
         "torrentFiles": ".torrent-Dateien",
         "magnetLinks": "Magnet-Links",
         "associationStatusLabel": "Aktueller Status als Windows-Standard-App",
@@ -1795,9 +1949,9 @@
         "defaultAssociationsLinux": "Linux-Datei- und Linkzuordnungen",
         "defaultAssociationsLinuxCheckingDesc": "Dieses Linux-Paket und seine aktuellen Desktop-Zuordnungen werden geprüft…",
         "defaultAssociationsLinuxUnavailableDesc": "Der Status der Desktop-Zuordnungen ist in dieser App-Umgebung nicht verfügbar.",
-        "defaultAssociationsLinuxDesc": "Bei einem installierten deb- oder rpm-Paket kann sich Motrix als Standard-App für .torrent festlegen. Änderungen für Magnet-Links werden beim Übernehmen dieses Dialogs wirksam.",
-        "defaultAssociationsLinuxAppImageDesc": "Mit der Desktop-Integration unten können Sie dieses AppImage sicher registrieren oder entfernen. Motrix stellt bestätigte frühere Zuordnungen wieder her, bevor es seinen Desktop-Eintrag löscht.",
-        "defaultAssociationsLinuxSandboxDesc": "Dieses Paket registriert Motrix als zuständige App, aber Ihre Desktop-Umgebung bestimmt die Standard-App. Beim Entfernen des Pakets wird die vorherige Standard-App möglicherweise nicht automatisch wiederhergestellt.",
+        "defaultAssociationsLinuxDesc": "Bei einem installierten deb- oder rpm-Paket kann sich KAROX als Standard-App für .torrent festlegen. Änderungen für Magnet-Links werden beim Übernehmen dieses Dialogs wirksam.",
+        "defaultAssociationsLinuxAppImageDesc": "Mit der Desktop-Integration unten können Sie dieses AppImage sicher registrieren oder entfernen. KAROX stellt bestätigte frühere Zuordnungen wieder her, bevor es seinen Desktop-Eintrag löscht.",
+        "defaultAssociationsLinuxSandboxDesc": "Dieses Paket registriert KAROX als zuständige App, aber Ihre Desktop-Umgebung bestimmt die Standard-App. Beim Entfernen des Pakets wird die vorherige Standard-App möglicherweise nicht automatisch wiederhergestellt.",
         "associationStatusLabelLinux": "Aktueller Status der Linux-Datei- und Linkzuordnungen",
         "linuxPackageDetected": "Paket: {{package}}",
         "linuxPackage": {
@@ -1808,19 +1962,19 @@
           "unknown": "Unbekanntes Paket"
         },
         "protocolMagnetAppImageDesc": "Wird nach dem Speichern sofort wirksam, wenn die Desktop-Integration aktiviert ist.",
-        "protocolMagnetSandboxDesc": "Motrix fordert die Änderung beim Speichern an. Die Sandbox oder Desktop-Umgebung kann jedoch eine manuelle Auswahl der Standard-App verlangen.",
+        "protocolMagnetSandboxDesc": "KAROX fordert die Änderung beim Speichern an. Die Sandbox oder Desktop-Umgebung kann jedoch eine manuelle Auswahl der Standard-App verlangen.",
         "protocolMagnetApplyFailed": "Die Einstellung wurde gespeichert, aber die Desktop-Zuordnung konnte nicht geändert werden. Wählen Sie die Standard-App in Ihren Systemeinstellungen.",
         "setTorrentDefaultLinux": "Als Standard für .torrent festlegen",
         "repairLinuxAssociations": "Zuordnungen reparieren",
         "viewLinuxInstructions": "Einrichtungsschritte anzeigen",
-        "linuxActionSet": "Motrix ist jetzt die Standard-App für .torrent-Dateien.",
+        "linuxActionSet": "KAROX ist jetzt die Standard-App für .torrent-Dateien.",
         "linuxActionFallback": "Für dieses Paket ist keine automatische Einrichtung verfügbar. Stattdessen wurde die Einrichtungsanleitung geöffnet.",
         "linuxActionFailed": "Die Linux-Standardzuordnung konnte nicht aktualisiert werden. Prüfen Sie die Einstellungen Ihrer Desktop-Umgebung."
       },
       "browser": {
         "title": "Browsererweiterungen",
         "masterSwitch": "Browsererweiterungen verbinden",
-        "masterSwitchDesc": "Downloads von Webseiten mit der Browsererweiterung an Motrix senden.",
+        "masterSwitchDesc": "Downloads von Webseiten mit der Browsererweiterung an KAROX senden.",
         "install": {
           "chrome": "Chrome",
           "edge": "Microsoft Edge",
@@ -1846,14 +2000,14 @@
           "addAction": "Hinzufügen"
         },
         "pairToast": {
-          "title": "Eine {{browser}}-Erweiterung möchte sich mit Motrix verbinden",
+          "title": "Eine {{browser}}-Erweiterung möchte sich mit KAROX verbinden",
           "extensionId": "ID: {{id}}",
           "deny": "Nicht erlauben",
           "pairCode": "Kopplungscode",
           "copyCode": "Kopplungscode kopieren",
           "pairCodeHint": "Geben Sie diesen Code in der Erweiterung ein",
           "identityLabel": {
-            "official": "Offizielle Motrix-Erweiterung",
+            "official": "Offizielle KAROX-Erweiterung",
             "attested": "Verifizierte Erweiterung",
             "unverified": "Nicht verifizierte Erweiterung"
           },
@@ -1875,11 +2029,11 @@
         },
         "degradedPort": {
           "title": "Bridge verwendet einen Ausweichport",
-          "description": "Die Ports 16802–16806 waren nicht verfügbar, daher verwendet die Bridge Port {{port}}. Browsererweiterungen können sie durch Prüfen des Standardbereichs nicht finden. Koppeln Sie über Native Messaging oder legen Sie einen festen Port fest. Die Motrix-CLI und der native Host sind nicht betroffen."
+          "description": "Die Ports 16812–16816 waren nicht verfügbar, daher verwendet die Bridge Port {{port}}. Browsererweiterungen können sie durch Prüfen des Standardbereichs nicht finden. Koppeln Sie über Native Messaging oder legen Sie einen festen Port fest. Die Motrix-CLI und der native Host sind nicht betroffen."
         },
         "pairingStateDegraded": {
           "title": "Zugriff für Erweiterungen vorübergehend gesperrt",
-          "description": "Motrix konnte die Einträge gekoppelter Erweiterungen nicht sicher aktualisieren. Bestehende Erweiterungssitzungen wurden geschlossen, und neuer Zugriff ist für diese Sitzung gesperrt. Starten Sie Motrix neu, um die Reparatur erneut zu versuchen. Verlassen Sie sich nicht auf die Liste unten, solange diese Meldung angezeigt wird."
+          "description": "KAROX konnte die Einträge gekoppelter Erweiterungen nicht sicher aktualisieren. Bestehende Erweiterungssitzungen wurden geschlossen, und neuer Zugriff ist für diese Sitzung gesperrt. Starten Sie KAROX neu, um die Reparatur erneut zu versuchen. Verlassen Sie sich nicht auf die Liste unten, solange diese Meldung angezeigt wird."
         }
       },
       "cli": {
@@ -1929,15 +2083,15 @@
             "nodeTooOld": "Node.js 22 oder neuer ist erforderlich. Gefunden wurde {{version}}.",
             "managerMissing": "Kein unterstützter Paketmanager gefunden. Installieren Sie npm, pnpm, Yarn Classic, Bun oder Volta und prüfen Sie erneut.",
             "sandboxed": "In diesem Sandbox-Paket ist keine Installation per Klick verfügbar. Kopieren Sie den Befehl und führen Sie ihn in einem Terminal aus.",
-            "unsupportedWeb": "Die Installation per Klick ist nur in der Desktop-App verfügbar. Kopieren Sie den Befehl und führen Sie ihn auf dem Motrix-Host aus.",
+            "unsupportedWeb": "Die Installation per Klick ist nur in der Desktop-App verfügbar. Kopieren Sie den Befehl und führen Sie ihn auf dem KAROX-Host aus.",
             "permission": "Der Paketmanager kann nicht in seinen globalen Installationspfad schreiben. Verwenden Sie einen Node.js-Versionsmanager oder ein für Sie beschreibbares Präfix; verwenden Sie kein sudo.",
             "network": "Der Paketmanager konnte die Registry nicht erreichen. Prüfen Sie Ihre Netzwerk- oder Registry-Konfiguration und versuchen Sie es erneut.",
             "timeout": "Die Installation dauerte zu lange und wurde gestoppt. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
             "pathMissing": "Das Paket wurde installiert, aber motrix wurde nicht im PATH gefunden. Öffnen Sie ein neues Terminal oder fügen Sie das angegebene Installationsverzeichnis dem PATH hinzu.",
             "pathShadowed": "Eine andere motrix-Programmdatei steht im PATH weiter vorn. Entfernen Sie den älteren Eintrag oder korrigieren Sie den PATH und prüfen Sie erneut.",
-            "verifyFailed": "Die Installation wurde abgeschlossen, aber Motrix konnte die aktive motrix-Programmdatei nicht überprüfen.",
+            "verifyFailed": "Die Installation wurde abgeschlossen, aber KAROX konnte die aktive motrix-Programmdatei nicht überprüfen.",
             "installFailed": "Der Paketmanager konnte @motrix/cli nicht installieren. Prüfen Sie die Details und versuchen Sie es erneut oder führen Sie den Befehl manuell aus.",
-            "unknown": "Motrix konnte das Befehlszeilenwerkzeug nicht prüfen. Versuchen Sie es erneut oder führen Sie den kopierten Befehl manuell aus."
+            "unknown": "KAROX konnte das Befehlszeilenwerkzeug nicht prüfen. Versuchen Sie es erneut oder führen Sie den kopierten Befehl manuell aus."
           }
         },
         "remote": {
@@ -1949,7 +2103,7 @@
           "revoke": "Widerrufen"
         },
         "pairToast": {
-          "title": "{{name}} möchte sich mit Motrix koppeln",
+          "title": "{{name}} möchte sich mit KAROX koppeln",
           "code": "Bestätigungscode: {{code}}",
           "allow": "Erlauben",
           "deny": "Nicht erlauben"
@@ -1977,14 +2131,14 @@
           "installing": "Wird geprüft…",
           "installed": "Geprüft und installiert.",
           "failed": "Download oder Prüfung fehlgeschlagen. Die bisherige Installation bleibt erhalten.",
-          "disclosure": "Geprüft wird die Motrix-Projektsignatur, nicht Authenticode. Windows-Warnungen können weiterhin erscheinen.",
-          "projectDisclosure": "Motrix-Build · GPL. Wird geprüft und im Motrix-Datenverzeichnis installiert.",
+          "disclosure": "Geprüft wird die KAROX-Projektsignatur, nicht Authenticode. Windows-Warnungen können weiterhin erscheinen.",
+          "projectDisclosure": "KAROX-Build · GPL. Wird geprüft und im KAROX-Datenverzeichnis installiert.",
           "macDisclosure": "Developer ID und Notarisierung werden geprüft. Der Systemschutz bleibt aktiv.",
           "progress": "FFmpeg-Downloadfortschritt",
           "bytes": "{{received}} / {{total}} Bytes",
           "directory": "Installationsverzeichnis: {{path}}",
           "detectionRefreshFailed": "Die FFmpeg-Erkennung konnte nicht aktualisiert werden. Erneut auf Aktualisieren klicken.",
-          "restartPluginHint": "Motrix neu starten, damit aktive Plugins die Installation erkennen.",
+          "restartPluginHint": "KAROX neu starten, damit aktive Plugins die Installation erkennen.",
           "phases": {
             "idle": "Bereit zum Herunterladen",
             "metadata": "Offizielle Veröffentlichung wird geprüft…",
@@ -2020,15 +2174,15 @@
           "source": "Quelle",
           "location": "Geprüfter Speicherort",
           "result": "Ergebnis",
-          "copyManagedPath": "Motrix-FFmpeg-Pfad kopieren",
+          "copyManagedPath": "KAROX-FFmpeg-Pfad kopieren",
           "editCustomPath": "Benutzerdefinierten FFmpeg-Pfad bearbeiten",
           "finishEditingCustomPath": "Bearbeitung des benutzerdefinierten FFmpeg-Pfads abschließen",
           "notConfigured": "Nicht festgelegt"
         },
         "candidateKind": {
           "manual": "Benutzerdefinierter Pfad",
-          "userData": "Motrix-Datenverzeichnis",
-          "env": "MOTRIX_FFMPEG_BIN",
+          "userData": "KAROX-Datenverzeichnis",
+          "env": "KAROX_FFMPEG_BIN",
           "path": "System-PATH"
         },
         "state": {
@@ -2045,27 +2199,27 @@
         "opTimeoutSecDesc": "Maximale Dauer eines Medienvorgangs, bis zu 3.600 Sekunden.",
         "cleanupStaging": "Temporäre Dateien bereinigen",
         "cleanupConfirm": "Alle temporären FFmpeg-Verzeichnisse entfernen?",
-        "restartHint": "Gespeichert. Starten Sie Motrix neu, damit aktive Plugins die Änderungen erkennen.",
+        "restartHint": "Gespeichert. Starten Sie KAROX neu, damit aktive Plugins die Änderungen erkennen.",
         "restartNow": "Jetzt neu starten",
         "validation": {
           "fileMissing": "Unter diesem Pfad ist keine Datei vorhanden."
         },
         "applyHint": "Speichern Sie, um diesen Pfad für neue Medien-Downloads zu verwenden. Suchen Sie in der Browsererweiterung erneut, um die unterstützten Funktionen zu aktualisieren.",
         "savedTitle": "FFmpeg-Einstellungen gespeichert",
-        "desktopSavedHint": "Neue Medien-Downloads verwenden den gespeicherten Pfad. Starten Sie Motrix neu, damit aktive Plugins die Änderung erkennen.",
+        "desktopSavedHint": "Neue Medien-Downloads verwenden den gespeicherten Pfad. Starten Sie KAROX neu, damit aktive Plugins die Änderung erkennen.",
         "pipelineUnavailable": "Die Unterstützung für Medien-Downloads ist nicht verfügbar.",
         "ffmpegRequired": "Dieser Download erfordert FFmpeg. Konfigurieren Sie es unter Einstellungen → Integration → Medienwerkzeuge, speichern Sie und versuchen Sie es erneut."
       },
       "pairResolveFailed": "Ihre Entscheidung konnte nicht übermittelt werden. Versuchen Sie es erneut.",
       "appimage": {
         "title": "Desktop-Integration",
-        "desc": "Registrieren Sie dieses Motrix-AppImage in Ihrer Desktop-Umgebung, damit Browser und Magnet-Links Downloads übergeben können.",
+        "desc": "Registrieren Sie dieses KAROX-AppImage in Ihrer Desktop-Umgebung, damit Browser und Magnet-Links Downloads übergeben können.",
         "enable": "Desktop-Integration aktivieren",
         "remove": "Desktop-Integration entfernen",
         "prompt": {
-          "title": "Motrix in Ihre Desktop-Umgebung integrieren?",
-          "message": "Diesem Motrix-AppImage die Registrierung in Ihrer Desktop-Umgebung erlauben?",
-          "detail": "Motrix fügt einen Desktop-Eintrag und ein Symbol in Ihrem Benutzerdatenverzeichnis hinzu und registriert sich als zuständige App für motrix:-Links, Magnet-Links und .torrent-Dateien. Dadurch können Ihr Browser und die Motrix-Erweiterung Motrix starten und Downloads übergeben. Außerhalb Ihres Benutzerverzeichnisses wird nichts geschrieben. Sie können dies in den Einstellungen rückgängig machen.",
+          "title": "KAROX in Ihre Desktop-Umgebung integrieren?",
+          "message": "Diesem KAROX-AppImage die Registrierung in Ihrer Desktop-Umgebung erlauben?",
+          "detail": "KAROX fügt einen Desktop-Eintrag und ein Symbol in Ihrem Benutzerdatenverzeichnis hinzu und registriert sich als zuständige App für karox:-Links, Magnet-Links und .torrent-Dateien. Dadurch können Ihr Browser und die KAROX-Erweiterung KAROX starten und Downloads übergeben. Außerhalb Ihres Benutzerverzeichnisses wird nichts geschrieben. Sie können dies in den Einstellungen rückgängig machen.",
           "accept": "Integrieren",
           "decline": "Nicht jetzt"
         },
@@ -2073,11 +2227,11 @@
           "healthy": "In diese Desktop-Umgebung integriert.",
           "notIntegrated": "Nicht in diese Desktop-Umgebung integriert.",
           "failedTitle": "Desktop-Integration unvollständig",
-          "failedDetail": "Motrix konnte sich nicht als zuständige App für seine Links registrieren. Die Übergabe aus dem Browser funktioniert möglicherweise erst, wenn Sie die Desktop-Integration erneut aktivieren.",
-          "removeBlockedDetail": "Motrix konnte eine bestätigte frühere Zuordnung nicht sicher wiederherstellen. Daher wurde der Desktop-Eintrag beibehalten, damit keine ungültige Standardzuordnung zurückbleibt. Wählen Sie in Ihren Desktop-Einstellungen eine andere Standard-App und versuchen Sie erneut, die Integration zu entfernen.",
-          "externalManaged": "Die Desktop-Integration wird von einer anderen Motrix-Installation bereitgestellt."
+          "failedDetail": "KAROX konnte sich nicht als zuständige App für seine Links registrieren. Die Übergabe aus dem Browser funktioniert möglicherweise erst, wenn Sie die Desktop-Integration erneut aktivieren.",
+          "removeBlockedDetail": "KAROX konnte eine bestätigte frühere Zuordnung nicht sicher wiederherstellen. Daher wurde der Desktop-Eintrag beibehalten, damit keine ungültige Standardzuordnung zurückbleibt. Wählen Sie in Ihren Desktop-Einstellungen eine andere Standard-App und versuchen Sie erneut, die Integration zu entfernen.",
+          "externalManaged": "Die Desktop-Integration wird von einer anderen KAROX-Installation bereitgestellt."
         },
-        "movedHint": "Wenn Sie das AppImage bei geschlossenem Motrix verschieben, funktionieren Links möglicherweise erst wieder, nachdem Sie Motrix einmal am neuen Speicherort gestartet haben."
+        "movedHint": "Wenn Sie das AppImage bei geschlossenem KAROX verschieben, funktionieren Links möglicherweise erst wieder, nachdem Sie KAROX einmal am neuen Speicherort gestartet haben."
       },
       "appimageHost": {
         "title": "AppImage aus dem Browser starten",
@@ -2132,8 +2286,8 @@
       "retrySync": "Synchronisierung erneut versuchen",
       "applyFailedTitle": "Einstellungen gespeichert; einige Änderungen konnten nicht angewendet werden",
       "applyFailedBody": "Die gespeicherte Konfiguration bleibt erhalten. Prüfen Sie die Anwendungsprotokolle und starten Sie den betroffenen Dienst nach Behebung des Problems neu.",
-      "appRestartTitle": "Motrix neu starten, um die Einstellungen anzuwenden",
-      "appRestartBody": "Ihre Einstellungen wurden gespeichert. Starten Sie Motrix zu einem geeigneten Zeitpunkt neu."
+      "appRestartTitle": "KAROX neu starten, um die Einstellungen anzuwenden",
+      "appRestartBody": "Ihre Einstellungen wurden gespeichert. Starten Sie KAROX zu einem geeigneten Zeitpunkt neu."
     },
     "connection": {
       "originMismatchTitle": "Die Zugriffsadresse des Servers stimmt nicht überein.",
@@ -2152,15 +2306,15 @@
   },
   "menu": {
     "app": {
-      "title": "Motrix",
-      "about": "Über Motrix",
+      "title": "KAROX",
+      "about": "Über KAROX",
       "preferences": "Einstellungen…",
       "checkForUpdates": "Nach Updates suchen",
-      "show": "Motrix anzeigen",
-      "hide": "Motrix ausblenden",
+      "show": "KAROX anzeigen",
+      "hide": "KAROX ausblenden",
       "hideOthers": "Andere ausblenden",
       "unhide": "Alle einblenden",
-      "quit": "Motrix beenden"
+      "quit": "KAROX beenden"
     },
     "file": {
       "title": "Datei"
@@ -2202,8 +2356,8 @@
     },
     "help": {
       "title": "Hilfe",
-      "officialWebsite": "Motrix-Website",
-      "manual": "Motrix-Hilfe",
+      "officialWebsite": "KAROX-Website",
+      "manual": "KAROX-Hilfe",
       "changelog": "Versionshinweise",
       "reportProblem": "Problem melden",
       "toggleDevTools": "Entwicklerwerkzeuge ein-/ausblenden"
@@ -2368,7 +2522,7 @@
         "publicCommands": "Neue öffentliche Befehle",
         "publicCommandsSchema": "Schemas öffentlicher Befehle geändert",
         "heap": "Angeforderter Arbeitsspeicher",
-        "engines": "Motrix-Engine-Version",
+        "engines": "KAROX-Engine-Version",
         "source": "Paketquelle"
       }
     },
@@ -2412,9 +2566,9 @@
       "attentionGeneric": "Weitere Informationen finden Sie in den Protokollen.",
       "viewIssue": "Problem anzeigen",
       "removeTitle": "Plugin entfernen",
-      "removeDesc": "Beim Entfernen dieses Plugins werden auch seine in Motrix gespeicherten Daten gelöscht.",
+      "removeDesc": "Beim Entfernen dieses Plugins werden auch seine in KAROX gespeicherten Daten gelöscht.",
       "uninstallConfirmTitle": "{{name}} deinstallieren?",
-      "uninstallConfirmDesc": "Das Plugin und seine gespeicherten Einstellungen werden aus Motrix entfernt."
+      "uninstallConfirmDesc": "Das Plugin und seine gespeicherten Einstellungen werden aus KAROX entfernt."
     },
     "permissions": {
       "empty": "Dieses Plugin fordert keine Berechtigungen an.",
@@ -2443,13 +2597,13 @@
       "emptyHint": "Neue Plugin-Aktivitäten werden hier automatisch angezeigt.",
       "emptyFiltered": "Keine Einträge für diese Stufe."
     },
-    "lead": "Erweitern Sie Motrix um kleine Funktionen. Behalten Sie Plugins, denen Sie vertrauen, und schalten Sie die übrigen aus.",
+    "lead": "Erweitern Sie KAROX um kleine Funktionen. Behalten Sie Plugins, denen Sie vertrauen, und schalten Sie die übrigen aus.",
     "search": "Plugin suchen",
     "registry": {
       "availableTitle": "Verfügbare Plugins",
       "featured": "Empfohlen",
       "byAuthor": "von {{name}}",
-      "requires": "Erfordert Motrix {{range}}",
+      "requires": "Erfordert KAROX {{range}}",
       "notInstalled": "Nicht installiert",
       "notFound": "Plugin „{{id}}“ wurde nicht in der Registry gefunden",
       "viewOnWebsite": "Auf motrix.app ansehen",
@@ -2465,7 +2619,7 @@
       "builtinUpdateTitle": "Integriertes Plugin aktualisieren",
       "builtinConsentLead": "Dieses Update fordert neue Zugriffe an:",
       "revertToBundled": "Zur mitgelieferten Version zurückkehren",
-      "restartRequired": "Update installiert. Starten Sie Motrix neu, um es vollständig anzuwenden.",
+      "restartRequired": "Update installiert. Starten Sie KAROX neu, um es vollständig anzuwenden.",
       "updateInstalled": "Update installiert.",
       "actionFailed": "Die Aktion konnte nicht abgeschlossen werden."
     },
@@ -2707,7 +2861,7 @@
       "error": {
         "invalidPayload": "Ungültige Anfrage der Erweiterung",
         "invalidUrlScheme": "Die URL muss mit http: oder https: beginnen",
-        "unsupportedKind": "Downloads vom Typ {{kind}} werden in dieser Motrix-Version nicht unterstützt",
+        "unsupportedKind": "Downloads vom Typ {{kind}} werden in dieser KAROX-Version nicht unterstützt",
         "unsupportedLive": "Livestreams können nicht heruntergeladen werden",
         "unsupportedMaster": "Die Erweiterung hat eine Master-Playlist gesendet; erwartet wurde eine Varianten-Playlist",
         "unsupportedEncryption": "DRM-geschützte Inhalte können nicht heruntergeladen werden",
@@ -2722,7 +2876,9 @@
         "cancelled": "Abgebrochen",
         "internalError": "Interner Fehler: {{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "Vor Downloads aus dem Browser nachfragen",
+    "confirmBrowserDownloadsDesc": "Den Download-Dialog für jeden Download anzeigen, der von der Browser-Erweiterung übergeben wird."
   },
   "onboarding": {
     "disclaimer": {
@@ -2733,7 +2889,7 @@
         "chinese": "简体中文"
       },
       "summary": "Bitte lesen Sie die folgenden Hinweise, bevor Sie fortfahren.",
-      "body": "Motrix dient ausschließlich der Verwaltung von Downloads. Es stellt keine herunterladbaren Inhalte bereit, speichert oder hostet sie nicht und empfiehlt sie nicht. Sie müssen sicherstellen, dass alle Inhalte, auf die Sie über Motrix zugreifen, die Sie nutzen oder teilen, rechtmäßig genutzt werden dürfen und den geltenden Urheberrechtsbestimmungen sowie anderen Gesetzen entsprechen. Sie sind für alle Folgen verantwortlich, die sich aus dem Herunterladen, Nutzen oder Teilen von Inhalten ergeben. Mit der Auswahl von „Zustimmen und fortfahren“ bestätigen Sie, dass Sie diesen Hinweis gelesen und verstanden haben.",
+      "body": "KAROX dient ausschließlich der Verwaltung von Downloads. Es stellt keine herunterladbaren Inhalte bereit, speichert oder hostet sie nicht und empfiehlt sie nicht. Sie müssen sicherstellen, dass alle Inhalte, auf die Sie über KAROX zugreifen, die Sie nutzen oder teilen, rechtmäßig genutzt werden dürfen und den geltenden Urheberrechtsbestimmungen sowie anderen Gesetzen entsprechen. Sie sind für alle Folgen verantwortlich, die sich aus dem Herunterladen, Nutzen oder Teilen von Inhalten ergeben. Mit der Auswahl von „Zustimmen und fortfahren“ bestätigen Sie, dass Sie diesen Hinweis gelesen und verstanden haben.",
       "highlights": {
         "downloadManagement": "Verwaltung von Downloads",
         "authorized": "rechtmäßig genutzt",
@@ -2767,7 +2923,7 @@
     },
     "dnsFallback": {
       "title": "{{name}} erneut mit System-DNS versucht",
-      "body": "Motrix konnte keinen DNS-Server erreichen und verwendet deshalb für diese Sitzung System-DNS."
+      "body": "KAROX konnte keinen DNS-Server erreichen und verwendet deshalb für diese Sitzung System-DNS."
     },
     "center": {
       "title": "Benachrichtigungen",
@@ -2916,15 +3072,23 @@
     "perSecond": "{{value}}/s"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "Das Protokoll mo:// wurde eingestellt. Verwenden Sie motrix://.",
-    "deprecatedCommand": "Diese Link-Aktion wurde eingestellt. Verwenden Sie die Bedienelemente in Motrix.",
+    "title": "KAROX",
+    "deprecatedScheme": "Das Protokoll mo:// wurde eingestellt. Verwenden Sie karox://.",
+    "deprecatedCommand": "Diese Link-Aktion wurde eingestellt. Verwenden Sie die Bedienelemente in KAROX.",
     "unsupportedCommand": "Dieser Link-Befehl wird nicht unterstützt.",
     "unsupportedParameters": "Der Link enthält nicht unterstützte Parameter. Es wurde nichts geöffnet oder geändert.",
-    "invalidLink": "Dieser Motrix-Link ist ungültig.",
+    "invalidLink": "Dieser KAROX-Link ist ungültig.",
     "invalidSource": "Der Link muss eine gültige HTTP-, HTTPS-, FTP- oder Magnet-Adresse enthalten.",
     "waitingMerged": "Wartende Aufgaben werden jetzt unter Aktiv angezeigt. Aktiv wurde geöffnet.",
     "stoppedSplit": "Gestoppte Aufgaben sind jetzt unter Abgeschlossen und Fehler zu finden. Alle Downloads wurden geöffnet.",
     "invalidStatus": "Diese Download-Kategorie ist ungültig. Alle Downloads wurden geöffnet."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix läuft noch",
+      "message": "Beenden Sie Motrix und starten Sie KAROX neu, um Ihre Downloads und Einstellungen zu übernehmen.",
+      "detail": "Ihre Motrix-Daten wurden nicht verändert. Die Übernahme erfolgt nur, solange KAROX noch keine eigenen Downloads hat."
+    },
+    "note": "Dieses Motrix-Profil wurde nach KAROX kopiert; KAROX verwendet jetzt {{target}}. In diesem Ordner wurde nichts geändert oder gelöscht, und Motrix kann ihn weiterhin verwenden."
   }
 }

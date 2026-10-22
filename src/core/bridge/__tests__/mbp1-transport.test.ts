@@ -211,7 +211,9 @@ describe('MBP1 HTTP surfaces', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(await res.json()).toEqual({
+      // The protocol id is unchanged; `product` is the KAROX routing hint.
       app: 'motrix-bridge',
+      product: 'karox',
       apiVersion: 1,
       instanceId: INSTANCE_ID,
       appVersion: APP_VERSION,
@@ -834,7 +836,7 @@ describe('§6 first pair over the wire', () => {
       initializeParams(OFFICIAL_ID)
     )
 
-    expect(result.server.name).toBe('motrix')
+    expect(result.server.name).toBe('karox')
     // The token mint is gone: extensions never receive one again.
     expect(result.pairToken).toBeUndefined()
 
@@ -1061,7 +1063,7 @@ describe('§6 first pair over the wire', () => {
     }>(hs.wire, channel)
     expect(response.error).toBeUndefined()
     expect(response.id).toBe(7)
-    expect(response.result?.server.name).toBe('motrix')
+    expect(response.result?.server.name).toBe('karox')
 
     hs.wire.ws.close()
   })
@@ -1602,7 +1604,7 @@ describe('§8 reconnect over the wire', () => {
       initializeParams(OFFICIAL_ID)
     )
 
-    expect(result.server.name).toBe('motrix')
+    expect(result.server.name).toBe('karox')
     expect(h.server.getSession(`chromium:${OFFICIAL_ID}`)).toBeDefined()
     expect(h.authenticated.map(({ credentialId }) => credentialId)).toEqual([
       paired.credential.credentialId,
@@ -2174,7 +2176,14 @@ async function grind(
 
 describe('startOnFirstFree', () => {
   it('exposes the §4 candidate range', () => {
-    expect(BRIDGE_CANDIDATE_PORTS).toEqual([16802, 16803, 16804, 16805, 16806])
+    expect(BRIDGE_CANDIDATE_PORTS).toEqual([16812, 16813, 16814, 16815, 16816])
+  })
+
+  it('keeps the candidate range clear of a side-by-side Motrix bridge', () => {
+    const motrixCandidatePorts = [16802, 16803, 16804, 16805, 16806]
+    for (const port of BRIDGE_CANDIDATE_PORTS) {
+      expect(motrixCandidatePorts).not.toContain(port)
+    }
   })
 
   it('takes the first free candidate and skips an occupied one', async () => {
@@ -2211,7 +2220,7 @@ describe('startOnFirstFree', () => {
       // An address this host does not own: every candidate would fail the same
       // way, and silently landing on an ephemeral port would hide it.
       await expect(
-        h.startOnFirstFree('192.0.2.1', [16802])
+        h.startOnFirstFree('192.0.2.1', [16812])
       ).rejects.toMatchObject({
         code: expect.stringMatching(/EADDRNOTAVAIL|EACCES/),
       })
@@ -2230,7 +2239,7 @@ describe('startOnFirstFree', () => {
       localToken: '',
     })
     try {
-      await expect(h.startOnFirstFree('0.0.0.0', [16802])).rejects.toThrow(
+      await expect(h.startOnFirstFree('0.0.0.0', [16812])).rejects.toThrow(
         /non-loopback|token/i
       )
     } finally {

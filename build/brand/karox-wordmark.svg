@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 14" width="620" height="140">
+  <title>KAROX</title>
+  <!-- KAROX wordmark for dark surfaces: an accent K followed by light
+       lettering. Rounded strokes share the K mark's construction; the
+       in-app logo and public/mo-logo.svg use the same paths. -->
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="10" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1.1 1.1V12.9M9.79 1.1L3.19 7L9.79 12.9" stroke="url(#accent)"/>
+    <path d="M14.24 12.9L18.94 1.1L23.64 12.9M28.18 12.9V1.1H31.28A2.95 2.95 0 0 1 31.28 7H28.18M30.68 7L33.78 12.9M38.76 7A5.1 5.9 0 1 0 48.96 7A5.1 5.9 0 1 0 38.76 7ZM53.5 1.1L60.9 12.9M60.9 1.1L53.5 12.9" stroke="#F2F5FA"/>
+  </g>
+</svg>

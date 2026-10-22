@@ -12,8 +12,22 @@ use sha2::{Digest, Sha256};
 
 use crate::endpoint::{effective_user_id, is_owner_only};
 use crate::launcher::spawn_configured;
+use crate::user_data::{
+    BRIDGE_DATA_DIR_ENV, LEGACY_BRIDGE_DATA_DIR_ENV, LEGACY_USER_DATA_ENV, USER_DATA_ENV,
+};
 
 pub const HOST_NAME: &str = "motrix-appimage-native-host";
+
+/// Receipt format versions, shared with the app's writer
+/// (`src/main/bridge/appimage-native-host.ts`). Version 1 recorded only the
+/// shared `app.motrix.bridge` manifests, at most one per browser location (4).
+/// Version 2 also records the `app.karox.bridge` manifests, so it allows 8. The
+/// receipt is bound to this executable by `host_sha256`, so a host built before
+/// version 2 never reads a version 2 receipt and refuses it by version anyway.
+const RECEIPT_VERSION_V1: u32 = 1;
+const RECEIPT_VERSION_V2: u32 = 2;
+const MAX_MANIFESTS_V1: usize = 4;
+const MAX_MANIFESTS_V2: usize = 8;
 
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -145,8 +159,12 @@ impl AppImageConfig {
                     b.is_ascii_hexdigit()
                 }
             });
-        if config.schema_version != 1
-            || !valid_id
+        let max_manifests = match config.schema_version {
+            RECEIPT_VERSION_V1 => MAX_MANIFESTS_V1,
+            RECEIPT_VERSION_V2 => MAX_MANIFESTS_V2,
+            _ => return None,
+        };
+        if !valid_id
             || config.consent != "accepted"
             || !config.enabled
             || config.arch != architecture
@@ -155,7 +173,7 @@ impl AppImageConfig {
             || !valid_path(&config.bridge_data_dir)
             || !valid_hash(&config.host_sha256)
             || !valid_hash(&config.app_image_sha256)
-            || config.manifests.len() > 4
+            || config.manifests.len() > max_manifests
             || config
                 .manifests
                 .iter()
@@ -205,9 +223,14 @@ impl AppImageConfig {
                 command.env_remove(name);
             }
         }
+        // The app reads `KAROX_*` before the deprecated `MOTRIX_*` aliases, so
+        // set the primary names (an inherited `KAROX_*` would otherwise win)
+        // and drop the aliases so only the recorded profile is in play.
         command
-            .env("MOTRIX_USER_DATA", &self.user_data_dir)
-            .env("MOTRIX_BRIDGE_DATA_DIR", &self.bridge_data_dir);
+            .env_remove(LEGACY_USER_DATA_ENV)
+            .env_remove(LEGACY_BRIDGE_DATA_DIR_ENV)
+            .env(USER_DATA_ENV, &self.user_data_dir)
+            .env(BRIDGE_DATA_DIR_ENV, &self.bridge_data_dir);
         Some(spawn_configured(command))
     }
 }
@@ -292,7 +315,7 @@ mod tests {
         for (field, value) in [
             ("enabled", serde_json::json!(false)),
             ("consent", serde_json::json!("declined")),
-            ("schemaVersion", serde_json::json!(2)),
+            ("schemaVersion", serde_json::json!(3)),
             ("hostSha256", serde_json::json!("0".repeat(64))),
             ("appImagePath", serde_json::json!("relative/image")),
             ("unexpected", serde_json::json!(true)),
@@ -303,6 +326,33 @@ mod tests {
             assert!(
                 AppImageConfig::read(&fixture.executable).is_none(),
                 "{field}"
+            );
+        }
+    }
+
+    #[test]
+    fn manifest_bound_depends_on_the_receipt_version() {
+        let receipts = |count: usize| {
+            (0..count)
+                .map(|i| serde_json::json!({"path": format!("/m/{i}.json"), "sha256": "0".repeat(64)}))
+                .collect::<Vec<_>>()
+        };
+        for (version, count, accepted) in [
+            (1, 4, true),
+            (1, 5, false),
+            (2, 4, true),
+            (2, 8, true),
+            (2, 9, false),
+            (3, 4, false),
+        ] {
+            let mut fixture = Fixture::new();
+            fixture.config["schemaVersion"] = serde_json::json!(version);
+            fixture.config["manifests"] = serde_json::json!(receipts(count));
+            fixture.save();
+            assert_eq!(
+                AppImageConfig::read(&fixture.executable).is_some(),
+                accepted,
+                "version {version} with {count} manifests"
             );
         }
     }

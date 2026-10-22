@@ -1,15 +1,15 @@
 {
   "operatorUnlock": {
-    "title": "解锁 Motrix",
-    "help": "此服务器需要管理员令牌。请在主机上设置 MOTRIX_OPERATOR_TOKEN，或读取 <dataDir>/operator-token 中的令牌，然后粘贴到下方。",
+    "title": "解锁 KAROX",
+    "help": "此服务器需要管理员令牌。请在主机上设置 KAROX_OPERATOR_TOKEN，或读取 <dataDir>/operator-token 中的令牌，然后粘贴到下方。",
     "placeholder": "管理员令牌",
-    "error": "管理员令牌无效。请核对主机上的 MOTRIX_OPERATOR_TOKEN 或 <dataDir>/operator-token 后重试。",
+    "error": "管理员令牌无效。请核对主机上的 KAROX_OPERATOR_TOKEN 或 <dataDir>/operator-token 后重试。",
     "submit": "解锁"
   },
   "operatorAdmin": {
-    "help": "用法：\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <配对码> [--json]\n  motrix-admin pairing deny <配对码> [--json]\n\n此命令仅通过容器内的本机回环地址与正在运行的 Motrix 服务器通信。",
-    "errorPrefix": "motrix-admin：{{message}}",
-    "usageHint": "运行 `motrix-admin --help` 查看用法。",
+    "help": "用法：\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <配对码> [--json]\n  karox-admin pairing deny <配对码> [--json]\n\n此命令仅通过容器内的本机回环地址与正在运行的 KAROX 服务器通信。",
+    "errorPrefix": "karox-admin：{{message}}",
+    "usageHint": "运行 `karox-admin --help` 查看用法。",
     "pending": {
       "none": "没有待处理的配对请求。",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  剩余 {{ttl}}",
@@ -29,31 +29,31 @@
         "portInvalid": "PORT 必须是 1 到 65535 之间的整数。"
       },
       "credential": {
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN 不能用于 HTTP 请求头。",
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR 必须是绝对路径。",
-        "unavailable": "管理员凭据不可用。请设置 MOTRIX_OPERATOR_TOKEN，或确保数据目录中存在 operator-token 文件。",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN 不能用于 HTTP 请求头。",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR 必须是绝对路径。",
+        "unavailable": "管理员凭据不可用。请设置 KAROX_OPERATOR_TOKEN，或确保数据目录中存在 operator-token 文件。",
         "notFile": "管理员凭据路径不是普通文件。",
         "unreadable": "无法读取管理员凭据。",
         "invalid": "管理员凭据文件无效。",
-        "rejected": "Motrix 拒绝了管理员凭据。"
+        "rejected": "KAROX 拒绝了管理员凭据。"
       },
       "server": {
-        "responseUnreadable": "无法读取 Motrix 返回的响应。",
-        "responseOversized": "Motrix 返回的响应过大。",
-        "responseInvalidJson": "Motrix 返回了无效的 JSON 响应。",
-        "rpcHttp": "Motrix 配对 RPC 请求失败，HTTP 状态码为 {{status}}。",
-        "approvalUnavailable": "正在运行的 Motrix 服务器不支持配对审批。",
-        "pendingResponseInvalid": "Motrix 返回了无效的待处理配对响应。",
+        "responseUnreadable": "无法读取 KAROX 返回的响应。",
+        "responseOversized": "KAROX 返回的响应过大。",
+        "responseInvalidJson": "KAROX 返回了无效的 JSON 响应。",
+        "rpcHttp": "KAROX 配对 RPC 请求失败，HTTP 状态码为 {{status}}。",
+        "approvalUnavailable": "正在运行的 KAROX 服务器不支持配对审批。",
+        "pendingResponseInvalid": "KAROX 返回了无效的待处理配对响应。",
         "decisionOutcomeUnknown": "配对决定的结果未知。请先运行 pairing pending，再决定是否重试。",
-        "decisionResponseInvalid": "Motrix 返回了无效的配对决定响应。",
+        "decisionResponseInvalid": "KAROX 返回了无效的配对决定响应。",
         "requestNoLongerPending": "配对请求已不再处于待处理状态。",
         "noMatchingRequest": "没有待处理的配对请求与 {{userCode}} 匹配。",
         "ambiguousRequest": "有多个待处理的配对请求与 {{userCode}} 匹配，因此未执行任何决定。",
-        "unexpected": "motrix-admin 遇到意外故障。"
+        "unexpected": "karox-admin 遇到意外故障。"
       },
       "unavailable": {
-        "loopback": "无法通过容器内的本机回环地址连接正在运行的 Motrix 服务器。",
-        "approvalNotReady": "正在运行的 Motrix 服务器尚未准备好配对审批。"
+        "loopback": "无法通过容器内的本机回环地址连接正在运行的 KAROX 服务器。",
+        "approvalNotReady": "正在运行的 KAROX 服务器尚未准备好配对审批。"
       }
     }
   },
@@ -93,7 +93,103 @@
     "trackers": "Trackers",
     "plugins": "插件",
     "notifications": "通知",
-    "settings": "设置"
+    "settings": "设置",
+    "queues": "队列"
+  },
+  "queues": {
+    "title": "队列",
+    "main": "主队列",
+    "newQueue": "新建队列",
+    "rename": "重命名",
+    "delete": "删除",
+    "deleteConfirm": "删除队列“{{name}}”？",
+    "deleteConfirmDesc": "该队列中的下载将移至主队列，文件不会被删除。",
+    "name": "名称",
+    "icon": "图标",
+    "changeIcon": "更改图标",
+    "tabs": {
+      "schedule": "计划",
+      "files": "文件"
+    },
+    "icons": {
+      "default": "默认",
+      "scheduled": "定时",
+      "periodic": "周期",
+      "night": "夜间",
+      "limited": "限速",
+      "priority": "优先",
+      "archive": "归档"
+    },
+    "start": "立即开始",
+    "stop": "停止",
+    "running": "运行中",
+    "stopped": "已停止",
+    "waitingCount_other": "{{count}} 个等待中",
+    "activeCount_other": "{{count}} 个进行中",
+    "schedule": {
+      "general": "常规",
+      "maxConcurrent": "同时下载数",
+      "maxConcurrentDesc": "此队列中同时下载的文件数量。设置中的全局限制仍然有效。",
+      "retries": "每个文件失败后的重试次数",
+      "speedLimit": "队列限速",
+      "mode": "计划",
+      "modeNone": "无计划",
+      "modeOnce": "一次",
+      "modeDaily": "每天",
+      "date": "日期",
+      "startTime": "开始下载时间",
+      "stopTime": "停止下载时间",
+      "days": "星期",
+      "weekday": {
+        "0": "星期日",
+        "1": "星期一",
+        "2": "星期二",
+        "3": "星期三",
+        "4": "星期四",
+        "5": "星期五",
+        "6": "星期六"
+      },
+      "startOnAppStartup": "应用启动时开始",
+      "nextStart": "下次开始：{{time}}",
+      "nextStop": "下次停止：{{time}}"
+    },
+    "postActions": {
+      "title": "队列完成后",
+      "openPath": "打开此文件",
+      "browse": "浏览",
+      "power": "电源操作",
+      "none": "不执行任何操作",
+      "quit": "退出应用",
+      "sleep": "睡眠",
+      "shutdown": "关机",
+      "unavailableOnServer": "服务器版不可用"
+    },
+    "files": {
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "moveTop": "移到顶部",
+      "moveBottom": "移到底部",
+      "moveTo": "移到队列…",
+      "remove": "从队列中移除",
+      "showCompleted": "显示已完成",
+      "empty": "此队列中没有下载",
+      "attempts": "尝试次数"
+    },
+    "errors": {
+      "notFound": "该队列已不存在。",
+      "builtinImmutable": "主队列无法重命名或删除。",
+      "nameTaken": "已有其他队列使用此名称。",
+      "nameReserved": "此名称为主队列保留。",
+      "limitReached": "已达到队列数量上限。",
+      "invalid": "部分队列设置无效。",
+      "unsupportedAction": "此处不支持该操作。",
+      "invalidDirectory": "此文件夹无效。",
+      "unavailable": "队列当前不可用。"
+    },
+    "completed": "队列“{{name}}”已完成",
+    "state": {
+      "waiting": "等待中"
+    }
   },
   "chrome": {
     "minimize": "最小化",
@@ -109,7 +205,7 @@
     "newTask": "新建任务",
     "newTorrentTask": "新建种子任务",
     "openTorrentFile": "打开种子文件",
-    "showMotrix": "显示 Motrix",
+    "showMotrix": "显示 KAROX",
     "manual": "使用手册",
     "checkUpdates": "检查更新",
     "preferences": "设置",
@@ -142,7 +238,7 @@
         "listenPort": "监听端口",
         "diagnostics": {
           "title": "引擎诊断",
-          "description": "检查引擎、识别占用 Motrix RPC 端口的进程，并安全恢复引擎。",
+          "description": "检查引擎、识别占用 KAROX RPC 端口的进程，并安全恢复引擎。",
           "open": "诊断",
           "checking": "正在检查引擎…",
           "runAgain": "重新检查",
@@ -172,28 +268,28 @@
           "process": {
             "none": "无端口冲突",
             "unidentified": "无法识别，不会终止",
-            "current_app": "PID {{pid}}（{{name}}），Motrix 管理",
-            "verified_orphan": "PID {{pid}}（{{name}}），已验证的 Motrix 残留进程，可安全终止",
+            "current_app": "PID {{pid}}（{{name}}），KAROX 管理",
+            "verified_orphan": "PID {{pid}}（{{name}}），已验证的 KAROX 残留进程，可安全终止",
             "external_aria2": "PID {{pid}}（{{name}}），归属未验证，不会终止",
             "other": "PID {{pid}}（{{name}}），归属未验证，不会终止",
             "unknown": "PID {{pid}}，无法识别，不会终止"
           },
           "communication": {
-            "ready": "Motrix 可以正常连接 aria2。"
+            "ready": "KAROX 可以正常连接 aria2。"
           },
           "reason": {
-            "port_in_use": "Motrix RPC 端口被占用，aria2 无法启动。",
+            "port_in_use": "KAROX RPC 端口被占用，aria2 无法启动。",
             "binary_unavailable": "内置 aria2 可执行文件缺失或不可用。",
             "spawn_failed": "无法创建 aria2 引擎进程。",
-            "rpc_unavailable": "aria2 引擎已启动，但未能接受 Motrix 的 RPC 连接。",
+            "rpc_unavailable": "aria2 引擎已启动，但未能接受 KAROX 的 RPC 连接。",
             "unexpected_exit": "aria2 引擎意外退出。",
-            "health_check_failed": "aria2 引擎已停止响应 Motrix。",
+            "health_check_failed": "aria2 引擎已停止响应 KAROX。",
             "unknown": "aria2 引擎因未知原因启动失败。"
           },
           "recommendation": {
             "title": "建议的恢复方式",
             "retry": "端口当前空闲，可以在不更改设置的情况下重试 aria2。",
-            "force_terminate": "已确认该进程由 Motrix 启动。强制终止 PID {{pid}} 后，在 Motrix RPC 端口 {{rpcPort}} 重新启动 aria2。",
+            "force_terminate": "已确认该进程由 KAROX 启动。强制终止 PID {{pid}} 后，在 KAROX RPC 端口 {{rpcPort}} 重新启动 aria2。",
             "switch_port": "无法安全终止占用进程。仅在必要时改用端口 {{port}}，或自行关闭冲突进程。"
           },
           "technicalDetails": "技术详情",
@@ -205,22 +301,22 @@
           "recoveredOnPort": "aria2 引擎已在 RPC 端口 {{port}} 恢复。",
           "recoveryFailed": "引擎恢复失败，请重新诊断以获取最新状态。",
           "fallback": {
-            "available": "Motrix 默认端口 {{port}} 当前空闲，可以立即恢复。",
-            "verifiedOrphan": "Motrix 默认端口 {{port}} 被已验证的 Motrix 遗留 aria2 进程（PID {{pid}}）占用，可以在恢复前安全终止。",
-            "blocked": "Motrix 默认端口 {{port}} 被 PID {{pid}}（{{name}}）占用，但无法确认进程归属，因此不会将其终止。",
-            "unidentified": "无法识别占用 Motrix 默认端口 {{port}} 的进程，将继续使用当前端口。",
-            "restore": "恢复 Motrix 默认端口 {{port}}",
-            "restoring": "正在恢复 Motrix 默认端口 {{port}}…",
-            "restoredDefault": "已恢复 Motrix 默认 RPC 端口 {{port}}。",
+            "available": "KAROX 默认端口 {{port}} 当前空闲，可以立即恢复。",
+            "verifiedOrphan": "KAROX 默认端口 {{port}} 被已验证的 KAROX 遗留 aria2 进程（PID {{pid}}）占用，可以在恢复前安全终止。",
+            "blocked": "KAROX 默认端口 {{port}} 被 PID {{pid}}（{{name}}）占用，但无法确认进程归属，因此不会将其终止。",
+            "unidentified": "无法识别占用 KAROX 默认端口 {{port}} 的进程，将继续使用当前端口。",
+            "restore": "恢复 KAROX 默认端口 {{port}}",
+            "restoring": "正在恢复 KAROX 默认端口 {{port}}…",
+            "restoredDefault": "已恢复 KAROX 默认 RPC 端口 {{port}}。",
             "confirm": {
               "title": "终止遗留进程并恢复端口 {{port}}？",
-              "description": "PID {{pid}} 已验证为 Motrix 遗留的 aria2 进程。该进程将被终止，默认端口 {{port}} 会保存到设置中，随后重启 aria2。",
+              "description": "PID {{pid}} 已验证为 KAROX 遗留的 aria2 进程。该进程将被终止，默认端口 {{port}} 会保存到设置中，随后重启 aria2。",
               "action": "终止并恢复端口 {{port}}"
             }
           },
           "confirmForce": {
             "title": "强制终止残留的 aria2 进程？",
-            "description": "PID {{pid}} 与 Motrix 内置可执行文件、私有 RPC 密钥和数据路径一致。该进程会被立即终止，随后 aria2 将在 Motrix RPC 端口重新启动。",
+            "description": "PID {{pid}} 与 KAROX 内置可执行文件、私有 RPC 密钥和数据路径一致。该进程会被立即终止，随后 aria2 将在 KAROX RPC 端口重新启动。",
             "action": "强制终止并恢复"
           },
           "details": "诊断详情",
@@ -969,7 +1065,37 @@
         "unavailable": "当前环境不支持自动关机，或未获得系统权限。",
         "failed": "无法完成关机准备或请求关机，未强制关闭电脑。",
         "preparing": "正在准备关机…",
-        "requested": "已请求系统关机"
+        "requested": "已请求系统关机",
+        "sleep": {
+          "enable": "全部下载完成后睡眠",
+          "disable": "取消下载完成后睡眠",
+          "countdown": "将在 {{seconds}} 秒后进入睡眠",
+          "detail": "仅生效一次。存在已暂停或失败的任务时不会睡眠。",
+          "unavailable": "自动睡眠不可用，或权限被拒绝。",
+          "failed": "无法准备或请求睡眠。电脑未被强制睡眠。",
+          "preparing": "正在准备睡眠…",
+          "requested": "已请求睡眠"
+        },
+        "quit": {
+          "enable": "全部下载完成后退出应用",
+          "disable": "取消下载完成后退出",
+          "countdown": "将在 {{seconds}} 秒后退出应用",
+          "detail": "仅生效一次。存在已暂停或失败的任务时不会退出。",
+          "failed": "无法准备退出应用。",
+          "preparing": "正在准备退出…",
+          "requested": "已请求退出"
+        },
+        "queue": {
+          "waiting": "正在等待队列“{{name}}”完成",
+          "finished": "队列“{{name}}”已完成",
+          "detail": "由队列“{{name}}”触发。仅考虑此队列中的下载。"
+        }
+      },
+      "queue": {
+        "filterLabel": "队列",
+        "column": "队列",
+        "moveTo": "移到队列",
+        "waitingIn": "在 {{queue}} 中等待"
       }
     }
   },
@@ -1017,13 +1143,14 @@
       "torrentQueueProgress": "种子 {{current}} / {{total}}",
       "downloadAndContinue": "下载并继续",
       "downloadAllTorrents": "全部下载（{{count}}）",
+      "downloadAllTorrentsLater": "稍后全部下载（{{count}}）",
       "skipTorrent": "跳过",
       "queueAdvanceFailed": "无法打开下一个种子。",
       "duplicate": {
         "title": "此种子已经存在",
         "active-info-hash": "「{{name}}」正在运行。aria2 无法同时运行两个内容相同的种子任务。",
-        "selection-mismatch": "「{{name}}」使用了相同保存目录，但文件选择不同。Motrix 不会覆盖它，也不会静默创建重命名副本。",
-        "existing-files": "目标位置已经存在「{{name}}」，但对应任务记录不可用。Motrix 不会覆盖这些文件。",
+        "selection-mismatch": "「{{name}}」使用了相同保存目录，但文件选择不同。KAROX 不会覆盖它，也不会静默创建重命名副本。",
+        "existing-files": "目标位置已经存在「{{name}}」，但对应任务记录不可用。KAROX 不会覆盖这些文件。",
         "filesOnDisk": "种子文件",
         "showExisting": "查看已有任务",
         "createCopy": "创建独立副本"
@@ -1077,7 +1204,27 @@
         "failed": "无法自动开始下载 {{name}}，请打开任务详情，选择文件后重试。"
       },
       "undoCorrection": "撤销 URL 修正",
-      "submissionUnconfirmed": "结果尚未确认。再次提交时会先核对原请求，避免重复创建任务。"
+      "submissionUnconfirmed": "结果尚未确认。再次提交时会先核对原请求，避免重复创建任务。",
+      "queue": "队列",
+      "downloadLater": "稍后下载",
+      "startDownload": "开始下载",
+      "description": "描述",
+      "rememberPath": "为此队列记住该文件夹",
+      "capture": {
+        "title": "下载文件信息",
+        "size": "大小",
+        "sizeUnknown": "未知",
+        "probing": "正在检查…",
+        "source": {
+          "clipboard": "来自剪贴板",
+          "browser": "来自浏览器",
+          "protocol": "来自链接"
+        },
+        "settled": {
+          "expired": "此下载请求已过期，并已添加到队列。",
+          "cancelled": "下载请求已取消。"
+        }
+      }
     },
     "detail": {
       "peers": "节点：{{count}}",
@@ -1107,7 +1254,7 @@
     },
     "recovery": {
       "toast": "已恢复 {{count}} 个中断的任务。点击查看。",
-      "finalizeRenameFailed": "无法重命名文件。下载文件保留在 .motrix 后缀下。",
+      "finalizeRenameFailed": "无法重命名文件。下载文件保留在 .karox 后缀下。",
       "reseedFailed": "下载已完成，但做种启动失败。",
       "metaMissing": "Torrent 元数据丢失，无法开始做种。",
       "startup": {
@@ -1119,7 +1266,7 @@
         "resumePathInvalid": "由于保存的输出路径无效，已保留部分文件且未自动恢复。",
         "resumeSourceChanged": "远端文件在下载开始后发生变化，已保留部分文件且未继续写入。",
         "resumeRangeUnsupported": "服务器不支持安全的范围续传，已保留部分文件且未继续写入。",
-        "resumeValidationFailed": "Motrix 无法确认远端文件是否未发生变化，已保留部分文件且未继续写入。",
+        "resumeValidationFailed": "KAROX 无法确认远端文件是否未发生变化，已保留部分文件且未继续写入。",
         "mediaInterrupted": "媒体下载因应用重启而中断，无法恢复。请重新添加以重试。"
       }
     },
@@ -1167,7 +1314,7 @@
   },
   "settings": {
     "title": "设置",
-    "desc": "配置 Motrix",
+    "desc": "配置 KAROX",
     "cards": {
       "general": {
         "title": "通用",
@@ -1204,7 +1351,7 @@
     },
     "general": {
       "launchAtStartup": "登录时启动",
-      "launchAtStartupDesc": "登录时自动启动 Motrix。",
+      "launchAtStartupDesc": "登录时自动启动 KAROX。",
       "linuxAutostartDesc": "请在桌面环境中设置登录启动。",
       "linuxAutostartGuide": "查看设置指南",
       "showMainWindowAtLogin": "登录时显示窗口",
@@ -1245,7 +1392,12 @@
       "downloadCompleted": "下载完成",
       "downloadFailed": "下载失败",
       "description": "启动、退出与通知",
-      "desktopOnly": "启动和通知偏好可在桌面应用中设置。"
+      "desktopOnly": "启动和通知偏好可在桌面应用中设置。",
+      "clipboardMonitoring": "监视剪贴板中的下载链接",
+      "clipboardMonitoringDesc": "复制匹配文件类型的链接时，显示下载对话框。",
+      "clipboardMonitoringWebDesc": "浏览器仅在你粘贴到应用中时允许此操作；在 Chromium 中，授予剪贴板访问权限后也可使用。",
+      "clipboardFileTypes": "要捕获的文件类型",
+      "clipboardFileTypesDesc": "复制后会打开下载对话框的文件扩展名。"
     },
     "appearance": {
       "theme": "主题",
@@ -1269,7 +1421,7 @@
       "runModeStandard": "程序坞与菜单栏",
       "runModeTray": "仅菜单栏",
       "runModeHideTray": "仅程序坞",
-      "runModeLaunch": "打开 Motrix 时",
+      "runModeLaunch": "打开 KAROX 时",
       "runModeStandardDesktop": "打开主窗口",
       "runModeTrayDesktop": "在系统托盘中启动",
       "runModeLinuxDesc": "系统托盘的可用性和激活方式取决于桌面环境。",
@@ -1301,15 +1453,15 @@
       "followSystem": "跟随系统"
     },
     "about": {
-      "appIconAlt": "Motrix 应用图标",
+      "appIconAlt": "KAROX 应用图标",
       "version": "版本 {{version}}",
       "tagline": "在内容坍缩之前，保存真正值得留下的东西，让美好进入你的收藏轨道。",
       "webVersionNote": "此 Web 版本由部署管理员负责更新。",
       "update": {
         "title": "应用更新",
         "currentVersion": "当前版本 {{version}}",
-        "idleTitle": "让 Motrix 保持最新",
-        "idle": "当前安装的是版本 {{version}}。立即检查，或让 Motrix 在启动时自动检查。",
+        "idleTitle": "让 KAROX 保持最新",
+        "idle": "当前安装的是版本 {{version}}。立即检查，或让 KAROX 在启动时自动检查。",
         "managedTitle": "通过原安装来源更新",
         "managedDescription": "此 Windows 打包版通过原安装来源更新，应用内更新不可用。",
         "unsupportedTitle": "自动更新不可用",
@@ -1318,28 +1470,28 @@
         "checkAction": "检查",
         "checking": "正在检查…",
         "checkingTitle": "正在检查更新…",
-        "checkingDescription": "正在连接 Motrix 更新服务…",
-        "upToDateTitle": "Motrix 已是最新版本",
+        "checkingDescription": "正在连接 KAROX 更新服务…",
+        "upToDateTitle": "KAROX 已是最新版本",
         "upToDate": "版本 {{version}} 是当前可用的最新版本。",
-        "available": "Motrix {{version}} 已发布。",
-        "availableTitle": "Motrix {{version}} 已发布",
+        "available": "KAROX {{version}} 已发布。",
+        "availableTitle": "KAROX {{version}} 已发布",
         "availableDescription": "现在下载，并在准备好时自行选择重启安装。",
         "download": "下载更新",
         "downloading": "下载中…",
-        "downloadingTitle": "正在下载 Motrix {{version}}",
+        "downloadingTitle": "正在下载 KAROX {{version}}",
         "downloadingDescription": "你可以关闭此窗口，下载会在后台继续。",
         "downloadedTitle": "更新已可安装",
-        "downloaded": "Motrix {{version}} 已准备好安装。",
+        "downloaded": "KAROX {{version}} 已准备好安装。",
         "restart": "重启并安装",
         "cancelledTitle": "下载已取消",
         "cancelled": "更新下载已取消。",
         "cancelledDescription": "准备好后可以重新开始下载。",
-        "errorTitle": "无法更新 Motrix",
+        "errorTitle": "无法更新 KAROX",
         "errorDescription": "请检查网络连接，然后重试。",
         "error": "更新失败：{{message}}",
         "retry": "重试",
         "automaticChecks": "自动检查更新",
-        "automaticChecksDescription": "Motrix 启动时",
+        "automaticChecksDescription": "KAROX 启动时",
         "automaticChecksError": "无法保存此设置",
         "channelLabel": "更新通道",
         "channelDescription": "选择稳定版本，或通过测试版本体验新功能。",
@@ -1363,9 +1515,9 @@
         "plugins": "插件",
         "changelog": "更新日志",
         "website": "官方网站",
-        "websiteDescription": "访问 motrix.app",
+        "websiteDescription": "访问 GitHub",
         "acknowledgments": "致谢",
-        "acknowledgmentsDescription": "在 motrix.app 查看项目致谢"
+        "acknowledgmentsDescription": "在 GitHub 查看项目致谢"
       }
     },
     "advanced": {
@@ -1562,9 +1714,9 @@
       },
       "speedLimit": {
         "title": "速度限制",
-        "titleDesc": "选择 Motrix 在常规、低速和自动模式下如何使用网络。",
+        "titleDesc": "选择 KAROX 在常规、低速和自动模式下如何使用网络。",
         "modeSection": "速度模式",
-        "modeSectionDesc": "选择 Motrix 应当怎样使用你的网络。",
+        "modeSectionDesc": "选择 KAROX 应当怎样使用你的网络。",
         "turtle": "速度模式",
         "turtleDesc_off": "使用常规速度上限。",
         "turtleDesc_on": "立即使用低速上限，适合临时给其他应用让出网络。",
@@ -1641,7 +1793,7 @@
         "estimateSuccess": "已根据近期速度填入网络带宽。",
         "estimateError": "无法读取近期速度记录，请手动填写网络带宽。",
         "headroomPercent": "为其他应用预留",
-        "headroomPercentDesc": "当前预留 {{reserved}}%；Motrix 最多使用 {{motrix}}%。",
+        "headroomPercentDesc": "当前预留 {{reserved}}%；KAROX 最多使用 {{motrix}}%。",
         "effect": {
           "title": "当前设置效果",
           "standard": "当前使用常规上限：下载 {{download}}，上传 {{upload}}。",
@@ -1653,10 +1805,10 @@
           "adaptiveRule": "为其他应用预留 {{reserved}}% 带宽",
           "adaptiveRulePending": "在网络带宽填写完成后为其他应用预留 {{reserved}}% 带宽",
           "ruleSeparator": "，并",
-          "autoRules": "Motrix 将{{rules}}。",
+          "autoRules": "KAROX 将{{rules}}。",
           "lowerWins": "多项限速同时生效时取最低值。"
         },
-        "bandwidthUsed": "Motrix 最多使用 {{motrix}}%。",
+        "bandwidthUsed": "KAROX 最多使用 {{motrix}}%。",
         "bandwidthPending": "填入下载和上传速度后生效。"
       },
       "newTasks": "新建任务",
@@ -1698,7 +1850,7 @@
         "scopeDownload": "下载文件",
         "scopeDownloadDesc": "BT 仅代理 HTTP(S)；节点、DHT 和 UDP Tracker 直接连接。",
         "scopeUpdateApp": "更新应用",
-        "scopeUpdateAppDesc": "通过代理检查 Motrix 更新。",
+        "scopeUpdateAppDesc": "通过代理检查 KAROX 更新。",
         "scopeUpdateTrackers": "更新 Tracker 列表",
         "scopeUpdateTrackersDesc": "通过代理更新 Tracker 列表，不影响 BT 下载连接。",
         "importFromSystem": "从系统导入",
@@ -1761,13 +1913,13 @@
     "integration": {
       "system": {
         "title": "默认应用",
-        "protocolMagnet": "用 Motrix 打开磁力链接",
-        "protocolMagnetDesc": "在浏览器里点击磁力链接时，用 Motrix 打开。",
-        "torrentAssociation": "用 Motrix 打开种子文件",
-        "torrentAssociationDesc": "双击种子文件时，用 Motrix 打开。",
-        "torrentAssociationMacDesc": "在 Finder 中右键任意 .torrent 文件 → 显示简介 → 打开方式 → 选择 Motrix → 全部更改…",
+        "protocolMagnet": "用 KAROX 打开磁力链接",
+        "protocolMagnetDesc": "在浏览器里点击磁力链接时，用 KAROX 打开。",
+        "torrentAssociation": "用 KAROX 打开种子文件",
+        "torrentAssociationDesc": "双击种子文件时，用 KAROX 打开。",
+        "torrentAssociationMacDesc": "在 Finder 中右键任意 .torrent 文件 → 显示简介 → 打开方式 → 选择 KAROX → 全部更改…",
         "defaultAssociationsWindows": "种子文件和磁力链接的默认应用",
-        "defaultAssociationsWindowsDesc": "在 Windows 设置中选择用 Motrix 打开种子文件和磁力链接。需先安装 Motrix。",
+        "defaultAssociationsWindowsDesc": "在 Windows 设置中选择用 KAROX 打开种子文件和磁力链接。需先安装 KAROX。",
         "torrentFiles": ".torrent 文件",
         "magnetLinks": "磁力链接",
         "associationStatusLabel": "当前 Windows 默认应用状态",
@@ -1781,9 +1933,9 @@
         "defaultAssociationsLinux": "Linux 文件与链接关联",
         "defaultAssociationsLinuxCheckingDesc": "正在识别当前 Linux 软件包并读取桌面关联…",
         "defaultAssociationsLinuxUnavailableDesc": "当前应用环境无法读取桌面关联状态。",
-        "defaultAssociationsLinuxDesc": "通过 deb 或 rpm 安装时，Motrix 可以一键设为 .torrent 默认应用；磁力链接开关会在应用此对话框后生效。",
-        "defaultAssociationsLinuxAppImageDesc": "通过下方的桌面集成安全注册或移除此 AppImage。删除桌面入口前，Motrix 会先恢复经过验证的原默认程序。",
-        "defaultAssociationsLinuxSandboxDesc": "当前软件包会把 Motrix 注册为候选处理程序，但默认应用由桌面环境决定。卸载软件包后，之前的默认程序可能不会自动恢复。",
+        "defaultAssociationsLinuxDesc": "通过 deb 或 rpm 安装时，KAROX 可以一键设为 .torrent 默认应用；磁力链接开关会在应用此对话框后生效。",
+        "defaultAssociationsLinuxAppImageDesc": "通过下方的桌面集成安全注册或移除此 AppImage。删除桌面入口前，KAROX 会先恢复经过验证的原默认程序。",
+        "defaultAssociationsLinuxSandboxDesc": "当前软件包会把 KAROX 注册为候选处理程序，但默认应用由桌面环境决定。卸载软件包后，之前的默认程序可能不会自动恢复。",
         "associationStatusLabelLinux": "当前 Linux 文件与链接关联状态",
         "linuxPackageDetected": "软件包：{{package}}",
         "linuxPackage": {
@@ -1794,19 +1946,19 @@
           "unknown": "未知软件包"
         },
         "protocolMagnetAppImageDesc": "启用桌面集成后，保存设置会立即同步磁力链接关联。",
-        "protocolMagnetSandboxDesc": "保存时 Motrix 会请求更改，但沙箱或桌面环境可能仍要求你手动选择默认应用。",
+        "protocolMagnetSandboxDesc": "保存时 KAROX 会请求更改，但沙箱或桌面环境可能仍要求你手动选择默认应用。",
         "protocolMagnetApplyFailed": "设置已保存，但无法更改桌面关联。请在系统设置中选择默认应用。",
         "setTorrentDefaultLinux": "设为 .torrent 默认",
         "repairLinuxAssociations": "修复关联",
         "viewLinuxInstructions": "查看设置方法",
-        "linuxActionSet": "Motrix 已成为 .torrent 文件的默认应用。",
+        "linuxActionSet": "KAROX 已成为 .torrent 文件的默认应用。",
         "linuxActionFallback": "当前软件包无法自动设置，已改为打开设置说明。",
         "linuxActionFailed": "无法更新 Linux 默认应用，请检查桌面环境设置。"
       },
       "browser": {
         "title": "浏览器扩展",
         "masterSwitch": "连接浏览器扩展",
-        "masterSwitchDesc": "安装浏览器扩展后，将网页下载发送到 Motrix。",
+        "masterSwitchDesc": "安装浏览器扩展后，将网页下载发送到 KAROX。",
         "install": {
           "chrome": "Chrome",
           "edge": "Microsoft Edge",
@@ -1817,7 +1969,7 @@
           "development": "开发版"
         },
         "pairedTitle": "已连接的扩展",
-        "pairedEmpty": "还没有扩展连接到 Motrix。",
+        "pairedEmpty": "还没有扩展连接到 KAROX。",
         "lastActive": "上次活跃",
         "revoke": "断开",
         "disconnecting": "正在断开…",
@@ -1832,14 +1984,14 @@
           "addAction": "添加"
         },
         "pairToast": {
-          "title": "{{browser}} 扩展请求连接 Motrix",
+          "title": "{{browser}} 扩展请求连接 KAROX",
           "extensionId": "ID：{{id}}",
           "deny": "拒绝",
           "pairCode": "配对码",
           "copyCode": "复制配对码",
           "pairCodeHint": "在扩展中输入此配对码",
           "identityLabel": {
-            "official": "Motrix 官方扩展",
+            "official": "KAROX 官方扩展",
             "attested": "已验证的扩展",
             "unverified": "未验证的扩展"
           },
@@ -1861,11 +2013,11 @@
         },
         "degradedPort": {
           "title": "Bridge 正在使用备用端口运行",
-          "description": "端口 16802–16806 均不可用，Bridge 改用端口 {{port}}。浏览器扩展按标准端口范围探测将无法自动发现它——请通过 Native Messaging 配对，或设置固定端口。Motrix CLI 与 Native Host 不受影响。"
+          "description": "端口 16812–16816 均不可用，Bridge 改用端口 {{port}}。浏览器扩展按标准端口范围探测将无法自动发现它——请通过 Native Messaging 配对，或设置固定端口。Motrix CLI 与 Native Host 不受影响。"
         },
         "pairingStateDegraded": {
           "title": "扩展访问已暂时关闭",
-          "description": "Motrix 无法安全更新已配对扩展记录。本次运行中的现有扩展会话已关闭，新访问也已阻止。请重启 Motrix 以重试修复；此提示消失前，不要将下方列表视为完整记录。"
+          "description": "KAROX 无法安全更新已配对扩展记录。本次运行中的现有扩展会话已关闭，新访问也已阻止。请重启 KAROX 以重试修复；此提示消失前，不要将下方列表视为完整记录。"
         }
       },
       "cli": {
@@ -1915,15 +2067,15 @@
             "nodeTooOld": "需要 Node.js 22 或更高版本，当前检测到 {{version}}。",
             "managerMissing": "未找到受支持的包管理器。安装 npm、pnpm、Yarn Classic、Bun 或 Volta 后重新检查。",
             "sandboxed": "此沙箱发行包不支持一键安装。请复制命令并在终端中运行。",
-            "unsupportedWeb": "只有桌面应用支持一键安装。请复制命令并在 Motrix 所在主机上运行。",
+            "unsupportedWeb": "只有桌面应用支持一键安装。请复制命令并在 KAROX 所在主机上运行。",
             "permission": "包管理器无法写入全局安装目录。请使用 Node.js 版本管理器或用户可写的 prefix；不要使用 sudo。",
             "network": "包管理器无法访问 registry。请检查网络或 registry 配置后重试。",
             "timeout": "安装时间过长，已停止。请检查网络后重试。",
             "pathMissing": "包已安装，但 PATH 中找不到 motrix。请打开新终端，或将提示的安装目录加入 PATH。",
             "pathShadowed": "PATH 中有另一个 motrix 可执行文件排在前面。请移除旧入口或修正 PATH 后重新检查。",
-            "verifyFailed": "安装程序已经结束，但 Motrix 无法验证当前生效的 motrix 可执行文件。",
+            "verifyFailed": "安装程序已经结束，但 KAROX 无法验证当前生效的 motrix 可执行文件。",
             "installFailed": "包管理器无法安装 @motrix/cli。请查看详情后重试，或手动运行安装命令。",
-            "unknown": "Motrix 无法检查命令行工具。请重试，或手动运行已复制的命令。"
+            "unknown": "KAROX 无法检查命令行工具。请重试，或手动运行已复制的命令。"
           }
         },
         "remote": {
@@ -1935,7 +2087,7 @@
           "revoke": "撤销"
         },
         "pairToast": {
-          "title": "{{name}} 想与 Motrix 配对",
+          "title": "{{name}} 想与 KAROX 配对",
           "code": "验证码：{{code}}",
           "allow": "允许",
           "deny": "拒绝"
@@ -1963,14 +2115,14 @@
           "installing": "正在验证…",
           "installed": "已验证并安装。",
           "failed": "下载或验证失败，已保留原有安装。",
-          "disclosure": "使用 Motrix 项目签名验证，未采用 Authenticode 签名。Windows 仍可能弹出安全提示。",
-          "projectDisclosure": "Motrix 构建 · GPL。校验后安装到 Motrix 数据目录。",
+          "disclosure": "使用 KAROX 项目签名验证，未采用 Authenticode 签名。Windows 仍可能弹出安全提示。",
+          "projectDisclosure": "KAROX 构建 · GPL。校验后安装到 KAROX 数据目录。",
           "macDisclosure": "验证 Developer ID 签名和公证，保留系统安全保护。",
           "progress": "FFmpeg 下载进度",
           "bytes": "{{received}} / {{total}} 字节",
           "directory": "安装目录：{{path}}",
           "detectionRefreshFailed": "无法刷新 FFmpeg 检测结果，请再次点击“刷新”。",
-          "restartPluginHint": "请重启 Motrix，让已启用的插件检测到此次安装。",
+          "restartPluginHint": "请重启 KAROX，让已启用的插件检测到此次安装。",
           "phases": {
             "idle": "准备下载",
             "metadata": "正在检查正式发布…",
@@ -2005,15 +2157,15 @@
           "source": "来源",
           "location": "检测位置",
           "result": "结果",
-          "copyManagedPath": "复制 Motrix FFmpeg 路径",
+          "copyManagedPath": "复制 KAROX FFmpeg 路径",
           "editCustomPath": "编辑自定义 FFmpeg 路径",
           "finishEditingCustomPath": "完成编辑自定义 FFmpeg 路径",
           "notConfigured": "未设置"
         },
         "candidateKind": {
           "manual": "自定义路径",
-          "userData": "Motrix 数据目录",
-          "env": "MOTRIX_FFMPEG_BIN",
+          "userData": "KAROX 数据目录",
+          "env": "KAROX_FFMPEG_BIN",
           "path": "系统 PATH"
         },
         "state": {
@@ -2030,27 +2182,27 @@
         "opTimeoutSecDesc": "单次媒体处理的最长时间，最多 3,600 秒。",
         "cleanupStaging": "清理临时文件",
         "cleanupConfirm": "删除所有 FFmpeg 临时目录？",
-        "restartHint": "已保存。重启 Motrix 后，已启用的插件才能检测到更改。",
+        "restartHint": "已保存。重启 KAROX 后，已启用的插件才能检测到更改。",
         "restartNow": "立即重启",
         "validation": {
           "fileMissing": "该路径不存在。"
         },
         "applyHint": "保存后用于新媒体下载；请在浏览器扩展中重新扫描以更新支持状态。",
         "savedTitle": "FFmpeg 配置已保存",
-        "desktopSavedHint": "新媒体下载会读取保存的路径。已启用的插件需要重启 Motrix 才能检测到此次更改。",
+        "desktopSavedHint": "新媒体下载会读取保存的路径。已启用的插件需要重启 KAROX 才能检测到此次更改。",
         "pipelineUnavailable": "媒体下载功能当前不可用。",
         "ffmpegRequired": "此下载需要 FFmpeg。请在“设置 → 集成 → 媒体工具”中配置并保存后重试。"
       },
       "pairResolveFailed": "提交决定失败，请重试。",
       "appimage": {
         "title": "桌面集成",
-        "desc": "将此 Motrix AppImage 注册到桌面环境，让浏览器和磁力链接能把下载交给它。",
+        "desc": "将此 KAROX AppImage 注册到桌面环境，让浏览器和磁力链接能把下载交给它。",
         "enable": "启用桌面集成",
         "remove": "移除桌面集成",
         "prompt": {
-          "title": "将 Motrix 集成到桌面环境？",
-          "message": "允许此 Motrix AppImage 注册到你的桌面环境吗？",
-          "detail": "Motrix 会在你的用户数据目录下添加桌面入口和图标，并把自己注册为 motrix: 链接、磁力链接和 .torrent 文件的处理程序。这样浏览器和 Motrix 扩展就能唤起 Motrix 并把下载交给它。不会写入 home 目录以外的位置，你可以随时在设置中撤销。",
+          "title": "将 KAROX 集成到桌面环境？",
+          "message": "允许此 KAROX AppImage 注册到你的桌面环境吗？",
+          "detail": "KAROX 会在你的用户数据目录下添加桌面入口和图标，并把自己注册为 karox: 链接、磁力链接和 .torrent 文件的处理程序。这样浏览器和 KAROX 扩展就能唤起 KAROX 并把下载交给它。不会写入 home 目录以外的位置，你可以随时在设置中撤销。",
           "accept": "集成",
           "decline": "暂不"
         },
@@ -2058,11 +2210,11 @@
           "healthy": "已与当前桌面集成。",
           "notIntegrated": "尚未与当前桌面集成。",
           "failedTitle": "桌面集成未完成",
-          "failedDetail": "Motrix 未能把自己注册为链接处理程序。在你重新启用桌面集成之前，浏览器唤起可能无法工作。",
-          "removeBlockedDetail": "Motrix 无法安全恢复经过验证的原处理程序，因此保留了桌面入口，避免留下失效的默认关联。请先在桌面环境中选择其他默认应用，再重试移除集成。",
-          "externalManaged": "桌面集成由另一个 Motrix 安装提供。"
+          "failedDetail": "KAROX 未能把自己注册为链接处理程序。在你重新启用桌面集成之前，浏览器唤起可能无法工作。",
+          "removeBlockedDetail": "KAROX 无法安全恢复经过验证的原处理程序，因此保留了桌面入口，避免留下失效的默认关联。请先在桌面环境中选择其他默认应用，再重试移除集成。",
+          "externalManaged": "桌面集成由另一个 KAROX 安装提供。"
         },
-        "movedHint": "如果在 Motrix 未运行时移动 AppImage，链接可能无法唤起，直到你从新位置手动启动一次 Motrix。"
+        "movedHint": "如果在 KAROX 未运行时移动 AppImage，链接可能无法唤起，直到你从新位置手动启动一次 KAROX。"
       },
       "appimageHost": {
         "title": "AppImage 浏览器唤起",
@@ -2117,8 +2269,8 @@
       "retrySync": "重试同步",
       "applyFailedTitle": "设置已保存，但部分更改未能应用",
       "applyFailedBody": "已保存的配置仍然保留。请检查应用日志，解决问题后重启受影响的服务。",
-      "appRestartTitle": "重启 Motrix 以应用设置",
-      "appRestartBody": "设置已保存，请在方便时重启 Motrix。"
+      "appRestartTitle": "重启 KAROX 以应用设置",
+      "appRestartBody": "设置已保存，请在方便时重启 KAROX。"
     },
     "connection": {
       "originMismatchTitle": "服务器访问地址不匹配。",
@@ -2129,15 +2281,15 @@
   },
   "menu": {
     "app": {
-      "title": "Motrix",
-      "about": "关于 Motrix",
+      "title": "KAROX",
+      "about": "关于 KAROX",
       "preferences": "设置…",
       "checkForUpdates": "检查更新…",
-      "show": "显示 Motrix",
-      "hide": "隐藏 Motrix",
+      "show": "显示 KAROX",
+      "hide": "隐藏 KAROX",
       "hideOthers": "隐藏其他",
       "unhide": "显示全部",
-      "quit": "退出 Motrix"
+      "quit": "退出 KAROX"
     },
     "file": {
       "title": "文件"
@@ -2352,7 +2504,7 @@
         "publicCommands": "新增公开命令",
         "publicCommandsSchema": "公开命令格式已变更",
         "heap": "内存申请",
-        "engines": "Motrix 引擎版本",
+        "engines": "KAROX 引擎版本",
         "source": "包来源"
       }
     },
@@ -2394,9 +2546,9 @@
       "attentionGeneric": "请查看日志了解详情。",
       "viewIssue": "查看错误",
       "removeTitle": "移除插件",
-      "removeDesc": "移除该插件会同时删除它在 Motrix 中存储的数据。",
+      "removeDesc": "移除该插件会同时删除它在 KAROX 中存储的数据。",
       "uninstallConfirmTitle": "确认卸载 {{name}}？",
-      "uninstallConfirmDesc": "这将从 Motrix 中移除该插件及其存储的设置。"
+      "uninstallConfirmDesc": "这将从 KAROX 中移除该插件及其存储的设置。"
     },
     "permissions": {
       "empty": "此插件未请求任何权限。",
@@ -2424,13 +2576,13 @@
       "emptyHint": "插件产生的新活动会自动显示在这里。",
       "emptyFiltered": "当前级别下没有日志。"
     },
-    "lead": "为 Motrix 添加小功能。保留你信任的插件，关闭不再用的。",
+    "lead": "为 KAROX 添加小功能。保留你信任的插件，关闭不再用的。",
     "search": "查找插件",
     "registry": {
       "availableTitle": "可安装的插件",
       "featured": "精选",
       "byAuthor": "作者：{{name}}",
-      "requires": "需要 Motrix {{range}}",
+      "requires": "需要 KAROX {{range}}",
       "notInstalled": "未安装",
       "notFound": "插件「{{id}}」不在插件注册表中",
       "viewOnWebsite": "在 motrix.app 查看",
@@ -2446,7 +2598,7 @@
       "builtinUpdateTitle": "更新内置插件",
       "builtinConsentLead": "此更新请求了新的访问权限：",
       "revertToBundled": "还原为内置版本",
-      "restartRequired": "更新已安装，重启 Motrix 后完全生效。",
+      "restartRequired": "更新已安装，重启 KAROX 后完全生效。",
       "updateInstalled": "更新已安装。",
       "actionFailed": "操作未能完成。"
     },
@@ -2686,7 +2838,7 @@
       "error": {
         "invalidPayload": "扩展提交的请求格式不正确",
         "invalidUrlScheme": "URL 必须是 http: 或 https:",
-        "unsupportedKind": "此版本 Motrix 不支持 {{kind}} 类型下载",
+        "unsupportedKind": "此版本 KAROX 不支持 {{kind}} 类型下载",
         "unsupportedLive": "直播流暂不支持下载",
         "unsupportedMaster": "扩展发送了 master playlist，应为 variant",
         "unsupportedEncryption": "受 DRM 保护的内容无法下载",
@@ -2701,7 +2853,9 @@
         "cancelled": "已取消",
         "internalError": "内部错误：{{detail}}"
       }
-    }
+    },
+    "confirmBrowserDownloads": "从浏览器下载前先询问",
+    "confirmBrowserDownloadsDesc": "浏览器扩展交来的每个下载都显示下载对话框。"
   },
   "onboarding": {
     "disclaimer": {
@@ -2712,7 +2866,7 @@
         "chinese": "简体中文"
       },
       "summary": "继续前，请阅读以下内容。",
-      "body": "Motrix 仅提供下载管理功能，不提供、存储、托管或推荐任何下载内容。您应确保通过 Motrix 获取、使用或分享的内容已获得合法授权，并遵守适用的著作权及其他法律法规。因您下载、使用或分享内容产生的责任由您自行承担。点击「同意并继续」即表示您已阅读并理解本声明。",
+      "body": "KAROX 仅提供下载管理功能，不提供、存储、托管或推荐任何下载内容。您应确保通过 KAROX 获取、使用或分享的内容已获得合法授权，并遵守适用的著作权及其他法律法规。因您下载、使用或分享内容产生的责任由您自行承担。点击「同意并继续」即表示您已阅读并理解本声明。",
       "highlights": {
         "downloadManagement": "仅提供下载管理功能",
         "authorized": "已获得合法授权",
@@ -2894,15 +3048,23 @@
     "perSecond": "{{value}}/s"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "mo:// 协议已停用，请改用 motrix://。",
-    "deprecatedCommand": "此链接操作已停用，请使用 Motrix 内的操作控件。",
+    "title": "KAROX",
+    "deprecatedScheme": "mo:// 协议已停用，请改用 karox://。",
+    "deprecatedCommand": "此链接操作已停用，请使用 KAROX 内的操作控件。",
     "unsupportedCommand": "不支持此链接命令。",
     "unsupportedParameters": "此链接包含不支持的参数，未打开相关内容或执行更改。",
-    "invalidLink": "此 Motrix 链接无效。",
+    "invalidLink": "此 KAROX 链接无效。",
     "invalidSource": "链接必须包含一个有效的 HTTP、HTTPS、FTP 或 Magnet 地址。",
     "waitingMerged": "等待中的任务现已归入活动任务，已打开活动任务列表。",
     "stoppedSplit": "已停止的任务现按已完成和错误分类，已打开全部下载。",
     "invalidStatus": "下载分类无效，已打开全部下载。"
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix 仍在运行",
+      "message": "请退出 Motrix，然后重新启动 KAROX，以导入你的下载任务和设置。",
+      "detail": "你的 Motrix 数据未被更改。仅当 KAROX 还没有自己的下载任务时才会执行导入。"
+    },
+    "note": "此 Motrix 配置文件已复制到 KAROX，KAROX 现在使用 {{target}}。此文件夹中的内容均未被修改或删除，Motrix 仍可继续使用。"
   }
 }

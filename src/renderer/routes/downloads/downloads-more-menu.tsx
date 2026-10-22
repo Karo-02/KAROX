@@ -1,4 +1,4 @@
-import { CheckIcon, MoreIcon } from '@renderer/components/icons'
+import { CheckIcon, MoreIcon, QueueIcon } from '@renderer/components/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,8 +18,24 @@ import {
 } from '@shared/schemas/completion-shutdown'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useInRouterContext, useNavigate } from 'react-router'
+
+/** Opens the Queue Manager. Rendered only inside a router. */
+function QueuesMenuItem() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  return (
+    <DropdownMenuItem onClick={() => navigate('/queues')}>
+      <QueueIcon aria-hidden="true" />
+      <span>{t('nav.queues')}</span>
+    </DropdownMenuItem>
+  )
+}
 
 export function DownloadsMoreMenu() {
+  // The app always provides a router; an isolated mount may not, and then
+  // the Queues link is left out.
+  const inRouter = useInRouterContext()
   const { t } = useTranslation()
   const [state, setState] = useState<CompletionShutdownState | null>(null)
   const [pending, setPending] = useState(false)
@@ -176,6 +192,12 @@ export function DownloadsMoreMenu() {
         >
           {description}
         </p>
+        {inRouter ? (
+          <>
+            <DropdownMenuSeparator />
+            <QueuesMenuItem />
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )

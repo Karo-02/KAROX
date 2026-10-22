@@ -182,7 +182,7 @@ describe('AppImageIntegrationSection', () => {
     render(<AppImageIntegrationSection />)
     expect(
       await screen.findByText(
-        'Desktop integration is provided by another Motrix install.'
+        'Desktop integration is provided by another KAROX install.'
       )
     ).toBeVisible()
     expect(

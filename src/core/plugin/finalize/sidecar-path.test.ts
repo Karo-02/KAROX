@@ -13,6 +13,39 @@ describe('resolveFinalizeSidecarPath', () => {
     ).toBe('/custom/motrix-finalize-fs')
   })
 
+  it('reads KAROX_FINALIZE_FS_BIN and prefers it over the deprecated alias', () => {
+    expect(
+      resolveFinalizeSidecarPath({
+        extraResourceDir: '/app/extra',
+        isDev: false,
+        env: {
+          KAROX_FINALIZE_FS_BIN: '/new/finalize-fs',
+          MOTRIX_FINALIZE_FS_BIN: '/old/finalize-fs',
+        },
+      })
+    ).toBe('/new/finalize-fs')
+  })
+
+  it('names the KAROX variable when rejecting a relative override', () => {
+    expect(() =>
+      resolveFinalizeSidecarPath({
+        extraResourceDir: '/app/extra',
+        isDev: false,
+        env: { MOTRIX_FINALIZE_FS_BIN: 'relative/finalize-fs' },
+      })
+    ).toThrow('KAROX_FINALIZE_FS_BIN must be an absolute path')
+  })
+
+  it('treats an empty override as unset', () => {
+    expect(
+      resolveFinalizeSidecarPath({
+        extraResourceDir: '/app/extra',
+        isDev: false,
+        env: { KAROX_FINALIZE_FS_BIN: '' },
+      })
+    ).toBe(path.resolve('/app/bin', 'motrix-finalize-fs'))
+  })
+
   it('rejects a relative override', () => {
     expect(() =>
       resolveFinalizeSidecarPath({
