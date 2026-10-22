@@ -20,7 +20,10 @@ pub mod user_data;
 
 use serde_json::Value;
 
-pub const MOTRIX_FLATPAK_ID: &str = "app.motrix.native";
+/// KAROX's Flatpak application id; mirrors `BRAND.flatpakId` in
+/// `src/shared/brand.ts`. A side-by-side Motrix Flatpak (`app.motrix.native`)
+/// is a different app whose broker and endpoint this host never uses.
+pub const KAROX_FLATPAK_ID: &str = "io.github.Karo_02.KAROX";
 
 /// Preserve the v1 input semantics: any JSON object or array is accepted,
 /// `action` is ignored, and only the literal boolean `true` enables launch.

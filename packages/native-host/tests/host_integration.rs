@@ -38,7 +38,7 @@ impl Drop for TempDir {
 }
 
 fn user_data_for(home: &Path, app_data: &Path) -> PathBuf {
-    resolve_native_host_user_data_dir(current_platform(), home, Some(app_data.as_os_str()))
+    resolve_native_host_user_data_dir(current_platform(), home, Some(app_data.as_os_str()), None)
 }
 
 #[cfg(unix)]
@@ -73,29 +73,24 @@ fn set_endpoint_owner_only(path: &Path) {
 }
 
 fn run_host(home: &Path, app_data: &Path, wire: &[u8]) -> Output {
-    run_host_with_options(home, app_data, wire, None, &[])
+    run_host_with_options(home, app_data, wire, &[], &[])
 }
 
-fn run_host_with_bridge_override(
-    home: &Path,
-    app_data: &Path,
-    wire: &[u8],
-    bridge_data_dir: Option<&Path>,
-) -> Output {
-    run_host_with_options(home, app_data, wire, bridge_data_dir, &[])
+fn run_host_with_env(home: &Path, app_data: &Path, wire: &[u8], env: &[(&str, &Path)]) -> Output {
+    run_host_with_options(home, app_data, wire, env, &[])
 }
 
 /// Runs the host with extra post-argv0 arguments, mimicking the browser
 /// caller identity Chromium/Firefox pass over Native Messaging (§9.1).
 fn run_host_with_argv(home: &Path, app_data: &Path, wire: &[u8], argv: &[&str]) -> Output {
-    run_host_with_options(home, app_data, wire, None, argv)
+    run_host_with_options(home, app_data, wire, &[], argv)
 }
 
 fn run_host_with_options(
     home: &Path,
     app_data: &Path,
     wire: &[u8],
-    bridge_data_dir: Option<&Path>,
+    env: &[(&str, &Path)],
     argv: &[&str],
 ) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_motrix-native-host"));
@@ -105,14 +100,18 @@ fn run_host_with_options(
         .env("USERPROFILE", home)
         .env("APPDATA", app_data)
         .env("LOCALAPPDATA", home.join("AppData").join("Local"))
+        .env_remove("KAROX_BRIDGE_DATA_DIR")
         .env_remove("MOTRIX_BRIDGE_DATA_DIR")
+        .env_remove("KAROX_USER_DATA")
+        .env_remove("MOTRIX_USER_DATA")
+        .env_remove("XDG_CONFIG_HOME")
         .env_remove("FLATPAK_ID")
         .env_remove("SNAP")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    if let Some(bridge_data_dir) = bridge_data_dir {
-        command.env("MOTRIX_BRIDGE_DATA_DIR", bridge_data_dir);
+    for (name, value) in env {
+        command.env(name, value);
     }
     let mut child = command.spawn().expect("spawn native host");
     child
@@ -173,7 +172,7 @@ fn serve_bridge(requests: usize) -> (u16, JoinHandle<Vec<String>>) {
             let request = read_request_head(&mut stream);
 
             if request.starts_with("GET /discovery HTTP/1.1\r\n") {
-                let discovery_body = r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"i","appVersion":"2.0.0"}"#;
+                let discovery_body = r#"{"app":"motrix-bridge","product":"karox","apiVersion":1,"instanceId":"i","appVersion":"2.0.0"}"#;
                 let discovery_response = format!(
                     "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{discovery_body}",
                     discovery_body.len()
@@ -255,9 +254,8 @@ fn subprocess_returns_exact_pair_frame_and_never_logs_nonce_or_local_token() {
     assert!(!log.contains("endpoint-secret"));
 }
 
-#[test]
-fn subprocess_reads_endpoint_from_the_shared_bridge_override() {
-    let temp = TempDir::new("shared-bridge");
+fn assert_reads_endpoint_from_bridge_env(label: &str, env_name: &str) {
+    let temp = TempDir::new(label);
     let app_data = temp.path.join("Roaming");
     let bridge_dir = temp.path.join("snap").join("common").join("bridge");
     fs::create_dir_all(&bridge_dir).expect("create shared bridge directory");
@@ -269,11 +267,11 @@ fn subprocess_reads_endpoint_from_the_shared_bridge_override() {
     )
     .expect("write endpoint");
 
-    let output = run_host_with_bridge_override(
+    let output = run_host_with_env(
         &temp.path,
         &app_data,
         &encode(&json!({ "allowLaunch": false })),
-        Some(&bridge_dir),
+        &[(env_name, &bridge_dir)],
     );
     assert!(output.status.success());
     assert!(output.stderr.is_empty());
@@ -282,6 +280,128 @@ fn subprocess_reads_endpoint_from_the_shared_bridge_override() {
         json!({ "action": "requestPair", "protocolVersion": 1, "port": port, "nonce": NONCE })
     );
     server.join().expect("fake bridge thread");
+}
+
+#[test]
+fn subprocess_reads_endpoint_from_the_shared_bridge_override() {
+    assert_reads_endpoint_from_bridge_env("shared-bridge", "KAROX_BRIDGE_DATA_DIR");
+}
+
+#[test]
+fn subprocess_still_honours_the_deprecated_motrix_bridge_override() {
+    assert_reads_endpoint_from_bridge_env("legacy-bridge", "MOTRIX_BRIDGE_DATA_DIR");
+}
+
+#[test]
+fn subprocess_prefers_the_karox_bridge_override_over_the_motrix_alias() {
+    let temp = TempDir::new("bridge-precedence");
+    let app_data = temp.path.join("Roaming");
+    let karox_bridge = temp.path.join("karox-bridge");
+    let motrix_bridge = temp.path.join("motrix-bridge");
+    fs::create_dir_all(&karox_bridge).expect("create karox bridge directory");
+    fs::create_dir_all(&motrix_bridge).expect("create motrix bridge directory");
+
+    let (port, server) = serve_bridge(2);
+    fs::write(
+        karox_bridge.join("endpoint.json"),
+        format!(r#"{{"port":{port},"pid":1,"writtenAt":0}}"#),
+    )
+    .expect("write karox endpoint");
+    // Port 1 is never a live bridge, so reading this file would fail the test.
+    fs::write(
+        motrix_bridge.join("endpoint.json"),
+        r#"{"port":1,"pid":1,"writtenAt":0}"#,
+    )
+    .expect("write motrix endpoint");
+
+    let output = run_host_with_env(
+        &temp.path,
+        &app_data,
+        &encode(&json!({ "allowLaunch": false })),
+        &[
+            ("KAROX_BRIDGE_DATA_DIR", &karox_bridge),
+            ("MOTRIX_BRIDGE_DATA_DIR", &motrix_bridge),
+        ],
+    );
+    assert!(output.status.success());
+    assert_eq!(
+        decode_only_frame(&output.stdout),
+        json!({ "action": "requestPair", "protocolVersion": 1, "port": port, "nonce": NONCE })
+    );
+    server.join().expect("fake bridge thread");
+}
+
+#[test]
+fn subprocess_resolves_the_bridge_under_the_karox_user_data_override() {
+    let temp = TempDir::new("user-data-override");
+    let app_data = temp.path.join("Roaming");
+    let profile = temp.path.join("custom-profile");
+    let bridge_dir = profile.join("bridge");
+    fs::create_dir_all(&bridge_dir).expect("create bridge directory");
+
+    let (port, server) = serve_bridge(2);
+    fs::write(
+        bridge_dir.join("endpoint.json"),
+        format!(r#"{{"port":{port},"pid":1,"writtenAt":0}}"#),
+    )
+    .expect("write endpoint");
+
+    let output = run_host_with_env(
+        &temp.path,
+        &app_data,
+        &encode(&json!({ "allowLaunch": false })),
+        &[("KAROX_USER_DATA", &profile)],
+    );
+    assert!(output.status.success());
+    assert_eq!(
+        decode_only_frame(&output.stdout),
+        json!({ "action": "requestPair", "protocolVersion": 1, "port": port, "nonce": NONCE })
+    );
+    server.join().expect("fake bridge thread");
+}
+
+#[test]
+fn subprocess_never_reads_a_side_by_side_motrix_profile_endpoint() {
+    let temp = TempDir::new("motrix-profile");
+    let app_data = temp.path.join("Roaming");
+    let karox_profile = user_data_for(&temp.path, &app_data);
+    assert_eq!(
+        karox_profile.file_name().and_then(|name| name.to_str()),
+        Some("KAROX")
+    );
+    let app_data_root = karox_profile.parent().expect("profile parent");
+
+    // A live bridge recorded only in the Motrix profile (both the macOS/
+    // Windows `Motrix` and the Linux `motrix` spelling) must stay invisible.
+    let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind motrix bridge");
+    let port = listener.local_addr().expect("motrix bridge address").port();
+    for name in ["Motrix", "motrix"] {
+        let bridge_dir = app_data_root.join(name).join("bridge");
+        fs::create_dir_all(&bridge_dir).expect("create motrix bridge directory");
+        fs::write(
+            bridge_dir.join("endpoint.json"),
+            format!(r#"{{"port":{port},"pid":1,"writtenAt":0}}"#),
+        )
+        .expect("write motrix endpoint");
+    }
+
+    let output = run_host(
+        &temp.path,
+        &app_data,
+        &encode(&json!({ "allowLaunch": false })),
+    );
+    assert!(output.status.success());
+    assert_eq!(
+        decode_only_frame(&output.stdout),
+        json!({ "error": "motrix-not-running" })
+    );
+    listener
+        .set_nonblocking(true)
+        .expect("make motrix bridge non-blocking");
+    assert!(
+        listener.accept().is_err(),
+        "the host contacted the Motrix bridge"
+    );
 }
 
 #[test]

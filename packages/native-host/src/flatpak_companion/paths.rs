@@ -4,6 +4,7 @@ use std::path::{Component, Path, PathBuf};
 use super::{CompanionError, FLATPAK_COMPANION_BINARY};
 
 const MANIFEST_FILE_NAME: &str = "app.motrix.bridge.json";
+const COMPANION_DIR_NAME: &str = "karox";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ManifestFamily {
@@ -64,12 +65,15 @@ pub fn resolve_companion_paths(
         Some(value) if !value.is_empty() => absolute_root(value, "XDG_CONFIG_HOME")?,
         Some(_) | None => home.join(".config"),
     };
+    // KAROX-owned directories: a side-by-side Motrix companion lives under
+    // `motrix/native-messaging` with the same file names, and its config would
+    // otherwise read as ours and let an install silently replace it.
     let binary = data_home
-        .join("motrix")
+        .join(COMPANION_DIR_NAME)
         .join("native-messaging")
         .join(FLATPAK_COMPANION_BINARY);
     let config = config_home
-        .join("motrix")
+        .join(COMPANION_DIR_NAME)
         .join("native-messaging")
         .join("flatpak-companion.json");
     let manifests = vec![

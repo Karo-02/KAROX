@@ -123,7 +123,7 @@ describe('resolveNativeHostBinaryPath', () => {
   it('writes the Windows arm64 executable path into browser manifests', async () => {
     const root = await mkdtemp(join(tmpdir(), 'motrix-native-host-path-'))
     try {
-      const resourcesPath = join(root, 'Motrix', 'resources')
+      const resourcesPath = join(root, 'KAROX', 'resources')
       const windowsRoamingAppData = join(root, 'Roaming')
       const hostBinaryPath = resolveNativeHostBinaryPath({
         platform: 'win32',
@@ -138,6 +138,8 @@ describe('resolveNativeHostBinaryPath', () => {
         platform: 'win32',
         windowsRoamingAppData,
         registryWriter: async () => {},
+        registryReader: async (queries) =>
+          queries.map(() => ({ exists: false as const })),
       })
 
       await installer.syncManifests({
@@ -147,7 +149,10 @@ describe('resolveNativeHostBinaryPath', () => {
 
       const manifest = JSON.parse(
         await readFile(
-          join(windowsRoamingAppData, 'Motrix/bridge/manifests/chrome.json'),
+          join(
+            windowsRoamingAppData,
+            'KAROX/bridge/manifests/app.motrix.bridge.chrome.json'
+          ),
           'utf8'
         )
       )

@@ -28,10 +28,10 @@ cd Motrix-Native-Host-<version>-linux-<arch>
 The installer copies the companion to:
 
 ```text
-$XDG_DATA_HOME/motrix/native-messaging/motrix-flatpak-native-host
+$XDG_DATA_HOME/karox/native-messaging/motrix-flatpak-native-host
 ```
 
-When `XDG_DATA_HOME` is unset, it uses `~/.local/share`. Configuration is stored at `$XDG_CONFIG_HOME/motrix/native-messaging/flatpak-companion.json`, falling back to `~/.config`. The installer writes user-level Native Messaging manifests for Chrome, Chromium, Edge, and Firefox.
+When `XDG_DATA_HOME` is unset, it uses `~/.local/share`. Configuration is stored at `$XDG_CONFIG_HOME/karox/native-messaging/flatpak-companion.json`, falling back to `~/.config`. The installer writes user-level Native Messaging manifests for Chrome, Chromium, Edge, and Firefox.
 
 If Flatpak is installed at a nonstandard absolute path, use:
 

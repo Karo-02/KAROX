@@ -120,11 +120,11 @@ fn resolves_xdg_and_documented_fallback_paths() {
     let fallback = resolve_companion_paths(&home, None, None).expect("fallback paths");
     assert_eq!(
         fallback.binary,
-        home.join(".local/share/motrix/native-messaging/motrix-flatpak-native-host")
+        home.join(".local/share/karox/native-messaging/motrix-flatpak-native-host")
     );
     assert_eq!(
         fallback.config,
-        home.join(".config/motrix/native-messaging/flatpak-companion.json")
+        home.join(".config/karox/native-messaging/flatpak-companion.json")
     );
     assert_eq!(fallback.manifests.len(), 4);
     assert_eq!(
@@ -385,7 +385,7 @@ fn install_rejects_symlinked_or_other_writable_private_directories() {
     symlink(&redirect, &symlink_paths.data_root).expect("symlink data root");
     let allowlist = embedded_allowlist().expect("allowlist");
     assert!(install_companion(&symlink_paths, &source, &flatpak, &allowlist, true,).is_err());
-    assert!(!redirect.join("motrix").exists());
+    assert!(!redirect.join("karox").exists());
     assert!(uninstall_companion(&symlink_paths).is_err());
 
     let writable_temp = TempDir::new("writable-parent");
@@ -661,14 +661,14 @@ fn process_runtime_uses_fixed_flatpak_commands_and_rejects_stdout_pollution() {
     let script = format!(
         "#!/bin/sh\n\
          if [ \"$#\" -eq 2 ]; then\n\
-           [ \"$1\" = run ] && [ \"$2\" = app.motrix.native ] || exit 91\n\
+           [ \"$1\" = run ] && [ \"$2\" = io.github.Karo_02.KAROX ] || exit 91\n\
            : > {}\n\
            exit 0\n\
          fi\n\
          [ \"$#\" -eq 3 ] || exit 92\n\
          [ \"$1\" = run ] || exit 93\n\
          [ \"$2\" = --command=motrix-native-host-broker ] || exit 94\n\
-         [ \"$3\" = app.motrix.native ] || exit 95\n\
+         [ \"$3\" = io.github.Karo_02.KAROX ] || exit 95\n\
          cat >/dev/null\n\
          printf '{}'\n",
         shell_quote(&marker),

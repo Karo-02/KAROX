@@ -3,12 +3,14 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::thread;
 
-use crate::MOTRIX_FLATPAK_ID;
+use crate::KAROX_FLATPAK_ID;
 use crate::user_data::{NativeHostPlatform, absolute_directory_from_env, current_platform};
 
 const SNAPCTL: &str = "/usr/bin/snapctl";
-const SNAP_LAUNCH_URI: &str = "motrix://bridge/native-host";
-const FLATPAK_MOTRIX_LAUNCHER: &str = "/app/bin/start-motrix";
+// Primary KAROX deep-link scheme (`BRAND.scheme`); the retired `motrix:`
+// scheme would reach a side-by-side Motrix instead.
+const SNAP_LAUNCH_URI: &str = "karox://bridge/native-host";
+const FLATPAK_MOTRIX_LAUNCHER: &str = "/app/bin/start-karox";
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LaunchCommand {
@@ -40,7 +42,7 @@ pub fn flatpak_launch_decision(
     let Some(flatpak_id) = flatpak_id else {
         return FlatpakLaunchDecision::NotFlatpak;
     };
-    if flatpak_id != OsStr::new(MOTRIX_FLATPAK_ID) {
+    if flatpak_id != OsStr::new(KAROX_FLATPAK_ID) {
         return FlatpakLaunchDecision::InvalidEnvironment;
     }
     FlatpakLaunchDecision::Launch(LaunchCommand {
@@ -68,6 +70,10 @@ pub fn snap_launch_decision(
     })
 }
 
+/// Install locations of the KAROX desktop app (electron-builder `productName`
+/// `KAROX`, Linux `executableName` `karox`). A Motrix install is never a
+/// candidate: launching it could not produce the KAROX endpoint.
+// TODO(rebrand): rename `motrix_candidates`/`find_motrix_path`/`launch_motrix`.
 pub fn motrix_candidates(
     platform: NativeHostPlatform,
     home: Option<&Path>,
@@ -75,27 +81,27 @@ pub fn motrix_candidates(
 ) -> Vec<PathBuf> {
     match platform {
         NativeHostPlatform::Darwin => {
-            let mut candidates = vec![PathBuf::from("/Applications/Motrix.app")];
+            let mut candidates = vec![PathBuf::from("/Applications/KAROX.app")];
             if let Some(home) = home {
-                candidates.push(home.join("Applications").join("Motrix.app"));
+                candidates.push(home.join("Applications").join("KAROX.app"));
             }
             candidates
         }
         NativeHostPlatform::Linux => vec![
-            PathBuf::from("/usr/bin/motrix"),
-            PathBuf::from("/opt/Motrix/motrix"),
-            PathBuf::from("/usr/local/bin/motrix"),
+            PathBuf::from("/usr/bin/karox"),
+            PathBuf::from("/opt/KAROX/karox"),
+            PathBuf::from("/usr/local/bin/karox"),
         ],
         NativeHostPlatform::Win32 => {
-            let mut candidates = vec![PathBuf::from(r"C:\Program Files\Motrix\Motrix.exe")];
+            let mut candidates = vec![PathBuf::from(r"C:\Program Files\KAROX\KAROX.exe")];
             if let Some(local_app_data) = local_app_data
                 && !local_app_data.to_string_lossy().trim().is_empty()
             {
                 candidates.push(
                     PathBuf::from(local_app_data)
                         .join("Programs")
-                        .join("Motrix")
-                        .join("Motrix.exe"),
+                        .join("KAROX")
+                        .join("KAROX.exe"),
                 );
             }
             candidates
@@ -212,8 +218,8 @@ mod tests {
                 None,
             ),
             vec![
-                PathBuf::from("/Applications/Motrix.app"),
-                PathBuf::from("/Users/me/Applications/Motrix.app"),
+                PathBuf::from("/Applications/KAROX.app"),
+                PathBuf::from("/Users/me/Applications/KAROX.app"),
             ]
         );
     }
@@ -223,9 +229,9 @@ mod tests {
         assert_eq!(
             motrix_candidates(NativeHostPlatform::Linux, None, None),
             vec![
-                PathBuf::from("/usr/bin/motrix"),
-                PathBuf::from("/opt/Motrix/motrix"),
-                PathBuf::from("/usr/local/bin/motrix"),
+                PathBuf::from("/usr/bin/karox"),
+                PathBuf::from("/opt/KAROX/karox"),
+                PathBuf::from("/usr/local/bin/karox"),
             ]
         );
     }
@@ -239,11 +245,11 @@ mod tests {
                 Some(OsStr::new("C:/Users/me/AppData/Local")),
             ),
             vec![
-                PathBuf::from(r"C:\Program Files\Motrix\Motrix.exe"),
+                PathBuf::from(r"C:\Program Files\KAROX\KAROX.exe"),
                 PathBuf::from("C:/Users/me/AppData/Local")
                     .join("Programs")
-                    .join("Motrix")
-                    .join("Motrix.exe"),
+                    .join("KAROX")
+                    .join("KAROX.exe"),
             ]
         );
     }
@@ -254,10 +260,10 @@ mod tests {
         assert_eq!(
             flatpak_launch_decision(
                 NativeHostPlatform::Linux,
-                Some(OsStr::new("app.motrix.native")),
+                Some(OsStr::new("io.github.Karo_02.KAROX")),
             ),
             FlatpakLaunchDecision::Launch(LaunchCommand {
-                program: PathBuf::from("/app/bin/start-motrix"),
+                program: PathBuf::from("/app/bin/start-karox"),
                 args: Vec::new(),
             })
         );
@@ -269,7 +275,8 @@ mod tests {
             "",
             " ",
             "org.example.Other",
-            "app.motrix.native/../../other",
+            "app.motrix.native",
+            "io.github.Karo_02.KAROX/../../other",
         ] {
             assert_eq!(
                 flatpak_launch_decision(NativeHostPlatform::Linux, Some(OsStr::new(invalid)),),
@@ -287,7 +294,7 @@ mod tests {
         assert_eq!(
             flatpak_launch_decision(
                 NativeHostPlatform::Darwin,
-                Some(OsStr::new("app.motrix.native")),
+                Some(OsStr::new("io.github.Karo_02.KAROX")),
             ),
             FlatpakLaunchDecision::NotFlatpak
         );
@@ -305,7 +312,7 @@ mod tests {
                 program: PathBuf::from("/usr/bin/snapctl"),
                 args: vec![
                     OsStr::new("user-open").to_os_string(),
-                    OsStr::new("motrix://bridge/native-host").to_os_string(),
+                    OsStr::new("karox://bridge/native-host").to_os_string(),
                 ],
             })
         );

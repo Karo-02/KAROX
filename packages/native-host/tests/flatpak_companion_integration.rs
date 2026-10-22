@@ -62,7 +62,8 @@ fn command_with_home(program: &Path, temp: &TempDir) -> Command {
         .env("XDG_DATA_HOME", temp.path.join("data"))
         .env("XDG_CONFIG_HOME", temp.path.join("config"))
         .env_remove("FLATPAK_ID")
-        .env_remove("MOTRIX_BRIDGE_DATA_DIR");
+        .env_remove("MOTRIX_BRIDGE_DATA_DIR")
+        .env_remove("KAROX_BRIDGE_DATA_DIR");
     command
 }
 
@@ -83,7 +84,7 @@ fn install_companion(temp: &TempDir, flatpak: &Path) -> PathBuf {
         String::from_utf8_lossy(&output.stderr)
     );
     temp.path
-        .join("data/motrix/native-messaging/motrix-flatpak-native-host")
+        .join("data/karox/native-messaging/motrix-flatpak-native-host")
 }
 
 fn install_companion_with_umask(temp: &TempDir, flatpak: &Path, umask: &str) -> PathBuf {
@@ -101,6 +102,7 @@ fn install_companion_with_umask(temp: &TempDir, flatpak: &Path, umask: &str) -> 
         .env("XDG_CONFIG_HOME", temp.path.join("config"))
         .env_remove("FLATPAK_ID")
         .env_remove("MOTRIX_BRIDGE_DATA_DIR")
+        .env_remove("KAROX_BRIDGE_DATA_DIR")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -112,7 +114,7 @@ fn install_companion_with_umask(temp: &TempDir, flatpak: &Path, umask: &str) -> 
         String::from_utf8_lossy(&output.stderr)
     );
     temp.path
-        .join("data/motrix/native-messaging/motrix-flatpak-native-host")
+        .join("data/karox/native-messaging/motrix-flatpak-native-host")
 }
 
 fn assert_mode(path: &Path, expected: u32) {
@@ -182,11 +184,11 @@ fn install_uses_private_modes_even_with_a_permissive_umask() {
         temp.path.join("home/.mozilla"),
         temp.path.join("home/.mozilla/native-messaging-hosts"),
         temp.path.join("data"),
-        temp.path.join("data/motrix"),
-        temp.path.join("data/motrix/native-messaging"),
+        temp.path.join("data/karox"),
+        temp.path.join("data/karox/native-messaging"),
         temp.path.join("config"),
-        temp.path.join("config/motrix"),
-        temp.path.join("config/motrix/native-messaging"),
+        temp.path.join("config/karox"),
+        temp.path.join("config/karox/native-messaging"),
         temp.path.join("config/google-chrome"),
         temp.path.join("config/google-chrome/NativeMessagingHosts"),
         temp.path.join("config/chromium"),
@@ -200,7 +202,7 @@ fn install_uses_private_modes_even_with_a_permissive_umask() {
     assert_mode(
         &temp
             .path
-            .join("config/motrix/native-messaging/flatpak-companion.json"),
+            .join("config/karox/native-messaging/flatpak-companion.json"),
         0o600,
     );
     for manifest in [
@@ -231,7 +233,7 @@ fn installed_companion_validates_caller_and_reencodes_broker_output() {
          [ \"$#\" -eq 3 ] || exit 91\n\
          [ \"$1\" = run ] || exit 92\n\
          [ \"$2\" = --command=motrix-native-host-broker ] || exit 93\n\
-         [ \"$3\" = app.motrix.native ] || exit 94\n\
+         [ \"$3\" = io.github.Karo_02.KAROX ] || exit 94\n\
          printf x >> {}\n\
          cat >/dev/null\n\
          printf '{}'\n",

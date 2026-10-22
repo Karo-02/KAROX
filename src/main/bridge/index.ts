@@ -391,6 +391,7 @@ export async function syncNativeMessagingManifests(args: {
     permissionDenied ||= code === 'EACCES' || code === 'EPERM'
     warn(
       `Native Messaging registration failed: ${JSON.stringify({
+        host: failure.host,
         browser: failure.browser,
         path: failure.path,
         operation: failure.operation,

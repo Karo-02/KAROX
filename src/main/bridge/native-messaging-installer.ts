@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process'
 import { chmod, lstat, mkdir, readFile, rm } from 'node:fs/promises'
-import { dirname, isAbsolute, join, posix } from 'node:path'
+import { dirname, isAbsolute, join, posix, win32 } from 'node:path'
 import { promisify } from 'node:util'
+import { BRAND } from '@shared/brand'
 import writeFileAtomic from 'write-file-atomic'
 import type { AppImageNativeHost } from './appimage-native-host'
 
@@ -15,14 +16,36 @@ const execFileAsync = promisify(execFile)
  * `chrome-extension://<id>/` URLs; Firefox expects a plain `allowed_extensions`
  * ID array. The host binary path is identical across browsers.
  *
+ * Two host names are registered:
+ *
+ * - `app.karox.bridge` is KAROX's own name (the KAROX extension connects to
+ *   it) and is always (re)written.
+ * - `app.motrix.bridge` is shared with the official Motrix extension and a
+ *   side-by-side Motrix install. KAROX claims it only while nobody else holds
+ *   it: an existing registration that points at another program is reported
+ *   as a conflict and left untouched, and unregister removes only KAROX's own.
+ *
  * On macOS/Linux each browser reads a host manifest from its own directory.
- * On Windows discovery is registry-based: we emit the JSON files under a
- * private Motrix folder and register a per-browser HKCU key whose default
- * value points at the matching JSON file (Chrome, Edge, and Firefox each use
- * a separate registry hive, e.g. Google\Chrome vs Microsoft\Edge).
+ * On Windows discovery is registry-based: we emit the JSON files under
+ * KAROX's private `<AppData>\KAROX\bridge\manifests` folder and register a
+ * per-browser HKCU key whose default value points at the matching JSON file
+ * (Chrome, Edge, and Firefox each use a separate registry hive, e.g.
+ * Google\Chrome vs Microsoft\Edge).
  */
 
 export type Platform = 'darwin' | 'linux' | 'win32'
+
+/** Host name shared with the official Motrix extension and a Motrix install. */
+export const SHARED_HOST_NAME = 'app.motrix.bridge'
+/** KAROX's own host name, used by the KAROX browser extension. */
+export const KAROX_HOST_NAME = 'app.karox.bridge'
+export type NativeMessagingHostName =
+  | typeof SHARED_HOST_NAME
+  | typeof KAROX_HOST_NAME
+const HOST_NAMES: readonly NativeMessagingHostName[] = [
+  SHARED_HOST_NAME,
+  KAROX_HOST_NAME,
+]
 
 export interface ManifestPaths {
   chrome: string
@@ -47,12 +70,28 @@ export interface RegistryEntry {
 
 export type RegistryView = '32' | '64'
 
-const MANIFEST_NAME = 'app.motrix.bridge.json'
-const MANIFEST_HOST_NAME = 'app.motrix.bridge'
-const MANIFEST_DESCRIPTION = 'Motrix browser download bridge'
+/** The current state of one registry key's default value. */
+export type RegistryValue =
+  | { exists: false }
+  /** `value` is null when the key exists without a string default value. */
+  | { exists: true; value: string | null }
+
+export interface RegistryQuery {
+  entry: RegistryEntry
+  view: RegistryView
+}
+
+const MANIFEST_DESCRIPTIONS: Record<NativeMessagingHostName, string> = {
+  [SHARED_HOST_NAME]: 'Motrix browser download bridge',
+  [KAROX_HOST_NAME]: `${BRAND.productName} browser download bridge`,
+}
 const WINDOWS_REGISTRY_VIEWS: RegistryView[] = ['32', '64']
 const FLATPAK_COMPANION_BINARY = 'motrix-flatpak-native-host'
+// TODO(rebrand): rename together with the `motrix-native-host` binary.
 export const DEVELOPMENT_HOST_CONFIG_NAME = 'motrix-native-host.dev.json'
+export const MANIFEST_CONFLICT_MESSAGE = 'Native Messaging manifest conflict'
+export const REGISTRY_CONFLICT_MESSAGE =
+  'Native Messaging registration belongs to another program'
 
 interface ManifestOwnership {
   allowed_extensions?: unknown
@@ -75,15 +114,17 @@ function isFlatpakCompanionManifest(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false
   const manifest = value as ManifestOwnership
   if (
-    manifest.name === MANIFEST_HOST_NAME &&
-    manifest.description === MANIFEST_DESCRIPTION &&
+    manifest.name === SHARED_HOST_NAME &&
+    manifest.description === MANIFEST_DESCRIPTIONS[SHARED_HOST_NAME] &&
     manifest.type === 'stdio' &&
     typeof manifest.path === 'string' &&
     !manifest.path.includes('\0') &&
     posix.isAbsolute(manifest.path) &&
     posix.normalize(manifest.path) === manifest.path &&
+    // KAROX's companion installs under `karox/`; a Motrix companion under
+    // `motrix/` is another program's registration, not one to defer to.
     manifest.path.endsWith(
-      `/motrix/native-messaging/${FLATPAK_COMPANION_BINARY}`
+      `/karox/native-messaging/${FLATPAK_COMPANION_BINARY}`
     )
   ) {
     const keys = Object.keys(value).sort().join(',')
@@ -103,11 +144,26 @@ function isFlatpakCompanionManifest(value: unknown): boolean {
   return false
 }
 
-function isOwnedManifest(value: unknown, hostBinaryPath: string): boolean {
+function isOwnedManifest(
+  value: unknown,
+  hostName: NativeMessagingHostName,
+  hostBinaryPath: string,
+  samePath: (left: string, right: string) => boolean = (left, right) =>
+    left === right
+): boolean {
   if (typeof value !== 'object' || value === null) return false
   const manifest = value as ManifestOwnership
   return (
-    manifest.name === MANIFEST_HOST_NAME && manifest.path === hostBinaryPath
+    manifest.name === hostName &&
+    typeof manifest.path === 'string' &&
+    samePath(manifest.path, hostBinaryPath)
+  )
+}
+
+/** Windows paths compare case-insensitively and with either separator. */
+function sameWindowsPath(left: string, right: string): boolean {
+  return (
+    win32.normalize(left).toLowerCase() === win32.normalize(right).toLowerCase()
   )
 }
 
@@ -115,13 +171,15 @@ export function computeManifestPaths(
   platform: Platform,
   home: string,
   windowsRoamingAppData?: string,
-  env: NodeJS.ProcessEnv = {}
+  env: NodeJS.ProcessEnv = {},
+  hostName: NativeMessagingHostName = SHARED_HOST_NAME
 ): ManifestPaths {
+  const manifestName = `${hostName}.json`
   if (platform === 'darwin') {
     return {
-      chrome: `${home}/Library/Application Support/Google/Chrome/NativeMessagingHosts/${MANIFEST_NAME}`,
-      firefox: `${home}/Library/Application Support/Mozilla/NativeMessagingHosts/${MANIFEST_NAME}`,
-      edge: `${home}/Library/Application Support/Microsoft Edge/NativeMessagingHosts/${MANIFEST_NAME}`,
+      chrome: `${home}/Library/Application Support/Google/Chrome/NativeMessagingHosts/${manifestName}`,
+      firefox: `${home}/Library/Application Support/Mozilla/NativeMessagingHosts/${manifestName}`,
+      edge: `${home}/Library/Application Support/Microsoft Edge/NativeMessagingHosts/${manifestName}`,
     }
   }
   if (platform === 'linux') {
@@ -134,21 +192,28 @@ export function computeManifestPaths(
         ? env.CHROME_CONFIG_HOME
         : config
     return {
-      chrome: `${chromeConfig}/google-chrome/NativeMessagingHosts/${MANIFEST_NAME}`,
-      chromium: `${chromeConfig}/chromium/NativeMessagingHosts/${MANIFEST_NAME}`,
-      firefox: `${home}/.mozilla/native-messaging-hosts/${MANIFEST_NAME}`,
-      edge: `${config}/microsoft-edge/NativeMessagingHosts/${MANIFEST_NAME}`,
+      chrome: `${chromeConfig}/google-chrome/NativeMessagingHosts/${manifestName}`,
+      chromium: `${chromeConfig}/chromium/NativeMessagingHosts/${manifestName}`,
+      firefox: `${home}/.mozilla/native-messaging-hosts/${manifestName}`,
+      edge: `${config}/microsoft-edge/NativeMessagingHosts/${manifestName}`,
     }
   }
   // win32: registry-based discovery. Use the resolved Roaming AppData known
   // folder when available because enterprise folder redirection can move it
-  // outside the user's home directory.
+  // outside the user's home directory. The files live in KAROX's own profile
+  // (`BRAND.productName`, as pinned by platform/services.ts), never in the
+  // `Motrix` folder a side-by-side Motrix writes its manifests to.
   const roamingAppData = windowsRoamingAppData ?? `${home}/AppData/Roaming`
-  const manifestDir = join(roamingAppData, 'Motrix', 'bridge', 'manifests')
+  const manifestDir = join(
+    roamingAppData,
+    BRAND.productName,
+    'bridge',
+    'manifests'
+  )
   return {
-    chrome: join(manifestDir, 'chrome.json'),
-    edge: join(manifestDir, 'edge.json'),
-    firefox: join(manifestDir, 'firefox.json'),
+    chrome: join(manifestDir, `${hostName}.chrome.json`),
+    edge: join(manifestDir, `${hostName}.edge.json`),
+    firefox: join(manifestDir, `${hostName}.firefox.json`),
   }
 }
 
@@ -161,7 +226,8 @@ export function computeManifestPaths(
  */
 export function computeRegistryEntries(
   platform: Platform,
-  paths: ManifestPaths
+  paths: ManifestPaths,
+  hostName: NativeMessagingHostName = SHARED_HOST_NAME
 ): RegistryEntry[] {
   if (platform !== 'win32') return []
   // Chrome, Firefox, and Edge each discover the host through their own HKCU
@@ -176,7 +242,7 @@ export function computeRegistryEntries(
       ? [
           {
             hive: 'HKCU',
-            keyPath: `SOFTWARE\\${vendor}\\NativeMessagingHosts\\${MANIFEST_HOST_NAME}`,
+            keyPath: `SOFTWARE\\${vendor}\\NativeMessagingHosts\\${hostName}`,
             value: manifest,
           },
         ]
@@ -210,6 +276,21 @@ function quotePowerShellLiteral(value: string): string {
   return `'${value.replaceAll("'", "''")}'`
 }
 
+function powerShellRegistryView(view: RegistryView): string {
+  return view === '32' ? 'Registry32' : 'Registry64'
+}
+
+async function runPowerShell(script: string): Promise<string> {
+  const { stdout } = await execFileAsync('powershell.exe', [
+    '-NoLogo',
+    '-NoProfile',
+    '-NonInteractive',
+    '-Command',
+    script,
+  ])
+  return String(stdout)
+}
+
 /**
  * Deletes a Native Messaging registry key through the .NET registry API.
  * DeleteSubKeyTree(..., false) is idempotent for a missing key while access
@@ -219,24 +300,73 @@ async function regDeleteKey(
   entry: RegistryEntry,
   view: RegistryView
 ): Promise<void> {
-  const registryView = view === '32' ? 'Registry32' : 'Registry64'
   const keyPath = quotePowerShellLiteral(entry.keyPath)
-  const script = [
-    "$ErrorActionPreference = 'Stop'",
-    `$baseKey = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, [Microsoft.Win32.RegistryView]::${registryView})`,
-    'try {',
-    `  $baseKey.DeleteSubKeyTree(${keyPath}, $false)`,
-    '} finally {',
-    '  $baseKey.Dispose()',
-    '}',
-  ].join('\n')
-  await execFileAsync('powershell.exe', [
-    '-NoLogo',
-    '-NoProfile',
-    '-NonInteractive',
-    '-Command',
-    script,
-  ])
+  await runPowerShell(
+    [
+      "$ErrorActionPreference = 'Stop'",
+      `$baseKey = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, [Microsoft.Win32.RegistryView]::${powerShellRegistryView(view)})`,
+      'try {',
+      `  $baseKey.DeleteSubKeyTree(${keyPath}, $false)`,
+      '} finally {',
+      '  $baseKey.Dispose()',
+      '}',
+    ].join('\n')
+  )
+}
+
+/**
+ * Reads the default value of every queried key in one PowerShell process.
+ * The comma-separated results are `-` (no key), `?` (key without a string
+ * default value), or `+` followed by the UTF-8 value in base64, so console
+ * code pages cannot corrupt a non-ASCII path. Access and other failures
+ * reject the whole read.
+ */
+async function regReadDefaultValues(
+  queries: readonly RegistryQuery[]
+): Promise<RegistryValue[]> {
+  if (queries.length === 0) return []
+  // `<view>|<key path>` strings split at the first `|` (the view never holds
+  // one); a flat string array avoids PowerShell unrolling a nested array.
+  const items = queries
+    .map(({ entry, view }) =>
+      quotePowerShellLiteral(`${powerShellRegistryView(view)}|${entry.keyPath}`)
+    )
+    .join(',\n  ')
+  const stdout = await runPowerShell(
+    [
+      "$ErrorActionPreference = 'Stop'",
+      `$queries = @(\n  ${items}\n)`,
+      '$lines = foreach ($query in $queries) {',
+      "  $parts = $query.Split([char]'|', 2)",
+      '  $baseKey = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, [Microsoft.Win32.RegistryView]($parts[0]))',
+      '  try {',
+      '    $key = $baseKey.OpenSubKey($parts[1])',
+      "    if ($null -eq $key) { '-' } else {",
+      '      try {',
+      "        $value = $key.GetValue('', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)",
+      "        if ($value -is [string]) { '+' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($value)) } else { '?' }",
+      '      } finally { $key.Dispose() }',
+      '    }',
+      '  } finally { $baseKey.Dispose() }',
+      '}',
+      "[Console]::Out.Write(($lines -join ','))",
+    ].join('\n')
+  )
+  const results = stdout.trim().split(',')
+  if (results.length !== queries.length) {
+    throw new Error('Unexpected Native Messaging registry read result')
+  }
+  return results.map((line): RegistryValue => {
+    if (line === '-') return { exists: false }
+    if (line === '?') return { exists: true, value: null }
+    if (line.startsWith('+')) {
+      return {
+        exists: true,
+        value: Buffer.from(line.slice(1), 'base64').toString('utf8'),
+      }
+    }
+    throw new Error('Unexpected Native Messaging registry read result')
+  })
 }
 
 export interface InstallerOptions {
@@ -266,7 +396,15 @@ export interface InstallerOptions {
    */
   registryDeleter?: (entry: RegistryEntry, view: RegistryView) => Promise<void>
   /**
-   * Whether Motrix owns the host browser manifests. Flatpak uses `external`:
+   * Reads the current default value of each shared-host key and view before
+   * KAROX writes or deletes it. Defaults to one PowerShell .NET registry read;
+   * tests inject a fake registry. Only invoked on win32.
+   */
+  registryReader?: (
+    queries: readonly RegistryQuery[]
+  ) => Promise<RegistryValue[]>
+  /**
+   * Whether KAROX owns the host browser manifests. Flatpak uses `external`:
    * `/app` is not executable by a host browser, and a separate host-side
    * companion must own both the launcher and manifests.
    */
@@ -287,6 +425,7 @@ export interface SyncArgs {
 }
 
 export interface NativeMessagingRegistrationFailure {
+  host: NativeMessagingHostName
   browser: keyof ManifestPaths
   path: string
   operation: 'manifest' | 'registry'
@@ -299,7 +438,7 @@ export interface NativeMessagingSyncResult {
 }
 
 interface ChromiumManifest {
-  name: string
+  name: NativeMessagingHostName
   description: string
   path: string
   type: 'stdio'
@@ -307,11 +446,22 @@ interface ChromiumManifest {
 }
 
 interface FirefoxManifest {
-  name: string
+  name: NativeMessagingHostName
   description: string
   path: string
   type: 'stdio'
   allowed_extensions: string[]
+}
+
+type SharedRegistration =
+  | { state: 'claimable' }
+  | { state: 'foreign' }
+  | { state: 'unreadable'; error: unknown }
+
+const BROWSERS = ['chrome', 'chromium', 'edge', 'firefox'] as const
+
+function registryQueryKey(entry: RegistryEntry, view: RegistryView): string {
+  return `${view}:${entry.keyPath}`
 }
 
 export class NativeMessagingInstaller {
@@ -323,6 +473,8 @@ export class NativeMessagingInstaller {
 
   async syncManifests(args: SyncArgs): Promise<NativeMessagingSyncResult> {
     if (this.opts.appImage) {
+      // TODO(rebrand): the AppImage receipt format (at most four manifests)
+      // carries only the shared host; register `app.karox.bridge` there too.
       await this.opts.appImage.sync(args)
       return { failures: [] }
     }
@@ -330,61 +482,73 @@ export class NativeMessagingInstaller {
 
     await this.writeDevelopmentHostConfig()
 
-    const paths = computeManifestPaths(
-      this.opts.platform,
-      this.opts.manifestRoot,
-      this.opts.windowsRoamingAppData,
-      this.opts.env
-    )
-
-    const chromiumManifest: ChromiumManifest = {
-      name: MANIFEST_HOST_NAME,
-      description: MANIFEST_DESCRIPTION,
-      path: this.opts.hostBinaryPath,
-      type: 'stdio',
-      allowed_origins: args.chromium.map((id) => `chrome-extension://${id}/`),
-    }
-    const firefoxManifest: FirefoxManifest = {
-      name: MANIFEST_HOST_NAME,
-      description: MANIFEST_DESCRIPTION,
-      path: this.opts.hostBinaryPath,
-      type: 'stdio',
-      allowed_extensions: args.firefox,
-    }
     const failures: NativeMessagingRegistrationFailure[] = []
     const writeRegistry = this.opts.registryWriter ?? regAddDefaultValue
-    const registryEntries = computeRegistryEntries(this.opts.platform, paths)
-    // Each browser owns an independent registration. A denied directory or
-    // conflicting manifest must not disable the other browsers or the bridge.
-    for (const browser of ['chrome', 'chromium', 'edge', 'firefox'] as const) {
-      const path = paths[browser]
-      if (!path) continue
-      try {
-        await this.writeJson(
-          path,
-          browser === 'firefox' ? firefoxManifest : chromiumManifest
-        )
-      } catch (error) {
-        failures.push({ browser, path, operation: 'manifest', error })
-        // Never advertise a manifest that this attempt could not update.
-        continue
+    const hosts = HOST_NAMES.map((host) => {
+      const paths = this.manifestPaths(host)
+      return {
+        host,
+        paths,
+        registryEntries: computeRegistryEntries(
+          this.opts.platform,
+          paths,
+          host
+        ),
       }
-      for (const entry of registryEntries.filter(
-        (item) => item.value === path
-      )) {
-        // Both registry views are independent, too. A failed 32-bit update
-        // must not prevent the 64-bit view or later browsers from updating.
-        for (const registryView of WINDOWS_REGISTRY_VIEWS) {
-          try {
-            await writeRegistry(entry, registryView)
-          } catch (error) {
-            failures.push({
-              browser,
-              path: `${entry.hive}\\${entry.keyPath}`,
-              operation: 'registry',
-              registryView,
-              error,
-            })
+    })
+    const shared = await this.inspectSharedRegistrations(
+      hosts.find(({ host }) => host === SHARED_HOST_NAME)?.registryEntries ?? []
+    )
+
+    // Each browser and host owns an independent registration. A denied
+    // directory or conflicting manifest must not disable the others or the
+    // bridge.
+    for (const browser of BROWSERS) {
+      for (const { host, paths, registryEntries } of hosts) {
+        const path = paths[browser]
+        if (!path) continue
+        try {
+          await this.writeJson(path, this.manifest(host, browser, args))
+        } catch (error) {
+          failures.push({ host, browser, path, operation: 'manifest', error })
+          // Never advertise a manifest that this attempt could not update.
+          continue
+        }
+        for (const entry of registryEntries.filter(
+          (item) => item.value === path
+        )) {
+          // Both registry views are independent, too. A failed 32-bit update
+          // must not prevent the 64-bit view or later browsers from updating.
+          for (const registryView of WINDOWS_REGISTRY_VIEWS) {
+            const failure = (error: unknown) =>
+              failures.push({
+                host,
+                browser,
+                path: `${entry.hive}\\${entry.keyPath}`,
+                operation: 'registry',
+                registryView,
+                error,
+              })
+            if (host === SHARED_HOST_NAME) {
+              const registration = shared.get(
+                registryQueryKey(entry, registryView)
+              )
+              if (registration?.state === 'foreign') {
+                // A side-by-side Motrix (or another program) holds the shared
+                // name; overwriting it would hijack that app's extension.
+                failure(new Error(REGISTRY_CONFLICT_MESSAGE))
+                continue
+              }
+              if (registration?.state === 'unreadable') {
+                failure(registration.error)
+                continue
+              }
+            }
+            try {
+              await writeRegistry(entry, registryView)
+            } catch (error) {
+              failure(error)
+            }
           }
         }
       }
@@ -396,35 +560,152 @@ export class NativeMessagingInstaller {
     if (this.opts.appImage) return this.opts.appImage.suspend()
     if (this.opts.registrationMode === 'external') return
 
-    const paths = computeManifestPaths(
-      this.opts.platform,
-      this.opts.manifestRoot,
-      this.opts.windowsRoamingAppData,
-      this.opts.env
-    )
-    const registryEntries = computeRegistryEntries(this.opts.platform, paths)
     const deleteRegistry = this.opts.registryDeleter ?? regDeleteKey
-    const manifestPaths = [
-      paths.chrome,
-      paths.chromium,
-      paths.edge,
-      paths.firefox,
-    ].filter((filePath): filePath is string => filePath !== undefined)
+    const errors: unknown[] = []
+    const removals: Promise<void>[] = []
+    for (const host of HOST_NAMES) {
+      const paths = this.manifestPaths(host)
+      const registryEntries = computeRegistryEntries(
+        this.opts.platform,
+        paths,
+        host
+      )
+      const deletable: RegistryQuery[] = []
+      if (host === SHARED_HOST_NAME) {
+        // Delete only the shared keys that still name KAROX's registration;
+        // a side-by-side Motrix may have reclaimed them since.
+        const shared = await this.inspectSharedRegistrations(registryEntries)
+        for (const entry of registryEntries) {
+          for (const view of WINDOWS_REGISTRY_VIEWS) {
+            const registration = shared.get(registryQueryKey(entry, view))
+            if (registration?.state === 'claimable') {
+              deletable.push({ entry, view })
+            } else if (registration?.state === 'unreadable') {
+              errors.push(registration.error)
+            }
+          }
+        }
+      } else {
+        for (const entry of registryEntries) {
+          for (const view of WINDOWS_REGISTRY_VIEWS) {
+            deletable.push({ entry, view })
+          }
+        }
+      }
+      removals.push(
+        ...deletable.map(({ entry, view }) => deleteRegistry(entry, view)),
+        ...[paths.chrome, paths.chromium, paths.edge, paths.firefox]
+          .filter((filePath): filePath is string => filePath !== undefined)
+          .map((filePath) => this.removeOwnedManifest(filePath, host))
+      )
+    }
     // Drain every removal before reporting failures so disable/re-enable
     // cannot race a removal left running by a rejected Promise.all.
     const results = await Promise.allSettled([
-      ...registryEntries.flatMap((entry) =>
-        WINDOWS_REGISTRY_VIEWS.map((view) => deleteRegistry(entry, view))
-      ),
-      ...manifestPaths.map((filePath) => this.removeOwnedManifest(filePath)),
+      ...removals,
       this.removeDevelopmentHostConfig(),
     ])
-    const errors = results.flatMap((result) =>
-      result.status === 'rejected' ? [result.reason] : []
+    errors.push(
+      ...results.flatMap((result) =>
+        result.status === 'rejected' ? [result.reason] : []
+      )
     )
     if (errors.length > 0) {
       throw new AggregateError(errors, 'Native Messaging cleanup failed')
     }
+  }
+
+  private manifestPaths(host: NativeMessagingHostName): ManifestPaths {
+    return computeManifestPaths(
+      this.opts.platform,
+      this.opts.manifestRoot,
+      this.opts.windowsRoamingAppData,
+      this.opts.env,
+      host
+    )
+  }
+
+  private manifest(
+    host: NativeMessagingHostName,
+    browser: (typeof BROWSERS)[number],
+    args: SyncArgs
+  ): ChromiumManifest | FirefoxManifest {
+    const common = {
+      name: host,
+      description: MANIFEST_DESCRIPTIONS[host],
+      path: this.opts.hostBinaryPath,
+      type: 'stdio' as const,
+    }
+    return browser === 'firefox'
+      ? { ...common, allowed_extensions: args.firefox }
+      : {
+          ...common,
+          allowed_origins: args.chromium.map(
+            (id) => `chrome-extension://${id}/`
+          ),
+        }
+  }
+
+  /**
+   * Classifies each shared-host Windows registration. A key is claimable when
+   * it is absent, names KAROX's own manifest, or names a manifest whose host
+   * is this KAROX executable (an earlier KAROX build registered from the
+   * Motrix folder). Anything else belongs to another program.
+   */
+  private async inspectSharedRegistrations(
+    entries: readonly RegistryEntry[]
+  ): Promise<Map<string, SharedRegistration>> {
+    const registrations = new Map<string, SharedRegistration>()
+    if (this.opts.platform !== 'win32' || entries.length === 0) {
+      return registrations
+    }
+    const queries = entries.flatMap((entry) =>
+      WINDOWS_REGISTRY_VIEWS.map((view) => ({ entry, view }))
+    )
+    let values: RegistryValue[]
+    try {
+      values = await (this.opts.registryReader ?? regReadDefaultValues)(queries)
+      if (values.length !== queries.length) {
+        throw new Error('Unexpected Native Messaging registry read result')
+      }
+    } catch (error) {
+      for (const { entry, view } of queries) {
+        registrations.set(registryQueryKey(entry, view), {
+          state: 'unreadable',
+          error,
+        })
+      }
+      return registrations
+    }
+    for (const [index, { entry, view }] of queries.entries()) {
+      registrations.set(
+        registryQueryKey(entry, view),
+        await this.classifySharedRegistration(entry, values[index])
+      )
+    }
+    return registrations
+  }
+
+  private async classifySharedRegistration(
+    entry: RegistryEntry,
+    current: RegistryValue
+  ): Promise<SharedRegistration> {
+    if (!current.exists) return { state: 'claimable' }
+    if (current.value === null) return { state: 'foreign' }
+    if (sameWindowsPath(current.value, entry.value)) {
+      return { state: 'claimable' }
+    }
+    if (!win32.isAbsolute(current.value)) return { state: 'foreign' }
+    // Reading another program's manifest is safe; KAROX never rewrites it.
+    const referenced = await this.readManifest(current.value)
+    return isOwnedManifest(
+      referenced,
+      SHARED_HOST_NAME,
+      this.opts.hostBinaryPath,
+      sameWindowsPath
+    )
+      ? { state: 'claimable' }
+      : { state: 'foreign' }
   }
 
   private developmentHostConfigPath(): string | null {
@@ -455,16 +736,22 @@ export class NativeMessagingInstaller {
     if (filePath) await rm(filePath, { force: true })
   }
 
-  private async writeJson(filePath: string, obj: object): Promise<void> {
-    if (this.opts.platform === 'linux') {
+  private async writeJson(
+    filePath: string,
+    manifest: ChromiumManifest | FirefoxManifest
+  ): Promise<void> {
+    // The shared name's browser-wide manifest file may belong to a
+    // side-by-side Motrix (or its Flatpak companion). Windows keeps its files
+    // in KAROX's own folder and guards the registry key instead.
+    if (manifest.name === SHARED_HOST_NAME && this.opts.platform !== 'win32') {
       try {
         const stat = await lstat(filePath)
         if (!stat.isFile() || stat.isSymbolicLink())
-          throw new Error('Native Messaging manifest conflict')
+          throw new Error(MANIFEST_CONFLICT_MESSAGE)
         const existing = await this.readManifest(filePath)
         if (isFlatpakCompanionManifest(existing)) return
-        if (!isOwnedManifest(existing, this.opts.hostBinaryPath))
-          throw new Error('Native Messaging manifest conflict')
+        if (!isOwnedManifest(existing, manifest.name, this.opts.hostBinaryPath))
+          throw new Error(MANIFEST_CONFLICT_MESSAGE)
       } catch (error) {
         if (
           !(
@@ -478,13 +765,17 @@ export class NativeMessagingInstaller {
       }
     }
     await mkdir(dirname(filePath), { recursive: true })
-    await writeFileAtomic(filePath, JSON.stringify(obj, null, 2), {
+    await writeFileAtomic(filePath, JSON.stringify(manifest, null, 2), {
       mode: 0o600,
     })
   }
 
-  private async removeOwnedManifest(filePath: string): Promise<void> {
+  private async removeOwnedManifest(
+    filePath: string,
+    host: NativeMessagingHostName
+  ): Promise<void> {
     if (this.opts.platform === 'win32') {
+      // KAROX's private manifests folder; nothing else writes these files.
       await rm(filePath, { force: true })
       return
     }
@@ -495,7 +786,7 @@ export class NativeMessagingInstaller {
       throw error
     }
     const manifest = await this.readManifest(filePath)
-    if (isOwnedManifest(manifest, this.opts.hostBinaryPath)) {
+    if (isOwnedManifest(manifest, host, this.opts.hostBinaryPath)) {
       await rm(filePath, { force: true })
     }
   }
@@ -503,17 +794,9 @@ export class NativeMessagingInstaller {
   private async readManifest(filePath: string): Promise<unknown> {
     try {
       return JSON.parse(await readFile(filePath, 'utf-8'))
-    } catch (error) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'code' in error &&
-        (error as { code?: unknown }).code === 'ENOENT'
-      ) {
-        return null
-      }
-      // Malformed or unreadable files are not treated as owned during
-      // unregister. Linux sync also treats these as conflicts.
+    } catch {
+      // Missing, malformed, or unreadable files are never treated as owned:
+      // unregister keeps them and sync reports a conflict.
       return null
     }
   }

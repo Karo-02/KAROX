@@ -47,6 +47,7 @@ fn run_broker(config_home: &std::path::Path, flatpak_id: &str, wire: &[u8]) -> O
         .env("XDG_CONFIG_HOME", config_home)
         .env("HOME", config_home.join("host-home-must-not-be-used"))
         .env_remove("MOTRIX_BRIDGE_DATA_DIR")
+        .env_remove("KAROX_BRIDGE_DATA_DIR")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -102,8 +103,7 @@ fn serve_bridge() -> (u16, JoinHandle<()>) {
             discovery_request.starts_with(b"GET /discovery HTTP/1.1\r\n"),
             "expected a liveness probe before the nonce fetch"
         );
-        let discovery_body =
-            r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"i","appVersion":"2.0.0"}"#;
+        let discovery_body = r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"i","appVersion":"2.0.0","product":"karox"}"#;
         write!(
             discovery_stream,
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{discovery_body}",
@@ -136,7 +136,7 @@ fn serve_bridge() -> (u16, JoinHandle<()>) {
 fn broker_probes_only_the_flatpak_xdg_bridge_and_returns_one_exact_frame() {
     let temp = TempDir::new("pair");
     let config_home = temp.path.join("config");
-    let bridge = config_home.join("motrix/bridge");
+    let bridge = config_home.join("KAROX/bridge");
     fs::create_dir_all(&bridge).expect("create bridge directory");
     let (port, server) = serve_bridge();
     fs::write(
@@ -145,7 +145,7 @@ fn broker_probes_only_the_flatpak_xdg_bridge_and_returns_one_exact_frame() {
     )
     .expect("write endpoint");
 
-    let output = run_broker(&config_home, "app.motrix.native", &probe_request());
+    let output = run_broker(&config_home, "io.github.Karo_02.KAROX", &probe_request());
     assert!(output.status.success());
     assert!(output.stderr.is_empty());
     assert_eq!(
@@ -159,7 +159,7 @@ fn broker_probes_only_the_flatpak_xdg_bridge_and_returns_one_exact_frame() {
 fn broker_returns_not_running_without_launching() {
     let temp = TempDir::new("not-running");
     let config_home = temp.path.join("config");
-    let output = run_broker(&config_home, "app.motrix.native", &probe_request());
+    let output = run_broker(&config_home, "io.github.Karo_02.KAROX", &probe_request());
     assert!(output.status.success());
     assert_eq!(
         decode_broker_response(&output.stdout).expect("decode broker response"),
@@ -174,22 +174,25 @@ fn broker_rejects_wrong_identity_unknown_fields_and_trailing_bytes_without_stdou
     let temp = TempDir::new("invalid");
     let config_home = temp.path.join("config");
 
-    let wrong_id = run_broker(&config_home, "org.example.Other", &probe_request());
-    assert!(!wrong_id.status.success());
-    assert!(wrong_id.stdout.is_empty());
+    // A side-by-side Motrix Flatpak is a foreign identity, too.
+    for flatpak_id in ["org.example.Other", "app.motrix.native"] {
+        let wrong_id = run_broker(&config_home, flatpak_id, &probe_request());
+        assert!(!wrong_id.status.success());
+        assert!(wrong_id.stdout.is_empty());
+    }
 
     let unknown = encode_broker_message(&json!({
         "operation": "probe",
         "allowLaunch": true,
     }))
     .expect("encode unknown field");
-    let unknown = run_broker(&config_home, "app.motrix.native", &unknown);
+    let unknown = run_broker(&config_home, "io.github.Karo_02.KAROX", &unknown);
     assert!(!unknown.status.success());
     assert!(unknown.stdout.is_empty());
 
     let mut trailing = probe_request();
     trailing.push(b'x');
-    let trailing = run_broker(&config_home, "app.motrix.native", &trailing);
+    let trailing = run_broker(&config_home, "io.github.Karo_02.KAROX", &trailing);
     assert!(!trailing.status.success());
     assert!(trailing.stdout.is_empty());
 }

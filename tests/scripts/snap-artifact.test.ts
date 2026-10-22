@@ -13,6 +13,9 @@ const PERSONAL_FILES = [
   '$HOME/.config/google-chrome/NativeMessagingHosts/app.motrix.bridge.json',
   '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.motrix.bridge.json',
   '$HOME/.mozilla/native-messaging-hosts/app.motrix.bridge.json',
+  '$HOME/.config/google-chrome/NativeMessagingHosts/app.karox.bridge.json',
+  '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.karox.bridge.json',
+  '$HOME/.mozilla/native-messaging-hosts/app.karox.bridge.json',
 ]
 
 async function writeElf(filePath: string, arch: 'amd64' | 'arm64') {
