@@ -85,6 +85,85 @@ describe('verifyUpdateArtifacts', () => {
     )
   })
 
+  it('requires the reduced manifest set only when without-macos is explicit', async () => {
+    const fixture = await makeTempDir()
+    const exe = Buffer.from('unsigned Windows installer')
+    const exeName = 'KAROX-Setup-2.0.0.exe'
+    await writeFile(path.join(fixture, exeName), exe)
+    await writeFile(
+      path.join(fixture, 'latest.yml'),
+      manifest([{ name: exeName, content: exe }], exeName)
+    )
+
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture,
+        version: '2.0.0',
+        requireAll: true,
+        platformSet: 'without-macos',
+      })
+    ).rejects.toThrow(
+      'Missing required update manifests: latest-linux.yml, latest-linux-arm64.yml, beta.yml, beta-linux.yml, beta-linux-arm64.yml'
+    )
+    // The default platform set is the full one: omitting the option never
+    // silently drops macOS.
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture,
+        version: '2.0.0',
+        requireAll: true,
+      })
+    ).rejects.toThrow(
+      'Missing required update manifests: latest-mac.yml, latest-linux.yml'
+    )
+  })
+
+  it('rejects macOS manifests and packages in the without-macos set', async () => {
+    const fixture = await createFixture()
+
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture,
+        version: '2.0.0',
+        platformSet: 'without-macos',
+      })
+    ).rejects.toThrow(
+      'Unexpected update manifests for stable: latest-mac.yml (without-macos platform set)'
+    )
+
+    const windowsOnly = await makeTempDir()
+    const exe = Buffer.from('unsigned Windows installer')
+    const exeName = 'KAROX-Setup-2.0.0.exe'
+    await writeFile(path.join(windowsOnly, exeName), exe)
+    await writeFile(
+      path.join(windowsOnly, 'latest.yml'),
+      manifest([{ name: exeName, content: exe }], exeName)
+    )
+    await writeFile(
+      path.join(windowsOnly, 'KAROX-2.0.0-arm64.dmg'),
+      Buffer.from('dmg')
+    )
+    await expect(
+      verifyUpdateArtifacts({
+        directory: windowsOnly,
+        version: '2.0.0',
+        platformSet: 'without-macos',
+      })
+    ).rejects.toThrow(
+      'macOS assets are not part of the without-macos platform set: KAROX-2.0.0-arm64.dmg'
+    )
+  })
+
+  it('rejects an unknown platform set', async () => {
+    await expect(
+      verifyUpdateArtifacts({
+        directory: '.',
+        version: '2.0.0',
+        platformSet: 'linux-only',
+      })
+    ).rejects.toThrow('Unknown release platform set: linux-only')
+  })
+
   it('accepts a complete beta-only channel and rejects stable pollution', async () => {
     const fixture = await makeTempDir()
     const version = '2.1.0-beta.1'

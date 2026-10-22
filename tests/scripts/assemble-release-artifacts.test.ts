@@ -128,6 +128,155 @@ describe('assembleReleaseArtifacts', () => {
     await expect(access(fixture.paths.macArm64Zip)).resolves.toBeUndefined()
   })
 
+  it('assembles and verifies the explicit without-macos platform set', async () => {
+    const fixture = await createFixture()
+    await removeDarwinInputs(fixture.input)
+
+    const result = await assembleReleaseArtifacts({
+      inputDirectory: fixture.input,
+      outputDirectory: fixture.output,
+      version: VERSION,
+      platformSet: 'without-macos',
+    })
+
+    expect(result.platformSet).toBe('without-macos')
+    expect(result.targets).toEqual(['linux-x64', 'linux-arm64', 'win32-x64'])
+    expect(result.manifests.sort()).toEqual([
+      'beta-linux-arm64.yml',
+      'beta-linux.yml',
+      'beta.yml',
+      'latest-linux-arm64.yml',
+      'latest-linux.yml',
+      'latest.yml',
+    ])
+    const output = await readdir(fixture.output)
+    expect(
+      output.filter((name) => /mac|\.dmg$|-(?:arm64|x64)\.zip$/u.test(name))
+    ).toEqual([])
+    expect(output).toEqual(
+      expect.arrayContaining([
+        'KAROX-Setup-2.0.0.exe',
+        'KAROX_2.0.0_amd64.deb',
+        'KAROX_2.0.0_arm64.deb',
+      ])
+    )
+
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture.output,
+        version: VERSION,
+        requireAll: true,
+        platformSet: 'without-macos',
+      })
+    ).resolves.toMatchObject({
+      manifests: [
+        'latest.yml',
+        'latest-linux.yml',
+        'latest-linux-arm64.yml',
+        'beta.yml',
+        'beta-linux.yml',
+        'beta-linux-arm64.yml',
+      ],
+    })
+    // The reduced bundle can never pass the full-set gate.
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture.output,
+        version: VERSION,
+        requireAll: true,
+      })
+    ).rejects.toThrow(
+      'Missing required update manifests: latest-mac.yml, beta-mac.yml'
+    )
+  })
+
+  it('publishes a three-manifest beta set without macOS', async () => {
+    const version = '2.1.0-beta.1'
+    const fixture = await createFixture(version)
+    await removeDarwinInputs(fixture.input)
+    for (const manifestName of [
+      'release-input-linux-x64/release/latest-linux.yml',
+      'release-input-linux-arm64/release/latest-linux-arm64.yml',
+      'release-input-win32-x64/release/latest.yml',
+    ]) {
+      await unlink(path.join(fixture.input, manifestName))
+    }
+
+    const result = await assembleReleaseArtifacts({
+      inputDirectory: fixture.input,
+      outputDirectory: fixture.output,
+      version,
+      channel: 'beta',
+      platformSet: 'without-macos',
+    })
+
+    expect(result.manifests.sort()).toEqual([
+      'beta-linux-arm64.yml',
+      'beta-linux.yml',
+      'beta.yml',
+    ])
+  })
+
+  it('rejects macOS inputs that contradict the without-macos set', async () => {
+    const fixture = await createFixture()
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: fixture.input,
+        outputDirectory: fixture.output,
+        version: VERSION,
+        platformSet: 'without-macos',
+      })
+    ).rejects.toThrow(
+      'release-input-darwin-arm64 is not part of the without-macos release platform set'
+    )
+  })
+
+  it('still requires macOS in the default full set', async () => {
+    const fixture = await createFixture()
+    await removeDarwinInputs(fixture.input)
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: fixture.input,
+        outputDirectory: fixture.output,
+        version: VERSION,
+      })
+    ).rejects.toThrow(/darwin-arm64: input directory .* is missing/)
+  })
+
+  it('still blocks the without-macos set on a missing Windows or Linux target', async () => {
+    for (const missing of ['win32-x64', 'linux-arm64']) {
+      const fixture = await createFixture()
+      await removeDarwinInputs(fixture.input)
+      await rm(path.join(fixture.input, `release-input-${missing}`), {
+        recursive: true,
+      })
+
+      await expect(
+        assembleReleaseArtifacts({
+          inputDirectory: fixture.input,
+          outputDirectory: fixture.output,
+          version: VERSION,
+          platformSet: 'without-macos',
+        })
+      ).rejects.toThrow(`${missing}: input directory`)
+    }
+  })
+
+  it('rejects an unknown platform set', async () => {
+    const fixture = await createFixture()
+
+    await expect(
+      assembleReleaseArtifacts({
+        inputDirectory: fixture.input,
+        outputDirectory: fixture.output,
+        version: VERSION,
+        platformSet: 'linux-only',
+      })
+    ).rejects.toThrow('Unknown release platform set: linux-only')
+  })
+
   it('rejects conflicting duplicate macOS manifest entries', async () => {
     const fixture = await createFixture()
     await writeManifest(
@@ -966,6 +1115,12 @@ async function createFixture(version = VERSION) {
       windowsManifest,
       windowsZip: windowsZip.path,
     },
+  }
+}
+
+async function removeDarwinInputs(input: string) {
+  for (const target of ['darwin-arm64', 'darwin-x64']) {
+    await rm(path.join(input, `release-input-${target}`), { recursive: true })
   }
 }
 

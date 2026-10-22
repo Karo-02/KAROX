@@ -50,11 +50,21 @@ them with local publishing steps.
 - A tag push triggers `.github/workflows/release.yml`. Publishing is allowed
   only after its platform builds, isolated signing/finalization jobs,
   required signature checks, package verification, artifact assembly, and
-  update-artifact validation succeed. macOS releases require signing and
-  notarization; Windows releases may be explicitly finalized unsigned when
-  both Authenticode secrets are absent. Disclose unsigned Windows artifacts in
-  the public release notes. Manual dispatch validates the build path but does
-  not sign or publish.
+  update-artifact validation succeed. Windows releases may be explicitly
+  finalized unsigned when both Authenticode secrets are absent. Disclose
+  unsigned Windows artifacts in the public release notes. Manual dispatch
+  validates the build path but does not sign or publish.
+- macOS is optional. A release publishes one of two platform sets from
+  `scripts/release-platform-set.mjs`: `full`, or `without-macos` (Linux and
+  Windows). The `macos-signing` job checks the Apple signing secrets inside
+  the `macos-release-signing` environment and exports only whether all or
+  none are present; a partial set fails the release. When all are present,
+  the release is `full` and macOS still requires signing and notarization.
+  When none are present, the darwin build, sign, and finalize jobs are
+  skipped, assembly and update-artifact and feed validation require exactly
+  the `without-macos` set, and the release notes must state on one line that
+  macOS is not included. Never configure Apple secrets partially to drop
+  macOS, and never skip any other target.
 - Do not manually upload release files, reuse unverified artifacts, bypass
   protected environments, weaken signing-input isolation, or overwrite an
   existing immutable container tag.
@@ -63,4 +73,6 @@ them with local publishing steps.
   from protected `main`; never rebuild during promotion. Stable rejects
   prereleases.
 - If a release gate fails, fix the source or workflow and run the complete
-  gated path again. Do not publish a partial platform set.
+  gated path again. Do not publish a partial platform set: every target of
+  the selected set must pass, and a failing Linux or Windows job blocks the
+  release.

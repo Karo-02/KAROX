@@ -14,6 +14,10 @@ import { dump, load } from 'js-yaml'
 
 import { flatpakCompanionArchiveName } from '../packages/native-host/package-flatpak-companion.mjs'
 import { parseStrictSemVer } from './release-metadata.mjs'
+import {
+  DEFAULT_RELEASE_PLATFORM_SET,
+  resolveReleasePlatformSet,
+} from './release-platform-set.mjs'
 
 // electron-builder `${productName}` in every artifactName; brand-parity.test.ts
 // keeps it equal to electron-builder.json productName and BRAND.productName.
@@ -135,17 +139,23 @@ export async function assembleReleaseArtifacts({
   outputDirectory,
   version,
   channel = releaseChannelFromVersion(version),
+  platformSet = DEFAULT_RELEASE_PLATFORM_SET,
 }) {
   if (typeof version !== 'string' || version.length === 0) {
     throw new Error('Expected release version')
   }
   assertReleaseVersionChannel(version, channel)
+  const selectedSet = resolveReleasePlatformSet(platformSet)
+  const selectedTargets = RELEASE_TARGETS.filter((target) =>
+    selectedSet.targets.includes(target.name)
+  )
 
   const inputRoot = path.resolve(inputDirectory)
   const outputRoot = path.resolve(outputDirectory)
+  await assertInputTargetsMatchPlatformSet(inputRoot, selectedSet)
   const targetResults = []
 
-  for (const target of RELEASE_TARGETS) {
+  for (const target of selectedTargets) {
     const directory = path.join(inputRoot, `release-input-${target.name}`)
     const manifestNames = targetManifestNames(target, channel)
     const files = await collectTargetFiles(
@@ -209,25 +219,27 @@ export async function assembleReleaseArtifacts({
     }
   }
 
-  const macArm64 = targetResults.find(
-    (target) => target.name === 'darwin-arm64'
-  )
-  const macX64 = targetResults.find((target) => target.name === 'darwin-x64')
-  for (const manifestName of targetManifestNames(macX64, channel)) {
-    const macManifest = mergeMacManifests(
-      macX64.manifests.get(manifestName),
-      macArm64.manifests.get(manifestName),
-      manifestName
+  if (selectedSet.macos) {
+    const macArm64 = targetResults.find(
+      (target) => target.name === 'darwin-arm64'
     )
-    addOutputFile(outputFiles, manifestName, {
-      kind: 'content',
-      content: dump(macManifest, {
-        lineWidth: -1,
-        noRefs: true,
-        sortKeys: false,
-      }),
-      target: 'darwin',
-    })
+    const macX64 = targetResults.find((target) => target.name === 'darwin-x64')
+    for (const manifestName of targetManifestNames(macX64, channel)) {
+      const macManifest = mergeMacManifests(
+        macX64.manifests.get(manifestName),
+        macArm64.manifests.get(manifestName),
+        manifestName
+      )
+      addOutputFile(outputFiles, manifestName, {
+        kind: 'content',
+        content: dump(macManifest, {
+          lineWidth: -1,
+          noRefs: true,
+          sortKeys: false,
+        }),
+        target: 'darwin',
+      })
+    }
   }
 
   for (const target of targetResults) {
@@ -265,9 +277,32 @@ export async function assembleReleaseArtifacts({
   const manifests = outputNames.filter((name) => isUpdateManifest(name))
   const assets = outputNames.filter((name) => !isUpdateManifest(name))
   return {
-    targets: RELEASE_TARGETS.map((target) => target.name),
+    platformSet: selectedSet.name,
+    targets: selectedTargets.map((target) => target.name),
     manifests,
     assets,
+  }
+}
+
+// Each selected target must supply exactly its own input directory, and no
+// other target may supply one: a darwin input in the without-macos set (or
+// any unknown target) means the build and the declared set disagree.
+async function assertInputTargetsMatchPlatformSet(inputRoot, platformSet) {
+  const entries = await readdir(inputRoot, { withFileTypes: true }).catch(
+    () => null
+  )
+  if (entries === null) {
+    throw new Error(`Release input directory ${inputRoot} is missing`)
+  }
+  const prefix = 'release-input-'
+  for (const entry of entries) {
+    if (!entry.name.startsWith(prefix)) continue
+    const target = entry.name.slice(prefix.length)
+    if (!platformSet.targets.includes(target)) {
+      throw new Error(
+        `${entry.name} is not part of the ${platformSet.name} release platform set (${platformSet.targets.join(', ')})`
+      )
+    }
   }
 }
 
@@ -647,8 +682,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     outputDirectory,
     version,
     channel: readArg('--channel') ?? releaseChannelFromVersion(version),
+    platformSet: readArg('--platform-set') ?? DEFAULT_RELEASE_PLATFORM_SET,
   })
   console.log(
-    `Assembled ${result.assets.length} release asset(s) and ${result.manifests.length} update manifest(s)`
+    `Assembled ${result.assets.length} release asset(s) and ${result.manifests.length} update manifest(s) for the ${result.platformSet} platform set`
   )
 }
