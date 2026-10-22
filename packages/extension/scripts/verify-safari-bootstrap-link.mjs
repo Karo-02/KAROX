@@ -79,6 +79,7 @@ const server = createServer((req, res) => {
     req.url === '/discovery'
       ? {
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: 1,
           instanceId: 'safari-link-fixture',
           appVersion: '0.0.0',

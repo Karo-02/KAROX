@@ -55,6 +55,7 @@ export async function testBootstrapIntegration(executable) {
         status = scenario.cold && counts.discovery === 1 ? 503 : 200
         body = {
           app: 'motrix-bridge',
+          product: 'karox',
           apiVersion: 1,
           instanceId: 'ffi-fixture',
           appVersion: '2.0.0',
