@@ -72,6 +72,8 @@ them with local publishing steps.
   set to `latest/edge`. Promote those exact revisions with `snap-promote.yml`
   from protected `main`; never rebuild during promotion. Stable rejects
   prereleases.
+  The tag trigger in `snap.yml` is currently disabled; restore its
+  `push: tags: ['v*']` trigger to resume Snap publishing.
 - If a release gate fails, fix the source or workflow and run the complete
   gated path again. Do not publish a partial platform set: every target of
   the selected set must pass, and a failing Linux or Windows job blocks the

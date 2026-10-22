@@ -196,9 +196,9 @@ describe('Snap build workflow contract', () => {
     )
 
     const triggers = asRecord(snapWorkflow.on, 'Snap triggers')
-    expect(asRecord(triggers.push, 'push trigger')).toEqual({
-      tags: ['v*'],
-    })
+    // Tag-triggered publishing is disabled until the snap store is set up;
+    // restore `push: { tags: ['v*'] }` in snap.yml to re-enable it.
+    expect(triggers).not.toHaveProperty('push')
     expect(triggers).toHaveProperty('pull_request')
     const manual = asRecord(
       triggers.workflow_dispatch,

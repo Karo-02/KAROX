@@ -37,9 +37,11 @@ on:
       - 'tests/scripts/workflow-*.test.ts'
       - 'tsconfig*.json'
       - 'vite.*.ts'
-  push:
-    tags:
-      - 'v*'
+  # Tag-triggered Snap publishing is disabled until the karox snap name and
+  # store credentials exist. Re-enable it by restoring:
+  #   push:
+  #     tags:
+  #       - 'v*'
   workflow_dispatch:
     inputs:
       publish_edge:
