@@ -73,9 +73,16 @@ pub fn install_companion(
             paths.config.display()
         )));
     }
-    for target in &paths.manifests {
+    // Only the shared name can belong to a side-by-side Motrix. `app.karox.bridge`
+    // is always KAROX's, so an existing manifest there is replaced without
+    // `--force`.
+    for target in paths
+        .manifests
+        .iter()
+        .filter(|target| target.is_shared_host())
+    {
         let manifest_owned = validate_private_file(paths, &target.path, 0o600).is_ok()
-            && manifest_points_to(&target.path, &paths.binary);
+            && manifest_points_to(&target.path, &paths.binary, target.host_name);
         if path_entry_exists(&target.path)
             && (path_entry_is_symlink(&target.path) || !manifest_owned)
             && !force
@@ -243,7 +250,7 @@ pub fn uninstall_companion(paths: &CompanionPaths) -> Result<(), CompanionError>
     for target in &paths.manifests {
         if path_entry_exists(&target.path)
             && validate_private_file(paths, &target.path, 0o600).is_ok()
-            && manifest_points_to(&target.path, &paths.binary)
+            && manifest_points_to(&target.path, &paths.binary, target.host_name)
         {
             manifests_to_remove.push(&target.path);
         }

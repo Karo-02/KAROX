@@ -28,7 +28,11 @@ pub use runtime::{FlatpakProcessRuntime, FlatpakRuntime, resolve_flatpak_request
 
 pub const FLATPAK_BROKER_COMMAND: &str = "motrix-native-host-broker";
 pub const FLATPAK_COMPANION_BINARY: &str = "motrix-flatpak-native-host";
+/// Host name shared with the official Motrix extension and a side-by-side
+/// Motrix install; never overwrite another program's manifest for it.
 pub const NATIVE_MESSAGING_HOST_NAME: &str = "app.motrix.bridge";
+/// KAROX's own host name, used by the KAROX browser extension. Always KAROX's.
+pub const KAROX_NATIVE_MESSAGING_HOST_NAME: &str = "app.karox.bridge";
 pub const DEFAULT_FLATPAK_BIN: &str = "/usr/bin/flatpak";
 
 #[derive(Debug)]

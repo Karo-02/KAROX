@@ -21,6 +21,10 @@ import writeFileAtomic from 'write-file-atomic'
 import { z } from 'zod'
 import {
   computeManifestPaths,
+  HOST_NAMES,
+  MANIFEST_DESCRIPTIONS,
+  type NativeMessagingHostName,
+  SHARED_HOST_NAME,
   type SyncArgs,
 } from './native-messaging-installer'
 
@@ -38,21 +42,39 @@ const absolutePath = z
       )
   )
 const hash = z.string().regex(/^[a-f0-9]{64}$/u)
-const configSchema = z.strictObject({
-  schemaVersion: z.literal(1),
-  installId: z.uuid(),
-  consent: z.enum(['accepted', 'declined']),
-  enabled: z.boolean(),
-  appImagePath: absolutePath,
-  userDataDir: absolutePath,
-  bridgeDataDir: absolutePath,
-  arch: z.enum(['x64', 'arm64']),
-  hostSha256: hash,
-  appImageSha256: hash,
-  manifests: z
-    .array(z.strictObject({ path: absolutePath, sha256: hash }))
-    .max(4),
-})
+/**
+ * Receipt format versions, shared with the Rust host
+ * (`packages/native-host/src/appimage_config.rs`), which hash-binds the receipt
+ * to its own executable. Version 1 recorded only the shared `app.motrix.bridge`
+ * manifests (4 browser locations at most). Version 2 also records the
+ * `app.karox.bridge` manifests, doubling the bound to 8. The version is bumped,
+ * not just the bound, so a reader that predates it refuses the receipt by
+ * version instead of relying on the count; new receipts are always written as
+ * version 2 and version 1 receipts stay readable (and capped at 4).
+ */
+const RECEIPT_VERSION = 2
+const MAX_V1_MANIFESTS = 4
+const MAX_MANIFESTS = 8
+const configSchema = z
+  .strictObject({
+    schemaVersion: z.union([z.literal(1), z.literal(2)]),
+    installId: z.uuid(),
+    consent: z.enum(['accepted', 'declined']),
+    enabled: z.boolean(),
+    appImagePath: absolutePath,
+    userDataDir: absolutePath,
+    bridgeDataDir: absolutePath,
+    arch: z.enum(['x64', 'arm64']),
+    hostSha256: hash,
+    appImageSha256: hash,
+    manifests: z
+      .array(z.strictObject({ path: absolutePath, sha256: hash }))
+      .max(MAX_MANIFESTS),
+  })
+  .refine(
+    (config) =>
+      config.schemaVersion !== 1 || config.manifests.length <= MAX_V1_MANIFESTS
+  )
 type Config = z.infer<typeof configSchema>
 
 export interface AppImageNativeHostOptions {
@@ -65,6 +87,11 @@ export interface AppImageNativeHostOptions {
   arch: string
   /** Tests use isolated system directories. Production checks the real roots. */
   systemManifestRoots?: string[]
+}
+
+interface ManifestEntry {
+  host: NativeMessagingHostName
+  content: string
 }
 
 class InstallError extends Error {
@@ -219,46 +246,73 @@ export class AppImageNativeHost {
     return parsed.data
   }
 
-  private manifests(ids: SyncArgs): Map<string, string> {
-    const paths = computeManifestPaths(
-      'linux',
-      this.options.home,
-      undefined,
-      this.options.env
-    )
-    const entries = new Map<string, string>()
-    for (const [browser, path] of Object.entries(paths)) {
-      entries.set(
-        path,
-        JSON.stringify(
-          {
-            name: 'app.motrix.bridge',
-            description: 'Motrix browser download bridge',
-            path: this.hostPath,
-            type: 'stdio',
-            ...(browser === 'firefox'
-              ? { allowed_extensions: ids.firefox }
-              : {
-                  allowed_origins: ids.chromium.map(
-                    (id) => `chrome-extension://${id}/`
-                  ),
-                }),
-          },
-          null,
-          2
-        )
+  /**
+   * One manifest per host name and browser location, the shared name first.
+   * Both names point at the same copied host and share one extension
+   * allowlist.
+   */
+  private manifests(ids: SyncArgs): Map<string, ManifestEntry> {
+    const entries = new Map<string, ManifestEntry>()
+    for (const host of HOST_NAMES) {
+      const paths = computeManifestPaths(
+        'linux',
+        this.options.home,
+        undefined,
+        this.options.env,
+        host
       )
+      for (const [browser, path] of Object.entries(paths)) {
+        entries.set(path, {
+          host,
+          content: JSON.stringify(
+            {
+              name: host,
+              description: MANIFEST_DESCRIPTIONS[host],
+              path: this.hostPath,
+              type: 'stdio',
+              ...(browser === 'firefox'
+                ? { allowed_extensions: ids.firefox }
+                : {
+                    allowed_origins: ids.chromium.map(
+                      (id) => `chrome-extension://${id}/`
+                    ),
+                  }),
+            },
+            null,
+            2
+          ),
+        })
+      }
     }
     return entries
   }
 
+  /** The pre-receipt form of a manifest, which pointed at the source host. */
+  private legacyContent(entry: ManifestEntry): string {
+    return JSON.stringify(
+      { ...JSON.parse(entry.content), path: this.options.sourceHostPath },
+      null,
+      2
+    )
+  }
+
+  /**
+   * Returns whether a manifest exists at `path`, throwing `conflict` when it
+   * is not ours. The shared name needs a matching receipt (or the pre-receipt
+   * legacy form), so a side-by-side Motrix is never overwritten. For install,
+   * `app.karox.bridge` is always KAROX's: nothing else writes it, so an
+   * existing owner-checked file there is replaced without a receipt. Removal
+   * keeps the receipt check for both names (the default `host`).
+   */
   private async assertManifest(
     path: string,
     configs: (Config | null)[],
-    legacy?: string
+    legacy?: string,
+    host: NativeMessagingHostName = SHARED_HOST_NAME
   ): Promise<boolean> {
     const bytes = await readOwned(path)
     if (!bytes) return false
+    if (host !== SHARED_HOST_NAME) return true
     const matches = configs.some((c) =>
       c?.manifests.some((r) => r.path === path && r.sha256 === digest(bytes))
     )
@@ -290,21 +344,28 @@ export class AppImageNativeHost {
       '/usr/lib/mozilla/native-messaging-hosts',
       '/usr/lib64/mozilla/native-messaging-hosts',
     ]) {
-      try {
-        await lstat(join(root, 'app.motrix.bridge.json'))
-        throw new InstallError('conflict')
-      } catch (error) {
-        if (code(error) !== 'ENOENT') throw error
+      // A system-wide registration (a distro package) of either name already
+      // serves the browser; a second per-user AppImage copy would shadow it.
+      for (const host of HOST_NAMES) {
+        try {
+          await lstat(join(root, `${host}.json`))
+          throw new InstallError('conflict')
+        } catch (error) {
+          if (code(error) !== 'ENOENT') throw error
+        }
       }
     }
     const existed = new Map<string, boolean>()
-    for (const [path, content] of entries) {
-      const legacy = JSON.stringify(
-        { ...JSON.parse(content), path: this.options.sourceHostPath },
-        null,
-        2
+    for (const [path, entry] of entries) {
+      existed.set(
+        path,
+        await this.assertManifest(
+          path,
+          [old, backup],
+          this.legacyContent(entry),
+          entry.host
+        )
       )
-      existed.set(path, await this.assertManifest(path, [old, backup], legacy))
     }
     const image = await realpath(this.options.appImagePath)
     absolutePath.parse(image)
@@ -338,7 +399,7 @@ export class AppImageNativeHost {
     )
       throw new InstallError('permissions')
     const next = configSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: RECEIPT_VERSION,
       installId: old?.installId ?? randomUUID(),
       consent: 'accepted',
       enabled,
@@ -348,9 +409,9 @@ export class AppImageNativeHost {
       arch: this.options.arch,
       hostSha256,
       appImageSha256,
-      manifests: [...entries].map(([path, content]) => ({
+      manifests: [...entries].map(([path, entry]) => ({
         path,
-        sha256: digest(content),
+        sha256: digest(entry.content),
       })),
     })
     // Claim the shared slot before replacing the executable. A competing
@@ -373,20 +434,17 @@ export class AppImageNativeHost {
         mode: 0o600,
       })
       if (enabled) {
-        for (const [path, content] of entries) {
+        for (const [path, entry] of entries) {
           if (existed.get(path)) {
             await this.assertManifest(
               path,
               [old, backup],
-              JSON.stringify(
-                { ...JSON.parse(content), path: this.options.sourceHostPath },
-                null,
-                2
-              )
+              this.legacyContent(entry),
+              entry.host
             )
-            await writeFileAtomic(path, content, { mode: 0o600 })
-          } else await this.writeNew(path, content)
-          if ((await readOwned(path))?.toString('utf8') !== content)
+            await writeFileAtomic(path, entry.content, { mode: 0o600 })
+          } else await this.writeNew(path, entry.content)
+          if ((await readOwned(path))?.toString('utf8') !== entry.content)
             throw new InstallError('io')
         }
       }

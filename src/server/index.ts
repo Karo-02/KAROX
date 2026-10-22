@@ -1942,6 +1942,11 @@ async function main() {
     // Agent-facing unary POST /mdxp + SSE GET /mdxp/events, on its OWN port
     // (default loopback:16801), separate from the Fastify web/RPC server above.
     // Non-fatal: a bind failure (e.g. port in use) must not take down the web UI.
+    // The Server deliberately binds exactly its configured port (default 16801,
+    // shared with a Motrix Server) and never walks to another one: Docker
+    // publishes it by number. A taken port makes the bootstrap fail with
+    // EADDRINUSE, logged as 'MDXP bridge bootstrap failed'; set
+    // KAROX_MDXP_PORT to move it.
     // The manager keeps every bridge:* RPC registered while this factory owns
     // only the optional listener/runtime portion.
     bridgeRuntimeFactory = async (): Promise<ServerBridgeRuntime> => {
