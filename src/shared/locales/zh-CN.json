@@ -3058,5 +3058,13 @@
     "waitingMerged": "等待中的任务现已归入活动任务，已打开活动任务列表。",
     "stoppedSplit": "已停止的任务现按已完成和错误分类，已打开全部下载。",
     "invalidStatus": "下载分类无效，已打开全部下载。"
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix 仍在运行",
+      "message": "请退出 Motrix，然后重新启动 KAROX，以导入你的下载任务和设置。",
+      "detail": "你的 Motrix 数据未被更改。仅当 KAROX 还没有自己的下载任务时才会执行导入。"
+    },
+    "note": "此 Motrix 配置文件已复制到 KAROX，KAROX 现在使用 {{target}}。此文件夹中的内容均未被修改或删除，Motrix 仍可继续使用。"
   }
 }

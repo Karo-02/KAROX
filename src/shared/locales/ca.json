@@ -3106,5 +3106,13 @@
     "waitingMerged": "Les tasques en espera ara apareixen a Actives. S’ha obert aquesta vista.",
     "stoppedSplit": "Les tasques aturades s’agrupen a Completades i Errors. S’han obert totes les baixades.",
     "invalidStatus": "La categoria no és vàlida. S’han obert totes les baixades."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix encara s’està executant",
+      "message": "Tanqueu Motrix i torneu a iniciar KAROX per importar les vostres baixades i la configuració.",
+      "detail": "Les vostres dades de Motrix no s’han modificat. La importació només es fa mentre KAROX no tingui baixades pròpies."
+    },
+    "note": "Aquest perfil de Motrix s’ha copiat a KAROX, que ara fa servir {{target}}. No s’ha modificat ni eliminat res d’aquesta carpeta i Motrix la pot continuar fent servir."
   }
 }

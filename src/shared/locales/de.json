@@ -3082,5 +3082,13 @@
     "waitingMerged": "Wartende Aufgaben werden jetzt unter Aktiv angezeigt. Aktiv wurde geöffnet.",
     "stoppedSplit": "Gestoppte Aufgaben sind jetzt unter Abgeschlossen und Fehler zu finden. Alle Downloads wurden geöffnet.",
     "invalidStatus": "Diese Download-Kategorie ist ungültig. Alle Downloads wurden geöffnet."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix läuft noch",
+      "message": "Beenden Sie Motrix und starten Sie KAROX neu, um Ihre Downloads und Einstellungen zu übernehmen.",
+      "detail": "Ihre Motrix-Daten wurden nicht verändert. Die Übernahme erfolgt nur, solange KAROX noch keine eigenen Downloads hat."
+    },
+    "note": "Dieses Motrix-Profil wurde nach KAROX kopiert; KAROX verwendet jetzt {{target}}. In diesem Ordner wurde nichts geändert oder gelöscht, und Motrix kann ihn weiterhin verwenden."
   }
 }

@@ -3082,5 +3082,13 @@
     "waitingMerged": "A várakozó feladatok most az Aktív nézetben találhatók. Ez a nézet megnyílt.",
     "stoppedSplit": "A leállított feladatok a Befejezett és Hiba csoportokba kerültek. Az összes letöltés megnyílt.",
     "invalidStatus": "Érvénytelen letöltési kategória. Az összes letöltés megnyílt."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "A Motrix még fut",
+      "message": "Lépjen ki a Motrixból, majd indítsa újra a KAROX-ot a letöltések és a beállítások importálásához.",
+      "detail": "A Motrix-adatai nem változtak. Az importálás csak addig történik meg, amíg a KAROX-ban nincsenek saját letöltések."
+    },
+    "note": "Ezt a Motrix-profilt a KAROX-ba másoltuk, amely mostantól a(z) {{target}} helyet használja. A mappában semmi sem módosult vagy törlődött, és a Motrix továbbra is használhatja."
   }
 }

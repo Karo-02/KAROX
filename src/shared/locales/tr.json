@@ -3082,5 +3082,13 @@
     "waitingMerged": "Bekleyen görevler artık Etkin altında gösteriliyor. Etkin görünümü açıldı.",
     "stoppedSplit": "Durdurulan görevler Tamamlanan ve Hatalar altında gruplanır. Tüm indirmeler açıldı.",
     "invalidStatus": "Geçersiz indirme kategorisi. Tüm indirmeler açıldı."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix hâlâ çalışıyor",
+      "message": "İndirmelerinizi ve ayarlarınızı içe aktarmak için Motrix’ten çıkın, ardından KAROX’u yeniden başlatın.",
+      "detail": "Motrix verileriniz değiştirilmedi. İçe aktarma yalnızca KAROX’ta henüz kendi indirmeleriniz yokken yapılır."
+    },
+    "note": "Bu Motrix profili KAROX’a kopyalandı; KAROX artık {{target}} konumunu kullanıyor. Bu klasördeki hiçbir şey değiştirilmedi veya silinmedi ve Motrix onu kullanmaya devam edebilir."
   }
 }

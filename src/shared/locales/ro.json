@@ -3106,5 +3106,13 @@
     "waitingMerged": "Sarcinile în așteptare apar acum în Active. Această vizualizare a fost deschisă.",
     "stoppedSplit": "Sarcinile oprite sunt grupate în Finalizate și Erori. Au fost deschise toate descărcările.",
     "invalidStatus": "Categoria nu este validă. Au fost deschise toate descărcările."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix rulează încă",
+      "message": "Închideți Motrix, apoi reporniți KAROX pentru a importa descărcările și setările.",
+      "detail": "Datele dvs. din Motrix nu au fost modificate. Importul are loc doar cât timp KAROX nu are descărcări proprii."
+    },
+    "note": "Acest profil Motrix a fost copiat în KAROX, care folosește acum {{target}}. Nimic din acest dosar nu a fost modificat sau șters, iar Motrix îl poate folosi în continuare."
   }
 }

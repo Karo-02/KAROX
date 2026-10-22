@@ -3106,5 +3106,13 @@
     "waitingMerged": "Le attività in attesa sono ora incluse in Attive. È stata aperta questa vista.",
     "stoppedSplit": "Le attività arrestate sono raggruppate in Completate ed Errori. Sono stati aperti tutti i download.",
     "invalidStatus": "La categoria non è valida. Sono stati aperti tutti i download."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix è ancora in esecuzione",
+      "message": "Chiudi Motrix, poi riavvia KAROX per importare i tuoi download e le tue impostazioni.",
+      "detail": "I tuoi dati di Motrix non sono stati modificati. L’importazione avviene solo finché KAROX non ha download propri."
+    },
+    "note": "Questo profilo di Motrix è stato copiato in KAROX, che ora usa {{target}}. Nulla in questa cartella è stato modificato o eliminato e Motrix può continuare a usarla."
   }
 }

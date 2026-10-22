@@ -3058,5 +3058,13 @@
     "waitingMerged": "Tác vụ đang chờ nay nằm trong Đang hoạt động. Đã mở chế độ xem này.",
     "stoppedSplit": "Tác vụ đã dừng được chia thành Hoàn tất và Lỗi. Đã mở tất cả bản tải xuống.",
     "invalidStatus": "Danh mục tải xuống không hợp lệ. Đã mở tất cả bản tải xuống."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix vẫn đang chạy",
+      "message": "Hãy thoát Motrix, sau đó khởi động lại KAROX để nhập các bản tải xuống và cài đặt của bạn.",
+      "detail": "Dữ liệu Motrix của bạn không bị thay đổi. Việc nhập chỉ diễn ra khi KAROX chưa có bản tải xuống nào của riêng nó."
+    },
+    "note": "Hồ sơ Motrix này đã được sao chép sang KAROX, hiện KAROX dùng {{target}}. Không có gì trong thư mục này bị thay đổi hoặc xóa, và Motrix vẫn có thể sử dụng nó."
   }
 }
