@@ -25,6 +25,7 @@ use crate::resolve::{ResolveError, ResolveResult};
 const CHROMIUM_ID: &str = "lggbokfckofcgjndaboioakcmincinpo";
 const EDGE_ID: &str = "efcflljngohddnmfmebiamigoikmdfbf";
 const FIREFOX_ID: &str = "motrix-extension@motrix.app";
+const KAROX_FIREFOX_ID: &str = "karox-extension@karo-02.github.io";
 const NONCE: &str = "AbCdEfGhIjKlMnOpQrStUv";
 
 struct TempDir {
@@ -322,7 +323,10 @@ fn install_writes_binary_config_and_all_browser_manifests() {
                 ])
             ),
             ManifestFamily::Firefox => {
-                assert_eq!(manifest["allowed_extensions"], json!([FIREFOX_ID]))
+                assert_eq!(
+                    manifest["allowed_extensions"],
+                    json!([FIREFOX_ID, KAROX_FIREFOX_ID])
+                )
             }
         }
     }
@@ -713,7 +717,7 @@ fn process_runtime_uses_fixed_flatpak_commands_and_rejects_stdout_pollution() {
 fn allowlist_file_is_strict_and_matches_manifest_contract() {
     let allowlist = embedded_allowlist().expect("embedded allowlist");
     assert_eq!(allowlist.chromium, [CHROMIUM_ID, EDGE_ID]);
-    assert_eq!(allowlist.firefox, [FIREFOX_ID]);
+    assert_eq!(allowlist.firefox, [FIREFOX_ID, KAROX_FIREFOX_ID]);
     assert_eq!(allowlist.safari, ["app.motrix.safari.extension"]);
     let mut config: Value = serde_json::from_str(include_str!(
         "../../../../src/shared/config/native-messaging-extensions.json"
