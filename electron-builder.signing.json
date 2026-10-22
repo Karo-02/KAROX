@@ -88,7 +88,7 @@
     "category": "public.app-category.utilities",
     "type": "distribution",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
-    "bundleShortVersion": "2.0.0",
+    "bundleShortVersion": "1.0.0",
     "bundleVersion": "2.0.1",
     "minimumSystemVersion": "13.0",
     "hardenedRuntime": true,

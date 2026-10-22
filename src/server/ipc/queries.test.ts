@@ -154,6 +154,7 @@ function makeCtx(over: Record<string, unknown> = {}) {
     },
     pluginsDir: '',
     hostVersion: '2.0',
+    appVersion: '1.0.0',
     motrixDatabase: { getMetadata: vi.fn() },
     userDataDir: '',
     speedLimitController: { getState: vi.fn() },

@@ -71,6 +71,7 @@ import {
   parsePluginIdleDisposeMs,
 } from '@core/plugin/host/plugin-host'
 import { PluginInstaller } from '@core/plugin/install/plugin-installer'
+import { PLUGIN_HOST_COMPAT_VERSION } from '@core/plugin/manifest/host-compat'
 import { PluginRegistry } from '@core/plugin/plugin-registry'
 import { RegistryClient } from '@core/plugin/registry/registry-client'
 import type { PluginHookRuntime } from '@core/plugin/runtime/plugin-hook-runtime'
@@ -577,7 +578,7 @@ async function main() {
     pluginsDir,
     builtinDir,
     stateStore: pluginStateStore,
-    hostVersion: appVersion,
+    hostVersion: PLUGIN_HOST_COMPAT_VERSION,
     hostLanguage,
     devPath,
     communityDirectoryPolicy: createServerCommunityPluginPolicy({
@@ -654,7 +655,9 @@ async function main() {
     pluginsDir,
   })
 
-  const hostVersion = appVersion
+  // Plugin and registry `engines.motrix` checks use the Motrix-compatible
+  // plugin host version, not the KAROX product version (see host-compat.ts).
+  const hostVersion = PLUGIN_HOST_COMPAT_VERSION
   const registryClient = new RegistryClient({
     cachePath: path.join(platform.userDataDir, REGISTRY_CACHE_FILENAME),
   })
@@ -1384,6 +1387,7 @@ async function main() {
     registryClient,
     pluginsDir,
     hostVersion,
+    appVersion,
     userDataDir: platform.userDataDir,
     speedLimitController,
     downloadPathPolicy,
@@ -1540,7 +1544,7 @@ async function main() {
           devPath,
           pluginRegistry,
           pluginHost,
-          appVersion
+          PLUGIN_HOST_COMPAT_VERSION
         )
         if (!shellAsyncWork.isAccepting()) {
           await handle.close()

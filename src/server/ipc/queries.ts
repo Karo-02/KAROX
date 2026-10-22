@@ -137,7 +137,10 @@ export interface ServerQueryContext {
   pluginGrants: GrantsManager
   registryClient: RegistryClient
   pluginsDir: string
+  /** Plugin host version for `engines.motrix` checks (PLUGIN_HOST_COMPAT_VERSION). */
   hostVersion: string
+  /** KAROX product version reported by `GetUpdateState`. */
+  appVersion: string
   userDataDir: string
   speedLimitController: SpeedLimitController
   downloadPathPolicy: ServerDownloadPathPolicy
@@ -186,6 +189,7 @@ export function buildServerQueryHandlers(
     registryClient,
     pluginsDir,
     hostVersion,
+    appVersion,
     userDataDir,
     speedLimitController,
     downloadPathPolicy,
@@ -317,7 +321,7 @@ export function buildServerQueryHandlers(
 
     [Queries.GetUpdateState]: async (): Promise<AppUpdateState> => ({
       phase: 'unsupported',
-      currentVersion: hostVersion,
+      currentVersion: appVersion,
     }),
 
     [Queries.GetAppImageIntegrationStatus]: async () =>

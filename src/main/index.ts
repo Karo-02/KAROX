@@ -64,6 +64,7 @@ import {
   parsePluginIdleDisposeMs,
 } from '@core/plugin/host/plugin-host'
 import { PluginInstaller } from '@core/plugin/install/plugin-installer'
+import { PLUGIN_HOST_COMPAT_VERSION } from '@core/plugin/manifest/host-compat'
 import { PluginRegistry } from '@core/plugin/plugin-registry'
 import { RegistryClient } from '@core/plugin/registry/registry-client'
 import type { PluginHookRuntime } from '@core/plugin/runtime/plugin-hook-runtime'
@@ -2021,7 +2022,7 @@ async function initializeMainProcess(): Promise<void> {
     builtinDir,
     overlayDir,
     stateStore: pluginStateStore,
-    hostVersion: app.getVersion(),
+    hostVersion: PLUGIN_HOST_COMPAT_VERSION,
     hostLanguage: pluginBootstrapLocale,
     devPath,
   })
@@ -2120,7 +2121,7 @@ async function initializeMainProcess(): Promise<void> {
         devPath,
         pluginRegistry,
         activePluginHost,
-        app.getVersion()
+        PLUGIN_HOST_COMPAT_VERSION
       )
       if (!mainProcessWork.isAccepting()) {
         await handle.close()
@@ -2135,7 +2136,7 @@ async function initializeMainProcess(): Promise<void> {
     registry: pluginRegistry,
     stateStore: pluginStateStore,
     capabilityHost: pluginCapHost,
-    hostVersion: app.getVersion(),
+    hostVersion: PLUGIN_HOST_COMPAT_VERSION,
     schemaCache: commandSystem.schemas,
     ffmpegDetect: detectPluginFfmpeg,
   })
@@ -2949,7 +2950,7 @@ async function initializeMainProcess(): Promise<void> {
   })
   const builtinUpdater = new BuiltinUpdater({
     overlayDir,
-    hostVersion: app.getVersion(),
+    hostVersion: PLUGIN_HOST_COMPAT_VERSION,
   })
   builtinUpdater.bindLifecycleSink({
     applyPolicyMutation: (pluginId, publish) =>
@@ -3091,7 +3092,7 @@ async function initializeMainProcess(): Promise<void> {
     publishTaskUpdate,
     publishTaskUpdateNow,
     registryClient,
-    hostVersion: app.getVersion(),
+    hostVersion: PLUGIN_HOST_COMPAT_VERSION,
     builtinUpdater,
     overlayDir,
     queueService,
@@ -3138,7 +3139,7 @@ async function initializeMainProcess(): Promise<void> {
     pluginGrants,
     pluginsDir,
     capabilityHost: pluginCapHost,
-    hostVersion: app.getVersion(),
+    hostVersion: PLUGIN_HOST_COMPAT_VERSION,
     userDataDir: platform.userDataDir,
     speedLimitController,
     updateManager,
