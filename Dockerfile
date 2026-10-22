@@ -13,6 +13,11 @@ RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/native-host/package.json ./packages/native-host/package.json
+# Every workspace project and the pnpm patches must be present for the
+# frozen lockfile to install; only their manifests are needed here.
+COPY packages/bridge-protocol/package.json ./packages/bridge-protocol/package.json
+COPY packages/extension/package.json ./packages/extension/package.json
+COPY patches ./patches
 COPY scripts/postinstall.mjs ./scripts/postinstall.mjs
 COPY scripts/fetch-engine.mjs ./scripts/fetch-engine.mjs
 # The Server build fetches its target-specific aria2_motrix release explicitly.
@@ -31,6 +36,11 @@ RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/native-host/package.json ./packages/native-host/package.json
+# Every workspace project and the pnpm patches must be present for the
+# frozen lockfile to install; only their manifests are needed here.
+COPY packages/bridge-protocol/package.json ./packages/bridge-protocol/package.json
+COPY packages/extension/package.json ./packages/extension/package.json
+COPY patches ./patches
 COPY scripts/postinstall.mjs ./scripts/postinstall.mjs
 COPY scripts/fetch-engine.mjs ./scripts/fetch-engine.mjs
 ENV CI=true \
