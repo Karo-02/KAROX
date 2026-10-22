@@ -912,6 +912,42 @@ describe('release workflow publication contract', () => {
       contents: 'read',
     })
 
+    // GHCR answers an anonymous inspect of a missing or private package with
+    // denied/unauthorized, so the publication probe authenticates with the
+    // job token (read-only) instead of treating those answers as absent.
+    expect(asRecord(plan.permissions, 'plan permissions')).toEqual({
+      contents: 'read',
+      packages: 'read',
+    })
+    const planSteps = jobSteps(plan)
+    const planStepIndex = (name: string) =>
+      planSteps.findIndex((step) => step.name === name)
+    const planLogin = planSteps[planStepIndex('Login to GHCR')]
+    expect(stringField(planLogin as LooseRecord, 'uses')).toMatch(
+      /^docker\/login-action@/
+    )
+    expect(asRecord(planLogin?.with, 'plan GHCR login inputs')).toEqual({
+      registry: 'ghcr.io',
+      username: `\${{ github.actor }}`,
+      password: `\${{ secrets.GITHUB_TOKEN }}`,
+    })
+    expect(planStepIndex('Login to GHCR')).toBeGreaterThanOrEqual(0)
+    expect(planStepIndex('Login to GHCR')).toBeLessThan(
+      planStepIndex('Inspect existing immutable tags')
+    )
+    const probe = stringField(
+      planSteps[
+        planStepIndex('Inspect existing immutable tags')
+      ] as LooseRecord,
+      'run'
+    )
+    expect(probe).toContain('docker buildx imagetools inspect')
+    expect(probe).toContain(
+      "'not found|manifest unknown|name unknown|does not exist'"
+    )
+    expect(probe).not.toMatch(/denied|unauthorized/iu)
+    expect(probe).not.toContain('DOCKER_CONFIG')
+
     const buildSteps = jobSteps(platformBuild)
     const buildStepIndex = (name: string) =>
       buildSteps.findIndex((step) => step.name === name)
@@ -1301,13 +1337,13 @@ describe('release workflow publication contract', () => {
       'beta:full) expected_count=4; expected_mac=1'
     )
     expect(verificationCommand).toContain(
-      'stable:full) expected_count=8; expected_mac=2'
+      'stable:full) expected_count=4; expected_mac=1'
     )
     expect(verificationCommand).toContain(
       'beta:without-macos) expected_count=3; expected_mac=0'
     )
     expect(verificationCommand).toContain(
-      'stable:without-macos) expected_count=6; expected_mac=0'
+      'stable:without-macos) expected_count=3; expected_mac=0'
     )
     expect(verificationCommand).toContain('mac_manifests=(release/*-mac.yml)')
     expect(stringField(environment, 'RELEASE_PLATFORM_SET')).toBe(

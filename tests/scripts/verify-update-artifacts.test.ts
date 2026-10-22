@@ -81,7 +81,7 @@ describe('verifyUpdateArtifacts', () => {
         requireAll: true,
       })
     ).rejects.toThrow(
-      'Missing required update manifests: latest.yml, latest-linux.yml, latest-linux-arm64.yml, beta.yml, beta-mac.yml, beta-linux.yml, beta-linux-arm64.yml'
+      'Missing required update manifests: latest.yml, latest-linux.yml, latest-linux-arm64.yml'
     )
   })
 
@@ -103,7 +103,7 @@ describe('verifyUpdateArtifacts', () => {
         platformSet: 'without-macos',
       })
     ).rejects.toThrow(
-      'Missing required update manifests: latest-linux.yml, latest-linux-arm64.yml, beta.yml, beta-linux.yml, beta-linux-arm64.yml'
+      'Missing required update manifests: latest-linux.yml, latest-linux-arm64.yml'
     )
     // The default platform set is the full one: omitting the option never
     // silently drops macOS.
@@ -114,7 +114,7 @@ describe('verifyUpdateArtifacts', () => {
         requireAll: true,
       })
     ).rejects.toThrow(
-      'Missing required update manifests: latest-mac.yml, latest-linux.yml'
+      'Missing required update manifests: latest-mac.yml, latest-linux.yml, latest-linux-arm64.yml'
     )
   })
 
@@ -151,6 +151,26 @@ describe('verifyUpdateArtifacts', () => {
       })
     ).rejects.toThrow(
       'macOS assets are not part of the without-macos platform set: KAROX-2.0.0-arm64.dmg'
+    )
+  })
+
+  it('rejects beta manifests in a stable directory', async () => {
+    const fixture = await makeTempDir()
+    const exe = Buffer.from('unsigned Windows installer')
+    const exeName = 'KAROX-Setup-2.0.0.exe'
+    await writeFile(path.join(fixture, exeName), exe)
+    const content = manifest([{ name: exeName, content: exe }], exeName)
+    await writeFile(path.join(fixture, 'latest.yml'), content)
+    await writeFile(path.join(fixture, 'beta.yml'), content)
+
+    await expect(
+      verifyUpdateArtifacts({
+        directory: fixture,
+        version: '2.0.0',
+        platformSet: 'without-macos',
+      })
+    ).rejects.toThrow(
+      'Unexpected update manifests for stable: beta.yml (without-macos platform set)'
     )
   })
 
