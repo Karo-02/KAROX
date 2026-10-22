@@ -31,7 +31,7 @@
         "rangeNotSatisfiable": "فشل الاستئناف؛ ابدأ التنزيل من جديد",
         "transientFailure": "فشل التنزيل بعد محاولات متكررة: {{detail}}",
         "unsupportedEncryption": "لا يمكن تنزيل المحتوى المحمي بتقنية DRM",
-        "unsupportedKind": "تنزيلات {{kind}} غير مدعومة في هذا الإصدار من Motrix",
+        "unsupportedKind": "تنزيلات {{kind}} غير مدعومة في هذا الإصدار من KAROX",
         "unsupportedLive": "لا يمكن تنزيل البث المباشر",
         "unsupportedMaster": "أرسل الامتداد قائمة تشغيل رئيسية؛ المطلوب قائمة تشغيل لأحد البدائل"
       }
@@ -173,14 +173,14 @@
   },
   "menu": {
     "app": {
-      "about": "حول Motrix",
+      "about": "حول KAROX",
       "checkForUpdates": "التحقق من وجود تحديثات",
-      "hide": "إخفاء Motrix",
+      "hide": "إخفاء KAROX",
       "hideOthers": "إخفاء التطبيقات الأخرى",
       "preferences": "الإعدادات…",
-      "quit": "إنهاء Motrix",
-      "show": "إظهار Motrix",
-      "title": "Motrix",
+      "quit": "إنهاء KAROX",
+      "show": "إظهار KAROX",
+      "title": "KAROX",
       "unhide": "إظهار الكل"
     },
     "edit": {
@@ -198,8 +198,8 @@
     },
     "help": {
       "changelog": "ملاحظات الإصدار",
-      "manual": "مساعدة Motrix",
-      "officialWebsite": "موقع Motrix",
+      "manual": "مساعدة KAROX",
+      "officialWebsite": "موقع KAROX",
       "reportProblem": "الإبلاغ عن مشكلة",
       "title": "مساعدة",
       "toggleDevTools": "إظهار أدوات المطوّر أو إخفاؤها"
@@ -369,7 +369,7 @@
       "viewTask": "عرض المهمة"
     },
     "dnsFallback": {
-      "body": "تعذّر على Motrix الوصول إلى خادم DNS، فانتقل إلى DNS النظام لهذه الجلسة.",
+      "body": "تعذّر على KAROX الوصول إلى خادم DNS، فانتقل إلى DNS النظام لهذه الجلسة.",
       "title": "أُعيدت محاولة {{name}} باستخدام DNS النظام"
     },
     "engineCompatibility": {
@@ -394,10 +394,10 @@
   "onboarding": {
     "disclaimer": {
       "agree": "الموافقة والمتابعة",
-      "body": "يوفّر Motrix إدارة التنزيلات فقط. ولا يوفّر محتوى قابلًا للتنزيل أو يخزّنه أو يستضيفه أو يوصي به. يجب التأكد من أن الوصول إلى أي محتوى أو استخدامه أو مشاركته عبر Motrix مصرح به قانونًا ومتوافق مع قوانين حقوق النشر وغيرها من القوانين المعمول بها. أنت مسؤول عن أي عواقب تنشأ عن تنزيل المحتوى أو استخدامه أو مشاركته. باختيار «الموافقة والمتابعة»، تؤكد أنك قرأت هذا الإشعار وفهمته.",
+      "body": "يوفّر KAROX إدارة التنزيلات فقط. ولا يوفّر محتوى قابلًا للتنزيل أو يخزّنه أو يستضيفه أو يوصي به. يجب التأكد من أن الوصول إلى أي محتوى أو استخدامه أو مشاركته عبر KAROX مصرح به قانونًا ومتوافق مع قوانين حقوق النشر وغيرها من القوانين المعمول بها. أنت مسؤول عن أي عواقب تنشأ عن تنزيل المحتوى أو استخدامه أو مشاركته. باختيار «الموافقة والمتابعة»، تؤكد أنك قرأت هذا الإشعار وفهمته.",
       "highlights": {
         "authorized": "مصرح به قانونًا",
-        "downloadManagement": "يوفّر Motrix إدارة التنزيلات فقط",
+        "downloadManagement": "يوفّر KAROX إدارة التنزيلات فقط",
         "responsibility": "أنت مسؤول"
       },
       "language": "اللغة",
@@ -418,34 +418,34 @@
       "approve": "تمت الموافقة على {{userCode}} لـ {{clientName}} ({{clientVersion}}).",
       "deny": "رُفض {{userCode}} لـ {{clientName}} ({{clientVersion}})."
     },
-    "errorPrefix": "motrix-admin: {{message}}",
+    "errorPrefix": "karox-admin: {{message}}",
     "errors": {
       "credential": {
-        "dataDirNotAbsolute": "يجب أن يكون MOTRIX_DATA_DIR مسارًا مطلقًا.",
+        "dataDirNotAbsolute": "يجب أن يكون KAROX_DATA_DIR مسارًا مطلقًا.",
         "invalid": "ملف بيانات اعتماد المشغّل غير صالح.",
         "notFile": "مسار بيانات اعتماد المشغّل لا يشير إلى ملف عادي.",
-        "rejected": "رفض Motrix بيانات اعتماد المشغّل.",
-        "tokenHeaderInvalid": "لا يمكن استخدام MOTRIX_OPERATOR_TOKEN في ترويسة HTTP.",
-        "unavailable": "بيانات اعتماد المشغّل غير متاحة. اضبط MOTRIX_OPERATOR_TOKEN أو تأكد من وجود operator-token في مجلد البيانات.",
+        "rejected": "رفض KAROX بيانات اعتماد المشغّل.",
+        "tokenHeaderInvalid": "لا يمكن استخدام KAROX_OPERATOR_TOKEN في ترويسة HTTP.",
+        "unavailable": "بيانات اعتماد المشغّل غير متاحة. اضبط KAROX_OPERATOR_TOKEN أو تأكد من وجود operator-token في مجلد البيانات.",
         "unreadable": "تعذّرت قراءة بيانات اعتماد المشغّل."
       },
       "server": {
         "ambiguousRequest": "يطابق {{userCode}} أكثر من طلب اقتران معلّق؛ لم يُطبّق أي قرار.",
-        "approvalUnavailable": "الموافقة على الاقتران غير متاحة في خادم Motrix الجاري.",
+        "approvalUnavailable": "الموافقة على الاقتران غير متاحة في خادم KAROX الجاري.",
         "decisionOutcomeUnknown": "نتيجة قرار الاقتران غير معروفة. شغّل pairing pending قبل المحاولة مجددًا.",
-        "decisionResponseInvalid": "أعاد Motrix استجابة غير صالحة لقرار الاقتران.",
+        "decisionResponseInvalid": "أعاد KAROX استجابة غير صالحة لقرار الاقتران.",
         "noMatchingRequest": "لا يوجد طلب اقتران معلّق يطابق {{userCode}}.",
-        "pendingResponseInvalid": "أعاد Motrix استجابة غير صالحة لطلبات الاقتران المعلّقة.",
+        "pendingResponseInvalid": "أعاد KAROX استجابة غير صالحة لطلبات الاقتران المعلّقة.",
         "requestNoLongerPending": "لم يعد طلب الاقتران معلّقًا.",
-        "responseInvalidJson": "أعاد Motrix استجابة JSON غير صالحة.",
-        "responseOversized": "أعاد Motrix استجابة أكبر من الحد المسموح.",
-        "responseUnreadable": "أعاد Motrix استجابة غير قابلة للقراءة.",
-        "rpcHttp": "فشل RPC الاقتران في Motrix بحالة HTTP {{status}}.",
-        "unexpected": "فشل غير متوقع في motrix-admin."
+        "responseInvalidJson": "أعاد KAROX استجابة JSON غير صالحة.",
+        "responseOversized": "أعاد KAROX استجابة أكبر من الحد المسموح.",
+        "responseUnreadable": "أعاد KAROX استجابة غير قابلة للقراءة.",
+        "rpcHttp": "فشل RPC الاقتران في KAROX بحالة HTTP {{status}}.",
+        "unexpected": "فشل غير متوقع في karox-admin."
       },
       "unavailable": {
-        "approvalNotReady": "الموافقة على الاقتران ليست جاهزة في خادم Motrix الجاري.",
-        "loopback": "خادم Motrix الجاري غير متاح عبر واجهة الاسترجاع داخل الحاوية."
+        "approvalNotReady": "الموافقة على الاقتران ليست جاهزة في خادم KAROX الجاري.",
+        "loopback": "خادم KAROX الجاري غير متاح عبر واجهة الاسترجاع داخل الحاوية."
       },
       "usage": {
         "jsonRepeated": "لا يمكن تحديد --json إلا مرة واحدة.",
@@ -456,20 +456,20 @@
         "unknownOption": "خيار سطر أوامر غير معروف."
       }
     },
-    "help": "الاستخدام:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nيتصل الأمر بخادم Motrix الجاري فقط عبر واجهة الاسترجاع داخل الحاوية.",
+    "help": "الاستخدام:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nيتصل الأمر بخادم KAROX الجاري فقط عبر واجهة الاسترجاع داخل الحاوية.",
     "pending": {
       "none": "لا توجد طلبات اقتران معلّقة.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  تنتهي الصلاحية خلال {{ttl}}",
       "ttl": "{{minutes}} د {{seconds}} ث"
     },
-    "usageHint": "شغّل `motrix-admin --help` لعرض طريقة الاستخدام."
+    "usageHint": "شغّل `karox-admin --help` لعرض طريقة الاستخدام."
   },
   "operatorUnlock": {
-    "error": "رمز المشغّل غير صالح. تحقق من MOTRIX_OPERATOR_TOKEN أو <dataDir>/operator-token على المضيف وحاول مجددًا.",
-    "help": "يتطلب هذا الخادم رمز المشغّل. اضبط MOTRIX_OPERATOR_TOKEN على المضيف، أو اقرأ الرمز من <dataDir>/operator-token، ثم الصقه أدناه.",
+    "error": "رمز المشغّل غير صالح. تحقق من KAROX_OPERATOR_TOKEN أو <dataDir>/operator-token على المضيف وحاول مجددًا.",
+    "help": "يتطلب هذا الخادم رمز المشغّل. اضبط KAROX_OPERATOR_TOKEN على المضيف، أو اقرأ الرمز من <dataDir>/operator-token، ثم الصقه أدناه.",
     "placeholder": "رمز المشغّل",
     "submit": "فتح القفل",
-    "title": "فتح قفل Motrix"
+    "title": "فتح قفل KAROX"
   },
   "panel": {
     "completed": {
@@ -594,32 +594,32 @@
             "rpc": "منفذ RPC"
           },
           "communication": {
-            "ready": "يمكن لـ Motrix التواصل مع aria2."
+            "ready": "يمكن لـ KAROX التواصل مع aria2."
           },
           "confirmForce": {
             "action": "الإيقاف بالقوة والاستعادة",
-            "description": "تطابق العملية PID {{pid}} الملف التنفيذي المرفق مع Motrix ورمز RPC السري الخاص ومسارات البيانات. ستُنهى فورًا، ثم يُعاد تشغيل aria2 على منفذ RPC الخاص بـ Motrix.",
+            "description": "تطابق العملية PID {{pid}} الملف التنفيذي المرفق مع KAROX ورمز RPC السري الخاص ومسارات البيانات. ستُنهى فورًا، ثم يُعاد تشغيل aria2 على منفذ RPC الخاص بـ KAROX.",
             "title": "إيقاف عملية aria2 المتبقية بالقوة؟"
           },
           "copied": "نُسخ",
           "copy": "نسخ التشخيص",
           "copyFailed": "تعذّر نسخ التشخيص. حاول مجددًا.",
           "currentStatus": "الحالة الحالية",
-          "description": "افحص المحرّك، وحدد العملية التي تستخدم منفذ RPC الخاص بـ Motrix، واستعد التشغيل بأمان.",
+          "description": "افحص المحرّك، وحدد العملية التي تستخدم منفذ RPC الخاص بـ KAROX، واستعد التشغيل بأمان.",
           "details": "تفاصيل التشخيص",
           "fallback": {
-            "available": "منفذ Motrix الافتراضي {{port}} متاح ويمكن استعادته الآن.",
-            "blocked": "تستخدم العملية PID {{pid}} ({{name}}) المنفذ الافتراضي {{port}}، لكن Motrix لا يستطيع التحقق من ملكيتها. لن تُنهى العملية.",
+            "available": "منفذ KAROX الافتراضي {{port}} متاح ويمكن استعادته الآن.",
+            "blocked": "تستخدم العملية PID {{pid}} ({{name}}) المنفذ الافتراضي {{port}}، لكن KAROX لا يستطيع التحقق من ملكيتها. لن تُنهى العملية.",
             "confirm": {
               "action": "الإيقاف واستعادة المنفذ {{port}}",
-              "description": "تم التحقق من أن PID {{pid}} عملية aria2 متبقية تابعة لـ Motrix. ستُوقَف، وسيُحفظ المنفذ الافتراضي {{port}}، ثم يُعاد تشغيل aria2.",
+              "description": "تم التحقق من أن PID {{pid}} عملية aria2 متبقية تابعة لـ KAROX. ستُوقَف، وسيُحفظ المنفذ الافتراضي {{port}}، ثم يُعاد تشغيل aria2.",
               "title": "إيقاف العملية المتبقية واستعادة المنفذ {{port}}؟"
             },
-            "restore": "استعادة منفذ Motrix الافتراضي {{port}}",
-            "restoredDefault": "استُعيد منفذ RPC الافتراضي لـ Motrix {{port}}.",
-            "restoring": "جارٍ استعادة منفذ Motrix الافتراضي {{port}}…",
-            "unidentified": "تعذّر تحديد العملية التي تستخدم المنفذ الافتراضي {{port}}. سيستمر Motrix في استخدام المنفذ الحالي.",
-            "verifiedOrphan": "تستخدم عملية aria2 متبقية مؤكدة تابعة لـ Motrix (PID {{pid}}) المنفذ الافتراضي {{port}}. يمكن لـ Motrix إيقافها بأمان قبل استعادة المنفذ."
+            "restore": "استعادة منفذ KAROX الافتراضي {{port}}",
+            "restoredDefault": "استُعيد منفذ RPC الافتراضي لـ KAROX {{port}}.",
+            "restoring": "جارٍ استعادة منفذ KAROX الافتراضي {{port}}…",
+            "unidentified": "تعذّر تحديد العملية التي تستخدم المنفذ الافتراضي {{port}}. سيستمر KAROX في استخدام المنفذ الحالي.",
+            "verifiedOrphan": "تستخدم عملية aria2 متبقية مؤكدة تابعة لـ KAROX (PID {{pid}}) المنفذ الافتراضي {{port}}. يمكن لـ KAROX إيقافها بأمان قبل استعادة المنفذ."
           },
           "features": {
             "none": "لم يُبلّغ عنها",
@@ -641,25 +641,25 @@
             "occupied": "{{port}} (مستخدم)"
           },
           "process": {
-            "current_app": "PID {{pid}} ({{name}})، يديرها Motrix",
+            "current_app": "PID {{pid}} ({{name}})، يديرها KAROX",
             "external_aria2": "PID {{pid}} ({{name}})، لم يتم التحقق من ملكيتها؛ لن تُوقَف",
             "none": "لا يوجد تعارض في المنفذ",
             "other": "PID {{pid}} ({{name}})، لم يتم التحقق من ملكيتها؛ لن تُوقَف",
             "unidentified": "غير محددة، ولن تُوقَف",
             "unknown": "PID {{pid}}، غير محددة؛ لن تُوقَف",
-            "verified_orphan": "PID {{pid}} ({{name}})، عملية متبقية مؤكدة تابعة لـ Motrix؛ يمكن إيقافها بأمان"
+            "verified_orphan": "PID {{pid}} ({{name}})، عملية متبقية مؤكدة تابعة لـ KAROX؛ يمكن إيقافها بأمان"
           },
           "reason": {
             "binary_unavailable": "ملف aria2 التنفيذي المرفق مفقود أو غير متاح.",
-            "health_check_failed": "توقف aria2 عن الاستجابة لـ Motrix.",
-            "port_in_use": "منفذ RPC الخاص بـ Motrix مشغول، لذلك تعذّر بدء محرّك aria2.",
-            "rpc_unavailable": "بدأ محرّك aria2، لكنه لم يقبل اتصالات RPC من Motrix.",
+            "health_check_failed": "توقف aria2 عن الاستجابة لـ KAROX.",
+            "port_in_use": "منفذ RPC الخاص بـ KAROX مشغول، لذلك تعذّر بدء محرّك aria2.",
+            "rpc_unavailable": "بدأ محرّك aria2، لكنه لم يقبل اتصالات RPC من KAROX.",
             "spawn_failed": "تعذّر إنشاء عملية aria2.",
             "unexpected_exit": "توقف محرّك aria2 على نحو غير متوقع.",
             "unknown": "تعذّر بدء محرّك aria2 لسبب غير معروف."
           },
           "recommendation": {
-            "force_terminate": "تم التحقق من أن هذه العملية تابعة لـ Motrix. أوقف PID {{pid}} بالقوة، ثم أعد تشغيل aria2 على منفذ RPC الخاص بـ Motrix {{rpcPort}}.",
+            "force_terminate": "تم التحقق من أن هذه العملية تابعة لـ KAROX. أوقف PID {{pid}} بالقوة، ثم أعد تشغيل aria2 على منفذ RPC الخاص بـ KAROX {{rpcPort}}.",
             "retry": "المنفذ متاح. أعد محاولة تشغيل aria2 دون تغيير إعداداتك.",
             "switch_port": "لا يمكن إنهاء العملية بأمان. استخدم المنفذ {{port}} كبديل احتياطي فقط، أو أغلق العملية المتعارضة بنفسك.",
             "title": "الاستعادة الموصى بها"
@@ -1460,7 +1460,7 @@
       "calleeMissing": "غير مثبّتة",
       "confirm": "السماح والتثبيت",
       "diff": {
-        "engines": "إصدار محرّك Motrix",
+        "engines": "إصدار محرّك KAROX",
         "heap": "طلب الذاكرة",
         "hostPermissions": "صلاحيات الوصول إلى المضيفين المضافة",
         "invokesCommands": "استدعاءات جديدة لأوامر بين الإضافات",
@@ -1523,12 +1523,12 @@
         "purpose": "الغرض"
       },
       "overview": "نظرة عامة",
-      "removeDesc": "تؤدي إزالة هذه الإضافة أيضًا إلى حذف بياناتها المخزّنة في Motrix.",
+      "removeDesc": "تؤدي إزالة هذه الإضافة أيضًا إلى حذف بياناتها المخزّنة في KAROX.",
       "removeTitle": "إزالة الإضافة",
       "settings": "الإعدادات",
       "uninstall": "إلغاء التثبيت",
       "uninstallConfirm": "إلغاء تثبيت هذه الإضافة؟ ستُحذف بياناتها.",
-      "uninstallConfirmDesc": "ستُزال الإضافة وإعداداتها المخزّنة من Motrix.",
+      "uninstallConfirmDesc": "ستُزال الإضافة وإعداداتها المخزّنة من KAROX.",
       "uninstallConfirmTitle": "إلغاء تثبيت {{name}}؟",
       "viewIssue": "عرض المشكلة"
     },
@@ -1700,7 +1700,7 @@
       "url.spec": "عنوان الحزمة (.moext)",
       "warning": "قبل التثبيت: تابع فقط إذا كنت تثق بالمؤلف وتتوقع استخدام الإضافة لصلاحيات الوصول المذكورة أعلاه."
     },
-    "lead": "أضف ميزات صغيرة إلى Motrix. احتفظ بالإضافات التي تثق بها، وعطّل الباقي.",
+    "lead": "أضف ميزات صغيرة إلى KAROX. احتفظ بالإضافات التي تثق بها، وعطّل الباقي.",
     "logs": {
       "clear": "مسح",
       "copy": "نسخ",
@@ -1812,8 +1812,8 @@
       "permissionsPreviewNote": "معاينة من إدخال السجل. يستند طلب الموافقة الفعلي دائمًا إلى ملف البيان داخل حزمة الإضافة.",
       "permissionsTitle": "الأذونات",
       "refresh": "التحقق من وجود تحديثات",
-      "requires": "تتطلب Motrix {{range}}",
-      "restartRequired": "ثُبّت التحديث. أعد تشغيل Motrix لإكمال تطبيقه.",
+      "requires": "تتطلب KAROX {{range}}",
+      "restartRequired": "ثُبّت التحديث. أعد تشغيل KAROX لإكمال تطبيقه.",
       "revertToBundled": "العودة إلى الإصدار المرفق",
       "updateAvailable": "يتوفر تحديث",
       "updateInstalled": "ثُبّت التحديث.",
@@ -1852,7 +1852,7 @@
   },
   "settings": {
     "about": {
-      "appIconAlt": "أيقونة تطبيق Motrix",
+      "appIconAlt": "أيقونة تطبيق KAROX",
       "details": {
         "author": "المؤلف",
         "createdBy": "تطوير",
@@ -1861,7 +1861,7 @@
       },
       "resources": {
         "acknowledgments": "شكر وتقدير",
-        "acknowledgmentsDescription": "عرض المساهمين في المشروع على motrix.app",
+        "acknowledgmentsDescription": "عرض المساهمين في المشروع على GitHub",
         "changelog": "سجل التغييرات",
         "manual": "دليل المستخدم",
         "manualDescription": "قراءة دليل المستخدم",
@@ -1870,16 +1870,16 @@
         "repositoryDescription": "استعراض الشيفرة على GitHub",
         "title": "الموارد",
         "website": "الموقع الرسمي",
-        "websiteDescription": "زيارة motrix.app"
+        "websiteDescription": "زيارة GitHub"
       },
       "tagline": "احفظ ما يهمك حقًا قبل أن يختفي المحتوى، واجعل للجمال مكانًا في مجموعتك.",
       "update": {
         "automaticChecks": "التحقق تلقائيًا",
-        "automaticChecksDescription": "عند فتح Motrix",
+        "automaticChecksDescription": "عند فتح KAROX",
         "automaticChecksError": "تعذّر حفظ هذا الإعداد",
-        "available": "يتوفر Motrix {{version}}.",
+        "available": "يتوفر KAROX {{version}}.",
         "availableDescription": "نزّله الآن واختر وقت إعادة التشغيل والتثبيت.",
-        "availableTitle": "يتوفر Motrix {{version}}",
+        "availableTitle": "يتوفر KAROX {{version}}",
         "cancelled": "أُلغي تنزيل التحديث.",
         "cancelledDescription": "أعد محاولة التنزيل عندما تكون مستعدًا.",
         "cancelledTitle": "أُلغي التنزيل",
@@ -1892,20 +1892,20 @@
         "check": "التحقق من وجود تحديثات",
         "checkAction": "تحقق",
         "checking": "جارٍ التحقق…",
-        "checkingDescription": "جارٍ الاتصال بخدمة تحديث Motrix…",
+        "checkingDescription": "جارٍ الاتصال بخدمة تحديث KAROX…",
         "checkingTitle": "جارٍ التحقق من وجود تحديثات…",
         "currentVersion": "الإصدار الحالي {{version}}",
         "download": "تنزيل التحديث",
-        "downloaded": "Motrix {{version}} جاهز للتثبيت.",
+        "downloaded": "KAROX {{version}} جاهز للتثبيت.",
         "downloadedTitle": "التحديث جاهز للتثبيت",
         "downloading": "جارٍ التنزيل…",
         "downloadingDescription": "يمكنك إغلاق هذه النافذة. سيستمر التنزيل في الخلفية.",
-        "downloadingTitle": "جارٍ تنزيل Motrix {{version}}",
+        "downloadingTitle": "جارٍ تنزيل KAROX {{version}}",
         "error": "فشل التحديث: {{message}}",
         "errorDescription": "تحقق من الاتصال وحاول مجددًا.",
-        "errorTitle": "تعذّر تحديث Motrix",
-        "idle": "الإصدار {{version}} مثبّت. تحقق الآن، أو دع Motrix يتحقق عند فتحه.",
-        "idleTitle": "حافظ على تحديث Motrix",
+        "errorTitle": "تعذّر تحديث KAROX",
+        "idle": "الإصدار {{version}} مثبّت. تحقق الآن، أو دع KAROX يتحقق عند فتحه.",
+        "idleTitle": "حافظ على تحديث KAROX",
         "restart": "إعادة التشغيل والتثبيت",
         "retry": "إعادة المحاولة",
         "title": "تحديثات التطبيق",
@@ -1914,7 +1914,7 @@
         "managedDescription": "يُحدَّث إصدار Windows المعبّأ هذا عبر مصدر تثبيته الأصلي. التحديث من داخل التطبيق غير متاح.",
         "unsupportedTitle": "التحديثات التلقائية غير متاحة",
         "upToDate": "الإصدار {{version}} هو أحدث إصدار متاح.",
-        "upToDateTitle": "لديك أحدث إصدار من Motrix"
+        "upToDateTitle": "لديك أحدث إصدار من KAROX"
       },
       "version": "الإصدار {{version}}",
       "webVersionNote": "يحدّث مسؤول النشر إصدار الويب هذا."
@@ -1965,7 +1965,7 @@
       "reduceMotionDesc": "استخدام رسوم متحركة أقل في التطبيق.",
       "runMode": "إظهار التطبيق في",
       "runModeHideTray": "Dock فقط",
-      "runModeLaunch": "عند فتح Motrix",
+      "runModeLaunch": "عند فتح KAROX",
       "runModeLinuxDesc": "يعتمد توفر علبة النظام وسلوك تنشيطها على بيئة سطح المكتب.",
       "runModeStandard": "Dock وشريط القوائم",
       "runModeStandardDesktop": "فتح النافذة الرئيسية",
@@ -2132,7 +2132,7 @@
       "originMismatchBody": "التحديثات الفورية غير متاحة. استخدم عنوان الخادم المضبوط أو اطلب من المسؤول تصحيحه.",
       "originMismatchTitle": "عنوان الوصول إلى الخادم غير متطابق."
     },
-    "desc": "ضبط Motrix",
+    "desc": "ضبط KAROX",
     "downloads": {
       "autofillFromClipboard": "ملء الروابط تلقائيًا من الحافظة",
       "defaultDownloadFolder": "مجلد التنزيل الافتراضي",
@@ -2239,7 +2239,7 @@
         "autoSection": "القواعد التلقائية",
         "autoSectionDesc": "تنطبق هذه القواعد في الوضع التلقائي فقط.",
         "bandwidthPending": "أدخل سرعتي الاتصال لتطبيق هذا الحد.",
-        "bandwidthUsed": "يمكن لـ Motrix استخدام {{motrix}}% كحد أقصى.",
+        "bandwidthUsed": "يمكن لـ KAROX استخدام {{motrix}}% كحد أقصى.",
         "baseDownload": "تنزيل",
         "baseDownloadDesc": "أقصى سرعة تنزيل للاستخدام اليومي.",
         "baseSection": "الحدود القياسية",
@@ -2249,7 +2249,7 @@
         "effect": {
           "adaptiveRule": "حجز {{reserved}}% من النطاق الترددي للتطبيقات الأخرى",
           "adaptiveRulePending": "حجز {{reserved}}% من النطاق الترددي للتطبيقات الأخرى بعد إدخال سعة الاتصال",
-          "autoRules": "سيقوم Motrix ب{{rules}}.",
+          "autoRules": "سيقوم KAROX ب{{rules}}.",
           "lowSpeed": "تُستخدم حدود السرعة المنخفضة الآن: التنزيل {{download}}، والرفع {{upload}}.",
           "lowerWins": "يُطبّق أدنى حد نشط.",
           "nextDay": " من اليوم التالي",
@@ -2266,13 +2266,13 @@
         "fillFromPeak": "تقدير سرعة الاتصال",
         "fillFromPeakHint": "بناءً على أسرع التنزيلات وعمليات الرفع الأخيرة.",
         "headroomPercent": "الحجز للتطبيقات الأخرى",
-        "headroomPercentDesc": "يُحجز حاليًا {{reserved}}%؛ ويمكن لـ Motrix استخدام {{motrix}}% كحد أقصى.",
+        "headroomPercentDesc": "يُحجز حاليًا {{reserved}}%؛ ويمكن لـ KAROX استخدام {{motrix}}% كحد أقصى.",
         "linkDown": "سرعة تنزيل الاتصال",
         "linkDownDesc": "سرعة التنزيل التي يمكن لاتصال الإنترنت الوصول إليها.",
         "linkUp": "سرعة رفع الاتصال",
         "linkUpDesc": "سرعة الرفع التي يمكن لاتصال الإنترنت الوصول إليها.",
         "modeSection": "وضع السرعة",
-        "modeSectionDesc": "اختر كيفية استخدام Motrix لاتصالك.",
+        "modeSectionDesc": "اختر كيفية استخدام KAROX لاتصالك.",
         "scheduleDays": "الأيام",
         "scheduleDaysHint": "إذا كان وقت النهاية يسبق البداية، تستمر الفترة إلى اليوم التالي.",
         "scheduleEnabled": "جدولة السرعة المنخفضة",
@@ -2283,7 +2283,7 @@
         "setUnlimited": "تعيين بلا حدود",
         "standardLimit": "استخدام القياسي",
         "title": "حدود السرعة",
-        "titleDesc": "اختر كيفية استخدام Motrix للاتصال في الوضع القياسي ووضع السرعة المنخفضة والوضع التلقائي.",
+        "titleDesc": "اختر كيفية استخدام KAROX للاتصال في الوضع القياسي ووضع السرعة المنخفضة والوضع التلقائي.",
         "turtle": "وضع السرعة",
         "turtleDesc_auto": "ضبط السرعة تلقائيًا حسب الوقت والنطاق الترددي للاتصال.",
         "turtleDesc_off": "استخدام حدود السرعة القياسية.",
@@ -2326,8 +2326,8 @@
       }
     },
     "feedback": {
-      "appRestartBody": "حُفظت إعداداتك. أعد تشغيل Motrix عندما يناسبك.",
-      "appRestartTitle": "أعد تشغيل Motrix لتطبيق الإعدادات",
+      "appRestartBody": "حُفظت إعداداتك. أعد تشغيل KAROX عندما يناسبك.",
+      "appRestartTitle": "أعد تشغيل KAROX لتطبيق الإعدادات",
       "applyFailedBody": "لم تُفقد الإعدادات المحفوظة. تحقق من سجلات التطبيق وأعد تشغيل الخدمة المتأثرة بعد حل المشكلة.",
       "applyFailedTitle": "حُفظت الإعدادات؛ تعذّر تطبيق بعض التغييرات",
       "retrySync": "إعادة محاولة المزامنة",
@@ -2346,7 +2346,7 @@
       "inAppNotifications": "إشعارات داخل التطبيق",
       "inAppNotificationsDesc": "اختر إشعارات التنزيل التي تريد إظهارها. تبقى تنبيهات التطبيق مفعّلة.",
       "launchAtStartup": "الفتح عند تسجيل الدخول",
-      "launchAtStartupDesc": "تشغيل Motrix تلقائيًا عند تسجيل الدخول.",
+      "launchAtStartupDesc": "تشغيل KAROX تلقائيًا عند تسجيل الدخول.",
       "linuxAutostartDesc": "يمكنك إعداد التشغيل عند تسجيل الدخول من بيئة سطح المكتب.",
       "linuxAutostartGuide": "عرض دليل الإعداد",
       "lightweightMode": "توفير الذاكرة عند إغلاق النافذة",
@@ -2386,24 +2386,24 @@
     },
     "integration": {
       "appimage": {
-        "desc": "سجّل AppImage Motrix هذا في سطح المكتب لتتمكن المتصفحات وروابط magnet من تمرير التنزيلات إليه.",
+        "desc": "سجّل AppImage KAROX هذا في سطح المكتب لتتمكن المتصفحات وروابط magnet من تمرير التنزيلات إليه.",
         "enable": "تفعيل التكامل مع سطح المكتب",
-        "movedHint": "إذا نقلت AppImage أثناء إغلاق Motrix، فقد تتوقف الروابط عن تشغيله حتى تشغّل Motrix مرة واحدة من موقعه الجديد.",
+        "movedHint": "إذا نقلت AppImage أثناء إغلاق KAROX، فقد تتوقف الروابط عن تشغيله حتى تشغّل KAROX مرة واحدة من موقعه الجديد.",
         "prompt": {
           "accept": "دمج",
           "decline": "ليس الآن",
-          "detail": "سيضيف Motrix إدخال سطح مكتب وأيقونة داخل مجلد بيانات المستخدم، وسيسجّل نفسه لمعالجة روابط motrix: وروابط magnet وملفات .torrent. يتيح ذلك للمتصفح وامتداد Motrix تشغيل Motrix وتمرير التنزيلات إليه. لن تُكتب أي بيانات خارج مجلدك الرئيسي، ويمكنك التراجع عن ذلك من الإعدادات.",
-          "message": "السماح لـ AppImage Motrix هذا بالتسجيل في بيئة سطح المكتب؟",
-          "title": "دمج Motrix مع سطح المكتب؟"
+          "detail": "سيضيف KAROX إدخال سطح مكتب وأيقونة داخل مجلد بيانات المستخدم، وسيسجّل نفسه لمعالجة روابط karox: وروابط magnet وملفات .torrent. يتيح ذلك للمتصفح وامتداد KAROX تشغيل KAROX وتمرير التنزيلات إليه. لن تُكتب أي بيانات خارج مجلدك الرئيسي، ويمكنك التراجع عن ذلك من الإعدادات.",
+          "message": "السماح لـ AppImage KAROX هذا بالتسجيل في بيئة سطح المكتب؟",
+          "title": "دمج KAROX مع سطح المكتب؟"
         },
         "remove": "إزالة التكامل مع سطح المكتب",
         "status": {
-          "externalManaged": "توفر نسخة أخرى مثبّتة من Motrix التكامل مع سطح المكتب.",
-          "failedDetail": "تعذّر على Motrix تسجيل نفسه لمعالجة روابطه. قد لا يعمل تمرير التنزيلات من المتصفح حتى تعيد تفعيل التكامل مع سطح المكتب.",
+          "externalManaged": "توفر نسخة أخرى مثبّتة من KAROX التكامل مع سطح المكتب.",
+          "failedDetail": "تعذّر على KAROX تسجيل نفسه لمعالجة روابطه. قد لا يعمل تمرير التنزيلات من المتصفح حتى تعيد تفعيل التكامل مع سطح المكتب.",
           "failedTitle": "التكامل مع سطح المكتب غير مكتمل",
           "healthy": "مدمج مع سطح المكتب هذا.",
           "notIntegrated": "غير مدمج مع سطح المكتب هذا.",
-          "removeBlockedDetail": "تعذّر على Motrix استعادة الارتباط بتطبيق المعالجة السابق المتحقق منه بأمان، فأبقى إدخاله في سطح المكتب لتجنب ترك ارتباط افتراضي معطّل. اختر تطبيقًا افتراضيًا آخر في إعدادات سطح المكتب، ثم حاول إزالة التكامل مجددًا."
+          "removeBlockedDetail": "تعذّر على KAROX استعادة الارتباط بتطبيق المعالجة السابق المتحقق منه بأمان، فأبقى إدخاله في سطح المكتب لتجنب ترك ارتباط افتراضي معطّل. اختر تطبيقًا افتراضيًا آخر في إعدادات سطح المكتب، ثم حاول إزالة التكامل مجددًا."
         },
         "title": "التكامل مع سطح المكتب"
       },
@@ -2456,26 +2456,26 @@
         },
         "lastActive": "آخر نشاط",
         "masterSwitch": "ربط امتدادات المتصفح",
-        "masterSwitchDesc": "أرسل تنزيلات صفحات الويب إلى Motrix باستخدام امتداد المتصفح.",
+        "masterSwitchDesc": "أرسل تنزيلات صفحات الويب إلى KAROX باستخدام امتداد المتصفح.",
         "pairToast": {
           "copyCode": "نسخ رمز الاقتران",
           "deny": "عدم السماح",
           "extensionId": "المعرّف: {{id}}",
           "identityLabel": {
             "attested": "امتداد تم التحقق منه",
-            "official": "امتداد Motrix الرسمي",
+            "official": "امتداد KAROX الرسمي",
             "unverified": "امتداد لم يُتحقق منه"
           },
           "identityUnverifiedWarning": "تعذّر التحقق من هوية هذا الامتداد. تابع فقط إذا كنت تثق به.",
           "pairCode": "رمز الاقتران",
           "pairCodeHint": "أدخل هذا الرمز في الامتداد",
-          "title": "يريد امتداد {{browser}} الاتصال بـ Motrix"
+          "title": "يريد امتداد {{browser}} الاتصال بـ KAROX"
         },
         "pairUnavailable": "لم يعد طلب الاقتران هذا معلّقًا — أعد محاولة الاقتران من امتداد المتصفح.",
         "pairedEmpty": "لا توجد امتدادات متصلة بعد.",
         "pairedTitle": "الامتدادات المتصلة",
         "pairingStateDegraded": {
-          "description": "تعذّر على Motrix تحديث سجلات الامتدادات المقترنة بأمان. أُغلقت جلسات الامتدادات الحالية وحُظر الوصول الجديد خلال هذا التشغيل. أعد تشغيل Motrix لإعادة محاولة الإصلاح؛ لا تعتمد على القائمة أدناه حتى تختفي هذه الرسالة.",
+          "description": "تعذّر على KAROX تحديث سجلات الامتدادات المقترنة بأمان. أُغلقت جلسات الامتدادات الحالية وحُظر الوصول الجديد خلال هذا التشغيل. أعد تشغيل KAROX لإعادة محاولة الإصلاح؛ لا تعتمد على القائمة أدناه حتى تختفي هذه الرسالة.",
           "title": "وصول الامتدادات مغلق مؤقتًا"
         },
         "removeTrusted": "إزالة",
@@ -2503,7 +2503,7 @@
           "allow": "السماح",
           "code": "رمز التحقق: {{code}}",
           "deny": "عدم السماح",
-          "title": "يريد {{name}} الاقتران بـ Motrix"
+          "title": "يريد {{name}} الاقتران بـ KAROX"
         },
         "pairUnavailable": "لم يعد طلب الاقتران هذا معلّقًا — شغّل motrix pair مجددًا.",
         "remote": {
@@ -2555,9 +2555,9 @@
             "permission": "لا يستطيع مدير الحزم الكتابة إلى موقع التثبيت العام. استخدم مدير إصدارات Node.js أو بادئة تثبيت قابلة للكتابة للمستخدم؛ لا تستخدم sudo.",
             "sandboxed": "التثبيت بنقرة واحدة غير متاح في هذه الحزمة المعزولة. انسخ الأمر وشغّله في الطرفية.",
             "timeout": "استغرق التثبيت وقتًا طويلًا وأُوقف. تحقق من الشبكة، ثم حاول مجددًا.",
-            "unknown": "تعذّر على Motrix فحص أداة سطر الأوامر. حاول مجددًا أو شغّل الأمر المنسوخ يدويًا.",
-            "unsupportedWeb": "التثبيت بنقرة واحدة متاح في تطبيق سطح المكتب فقط. انسخ الأمر وشغّله على مضيف Motrix.",
-            "verifyFailed": "اكتمل برنامج التثبيت، لكن Motrix لم يتمكن من التحقق من ملف motrix التنفيذي الفعّال."
+            "unknown": "تعذّر على KAROX فحص أداة سطر الأوامر. حاول مجددًا أو شغّل الأمر المنسوخ يدويًا.",
+            "unsupportedWeb": "التثبيت بنقرة واحدة متاح في تطبيق سطح المكتب فقط. انسخ الأمر وشغّله على مضيف KAROX.",
+            "verifyFailed": "اكتمل برنامج التثبيت، لكن KAROX لم يتمكن من التحقق من ملف motrix التنفيذي الفعّال."
           },
           "status": {
             "checking": "جارٍ التحقق",
@@ -2578,17 +2578,17 @@
         "binaryPath": "مسار FFmpeg مخصص",
         "browse": "استعراض…",
         "candidateKind": {
-          "env": "MOTRIX_FFMPEG_BIN",
+          "env": "KAROX_FFMPEG_BIN",
           "manual": "مسار مخصص",
           "path": "PATH النظام",
-          "userData": "مجلد بيانات Motrix"
+          "userData": "مجلد بيانات KAROX"
         },
         "cleanupConfirm": "حذف جميع مجلدات FFmpeg المؤقتة؟",
         "cleanupStaging": "تنظيف الملفات المؤقتة",
         "desc": "دمج الوسائط أو تحويلها باستخدام FFmpeg.",
-        "desktopSavedHint": "تستخدم تنزيلات الوسائط الجديدة المسار المحفوظ. أعد تشغيل Motrix لتكتشف الإضافات النشطة التغيير.",
+        "desktopSavedHint": "تستخدم تنزيلات الوسائط الجديدة المسار المحفوظ. أعد تشغيل KAROX لتكتشف الإضافات النشطة التغيير.",
         "detection": {
-          "copyManagedPath": "نسخ مسار FFmpeg الخاص بـ Motrix",
+          "copyManagedPath": "نسخ مسار FFmpeg الخاص بـ KAROX",
           "editCustomPath": "تعديل مسار FFmpeg المخصص",
           "finishEditingCustomPath": "إنهاء تعديل مسار FFmpeg المخصص",
           "hideDetails": "إخفاء تفاصيل الاكتشاف",
@@ -2617,14 +2617,14 @@
           "installing": "جارٍ التحقق…",
           "installed": "تم التحقق والتثبيت.",
           "failed": "فشل التنزيل أو التحقق. تم الاحتفاظ بالتثبيت السابق.",
-          "disclosure": "يُتحقق بتوقيع مشروع Motrix، لا Authenticode. قد تبقى تحذيرات Windows.",
-          "projectDisclosure": "نسخة Motrix · GPL. تُثبّت في مجلد بيانات Motrix بعد التحقق.",
+          "disclosure": "يُتحقق بتوقيع مشروع KAROX، لا Authenticode. قد تبقى تحذيرات Windows.",
+          "projectDisclosure": "نسخة KAROX · GPL. تُثبّت في مجلد بيانات KAROX بعد التحقق.",
           "macDisclosure": "يُتحقق من Developer ID والتوثيق لدى Apple. تبقى حماية النظام مفعّلة.",
           "progress": "تقدم تنزيل FFmpeg",
           "bytes": "{{received}} / {{total}} بايت",
           "directory": "مجلد التثبيت: {{path}}",
           "detectionRefreshFailed": "تعذّر تحديث اكتشاف FFmpeg. اضغط على تحديث مجددًا.",
-          "restartPluginHint": "أعد تشغيل Motrix حتى تتمكن الإضافات النشطة من اكتشاف التثبيت.",
+          "restartPluginHint": "أعد تشغيل KAROX حتى تتمكن الإضافات النشطة من اكتشاف التثبيت.",
           "phases": {
             "idle": "جاهز للتنزيل",
             "metadata": "جارٍ التحقق من الإصدار الرسمي…",
@@ -2652,7 +2652,7 @@
         "opTimeoutSecDesc": "أقصى مدة لعملية وسائط واحدة، حتى 3,600 ثانية.",
         "pipelineUnavailable": "دعم تنزيل الوسائط غير متاح.",
         "refresh": "تحديث",
-        "restartHint": "حُفظت الإعدادات. أعد تشغيل Motrix لتكتشف الإضافات النشطة التغييرات.",
+        "restartHint": "حُفظت الإعدادات. أعد تشغيل KAROX لتكتشف الإضافات النشطة التغييرات.",
         "restartNow": "إعادة التشغيل الآن",
         "savedTitle": "حُفظت إعدادات FFmpeg",
         "stagingMB": "حد الملفات المؤقتة (MB)",
@@ -2681,16 +2681,16 @@
         "associationStatusLabelLinux": "الحالة الحالية لارتباطات الملفات والروابط في Linux",
         "associationUnavailable": "تعذّر التحقق",
         "defaultAssociationsLinux": "ارتباطات الملفات والروابط في Linux",
-        "defaultAssociationsLinuxAppImageDesc": "استخدم «التكامل مع سطح المكتب» أدناه لتسجيل AppImage هذا أو إزالة تسجيله بأمان. يستعيد Motrix الارتباطات بالتطبيقات السابقة التي تم التحقق منها قبل حذف إدخاله في سطح المكتب.",
+        "defaultAssociationsLinuxAppImageDesc": "استخدم «التكامل مع سطح المكتب» أدناه لتسجيل AppImage هذا أو إزالة تسجيله بأمان. يستعيد KAROX الارتباطات بالتطبيقات السابقة التي تم التحقق منها قبل حذف إدخاله في سطح المكتب.",
         "defaultAssociationsLinuxCheckingDesc": "جارٍ فحص حزمة Linux هذه وارتباطاتها الحالية بسطح المكتب…",
-        "defaultAssociationsLinuxDesc": "يمكن لـ Motrix تعيين نفسه تطبيقًا افتراضيًا لملفات .torrent عند تثبيت حزمة deb أو rpm. تسري تغييرات magnet عند تطبيق هذا الحوار.",
-        "defaultAssociationsLinuxSandboxDesc": "تسجّل هذه الحزمة Motrix كتطبيق لمعالجة الملفات والروابط، لكن بيئة سطح المكتب تختار التطبيق الافتراضي. قد لا تؤدي إزالة الحزمة إلى استعادة التطبيق الافتراضي السابق تلقائيًا.",
+        "defaultAssociationsLinuxDesc": "يمكن لـ KAROX تعيين نفسه تطبيقًا افتراضيًا لملفات .torrent عند تثبيت حزمة deb أو rpm. تسري تغييرات magnet عند تطبيق هذا الحوار.",
+        "defaultAssociationsLinuxSandboxDesc": "تسجّل هذه الحزمة KAROX كتطبيق لمعالجة الملفات والروابط، لكن بيئة سطح المكتب تختار التطبيق الافتراضي. قد لا تؤدي إزالة الحزمة إلى استعادة التطبيق الافتراضي السابق تلقائيًا.",
         "defaultAssociationsLinuxUnavailableDesc": "حالة ارتباطات سطح المكتب غير متاحة من بيئة التطبيق هذه.",
         "defaultAssociationsWindows": "التطبيق الافتراضي للتورنت وروابط magnet",
-        "defaultAssociationsWindowsDesc": "اختر Motrix لملفات .torrent وروابط magnet في إعدادات Windows. يتطلب ذلك نسخة مثبّتة من Motrix.",
+        "defaultAssociationsWindowsDesc": "اختر KAROX لملفات .torrent وروابط magnet في إعدادات Windows. يتطلب ذلك نسخة مثبّتة من KAROX.",
         "linuxActionFailed": "تعذّر تحديث التطبيق الافتراضي في Linux. تحقق من إعدادات بيئة سطح المكتب.",
         "linuxActionFallback": "الإعداد التلقائي غير متاح لهذه الحزمة. فُتحت تعليمات الإعداد بدلًا منه.",
-        "linuxActionSet": "أصبح Motrix التطبيق الافتراضي لملفات .torrent.",
+        "linuxActionSet": "أصبح KAROX التطبيق الافتراضي لملفات .torrent.",
         "linuxPackage": {
           "appimage": "AppImage",
           "flatpak": "Flatpak",
@@ -2701,17 +2701,17 @@
         "linuxPackageDetected": "الحزمة: {{package}}",
         "magnetLinks": "روابط magnet",
         "openWindowsSettings": "فتح إعدادات Windows",
-        "protocolMagnet": "فتح روابط magnet باستخدام Motrix",
+        "protocolMagnet": "فتح روابط magnet باستخدام KAROX",
         "protocolMagnetAppImageDesc": "يُطبّق فور الحفظ عند تفعيل التكامل مع سطح المكتب.",
         "protocolMagnetApplyFailed": "حُفظ التفضيل، لكن تعذّر تغيير ارتباط سطح المكتب. اختر التطبيق الافتراضي في إعدادات النظام.",
-        "protocolMagnetDesc": "فتح روابط magnet من المتصفح في Motrix.",
-        "protocolMagnetSandboxDesc": "سيطلب Motrix التغيير عند الحفظ، لكن بيئة العزل أو سطح المكتب قد تتطلب اختيار التطبيق الافتراضي يدويًا.",
+        "protocolMagnetDesc": "فتح روابط magnet من المتصفح في KAROX.",
+        "protocolMagnetSandboxDesc": "سيطلب KAROX التغيير عند الحفظ، لكن بيئة العزل أو سطح المكتب قد تتطلب اختيار التطبيق الافتراضي يدويًا.",
         "repairLinuxAssociations": "إصلاح الارتباطات",
         "setTorrentDefaultLinux": "تعيين الافتراضي لملفات .torrent",
         "title": "التطبيق الافتراضي",
-        "torrentAssociation": "فتح ملفات .torrent باستخدام Motrix",
-        "torrentAssociationDesc": "انقر نقرًا مزدوجًا على ملف .torrent لفتحه في Motrix.",
-        "torrentAssociationMacDesc": "في Finder، انقر بزر الفأرة الأيمن على أي ملف .torrent ← إحضار المعلومات ← فتح بواسطة ← اختر Motrix ← تغيير الكل…",
+        "torrentAssociation": "فتح ملفات .torrent باستخدام KAROX",
+        "torrentAssociationDesc": "انقر نقرًا مزدوجًا على ملف .torrent لفتحه في KAROX.",
+        "torrentAssociationMacDesc": "في Finder، انقر بزر الفأرة الأيمن على أي ملف .torrent ← إحضار المعلومات ← فتح بواسطة ← اختر KAROX ← تغيير الكل…",
         "torrentFiles": "ملفات .torrent",
         "viewLinuxInstructions": "عرض خطوات الإعداد"
       }
@@ -2767,7 +2767,7 @@
         "scopeNone": "لم يُحدد شيء",
         "scopeSeparator": "، ",
         "scopeUpdateApp": "تحديثات التطبيق",
-        "scopeUpdateAppDesc": "التحقق من تحديثات Motrix عبر الوكيل.",
+        "scopeUpdateAppDesc": "التحقق من تحديثات KAROX عبر الوكيل.",
         "scopeUpdateTrackers": "تحديثات قوائم المتعقّبات",
         "scopeUpdateTrackersDesc": "تنزيل قوائم المتعقّبات عبر الوكيل؛ لا تتأثر حركة بيانات BT.",
         "scopes": "استخدام الوكيل لـ",
@@ -2848,9 +2848,9 @@
       "duplicate": {
         "active-info-hash": "المهمة {{name}} نشطة بالفعل. لا يمكن لـ aria2 تشغيل محتوى التورنت نفسه مرتين في الوقت نفسه.",
         "createCopy": "إنشاء نسخة منفصلة",
-        "existing-files": "يوجد {{name}} بالفعل في هذه الوجهة، لكن سجل المهمة غير متاح. لن يستبدله Motrix.",
+        "existing-files": "يوجد {{name}} بالفعل في هذه الوجهة، لكن سجل المهمة غير متاح. لن يستبدله KAROX.",
         "filesOnDisk": "ملفات التورنت",
-        "selection-mismatch": "تستخدم المهمة {{name}} الوجهة نفسها مع مجموعة ملفات مختلفة. لن يستبدلها Motrix أو ينشئ نسخة باسم آخر دون تنبيه.",
+        "selection-mismatch": "تستخدم المهمة {{name}} الوجهة نفسها مع مجموعة ملفات مختلفة. لن يستبدلها KAROX أو ينشئ نسخة باسم آخر دون تنبيه.",
         "showExisting": "إظهار المهمة الموجودة",
         "title": "هذا التورنت موجود بالفعل"
       },
@@ -3000,7 +3000,7 @@
       }
     },
     "recovery": {
-      "finalizeRenameFailed": "تعذّرت إعادة تسمية الملف. بقي ملف التنزيل بلاحقة .motrix.",
+      "finalizeRenameFailed": "تعذّرت إعادة تسمية الملف. بقي ملف التنزيل بلاحقة .karox.",
       "metaMissing": "بيانات التورنت الوصفية مفقودة. لا يمكن بدء التوزيع.",
       "reseedFailed": "اكتمل التنزيل، لكن تعذّر بدء التوزيع.",
       "startup": {
@@ -3012,7 +3012,7 @@
         "resumePathInvalid": "حُفظ الملف الجزئي لأن مسار الإخراج المخزّن غير صالح.",
         "resumeRangeUnsupported": "حُفظ الملف الجزئي لأن الخادم لا يدعم الاستئناف الآمن باستخدام نطاقات البايتات.",
         "resumeSourceChanged": "حُفظ الملف الجزئي لأن الملف البعيد تغيّر منذ بدء التنزيل.",
-        "resumeValidationFailed": "حُفظ الملف الجزئي لأن Motrix لم يتمكن من التحقق من أن الملف البعيد لم يتغيّر.",
+        "resumeValidationFailed": "حُفظ الملف الجزئي لأن KAROX لم يتمكن من التحقق من أن الملف البعيد لم يتغيّر.",
         "torrentMetaMissing": "تعذّرت استعادة مهمة BitTorrent هذه: ملف البيانات الوصفية .torrent مفقود. أزل المهمة وأضفها من جديد."
       },
       "toast": "المهام التي انقطعت ثم استُعيدت: {{count}}. انقر للمراجعة."
@@ -3147,7 +3147,7 @@
     "openTorrentFile": "فتح ملف تورنت",
     "preferences": "الإعدادات",
     "quit": "خروج",
-    "showMotrix": "إظهار Motrix"
+    "showMotrix": "إظهار KAROX"
   },
   "units": {
     "bytes": {
@@ -3168,12 +3168,12 @@
     "perSecond": "{{value}}/ث"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "تم إيقاف بروتوكول mo://. استخدم motrix:// بدلاً منه.",
-    "deprecatedCommand": "تم إيقاف هذا الإجراء عبر الرابط. استخدم أدوات التحكم في Motrix.",
+    "title": "KAROX",
+    "deprecatedScheme": "تم إيقاف بروتوكول mo://. استخدم karox:// بدلاً منه.",
+    "deprecatedCommand": "تم إيقاف هذا الإجراء عبر الرابط. استخدم أدوات التحكم في KAROX.",
     "unsupportedCommand": "أمر الرابط هذا غير مدعوم.",
     "unsupportedParameters": "يحتوي الرابط على معلمات غير مدعومة. لم يتم فتح أو تغيير أي شيء.",
-    "invalidLink": "رابط Motrix هذا غير صالح.",
+    "invalidLink": "رابط KAROX هذا غير صالح.",
     "invalidSource": "يجب أن يحتوي الرابط على عنوان HTTP أو HTTPS أو FTP أو Magnet صالح واحد.",
     "waitingMerged": "تظهر المهام المنتظرة الآن ضمن النشطة. تم فتح هذا العرض.",
     "stoppedSplit": "تُصنف المهام المتوقفة ضمن المكتملة والأخطاء. تم فتح جميع التنزيلات.",

@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { sha256 } from '@core/ffmpeg/verified-release'
+import { BRAND } from '@shared/brand'
 import certificate from '@shared/config/ffmpeg-macos-certificate.json'
 import type { FfmpegTarget } from '@shared/schemas/ffmpeg-release'
 import { type RunCommand, runCommand } from '../cli/command-runner'
@@ -46,7 +47,7 @@ export async function verifyMacFfmpegTrust(
       await checked('/usr/bin/xattr', [
         '-w',
         'com.apple.quarantine',
-        `0081;${Math.floor(Date.now() / 1000).toString(16)};Motrix;${randomUUID()}`,
+        `0081;${Math.floor(Date.now() / 1000).toString(16)};${BRAND.productName};${randomUUID()}`,
         binary,
       ])
       // The source URL is bounded by the authenticated target and fixed repository.

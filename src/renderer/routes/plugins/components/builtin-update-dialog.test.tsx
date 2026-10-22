@@ -76,7 +76,7 @@ describe('BuiltinUpdateDialog', () => {
 
     expect(
       await screen.findByText(
-        'Update installed. Restart Motrix to finish applying it.'
+        'Update installed. Restart KAROX to finish applying it.'
       )
     ).toBeInTheDocument()
   })

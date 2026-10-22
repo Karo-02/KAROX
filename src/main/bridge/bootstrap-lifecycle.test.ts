@@ -717,7 +717,7 @@ describe('desktop bridge bootstrap ownership', () => {
         )
       )
       expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining('restart Motrix')
+        expect.stringContaining('restart KAROX')
       )
 
       await runtime?.shutdown()

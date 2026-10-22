@@ -164,7 +164,7 @@ describe('usePairRequestPrompts', () => {
         // F1: title/description must ride along in the add() options —
         // Base UI's high-priority alert region announces from these, not
         // from whatever ToastList renders as children.
-        title: 'Motrix CLI wants to pair with Motrix',
+        title: 'Motrix CLI wants to pair with KAROX',
         description: 'Verification code: WXYZ-2345',
         timeout: 0,
         priority: 'high',
@@ -176,7 +176,7 @@ describe('usePairRequestPrompts', () => {
     render(<Host />)
     findListener(BridgeEvents.PairRequested)(CLI_A)
     expect(findAddCall('cli:A')).toMatchObject({
-      title: 'Motrix CLI wants to pair with Motrix',
+      title: 'Motrix CLI wants to pair with KAROX',
       description: 'Verification code: AAAA-1111',
     })
 
@@ -187,7 +187,7 @@ describe('usePairRequestPrompts', () => {
       // MBP1 forbids displaying the self-reported extension name (§5), and
       // the raw id is meaningless in a title — it is the description, shown
       // once; the browser rides in the title instead of a "From …" row.
-      title: 'A Chrome / Edge extension wants to connect to Motrix',
+      title: 'A Chrome / Edge extension wants to connect to KAROX',
       // The full id, comparable against chrome://extensions; only the
       // label is terse.
       description: 'ID: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',

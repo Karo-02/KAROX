@@ -90,13 +90,13 @@ describe('<SystemProtocolsSection>', () => {
     renderSection('win32')
 
     expect(
-      screen.queryByText('Open magnet links with Motrix')
+      screen.queryByText('Open magnet links with KAROX')
     ).not.toBeInTheDocument()
     expect(
       screen.getByText('Default app for torrents and magnet links')
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Requires an installed copy of Motrix/u)
+      screen.getByText(/Requires an installed copy of KAROX/u)
     ).toBeInTheDocument()
     expect(await screen.findByText('Default')).toBeInTheDocument()
     expect(screen.getByText('Not default')).toBeInTheDocument()
@@ -134,9 +134,7 @@ describe('<SystemProtocolsSection>', () => {
   it('shows live native Linux defaults and offers a verified one-click action', async () => {
     renderSection('linux')
 
-    expect(
-      screen.getByText('Open magnet links with Motrix')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Open magnet links with KAROX')).toBeInTheDocument()
     expect(
       screen.getByText('Linux file and link associations')
     ).toBeInTheDocument()
@@ -153,7 +151,7 @@ describe('<SystemProtocolsSection>', () => {
       )
     )
     expect(
-      await screen.findByText('Motrix is now the default for .torrent files.')
+      await screen.findByText('KAROX is now the default for .torrent files.')
     ).toBeVisible()
   })
 

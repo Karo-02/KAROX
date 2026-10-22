@@ -520,7 +520,7 @@ describe('desktop completion shutdown wiring', () => {
         expect.objectContaining({ phase: 'failed', error: 'failed' })
       )
       expect(mocks.errorBox).toHaveBeenCalledExactlyOnceWith(
-        'Motrix',
+        'KAROX',
         'panel.downloads.completionShutdown.sleep.failed'
       )
       f.dispose()

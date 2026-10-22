@@ -126,7 +126,7 @@ describe('AppLayout', () => {
       await Promise.resolve()
     })
 
-    const trigger = screen.getByRole('button', { name: 'Motrix' })
+    const trigger = screen.getByRole('button', { name: 'KAROX' })
     expect(trigger).toHaveAttribute('data-slot', 'motrix-menu-trigger')
     expect(
       trigger.closest('[data-slot="window-chrome-leading"]')

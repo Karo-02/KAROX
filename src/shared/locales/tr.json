@@ -1,15 +1,15 @@
 {
   "operatorUnlock": {
-    "title": "Motrix’in kilidini aç",
-    "help": "Bu sunucu operatör belirteci gerektirir. Sunucu makinesinde MOTRIX_OPERATOR_TOKEN değişkenini ayarlayın veya <dataDir>/operator-token dosyasındaki belirteci okuyup aşağıya yapıştırın.",
+    "title": "KAROX’un kilidini aç",
+    "help": "Bu sunucu operatör belirteci gerektirir. Sunucu makinesinde KAROX_OPERATOR_TOKEN değişkenini ayarlayın veya <dataDir>/operator-token dosyasındaki belirteci okuyup aşağıya yapıştırın.",
     "placeholder": "Operatör belirteci",
-    "error": "Operatör belirteci geçersiz. Sunucu makinesindeki MOTRIX_OPERATOR_TOKEN değişkenini veya <dataDir>/operator-token dosyasını kontrol edip tekrar deneyin.",
+    "error": "Operatör belirteci geçersiz. Sunucu makinesindeki KAROX_OPERATOR_TOKEN değişkenini veya <dataDir>/operator-token dosyasını kontrol edip tekrar deneyin.",
     "submit": "Kilidi aç"
   },
   "operatorAdmin": {
-    "help": "Kullanım:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nKomut yalnızca çalışan Motrix sunucusuyla, kapsayıcının geri döngü bağlantısı üzerinden iletişim kurar.",
-    "errorPrefix": "motrix-admin: {{message}}",
-    "usageHint": "Kullanım bilgisi için `motrix-admin --help` komutunu çalıştırın.",
+    "help": "Kullanım:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nKomut yalnızca çalışan KAROX sunucusuyla, kapsayıcının geri döngü bağlantısı üzerinden iletişim kurar.",
+    "errorPrefix": "karox-admin: {{message}}",
+    "usageHint": "Kullanım bilgisi için `karox-admin --help` komutunu çalıştırın.",
     "pending": {
       "none": "Bekleyen eşleştirme isteği yok.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  {{ttl}} sonra süresi dolacak",
@@ -29,31 +29,31 @@
         "portInvalid": "PORT, 1 ile 65535 arasında bir tam sayı olmalıdır."
       },
       "credential": {
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN değeri HTTP üstbilgisinde kullanılamıyor.",
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR mutlak bir yol olmalıdır.",
-        "unavailable": "Operatör kimlik bilgisi kullanılamıyor. MOTRIX_OPERATOR_TOKEN değişkenini ayarlayın veya veri klasöründe operator-token dosyasının bulunduğundan emin olun.",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN değeri HTTP üstbilgisinde kullanılamıyor.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR mutlak bir yol olmalıdır.",
+        "unavailable": "Operatör kimlik bilgisi kullanılamıyor. KAROX_OPERATOR_TOKEN değişkenini ayarlayın veya veri klasöründe operator-token dosyasının bulunduğundan emin olun.",
         "notFile": "Operatör kimlik bilgisi yolu normal bir dosya değil.",
         "unreadable": "Operatör kimlik bilgisi okunamadı.",
         "invalid": "Operatör kimlik bilgisi dosyası geçersiz.",
-        "rejected": "Operatör kimlik bilgisi Motrix tarafından reddedildi."
+        "rejected": "Operatör kimlik bilgisi KAROX tarafından reddedildi."
       },
       "server": {
-        "responseUnreadable": "Motrix okunamayan bir yanıt döndürdü.",
-        "responseOversized": "Motrix aşırı büyük bir yanıt döndürdü.",
-        "responseInvalidJson": "Motrix geçersiz bir JSON yanıtı döndürdü.",
-        "rpcHttp": "Motrix eşleştirme RPC isteği HTTP {{status}} hatasıyla başarısız oldu.",
-        "approvalUnavailable": "Çalışan Motrix sunucusunda eşleştirme onayı kullanılamıyor.",
-        "pendingResponseInvalid": "Motrix, bekleyen eşleştirmeler için geçersiz bir yanıt döndürdü.",
+        "responseUnreadable": "KAROX okunamayan bir yanıt döndürdü.",
+        "responseOversized": "KAROX aşırı büyük bir yanıt döndürdü.",
+        "responseInvalidJson": "KAROX geçersiz bir JSON yanıtı döndürdü.",
+        "rpcHttp": "KAROX eşleştirme RPC isteği HTTP {{status}} hatasıyla başarısız oldu.",
+        "approvalUnavailable": "Çalışan KAROX sunucusunda eşleştirme onayı kullanılamıyor.",
+        "pendingResponseInvalid": "KAROX, bekleyen eşleştirmeler için geçersiz bir yanıt döndürdü.",
         "decisionOutcomeUnknown": "Eşleştirme kararının sonucu bilinmiyor. Tekrar denemeden önce pairing pending komutunu çalıştırın.",
-        "decisionResponseInvalid": "Motrix, eşleştirme kararı için geçersiz bir yanıt döndürdü.",
+        "decisionResponseInvalid": "KAROX, eşleştirme kararı için geçersiz bir yanıt döndürdü.",
         "requestNoLongerPending": "Eşleştirme isteği artık beklemede değil.",
         "noMatchingRequest": "{{userCode}} ile eşleşen bekleyen eşleştirme isteği yok.",
         "ambiguousRequest": "{{userCode}} ile birden fazla bekleyen eşleştirme isteği eşleşiyor; hiçbir karar uygulanmadı.",
-        "unexpected": "Beklenmeyen motrix-admin hatası."
+        "unexpected": "Beklenmeyen karox-admin hatası."
       },
       "unavailable": {
-        "loopback": "Çalışan Motrix sunucusuna kapsayıcının geri döngü bağlantısından ulaşılamıyor.",
-        "approvalNotReady": "Çalışan Motrix sunucusunda eşleştirme onayı henüz hazır değil."
+        "loopback": "Çalışan KAROX sunucusuna kapsayıcının geri döngü bağlantısından ulaşılamıyor.",
+        "approvalNotReady": "Çalışan KAROX sunucusunda eşleştirme onayı henüz hazır değil."
       }
     }
   },
@@ -208,7 +208,7 @@
     "newTask": "Yeni görev",
     "newTorrentTask": "Yeni torrent görevi",
     "openTorrentFile": "Torrent dosyası aç",
-    "showMotrix": "Motrix’i göster",
+    "showMotrix": "KAROX’u göster",
     "manual": "Kılavuz",
     "checkUpdates": "Güncellemeleri denetle",
     "preferences": "Ayarlar",
@@ -241,7 +241,7 @@
         "listenPort": "Dinleme bağlantı noktası",
         "diagnostics": {
           "title": "Motor tanılama",
-          "description": "Motoru kontrol edin, Motrix’in RPC bağlantı noktasını kullanan işlemi belirleyin ve motoru güvenle kurtarın.",
+          "description": "Motoru kontrol edin, KAROX’un RPC bağlantı noktasını kullanan işlemi belirleyin ve motoru güvenle kurtarın.",
           "open": "Tanıla",
           "checking": "Motor kontrolleri çalıştırılıyor…",
           "runAgain": "Yeniden çalıştır",
@@ -271,28 +271,28 @@
           "process": {
             "none": "Bağlantı noktası çakışması yok",
             "unidentified": "Tanımlanamadı, durdurulmayacak",
-            "current_app": "PID {{pid}} ({{name}}), Motrix tarafından yönetiliyor",
-            "verified_orphan": "PID {{pid}} ({{name}}), Motrix’ten kalan işlem olduğu doğrulandı; güvenle durdurulabilir",
+            "current_app": "PID {{pid}} ({{name}}), KAROX tarafından yönetiliyor",
+            "verified_orphan": "PID {{pid}} ({{name}}), KAROX’tan kalan işlem olduğu doğrulandı; güvenle durdurulabilir",
             "external_aria2": "PID {{pid}} ({{name}}), hangi uygulamaya ait olduğu doğrulanamadı; durdurulmayacak",
             "other": "PID {{pid}} ({{name}}), hangi uygulamaya ait olduğu doğrulanamadı; durdurulmayacak",
             "unknown": "PID {{pid}}, tanımlanamadı; durdurulmayacak"
           },
           "communication": {
-            "ready": "Motrix, aria2 ile iletişim kurabiliyor."
+            "ready": "KAROX, aria2 ile iletişim kurabiliyor."
           },
           "reason": {
-            "port_in_use": "Motrix’in RPC bağlantı noktası kullanımda olduğu için aria2 motoru başlatılamadı.",
+            "port_in_use": "KAROX’un RPC bağlantı noktası kullanımda olduğu için aria2 motoru başlatılamadı.",
             "binary_unavailable": "Uygulamayla gelen aria2 yürütülebilir dosyası eksik veya kullanılamıyor.",
             "spawn_failed": "aria2 işlemi oluşturulamadı.",
-            "rpc_unavailable": "aria2 motoru başlatıldı ancak Motrix’in RPC bağlantılarını kabul etmedi.",
+            "rpc_unavailable": "aria2 motoru başlatıldı ancak KAROX’un RPC bağlantılarını kabul etmedi.",
             "unexpected_exit": "aria2 motoru beklenmedik şekilde kapandı.",
-            "health_check_failed": "aria2, Motrix’e yanıt vermeyi durdurdu.",
+            "health_check_failed": "aria2, KAROX’a yanıt vermeyi durdurdu.",
             "unknown": "aria2 motoru bilinmeyen bir nedenle başlatılamadı."
           },
           "recommendation": {
             "title": "Önerilen kurtarma işlemi",
             "retry": "Bağlantı noktası boş. Ayarlarınızı değiştirmeden aria2’yi yeniden başlatmayı deneyin.",
-            "force_terminate": "Bu işlemin Motrix’e ait olduğu doğrulandı. PID {{pid}} işlemini zorla durdurun, ardından aria2’yi Motrix’in {{rpcPort}} RPC bağlantı noktasında yeniden başlatın.",
+            "force_terminate": "Bu işlemin KAROX’a ait olduğu doğrulandı. PID {{pid}} işlemini zorla durdurun, ardından aria2’yi KAROX’un {{rpcPort}} RPC bağlantı noktasında yeniden başlatın.",
             "switch_port": "İşlem güvenle sonlandırılamıyor. {{port}} bağlantı noktasını yalnızca alternatif olarak kullanın veya çakışan işlemi kendiniz kapatın."
           },
           "technicalDetails": "Teknik ayrıntılar",
@@ -304,22 +304,22 @@
           "recoveredOnPort": "aria2 motoru {{port}} RPC bağlantı noktasında kurtarıldı.",
           "recoveryFailed": "Motor kurtarılamadı. Güncel durum için tanılamayı yeniden çalıştırın.",
           "fallback": {
-            "available": "Motrix’in varsayılan {{port}} bağlantı noktası kullanılabilir ve şimdi geri yüklenebilir.",
-            "verifiedOrphan": "Motrix’ten kaldığı doğrulanmış bir aria2 işlemi (PID {{pid}}), varsayılan {{port}} bağlantı noktasını kullanıyor. Motrix, bağlantı noktasını geri yüklemeden önce bu işlemi güvenle durdurabilir.",
-            "blocked": "Varsayılan {{port}} bağlantı noktasını PID {{pid}} ({{name}}) kullanıyor ancak Motrix bu işlemin kendisine ait olduğunu doğrulayamıyor. İşlem sonlandırılmayacak.",
-            "unidentified": "Varsayılan {{port}} bağlantı noktasını kullanan işlem tanımlanamadı. Motrix mevcut bağlantı noktasını kullanmaya devam edecek.",
-            "restore": "Motrix’in varsayılan {{port}} bağlantı noktasını geri yükle",
-            "restoring": "Motrix’in varsayılan {{port}} bağlantı noktası geri yükleniyor…",
-            "restoredDefault": "Motrix’in varsayılan {{port}} RPC bağlantı noktası geri yüklendi.",
+            "available": "KAROX’un varsayılan {{port}} bağlantı noktası kullanılabilir ve şimdi geri yüklenebilir.",
+            "verifiedOrphan": "KAROX’tan kaldığı doğrulanmış bir aria2 işlemi (PID {{pid}}), varsayılan {{port}} bağlantı noktasını kullanıyor. KAROX, bağlantı noktasını geri yüklemeden önce bu işlemi güvenle durdurabilir.",
+            "blocked": "Varsayılan {{port}} bağlantı noktasını PID {{pid}} ({{name}}) kullanıyor ancak KAROX bu işlemin kendisine ait olduğunu doğrulayamıyor. İşlem sonlandırılmayacak.",
+            "unidentified": "Varsayılan {{port}} bağlantı noktasını kullanan işlem tanımlanamadı. KAROX mevcut bağlantı noktasını kullanmaya devam edecek.",
+            "restore": "KAROX’un varsayılan {{port}} bağlantı noktasını geri yükle",
+            "restoring": "KAROX’un varsayılan {{port}} bağlantı noktası geri yükleniyor…",
+            "restoredDefault": "KAROX’un varsayılan {{port}} RPC bağlantı noktası geri yüklendi.",
             "confirm": {
               "title": "Kalan işlem durdurulup {{port}} bağlantı noktası geri yüklensin mi?",
-              "description": "PID {{pid}} işleminin Motrix’ten kalan bir aria2 işlemi olduğu doğrulandı. İşlem durdurulacak, varsayılan {{port}} bağlantı noktası kaydedilecek ve aria2 yeniden başlatılacak.",
+              "description": "PID {{pid}} işleminin KAROX’tan kalan bir aria2 işlemi olduğu doğrulandı. İşlem durdurulacak, varsayılan {{port}} bağlantı noktası kaydedilecek ve aria2 yeniden başlatılacak.",
               "action": "Durdur ve {{port}} bağlantı noktasını geri yükle"
             }
           },
           "confirmForce": {
             "title": "Kalan aria2 işlemi zorla durdurulsun mu?",
-            "description": "PID {{pid}}, Motrix’le gelen yürütülebilir dosya, özel RPC gizli anahtarı ve veri yollarıyla eşleşiyor. İşlem hemen sonlandırılacak, ardından aria2 Motrix’in RPC bağlantı noktasında yeniden başlatılacak.",
+            "description": "PID {{pid}}, KAROX’la gelen yürütülebilir dosya, özel RPC gizli anahtarı ve veri yollarıyla eşleşiyor. İşlem hemen sonlandırılacak, ardından aria2 KAROX’un RPC bağlantı noktasında yeniden başlatılacak.",
             "action": "Zorla durdur ve kurtar"
           },
           "details": "Tanılama ayrıntıları",
@@ -1164,8 +1164,8 @@
       "duplicate": {
         "title": "Bu torrent zaten var",
         "active-info-hash": "{{name}} zaten etkin. aria2 aynı torrent içeriğini aynı anda iki kez çalıştıramaz.",
-        "selection-mismatch": "{{name}}, farklı bir dosya seçimiyle aynı hedefi kullanıyor. Motrix mevcut dosyaların üzerine yazmaz veya size bildirmeden farklı adla bir kopya oluşturmaz.",
-        "existing-files": "{{name}} bu hedefte zaten var ancak görev kaydı kullanılamıyor. Motrix mevcut dosyaların üzerine yazmaz.",
+        "selection-mismatch": "{{name}}, farklı bir dosya seçimiyle aynı hedefi kullanıyor. KAROX mevcut dosyaların üzerine yazmaz veya size bildirmeden farklı adla bir kopya oluşturmaz.",
+        "existing-files": "{{name}} bu hedefte zaten var ancak görev kaydı kullanılamıyor. KAROX mevcut dosyaların üzerine yazmaz.",
         "filesOnDisk": "Torrent dosyaları",
         "showExisting": "Mevcut görevi göster",
         "createCopy": "Ayrı kopya oluştur"
@@ -1270,7 +1270,7 @@
     },
     "recovery": {
       "toast": "Kesintiye uğrayan {{count}} görev kurtarıldı. Gözden geçirmek için tıklayın.",
-      "finalizeRenameFailed": "Dosya yeniden adlandırılamadı. İndirilen dosya .motrix uzantısıyla duruyor.",
+      "finalizeRenameFailed": "Dosya yeniden adlandırılamadı. İndirilen dosya .karox uzantısıyla duruyor.",
       "reseedFailed": "İndirme tamamlandı ancak paylaşım başlatılamadı.",
       "metaMissing": "Torrent meta verileri eksik. Paylaşım başlatılamıyor.",
       "startup": {
@@ -1282,7 +1282,7 @@
         "resumePathInvalid": "Kayıtlı çıktı yolu geçersiz olduğu için kısmen indirilen dosya korundu.",
         "resumeSourceChanged": "İndirme başladıktan sonra uzak dosya değiştiği için kısmen indirilen dosya korundu.",
         "resumeRangeUnsupported": "Sunucu, kalan dosya aralığından güvenle devam etmeyi desteklemediği için kısmen indirilen dosya korundu.",
-        "resumeValidationFailed": "Motrix uzak dosyanın değişmediğini doğrulayamadığı için kısmen indirilen dosya korundu.",
+        "resumeValidationFailed": "KAROX uzak dosyanın değişmediğini doğrulayamadığı için kısmen indirilen dosya korundu.",
         "mediaInterrupted": "Uygulama yeniden başlatıldığı için bu medya indirmesi kesintiye uğradı ve sürdürülemiyor. Tekrar denemek için yeniden ekleyin."
       }
     },
@@ -1330,7 +1330,7 @@
   },
   "settings": {
     "title": "Ayarlar",
-    "desc": "Motrix’i yapılandırın",
+    "desc": "KAROX’u yapılandırın",
     "cards": {
       "general": {
         "title": "Genel",
@@ -1367,7 +1367,7 @@
     },
     "general": {
       "launchAtStartup": "Oturum açıldığında aç",
-      "launchAtStartupDesc": "Oturum açtığınızda Motrix’i otomatik olarak başlatın.",
+      "launchAtStartupDesc": "Oturum açtığınızda KAROX’u otomatik olarak başlatın.",
       "linuxAutostartDesc": "Oturum açıldığında başlatmayı masaüstü ortamınızda yapılandırın.",
       "linuxAutostartGuide": "Kurulum kılavuzunu görüntüle",
       "showMainWindowAtLogin": "Oturum açıldığında pencereyi göster",
@@ -1437,7 +1437,7 @@
       "runModeStandard": "Dock ve Menü Çubuğu",
       "runModeTray": "Yalnızca Menü Çubuğu",
       "runModeHideTray": "Yalnızca Dock",
-      "runModeLaunch": "Motrix açıldığında",
+      "runModeLaunch": "KAROX açıldığında",
       "runModeStandardDesktop": "Ana Pencereyi Aç",
       "runModeTrayDesktop": "Sistem Tepsisinde Başlat",
       "runModeLinuxDesc": "Sistem tepsisinin kullanılabilirliği ve etkinleştirme davranışı masaüstü ortamınıza bağlıdır.",
@@ -1495,15 +1495,15 @@
       "description": "RPC, ilerleme ve kurtarma"
     },
     "about": {
-      "appIconAlt": "Motrix uygulama simgesi",
+      "appIconAlt": "KAROX uygulama simgesi",
       "version": "Sürüm {{version}}",
       "tagline": "İçerik yok olmadan önce gerçekten önemli olanı koruyun; güzelliği koruma yörüngenize alın.",
       "webVersionNote": "Bu web sürümü, dağıtım yöneticisi tarafından güncellenir.",
       "update": {
         "title": "Uygulama güncellemeleri",
         "currentVersion": "Geçerli sürüm {{version}}",
-        "idleTitle": "Motrix’i güncel tutun",
-        "idle": "{{version}} sürümü yüklü. Şimdi denetleyin veya Motrix açıldığında denetlemesine izin verin.",
+        "idleTitle": "KAROX’u güncel tutun",
+        "idle": "{{version}} sürümü yüklü. Şimdi denetleyin veya KAROX açıldığında denetlemesine izin verin.",
         "managedTitle": "Yükleme kaynağından güncellemeler",
         "managedDescription": "Bu paketlenmiş Windows sürümü, ilk yükleme kaynağı üzerinden güncellenir. Uygulama içi güncellemeler kullanılamaz.",
         "unsupportedTitle": "Otomatik güncellemeler kullanılamıyor",
@@ -1512,28 +1512,28 @@
         "checkAction": "Denetle",
         "checking": "Denetleniyor…",
         "checkingTitle": "Güncellemeler denetleniyor…",
-        "checkingDescription": "Motrix güncelleme hizmetine bağlanılıyor…",
-        "upToDateTitle": "Motrix güncel",
+        "checkingDescription": "KAROX güncelleme hizmetine bağlanılıyor…",
+        "upToDateTitle": "KAROX güncel",
         "upToDate": "{{version}}, kullanıma sunulan en son sürümdür.",
-        "available": "Motrix {{version}} kullanıma sunuldu.",
-        "availableTitle": "Motrix {{version}} kullanıma sunuldu",
+        "available": "KAROX {{version}} kullanıma sunuldu.",
+        "availableTitle": "KAROX {{version}} kullanıma sunuldu",
         "availableDescription": "Şimdi indirin; yeniden başlatıp yüklemek için uygun zamanı kendiniz seçin.",
         "download": "Güncellemeyi indir",
         "downloading": "İndiriliyor…",
-        "downloadingTitle": "Motrix {{version}} indiriliyor",
+        "downloadingTitle": "KAROX {{version}} indiriliyor",
         "downloadingDescription": "Bu pencereyi kapatabilirsiniz. İndirme arka planda devam edecek.",
         "downloadedTitle": "Güncelleme yüklenmeye hazır",
-        "downloaded": "Motrix {{version}} yüklenmeye hazır.",
+        "downloaded": "KAROX {{version}} yüklenmeye hazır.",
         "restart": "Yeniden başlat ve yükle",
         "cancelledTitle": "İndirme iptal edildi",
         "cancelled": "Güncelleme indirmesi iptal edildi.",
         "cancelledDescription": "Hazır olduğunuzda indirmeyi tekrar deneyin.",
-        "errorTitle": "Motrix güncellenemedi",
+        "errorTitle": "KAROX güncellenemedi",
         "errorDescription": "Bağlantınızı kontrol edip tekrar deneyin.",
         "error": "Güncelleme başarısız oldu: {{message}}",
         "retry": "Yeniden dene",
         "automaticChecks": "Otomatik denetle",
-        "automaticChecksDescription": "Motrix açıldığında",
+        "automaticChecksDescription": "KAROX açıldığında",
         "automaticChecksError": "Bu ayar kaydedilemedi",
         "channelLabel": "Güncelleme kanalı",
         "channelDescription": "Kararlı sürümleri seçin veya beta sürümündeki yeni özellikleri deneyin.",
@@ -1557,9 +1557,9 @@
         "plugins": "Eklentiler",
         "changelog": "Değişiklik günlüğü",
         "website": "Resmî web sitesi",
-        "websiteDescription": "motrix.app adresini ziyaret edin",
+        "websiteDescription": "GitHub adresini ziyaret edin",
         "acknowledgments": "Teşekkürler",
-        "acknowledgmentsDescription": "motrix.app adresinde projeye katkıda bulunanları görün"
+        "acknowledgmentsDescription": "GitHub adresinde projeye katkıda bulunanları görün"
       }
     },
     "bittorrent": {
@@ -1730,9 +1730,9 @@
       },
       "speedLimit": {
         "title": "Hız sınırları",
-        "titleDesc": "Motrix’in Standart, Düşük hız ve Otomatik modlarında bağlantınızı nasıl kullanacağını seçin.",
+        "titleDesc": "KAROX’un Standart, Düşük hız ve Otomatik modlarında bağlantınızı nasıl kullanacağını seçin.",
         "modeSection": "Hız modu",
-        "modeSectionDesc": "Motrix’in bağlantınızı nasıl kullanacağını seçin.",
+        "modeSectionDesc": "KAROX’un bağlantınızı nasıl kullanacağını seçin.",
         "turtle": "Hız modu",
         "turtleDesc_off": "Standart hız sınırlarını kullanın.",
         "turtleDesc_on": "Diğer uygulamalara yer bırakmak için şimdi düşük hız sınırlarını kullanın.",
@@ -1809,7 +1809,7 @@
         "estimateSuccess": "Bağlantı bant genişliği son hızlara göre dolduruldu.",
         "estimateError": "Son hız geçmişi okunamadı. Bant genişliğini elle girin.",
         "headroomPercent": "Diğer uygulamalara ayrılan pay",
-        "headroomPercentDesc": "Şu anda %{{reserved}} ayrılıyor; Motrix en fazla %{{motrix}} kullanabilir.",
+        "headroomPercentDesc": "Şu anda %{{reserved}} ayrılıyor; KAROX en fazla %{{motrix}} kullanabilir.",
         "effect": {
           "title": "Güncel etki",
           "standard": "Standart sınırlar kullanılıyor: indirme {{download}}, gönderme {{upload}}.",
@@ -1821,10 +1821,10 @@
           "adaptiveRule": "diğer uygulamalar için %{{reserved}} bant genişliği ayırır",
           "adaptiveRulePending": "bağlantı bant genişliği girildikten sonra diğer uygulamalar için %{{reserved}} bant genişliği ayırır",
           "ruleSeparator": " ve ",
-          "autoRules": "Motrix {{rules}}.",
+          "autoRules": "KAROX {{rules}}.",
           "lowerWins": "Etkin sınırların en düşüğü uygulanır."
         },
-        "bandwidthUsed": "Motrix en fazla %{{motrix}} kullanabilir.",
+        "bandwidthUsed": "KAROX en fazla %{{motrix}} kullanabilir.",
         "bandwidthPending": "Bu sınırı uygulamak için her iki bağlantı hızını da girin."
       },
       "newTasks": "Yeni görevler",
@@ -1866,7 +1866,7 @@
         "scopeDownload": "Dosya indirmeleri",
         "scopeDownloadDesc": "BT için yalnızca HTTP(S) vekil sunucuyu kullanır. Eşler, DHT ve UDP izleyicileri doğrudan bağlanır.",
         "scopeUpdateApp": "Uygulama güncellemeleri",
-        "scopeUpdateAppDesc": "Motrix güncellemelerini vekil sunucu üzerinden denetleyin.",
+        "scopeUpdateAppDesc": "KAROX güncellemelerini vekil sunucu üzerinden denetleyin.",
         "scopeUpdateTrackers": "İzleyici listesi güncellemeleri",
         "scopeUpdateTrackersDesc": "İzleyici listelerini vekil sunucu üzerinden indirin; BT trafiği etkilenmez.",
         "importFromSystem": "Sistemden içe aktar",
@@ -1929,13 +1929,13 @@
     "integration": {
       "system": {
         "title": "Varsayılan uygulama",
-        "protocolMagnet": "Magnet bağlantılarını Motrix ile aç",
-        "protocolMagnetDesc": "Tarayıcınızdaki magnet bağlantılarını Motrix’te açın.",
-        "torrentAssociation": ".torrent dosyalarını Motrix ile aç",
-        "torrentAssociationDesc": "Bir .torrent dosyasını Motrix’te açmak için çift tıklayın.",
-        "torrentAssociationMacDesc": "Finder’da herhangi bir .torrent dosyasına sağ tıklayın → Bilgi Ver → Şununla Aç → Motrix’i seçin → Tümünü Değiştir…",
+        "protocolMagnet": "Magnet bağlantılarını KAROX ile aç",
+        "protocolMagnetDesc": "Tarayıcınızdaki magnet bağlantılarını KAROX’ta açın.",
+        "torrentAssociation": ".torrent dosyalarını KAROX ile aç",
+        "torrentAssociationDesc": "Bir .torrent dosyasını KAROX’ta açmak için çift tıklayın.",
+        "torrentAssociationMacDesc": "Finder’da herhangi bir .torrent dosyasına sağ tıklayın → Bilgi Ver → Şununla Aç → KAROX’u seçin → Tümünü Değiştir…",
         "defaultAssociationsWindows": "Torrent ve magnet bağlantıları için varsayılan uygulama",
-        "defaultAssociationsWindowsDesc": "Windows ayarlarında .torrent dosyaları ve magnet bağlantıları için Motrix’i seçin. Motrix’in kurulu olması gerekir.",
+        "defaultAssociationsWindowsDesc": "Windows ayarlarında .torrent dosyaları ve magnet bağlantıları için KAROX’u seçin. KAROX’un kurulu olması gerekir.",
         "torrentFiles": ".torrent dosyaları",
         "magnetLinks": "Magnet bağlantıları",
         "associationStatusLabel": "Windows’ta geçerli varsayılan uygulama durumu",
@@ -1949,9 +1949,9 @@
         "defaultAssociationsLinux": "Linux dosya ve bağlantı ilişkilendirmeleri",
         "defaultAssociationsLinuxCheckingDesc": "Bu Linux paketi ve geçerli masaüstü ilişkilendirmeleri kontrol ediliyor…",
         "defaultAssociationsLinuxUnavailableDesc": "Bu uygulama ortamında masaüstü ilişkilendirme durumu kullanılamıyor.",
-        "defaultAssociationsLinuxDesc": "deb veya rpm paketi kuruluysa Motrix kendisini .torrent için varsayılan uygulama yapabilir. Magnet değişiklikleri bu iletişim kutusundaki ayarları uyguladığınızda geçerli olur.",
-        "defaultAssociationsLinuxAppImageDesc": "Bu AppImage’i güvenle kaydetmek veya kaydını kaldırmak için aşağıdaki Masaüstü entegrasyonu bölümünü kullanın. Motrix, masaüstü kaydını silmeden önce doğrulanmış önceki uygulama ilişkilendirmelerini geri yükler.",
-        "defaultAssociationsLinuxSandboxDesc": "Bu paket Motrix’i dosya ve bağlantıları açabilecek bir uygulama olarak kaydeder ancak varsayılan uygulamayı masaüstü ortamınız seçer. Paket kaldırıldığında önceki varsayılan otomatik olarak geri yüklenmeyebilir.",
+        "defaultAssociationsLinuxDesc": "deb veya rpm paketi kuruluysa KAROX kendisini .torrent için varsayılan uygulama yapabilir. Magnet değişiklikleri bu iletişim kutusundaki ayarları uyguladığınızda geçerli olur.",
+        "defaultAssociationsLinuxAppImageDesc": "Bu AppImage’i güvenle kaydetmek veya kaydını kaldırmak için aşağıdaki Masaüstü entegrasyonu bölümünü kullanın. KAROX, masaüstü kaydını silmeden önce doğrulanmış önceki uygulama ilişkilendirmelerini geri yükler.",
+        "defaultAssociationsLinuxSandboxDesc": "Bu paket KAROX’u dosya ve bağlantıları açabilecek bir uygulama olarak kaydeder ancak varsayılan uygulamayı masaüstü ortamınız seçer. Paket kaldırıldığında önceki varsayılan otomatik olarak geri yüklenmeyebilir.",
         "associationStatusLabelLinux": "Linux’ta geçerli dosya ve bağlantı ilişkilendirme durumu",
         "linuxPackageDetected": "Paket: {{package}}",
         "linuxPackage": {
@@ -1962,19 +1962,19 @@
           "unknown": "Bilinmeyen paket"
         },
         "protocolMagnetAppImageDesc": "Masaüstü entegrasyonu etkinken kaydettikten hemen sonra uygulanır.",
-        "protocolMagnetSandboxDesc": "Kaydettiğinizde Motrix değişikliği isteyecek ancak korumalı alan veya masaüstü ortamı varsayılan uygulamayı elle seçmenizi gerektirebilir.",
+        "protocolMagnetSandboxDesc": "Kaydettiğinizde KAROX değişikliği isteyecek ancak korumalı alan veya masaüstü ortamı varsayılan uygulamayı elle seçmenizi gerektirebilir.",
         "protocolMagnetApplyFailed": "Tercih kaydedildi ancak masaüstü ilişkilendirmesi değiştirilemedi. Sistem ayarlarınızdan varsayılan uygulamayı seçin.",
         "setTorrentDefaultLinux": ".torrent için varsayılan yap",
         "repairLinuxAssociations": "İlişkilendirmeleri onar",
         "viewLinuxInstructions": "Kurulum adımlarını göster",
-        "linuxActionSet": "Motrix artık .torrent dosyaları için varsayılan uygulama.",
+        "linuxActionSet": "KAROX artık .torrent dosyaları için varsayılan uygulama.",
         "linuxActionFallback": "Bu paket için otomatik kurulum kullanılamıyor. Bunun yerine kurulum yönergeleri açıldı.",
         "linuxActionFailed": "Linux varsayılanı güncellenemedi. Masaüstü ortamınızın ayarlarını kontrol edin."
       },
       "browser": {
         "title": "Tarayıcı uzantıları",
         "masterSwitch": "Tarayıcı uzantılarını bağla",
-        "masterSwitchDesc": "Tarayıcı uzantısıyla web sayfası indirmelerini Motrix’e gönderin.",
+        "masterSwitchDesc": "Tarayıcı uzantısıyla web sayfası indirmelerini KAROX’a gönderin.",
         "install": {
           "chrome": "Chrome",
           "edge": "Microsoft Edge",
@@ -2000,14 +2000,14 @@
           "addAction": "Ekle"
         },
         "pairToast": {
-          "title": "Bir {{browser}} uzantısı Motrix’e bağlanmak istiyor",
+          "title": "Bir {{browser}} uzantısı KAROX’a bağlanmak istiyor",
           "extensionId": "Kimlik: {{id}}",
           "deny": "İzin verme",
           "pairCode": "Eşleştirme kodu",
           "copyCode": "Eşleştirme kodunu kopyala",
           "pairCodeHint": "Bu kodu uzantıya yazın",
           "identityLabel": {
-            "official": "Resmî Motrix uzantısı",
+            "official": "Resmî KAROX uzantısı",
             "attested": "Doğrulanmış uzantı",
             "unverified": "Doğrulanmamış uzantı"
           },
@@ -2033,7 +2033,7 @@
         },
         "pairingStateDegraded": {
           "title": "Uzantı erişimi geçici olarak kapalı",
-          "description": "Motrix, eşleştirilmiş uzantı kayıtlarını güvenle güncelleyemedi. Mevcut uzantı oturumları kapatıldı ve bu çalıştırmada yeni erişim engellendi. Onarımı yeniden denemek için Motrix’i yeniden başlatın; bu ileti kaybolana kadar aşağıdaki listeye güvenmeyin."
+          "description": "KAROX, eşleştirilmiş uzantı kayıtlarını güvenle güncelleyemedi. Mevcut uzantı oturumları kapatıldı ve bu çalıştırmada yeni erişim engellendi. Onarımı yeniden denemek için KAROX’u yeniden başlatın; bu ileti kaybolana kadar aşağıdaki listeye güvenmeyin."
         }
       },
       "cli": {
@@ -2083,15 +2083,15 @@
             "nodeTooOld": "Node.js 22 veya üzeri gerekli. Algılanan sürüm: {{version}}.",
             "managerMissing": "Desteklenen bir paket yöneticisi bulunamadı. npm, pnpm, Yarn Classic, Bun veya Volta yükleyip yeniden kontrol edin.",
             "sandboxed": "Bu korumalı paket içinde tek tıklamayla yükleme kullanılamıyor. Komutu kopyalayıp terminalde çalıştırın.",
-            "unsupportedWeb": "Tek tıklamayla yükleme yalnızca masaüstü uygulamasında kullanılabilir. Komutu kopyalayıp Motrix’in çalıştığı makinede çalıştırın.",
+            "unsupportedWeb": "Tek tıklamayla yükleme yalnızca masaüstü uygulamasında kullanılabilir. Komutu kopyalayıp KAROX’un çalıştığı makinede çalıştırın.",
             "permission": "Paket yöneticisi genel yükleme konumuna yazamıyor. Node.js sürüm yöneticisi veya kullanıcının yazabildiği bir yükleme konumu kullanın; sudo kullanmayın.",
             "network": "Paket yöneticisi paket deposuna ulaşamadı. Ağınızı veya depo yapılandırmanızı kontrol edip tekrar deneyin.",
             "timeout": "Yükleme çok uzun sürdüğü için durduruldu. Ağınızı kontrol edip tekrar deneyin.",
             "pathMissing": "Paket yüklendi ancak motrix, PATH üzerinde bulunmuyor. Yeni bir terminal açın veya bildirilen yükleme klasörünü PATH değişkenine ekleyin.",
             "pathShadowed": "PATH üzerinde başka bir motrix yürütülebilir dosyası daha önce geliyor. Eski kaydı kaldırın veya PATH değişkenini düzeltip yeniden kontrol edin.",
-            "verifyFailed": "Yükleyici tamamlandı ancak Motrix etkin motrix yürütülebilir dosyasını doğrulayamadı.",
+            "verifyFailed": "Yükleyici tamamlandı ancak KAROX etkin motrix yürütülebilir dosyasını doğrulayamadı.",
             "installFailed": "Paket yöneticisi @motrix/cli paketini yükleyemedi. Ayrıntıları inceleyip tekrar deneyin veya komutu elle çalıştırın.",
-            "unknown": "Motrix komut satırı aracını kontrol edemedi. Tekrar deneyin veya kopyalanan komutu elle çalıştırın."
+            "unknown": "KAROX komut satırı aracını kontrol edemedi. Tekrar deneyin veya kopyalanan komutu elle çalıştırın."
           }
         },
         "remote": {
@@ -2103,7 +2103,7 @@
           "revoke": "Erişimi iptal et"
         },
         "pairToast": {
-          "title": "{{name}}, Motrix ile eşleşmek istiyor",
+          "title": "{{name}}, KAROX ile eşleşmek istiyor",
           "code": "Doğrulama kodu: {{code}}",
           "allow": "İzin ver",
           "deny": "İzin verme"
@@ -2131,14 +2131,14 @@
           "installing": "Doğrulanıyor…",
           "installed": "Doğrulandı ve yüklendi.",
           "failed": "İndirme veya doğrulama başarısız. Önceki kurulum korundu.",
-          "disclosure": "Authenticode değil, Motrix proje imzası doğrulanır. Windows uyarıları görünmeye devam edebilir.",
-          "projectDisclosure": "Motrix derlemesi · GPL. Doğrulanıp Motrix veri dizinine kurulur.",
+          "disclosure": "Authenticode değil, KAROX proje imzası doğrulanır. Windows uyarıları görünmeye devam edebilir.",
+          "projectDisclosure": "KAROX derlemesi · GPL. Doğrulanıp KAROX veri dizinine kurulur.",
           "macDisclosure": "Developer ID ve Apple noter onayı kontrol edilir. Sistem korumaları açık kalır.",
           "progress": "FFmpeg indirme ilerlemesi",
           "bytes": "{{received}} / {{total}} bayt",
           "directory": "Kurulum dizini: {{path}}",
           "detectionRefreshFailed": "FFmpeg algılama durumu yenilenemedi. Yenile’ye tekrar tıklayın.",
-          "restartPluginHint": "Etkin eklentilerin kurulumu algılaması için Motrix’i yeniden başlatın.",
+          "restartPluginHint": "Etkin eklentilerin kurulumu algılaması için KAROX’u yeniden başlatın.",
           "phases": {
             "idle": "İndirmeye hazır",
             "metadata": "Resmi sürüm denetleniyor…",
@@ -2174,15 +2174,15 @@
           "source": "Kaynak",
           "location": "Kontrol edilen konum",
           "result": "Sonuç",
-          "copyManagedPath": "Motrix FFmpeg yolunu kopyala",
+          "copyManagedPath": "KAROX FFmpeg yolunu kopyala",
           "editCustomPath": "Özel FFmpeg yolunu düzenle",
           "finishEditingCustomPath": "Özel FFmpeg yolunu düzenlemeyi bitir",
           "notConfigured": "Ayarlanmadı"
         },
         "candidateKind": {
           "manual": "Özel yol",
-          "userData": "Motrix veri klasörü",
-          "env": "MOTRIX_FFMPEG_BIN",
+          "userData": "KAROX veri klasörü",
+          "env": "KAROX_FFMPEG_BIN",
           "path": "Sistem PATH değişkeni"
         },
         "state": {
@@ -2199,27 +2199,27 @@
         "opTimeoutSecDesc": "Tek bir medya işlemi için en uzun süre, en fazla 3.600 saniye.",
         "cleanupStaging": "Geçici dosyaları temizle",
         "cleanupConfirm": "Tüm FFmpeg geçici klasörleri silinsin mi?",
-        "restartHint": "Kaydedildi. Etkin eklentilerin değişiklikleri algılaması için Motrix’i yeniden başlatın.",
+        "restartHint": "Kaydedildi. Etkin eklentilerin değişiklikleri algılaması için KAROX’u yeniden başlatın.",
         "restartNow": "Şimdi yeniden başlat",
         "validation": {
           "fileMissing": "Bu yolda dosya yok."
         },
         "applyHint": "Yeni medya indirmelerinde bu yolu kullanmak için kaydedin. Destek durumunu yenilemek için tarayıcı uzantısında yeniden tarayın.",
         "savedTitle": "FFmpeg ayarları kaydedildi",
-        "desktopSavedHint": "Yeni medya indirmeleri kaydedilen yolu kullanır. Etkin eklentilerin değişikliği algılaması için Motrix’i yeniden başlatın.",
+        "desktopSavedHint": "Yeni medya indirmeleri kaydedilen yolu kullanır. Etkin eklentilerin değişikliği algılaması için KAROX’u yeniden başlatın.",
         "pipelineUnavailable": "Medya indirme desteği kullanılamıyor.",
         "ffmpegRequired": "Bu indirme FFmpeg gerektirir. Ayarlar → Entegrasyon → Medya araçları bölümünden yapılandırın, kaydedin ve tekrar deneyin."
       },
       "pairResolveFailed": "Kararınız gönderilemedi. Tekrar deneyin.",
       "appimage": {
         "title": "Masaüstü entegrasyonu",
-        "desc": "Tarayıcıların ve magnet bağlantılarının indirmeleri bu Motrix AppImage’e gönderebilmesi için onu masaüstünüze kaydedin.",
+        "desc": "Tarayıcıların ve magnet bağlantılarının indirmeleri bu KAROX AppImage’e gönderebilmesi için onu masaüstünüze kaydedin.",
         "enable": "Masaüstü entegrasyonunu etkinleştir",
         "remove": "Masaüstü entegrasyonunu kaldır",
         "prompt": {
-          "title": "Motrix masaüstünüzle entegre edilsin mi?",
-          "message": "Bu Motrix AppImage’in masaüstü ortamınıza kaydolmasına izin verilsin mi?",
-          "detail": "Motrix, kullanıcı veri klasörünüze bir masaüstü kaydı ve simge ekler; motrix: bağlantılarını, magnet bağlantılarını ve .torrent dosyalarını açabilecek bir uygulama olarak kaydolur. Böylece tarayıcınız ve Motrix uzantısı Motrix’i başlatıp indirmeleri ona gönderebilir. Ev klasörünüzün dışına hiçbir şey yazılmaz ve bu işlemi Ayarlar’dan geri alabilirsiniz.",
+          "title": "KAROX masaüstünüzle entegre edilsin mi?",
+          "message": "Bu KAROX AppImage’in masaüstü ortamınıza kaydolmasına izin verilsin mi?",
+          "detail": "KAROX, kullanıcı veri klasörünüze bir masaüstü kaydı ve simge ekler; karox: bağlantılarını, magnet bağlantılarını ve .torrent dosyalarını açabilecek bir uygulama olarak kaydolur. Böylece tarayıcınız ve KAROX uzantısı KAROX’u başlatıp indirmeleri ona gönderebilir. Ev klasörünüzün dışına hiçbir şey yazılmaz ve bu işlemi Ayarlar’dan geri alabilirsiniz.",
           "accept": "Entegre et",
           "decline": "Şimdi değil"
         },
@@ -2227,11 +2227,11 @@
           "healthy": "Bu masaüstüyle entegre edildi.",
           "notIntegrated": "Bu masaüstüyle entegre edilmedi.",
           "failedTitle": "Masaüstü entegrasyonu tamamlanmadı",
-          "failedDetail": "Motrix, kendi bağlantılarını açacak uygulama olarak kaydolamadı. Masaüstü entegrasyonunu yeniden etkinleştirene kadar tarayıcıdan aktarım çalışmayabilir.",
-          "removeBlockedDetail": "Motrix, doğrulanmış önceki uygulama ilişkilendirmesini güvenle geri yükleyemedi. Bozuk bir varsayılan bırakmamak için kendi masaüstü kaydını korudu. Masaüstü ayarlarınızdan başka bir varsayılan uygulama seçip entegrasyonu kaldırmayı yeniden deneyin.",
-          "externalManaged": "Masaüstü entegrasyonu başka bir Motrix kurulumu tarafından sağlanıyor."
+          "failedDetail": "KAROX, kendi bağlantılarını açacak uygulama olarak kaydolamadı. Masaüstü entegrasyonunu yeniden etkinleştirene kadar tarayıcıdan aktarım çalışmayabilir.",
+          "removeBlockedDetail": "KAROX, doğrulanmış önceki uygulama ilişkilendirmesini güvenle geri yükleyemedi. Bozuk bir varsayılan bırakmamak için kendi masaüstü kaydını korudu. Masaüstü ayarlarınızdan başka bir varsayılan uygulama seçip entegrasyonu kaldırmayı yeniden deneyin.",
+          "externalManaged": "Masaüstü entegrasyonu başka bir KAROX kurulumu tarafından sağlanıyor."
         },
-        "movedHint": "Motrix kapalıyken AppImage’i taşırsanız yeni konumundan Motrix’i bir kez başlatana kadar bağlantılar uygulamayı açamayabilir."
+        "movedHint": "KAROX kapalıyken AppImage’i taşırsanız yeni konumundan KAROX’u bir kez başlatana kadar bağlantılar uygulamayı açamayabilir."
       },
       "appimageHost": {
         "title": "AppImage’i tarayıcıdan başlatma",
@@ -2286,8 +2286,8 @@
       "retrySync": "Eşzamanlamayı tekrar dene",
       "applyFailedTitle": "Ayarlar kaydedildi; bazı değişiklikler uygulanamadı",
       "applyFailedBody": "Kaydedilen yapılandırma korundu. Uygulama günlüklerini kontrol edin ve sorunu çözdükten sonra etkilenen hizmeti yeniden başlatın.",
-      "appRestartTitle": "Ayarları uygulamak için Motrix’i yeniden başlatın",
-      "appRestartBody": "Ayarlarınız kaydedildi. Uygun olduğunda Motrix’i yeniden başlatın."
+      "appRestartTitle": "Ayarları uygulamak için KAROX’u yeniden başlatın",
+      "appRestartBody": "Ayarlarınız kaydedildi. Uygun olduğunda KAROX’u yeniden başlatın."
     },
     "connection": {
       "originMismatchTitle": "Sunucu erişim adresi eşleşmiyor.",
@@ -2306,15 +2306,15 @@
   },
   "menu": {
     "app": {
-      "title": "Motrix",
-      "about": "Motrix Hakkında",
+      "title": "KAROX",
+      "about": "KAROX Hakkında",
       "preferences": "Ayarlar…",
       "checkForUpdates": "Güncellemeleri Denetle",
-      "show": "Motrix’i Göster",
-      "hide": "Motrix’i Gizle",
+      "show": "KAROX’u Göster",
+      "hide": "KAROX’u Gizle",
       "hideOthers": "Diğerlerini Gizle",
       "unhide": "Tümünü Göster",
-      "quit": "Motrix’ten Çık"
+      "quit": "KAROX’tan Çık"
     },
     "file": {
       "title": "Dosya"
@@ -2356,8 +2356,8 @@
     },
     "help": {
       "title": "Yardım",
-      "officialWebsite": "Motrix Web Sitesi",
-      "manual": "Motrix Yardımı",
+      "officialWebsite": "KAROX Web Sitesi",
+      "manual": "KAROX Yardımı",
       "changelog": "Sürüm Notları",
       "reportProblem": "Sorun Bildir",
       "toggleDevTools": "Geliştirici Araçlarını Aç/Kapat"
@@ -2522,7 +2522,7 @@
         "publicCommands": "Yeni genel komutlar",
         "publicCommandsSchema": "Genel komut şemaları değişti",
         "heap": "Bellek isteği",
-        "engines": "Motrix motor sürümü",
+        "engines": "KAROX motor sürümü",
         "source": "Paket kaynağı"
       }
     },
@@ -2566,9 +2566,9 @@
       "attentionGeneric": "Ayrıntılar için günlüklere bakın.",
       "viewIssue": "Sorunu görüntüle",
       "removeTitle": "Eklentiyi kaldır",
-      "removeDesc": "Bu eklentiyi kaldırmak, Motrix’te saklanan verilerini de siler.",
+      "removeDesc": "Bu eklentiyi kaldırmak, KAROX’ta saklanan verilerini de siler.",
       "uninstallConfirmTitle": "{{name}} kaldırılsın mı?",
-      "uninstallConfirmDesc": "Eklenti ve kaydedilmiş ayarları Motrix’ten kaldırılacak."
+      "uninstallConfirmDesc": "Eklenti ve kaydedilmiş ayarları KAROX’tan kaldırılacak."
     },
     "permissions": {
       "empty": "Bu eklenti herhangi bir izin istemiyor.",
@@ -2597,13 +2597,13 @@
       "emptyHint": "Yeni eklenti etkinliği burada otomatik olarak görünür.",
       "emptyFiltered": "Bu düzeyle eşleşen kayıt yok."
     },
-    "lead": "Motrix’e küçük özellikler ekleyin. Güvendiklerinizi tutun, diğerlerini kapatın.",
+    "lead": "KAROX’a küçük özellikler ekleyin. Güvendiklerinizi tutun, diğerlerini kapatın.",
     "search": "Eklenti bul",
     "registry": {
       "availableTitle": "Kullanılabilir eklentiler",
       "featured": "Öne çıkanlar",
       "byAuthor": "{{name}} tarafından",
-      "requires": "Motrix {{range}} gerektirir",
+      "requires": "KAROX {{range}} gerektirir",
       "notInstalled": "Yüklü değil",
       "notFound": "“{{id}}” eklentisi katalogda bulunamadı",
       "viewOnWebsite": "motrix.app üzerinde görüntüle",
@@ -2619,7 +2619,7 @@
       "builtinUpdateTitle": "Yerleşik eklentiyi güncelle",
       "builtinConsentLead": "Bu güncelleme yeni erişimler istiyor:",
       "revertToBundled": "Uygulamayla gelen sürüme dön",
-      "restartRequired": "Güncelleme yüklendi. Güncellemeyi uygulamak için Motrix’i yeniden başlatın.",
+      "restartRequired": "Güncelleme yüklendi. Güncellemeyi uygulamak için KAROX’u yeniden başlatın.",
       "updateInstalled": "Güncelleme yüklendi.",
       "actionFailed": "İşlem tamamlanamadı."
     },
@@ -2861,7 +2861,7 @@
       "error": {
         "invalidPayload": "Uzantıdan gelen istek geçersiz",
         "invalidUrlScheme": "URL, http: veya https: ile başlamalıdır",
-        "unsupportedKind": "Bu Motrix sürümü {{kind}} indirmelerini desteklemiyor",
+        "unsupportedKind": "Bu KAROX sürümü {{kind}} indirmelerini desteklemiyor",
         "unsupportedLive": "Canlı yayınlar indirilemez",
         "unsupportedMaster": "Uzantı ana oynatma listesi gönderdi; bir varyant listesi bekleniyordu",
         "unsupportedEncryption": "DRM korumalı içerik indirilemez",
@@ -2889,7 +2889,7 @@
         "chinese": "简体中文"
       },
       "summary": "Devam etmeden önce aşağıdaki bilgileri okuyun.",
-      "body": "Motrix yalnızca indirme yönetimi sağlar. İndirilebilir içerik sunmaz, saklamaz, barındırmaz veya önermez. Motrix üzerinden içeriğe erişmek, içeriği kullanmak veya paylaşmak için yasal izne sahip olmalı ve geçerli telif hakkı yasalarına ve diğer yasalara uymalısınız. İçerik indirmenin, kullanmanın veya paylaşmanın sonuçlarından siz sorumlusunuz. “Kabul et ve devam et” seçeneğini seçerek bu bildirimi okuduğunuzu ve anladığınızı onaylarsınız.",
+      "body": "KAROX yalnızca indirme yönetimi sağlar. İndirilebilir içerik sunmaz, saklamaz, barındırmaz veya önermez. KAROX üzerinden içeriğe erişmek, içeriği kullanmak veya paylaşmak için yasal izne sahip olmalı ve geçerli telif hakkı yasalarına ve diğer yasalara uymalısınız. İçerik indirmenin, kullanmanın veya paylaşmanın sonuçlarından siz sorumlusunuz. “Kabul et ve devam et” seçeneğini seçerek bu bildirimi okuduğunuzu ve anladığınızı onaylarsınız.",
       "highlights": {
         "downloadManagement": "yalnızca indirme yönetimi",
         "authorized": "yasal izne sahip",
@@ -2923,7 +2923,7 @@
     },
     "dnsFallback": {
       "title": "{{name}} sistem DNS’i ile yeniden denendi",
-      "body": "Motrix bir DNS sunucusuna ulaşamadığı için bu oturumda sistem DNS’ine geçti."
+      "body": "KAROX bir DNS sunucusuna ulaşamadığı için bu oturumda sistem DNS’ine geçti."
     },
     "center": {
       "title": "Bildirimler",
@@ -3072,12 +3072,12 @@
     "perSecond": "{{value}}/sn"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "mo:// protokolü kullanımdan kaldırıldı. motrix:// kullanın.",
-    "deprecatedCommand": "Bu bağlantı işlemi kaldırıldı. Motrix içindeki kontrolleri kullanın.",
+    "title": "KAROX",
+    "deprecatedScheme": "mo:// protokolü kullanımdan kaldırıldı. karox:// kullanın.",
+    "deprecatedCommand": "Bu bağlantı işlemi kaldırıldı. KAROX içindeki kontrolleri kullanın.",
     "unsupportedCommand": "Bu bağlantı komutu desteklenmiyor.",
     "unsupportedParameters": "Bağlantı desteklenmeyen parametreler içeriyor. Hiçbir şey açılmadı veya değiştirilmedi.",
-    "invalidLink": "Bu Motrix bağlantısı geçersiz.",
+    "invalidLink": "Bu KAROX bağlantısı geçersiz.",
     "invalidSource": "Bağlantı tek bir geçerli HTTP, HTTPS, FTP veya Magnet adresi içermelidir.",
     "waitingMerged": "Bekleyen görevler artık Etkin altında gösteriliyor. Etkin görünümü açıldı.",
     "stoppedSplit": "Durdurulan görevler Tamamlanan ve Hatalar altında gruplanır. Tüm indirmeler açıldı.",

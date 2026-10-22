@@ -1,3 +1,4 @@
+import { APP_NAME } from '@shared/constants'
 import { ADD_TASK_COLLAPSED_HEIGHT } from '@shared/constants/add-task'
 import type { WindowId } from '@shared/types/window'
 import { WindowRoutes } from '@shared/types/window'
@@ -24,7 +25,7 @@ export interface WindowConfig {
 export const WINDOW_CONFIGS: Record<WindowId, WindowConfig> = {
   main: {
     id: 'main',
-    title: 'Motrix',
+    title: APP_NAME,
     width: 914,
     height: 672,
     minWidth: 914,
@@ -54,7 +55,7 @@ export const WINDOW_CONFIGS: Record<WindowId, WindowConfig> = {
   },
   onboarding: {
     id: 'onboarding',
-    title: 'Motrix',
+    title: APP_NAME,
     width: 400,
     height: 670,
     resizable: false,

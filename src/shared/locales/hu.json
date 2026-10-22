@@ -1,15 +1,15 @@
 {
   "operatorUnlock": {
-    "title": "Motrix feloldása",
-    "help": "Ez a szerver üzemeltetői tokent kér. A szervert futtató gépen állítsd be a MOTRIX_OPERATOR_TOKEN környezeti változót, vagy másold ki a tokent a <dataDir>/operator-token fájlból, majd illeszd be alább.",
+    "title": "KAROX feloldása",
+    "help": "Ez a szerver üzemeltetői tokent kér. A szervert futtató gépen állítsd be a KAROX_OPERATOR_TOKEN környezeti változót, vagy másold ki a tokent a <dataDir>/operator-token fájlból, majd illeszd be alább.",
     "placeholder": "Üzemeltetői token",
-    "error": "Érvénytelen üzemeltetői token. Ellenőrizd a MOTRIX_OPERATOR_TOKEN értékét vagy a <dataDir>/operator-token fájlt a szervert futtató gépen, majd próbáld újra.",
+    "error": "Érvénytelen üzemeltetői token. Ellenőrizd a KAROX_OPERATOR_TOKEN értékét vagy a <dataDir>/operator-token fájlt a szervert futtató gépen, majd próbáld újra.",
     "submit": "Feloldás"
   },
   "operatorAdmin": {
-    "help": "Használat:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nA parancs kizárólag a futó Motrix szerverrel kommunikál a konténer loopback kapcsolatán keresztül.",
-    "errorPrefix": "motrix-admin: {{message}}",
-    "usageHint": "A használati útmutatóhoz futtasd a `motrix-admin --help` parancsot.",
+    "help": "Használat:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nA parancs kizárólag a futó KAROX szerverrel kommunikál a konténer loopback kapcsolatán keresztül.",
+    "errorPrefix": "karox-admin: {{message}}",
+    "usageHint": "A használati útmutatóhoz futtasd a `karox-admin --help` parancsot.",
     "pending": {
       "none": "Nincsenek függőben lévő párosítási kérések.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  lejár: {{ttl}} múlva",
@@ -29,31 +29,31 @@
         "portInvalid": "A PORT értékének 1 és 65535 közötti egész számnak kell lennie."
       },
       "credential": {
-        "tokenHeaderInvalid": "A MOTRIX_OPERATOR_TOKEN értéke nem használható HTTP-fejlécben.",
-        "dataDirNotAbsolute": "A MOTRIX_DATA_DIR értékének abszolút elérési útnak kell lennie.",
-        "unavailable": "Az üzemeltetői token nem érhető el. Állítsd be a MOTRIX_OPERATOR_TOKEN értékét, vagy ellenőrizd, hogy az operator-token fájl létezik-e az adatkönyvtárban.",
+        "tokenHeaderInvalid": "A KAROX_OPERATOR_TOKEN értéke nem használható HTTP-fejlécben.",
+        "dataDirNotAbsolute": "A KAROX_DATA_DIR értékének abszolút elérési útnak kell lennie.",
+        "unavailable": "Az üzemeltetői token nem érhető el. Állítsd be a KAROX_OPERATOR_TOKEN értékét, vagy ellenőrizd, hogy az operator-token fájl létezik-e az adatkönyvtárban.",
         "notFile": "Az üzemeltetői token elérési útja nem normál fájlra mutat.",
         "unreadable": "Az üzemeltetői token nem olvasható.",
         "invalid": "Az üzemeltetői tokent tartalmazó fájl érvénytelen.",
-        "rejected": "A Motrix elutasította az üzemeltetői tokent."
+        "rejected": "A KAROX elutasította az üzemeltetői tokent."
       },
       "server": {
-        "responseUnreadable": "A Motrix olvashatatlan választ adott.",
-        "responseOversized": "A Motrix túl nagy méretű választ adott.",
-        "responseInvalidJson": "A Motrix érvénytelen JSON-választ adott.",
-        "rpcHttp": "A Motrix párosítási RPC-hívása sikertelen: HTTP {{status}}.",
-        "approvalUnavailable": "A párosítás jóváhagyása nem érhető el a futó Motrix szerveren.",
-        "pendingResponseInvalid": "A Motrix érvénytelen választ adott a függőben lévő párosítási kérések lekérdezésére.",
+        "responseUnreadable": "A KAROX olvashatatlan választ adott.",
+        "responseOversized": "A KAROX túl nagy méretű választ adott.",
+        "responseInvalidJson": "A KAROX érvénytelen JSON-választ adott.",
+        "rpcHttp": "A KAROX párosítási RPC-hívása sikertelen: HTTP {{status}}.",
+        "approvalUnavailable": "A párosítás jóváhagyása nem érhető el a futó KAROX szerveren.",
+        "pendingResponseInvalid": "A KAROX érvénytelen választ adott a függőben lévő párosítási kérések lekérdezésére.",
         "decisionOutcomeUnknown": "A párosítási döntés eredménye ismeretlen. Újrapróbálás előtt futtasd a pairing pending parancsot.",
-        "decisionResponseInvalid": "A Motrix érvénytelen választ adott a párosítási döntésre.",
+        "decisionResponseInvalid": "A KAROX érvénytelen választ adott a párosítási döntésre.",
         "requestNoLongerPending": "A párosítási kérés már nincs függőben.",
         "noMatchingRequest": "Nincs a(z) {{userCode}} kódnak megfelelő függőben lévő párosítási kérés.",
         "ambiguousRequest": "Több függőben lévő párosítási kérés is megfelel a(z) {{userCode}} kódnak; a rendszer nem alkalmazta a döntést.",
-        "unexpected": "Váratlan motrix-admin hiba."
+        "unexpected": "Váratlan karox-admin hiba."
       },
       "unavailable": {
-        "loopback": "A futó Motrix szerver nem érhető el a konténer loopback kapcsolatán keresztül.",
-        "approvalNotReady": "A párosítás jóváhagyása még nem áll készen a futó Motrix szerveren."
+        "loopback": "A futó KAROX szerver nem érhető el a konténer loopback kapcsolatán keresztül.",
+        "approvalNotReady": "A párosítás jóváhagyása még nem áll készen a futó KAROX szerveren."
       }
     }
   },
@@ -208,7 +208,7 @@
     "newTask": "Új feladat",
     "newTorrentTask": "Új torrentfeladat",
     "openTorrentFile": "Torrentfájl megnyitása",
-    "showMotrix": "Motrix megjelenítése",
+    "showMotrix": "KAROX megjelenítése",
     "manual": "Kézikönyv",
     "checkUpdates": "Frissítések keresése",
     "preferences": "Beállítások",
@@ -241,7 +241,7 @@
         "listenPort": "Figyelési port",
         "diagnostics": {
           "title": "Motor diagnosztikája",
-          "description": "Ellenőrzi a motort, azonosítja a Motrix RPC-portját használó folyamatot, és lehetővé teszi a biztonságos helyreállítást.",
+          "description": "Ellenőrzi a motort, azonosítja a KAROX RPC-portját használó folyamatot, és lehetővé teszi a biztonságos helyreállítást.",
           "open": "Diagnosztika",
           "checking": "A motor ellenőrzése folyamatban…",
           "runAgain": "Újraellenőrzés",
@@ -271,28 +271,28 @@
           "process": {
             "none": "Nincs portütközés",
             "unidentified": "Nem azonosítható; nem lesz leállítva",
-            "current_app": "PID {{pid}} ({{name}}), a Motrix kezeli",
-            "verified_orphan": "PID {{pid}} ({{name}}), ellenőrzött, hátramaradt Motrix-folyamat; biztonságosan leállítható",
-            "external_aria2": "PID {{pid}} ({{name}}), a Motrixhoz tartozása nem igazolt; nem lesz leállítva",
-            "other": "PID {{pid}} ({{name}}), a Motrixhoz tartozása nem igazolt; nem lesz leállítva",
+            "current_app": "PID {{pid}} ({{name}}), a KAROX kezeli",
+            "verified_orphan": "PID {{pid}} ({{name}}), ellenőrzött, hátramaradt KAROX-folyamat; biztonságosan leállítható",
+            "external_aria2": "PID {{pid}} ({{name}}), a KAROX-hoz tartozása nem igazolt; nem lesz leállítva",
+            "other": "PID {{pid}} ({{name}}), a KAROX-hoz tartozása nem igazolt; nem lesz leállítva",
             "unknown": "PID {{pid}}, nem azonosítható; nem lesz leállítva"
           },
           "communication": {
-            "ready": "A Motrix képes kommunikálni az aria2-vel."
+            "ready": "A KAROX képes kommunikálni az aria2-vel."
           },
           "reason": {
-            "port_in_use": "A Motrix RPC-portja foglalt, ezért az aria2 motor nem indítható el.",
+            "port_in_use": "A KAROX RPC-portja foglalt, ezért az aria2 motor nem indítható el.",
             "binary_unavailable": "A beépített aria2 futtatható állománya hiányzik vagy nem érhető el.",
             "spawn_failed": "Az aria2 folyamatot nem sikerült létrehozni.",
-            "rpc_unavailable": "Az aria2 motor elindult, de nem fogadja a Motrix RPC-kapcsolatait.",
+            "rpc_unavailable": "Az aria2 motor elindult, de nem fogadja a KAROX RPC-kapcsolatait.",
             "unexpected_exit": "Az aria2 motor váratlanul leállt.",
-            "health_check_failed": "Az aria2 nem válaszol a Motrixnak.",
+            "health_check_failed": "Az aria2 nem válaszol a KAROX-nak.",
             "unknown": "Az aria2 motor ismeretlen okból nem indítható el."
           },
           "recommendation": {
             "title": "Javasolt helyreállítás",
             "retry": "A port szabad. Próbáld újra elindítani az aria2-t a beállítások módosítása nélkül.",
-            "force_terminate": "Ez a folyamat igazoltan a Motrixhoz tartozik. Állítsd le kényszerítve a(z) {{pid}} PID-ű folyamatot, majd indítsd újra az aria2-t a Motrix {{rpcPort}} RPC-portján.",
+            "force_terminate": "Ez a folyamat igazoltan a KAROX-hoz tartozik. Állítsd le kényszerítve a(z) {{pid}} PID-ű folyamatot, majd indítsd újra az aria2-t a KAROX {{rpcPort}} RPC-portján.",
             "switch_port": "A folyamat nem állítható le biztonságosan. A(z) {{port}} portot csak tartalék megoldásként használd, vagy zárd be kézzel az ütközést okozó folyamatot."
           },
           "technicalDetails": "Technikai részletek",
@@ -304,22 +304,22 @@
           "recoveredOnPort": "Az aria2 motor helyreállt a(z) {{port}} RPC-porton.",
           "recoveryFailed": "A motor helyreállítása sikertelen. Futtasd újra a diagnosztikát a legfrissebb állapot megtekintéséhez.",
           "fallback": {
-            "available": "A Motrix alapértelmezett {{port}} portja elérhető, és most visszaállítható.",
-            "verifiedOrphan": "Egy ellenőrzött, hátramaradt Motrix aria2-folyamat (PID: {{pid}}) használja az alapértelmezett {{port}} portot. A Motrix biztonságosan leállíthatja a port visszaállítása előtt.",
-            "blocked": "Az alapértelmezett {{port}} portot a(z) {{pid}} PID-ű ({{name}}) folyamat használja, de a Motrix nem tudja ellenőrizni, hogy hozzá tartozik-e. A folyamat nem lesz leállítva.",
-            "unidentified": "Az alapértelmezett {{port}} portot használó folyamat nem azonosítható. A Motrix továbbra is a jelenlegi portot fogja használni.",
-            "restore": "A Motrix alapértelmezett {{port}} portjának visszaállítása",
-            "restoring": "A Motrix alapértelmezett {{port}} portjának visszaállítása…",
-            "restoredDefault": "A Motrix alapértelmezett {{port}} RPC-portja visszaállítva.",
+            "available": "A KAROX alapértelmezett {{port}} portja elérhető, és most visszaállítható.",
+            "verifiedOrphan": "Egy ellenőrzött, hátramaradt KAROX aria2-folyamat (PID: {{pid}}) használja az alapértelmezett {{port}} portot. A KAROX biztonságosan leállíthatja a port visszaállítása előtt.",
+            "blocked": "Az alapértelmezett {{port}} portot a(z) {{pid}} PID-ű ({{name}}) folyamat használja, de a KAROX nem tudja ellenőrizni, hogy hozzá tartozik-e. A folyamat nem lesz leállítva.",
+            "unidentified": "Az alapértelmezett {{port}} portot használó folyamat nem azonosítható. A KAROX továbbra is a jelenlegi portot fogja használni.",
+            "restore": "A KAROX alapértelmezett {{port}} portjának visszaállítása",
+            "restoring": "A KAROX alapértelmezett {{port}} portjának visszaállítása…",
+            "restoredDefault": "A KAROX alapértelmezett {{port}} RPC-portja visszaállítva.",
             "confirm": {
               "title": "Leállítod a hátramaradt folyamatot, és visszaállítod a(z) {{port}} portot?",
-              "description": "A(z) {{pid}} PID-ű folyamat igazoltan egy hátramaradt Motrix aria2-folyamat. A rendszer leállítja, menti az alapértelmezett {{port}} portot, majd újraindítja az aria2-t.",
+              "description": "A(z) {{pid}} PID-ű folyamat igazoltan egy hátramaradt KAROX aria2-folyamat. A rendszer leállítja, menti az alapértelmezett {{port}} portot, majd újraindítja az aria2-t.",
               "action": "Leállítás és a(z) {{port}} port visszaállítása"
             }
           },
           "confirmForce": {
             "title": "Kényszerítve leállítod a hátramaradt aria2-folyamatot?",
-            "description": "A(z) {{pid}} PID-ű folyamat megfelel a Motrix beépített binárisának, privát RPC-titkának és adatútvonalainak. A rendszer azonnal leállítja, majd újraindítja az aria2-t a Motrix RPC-portján.",
+            "description": "A(z) {{pid}} PID-ű folyamat megfelel a KAROX beépített binárisának, privát RPC-titkának és adatútvonalainak. A rendszer azonnal leállítja, majd újraindítja az aria2-t a KAROX RPC-portján.",
             "action": "Kényszerített leállítás és helyreállítás"
           },
           "details": "Diagnosztikai részletek",
@@ -1164,8 +1164,8 @@
       "duplicate": {
         "title": "Ez a torrent már létezik",
         "active-info-hash": "A(z) {{name}} már aktív. Az aria2 nem tudja ugyanazt a torrenttartalmat egyszerre kétszer futtatni.",
-        "selection-mismatch": "A(z) {{name}} ugyanazt a célhelyet használja eltérő fájlkiválasztással. A Motrix nem írja felül, és nem hoz létre észrevétlenül átnevezett másolatot.",
-        "existing-files": "A(z) {{name}} már létezik ezen a célhelyen, de a hozzá tartozó feladat adatai nem érhetők el. A Motrix nem írja felül.",
+        "selection-mismatch": "A(z) {{name}} ugyanazt a célhelyet használja eltérő fájlkiválasztással. A KAROX nem írja felül, és nem hoz létre észrevétlenül átnevezett másolatot.",
+        "existing-files": "A(z) {{name}} már létezik ezen a célhelyen, de a hozzá tartozó feladat adatai nem érhetők el. A KAROX nem írja felül.",
         "filesOnDisk": "Torrentfájlok",
         "showExisting": "Meglévő feladat megjelenítése",
         "createCopy": "Külön másolat létrehozása"
@@ -1270,7 +1270,7 @@
     },
     "recovery": {
       "toast": "{{count}} megszakadt feladat helyreállítva. Kattints az áttekintéshez.",
-      "finalizeRenameFailed": "A fájl átnevezése sikertelen. A letöltött fájl .motrix utótaggal maradt meg.",
+      "finalizeRenameFailed": "A fájl átnevezése sikertelen. A letöltött fájl .karox utótaggal maradt meg.",
       "reseedFailed": "A letöltés befejeződött, de a visszaosztás nem indult el.",
       "metaMissing": "Hiányoznak a torrent metaadatai. A visszaosztás nem indítható el.",
       "startup": {
@@ -1282,7 +1282,7 @@
         "resumePathInvalid": "A részleges fájl megmaradt, mert a tárolt kimeneti elérési út érvénytelen.",
         "resumeSourceChanged": "A részleges fájl megmaradt, mert a távoli fájl a letöltés megkezdése óta megváltozott.",
         "resumeRangeUnsupported": "A részleges fájl megmaradt, mert a szerver nem támogatja a biztonságos tartományalapú folytatást.",
-        "resumeValidationFailed": "A részleges fájl megmaradt, mert a Motrix nem tudta ellenőrizni, hogy a távoli fájl változatlan maradt-e.",
+        "resumeValidationFailed": "A részleges fájl megmaradt, mert a KAROX nem tudta ellenőrizni, hogy a távoli fájl változatlan maradt-e.",
         "mediaInterrupted": "Ezt a médialetöltést az alkalmazás újraindítása megszakította, és nem folytatható. Add hozzá újra az újbóli letöltéshez."
       }
     },
@@ -1330,7 +1330,7 @@
   },
   "settings": {
     "title": "Beállítások",
-    "desc": "A Motrix beállítása",
+    "desc": "A KAROX beállítása",
     "cards": {
       "general": {
         "title": "Általános",
@@ -1367,7 +1367,7 @@
     },
     "general": {
       "launchAtStartup": "Indítás bejelentkezéskor",
-      "launchAtStartupDesc": "A Motrix automatikus indítása bejelentkezéskor.",
+      "launchAtStartupDesc": "A KAROX automatikus indítása bejelentkezéskor.",
       "showMainWindowAtLogin": "Ablak megjelenítése bejelentkezéskor",
       "showMainWindowAtLoginDesc": "„{{mode}}” módban rejtve marad.",
       "defaultSaveDir": "Alapértelmezett letöltési mappa",
@@ -1437,7 +1437,7 @@
       "runModeStandard": "Dock és menüsáv",
       "runModeTray": "Csak menüsáv",
       "runModeHideTray": "Csak Dock",
-      "runModeLaunch": "A Motrix megnyitásakor",
+      "runModeLaunch": "A KAROX megnyitásakor",
       "runModeStandardDesktop": "Főablak megnyitása",
       "runModeTrayDesktop": "Indítás a rendszertálcán",
       "runModeLinuxDesc": "A rendszertálca elérhetősége és működése az asztali környezettől függ.",
@@ -1495,15 +1495,15 @@
       "description": "RPC, előrehaladás és helyreállítás"
     },
     "about": {
-      "appIconAlt": "Motrix alkalmazásikon",
+      "appIconAlt": "KAROX alkalmazásikon",
       "version": "{{version}} verzió",
       "tagline": "Mielőtt a tartalom eltűnik, őrizd meg azt, ami igazán számít, és engedd, hogy a szépség is részévé váljon a megőrzésnek.",
       "webVersionNote": "Ezt a webes kiadást a telepítés rendszergazdája frissíti.",
       "update": {
         "title": "Alkalmazásfrissítések",
         "currentVersion": "Jelenlegi verzió: {{version}}",
-        "idleTitle": "Tartsd naprakészen a Motrixot",
-        "idle": "A(z) {{version}} verzió van telepítve. Ellenőrizd most, vagy engedd, hogy a Motrix induláskor automatikusan ellenőrizze.",
+        "idleTitle": "Tartsd naprakészen a KAROX-ot",
+        "idle": "A(z) {{version}} verzió van telepítve. Ellenőrizd most, vagy engedd, hogy a KAROX induláskor automatikusan ellenőrizze.",
         "managedTitle": "Frissítések a telepítés forrásából",
         "managedDescription": "Ez a csomagolt Windows-kiadás az eredeti telepítési forráson keresztül frissül. Az alkalmazáson belüli frissítés nem érhető el.",
         "unsupportedTitle": "Az automatikus frissítés nem érhető el",
@@ -1512,28 +1512,28 @@
         "checkAction": "Ellenőrzés",
         "checking": "Ellenőrzés…",
         "checkingTitle": "Frissítések keresése…",
-        "checkingDescription": "Kapcsolódás a Motrix frissítési szolgáltatásához…",
-        "upToDateTitle": "A Motrix naprakész",
+        "checkingDescription": "Kapcsolódás a KAROX frissítési szolgáltatásához…",
+        "upToDateTitle": "A KAROX naprakész",
         "upToDate": "A(z) {{version}} verzió a legújabb elérhető kiadás.",
-        "available": "Elérhető a Motrix {{version}}.",
-        "availableTitle": "Elérhető a Motrix {{version}}",
+        "available": "Elérhető a KAROX {{version}}.",
+        "availableTitle": "Elérhető a KAROX {{version}}",
         "availableDescription": "Töltsd le most, és később kiválaszthatod, mikor induljon újra és telepítse a frissítést.",
         "download": "Frissítés letöltése",
         "downloading": "Letöltés…",
-        "downloadingTitle": "Motrix {{version}} letöltése",
+        "downloadingTitle": "KAROX {{version}} letöltése",
         "downloadingDescription": "Ezt az ablakot bezárhatod. A letöltés a háttérben folytatódik.",
         "downloadedTitle": "A frissítés telepítésre kész",
-        "downloaded": "A Motrix {{version}} telepítésre kész.",
+        "downloaded": "A KAROX {{version}} telepítésre kész.",
         "restart": "Újraindítás és telepítés",
         "cancelledTitle": "A letöltés megszakítva",
         "cancelled": "A frissítés letöltése megszakítva.",
         "cancelledDescription": "Ha készen állsz, próbáld újra a letöltést.",
-        "errorTitle": "A Motrix frissítése sikertelen",
+        "errorTitle": "A KAROX frissítése sikertelen",
         "errorDescription": "Ellenőrizd a kapcsolatot, majd próbáld újra.",
         "error": "A frissítés sikertelen: {{message}}",
         "retry": "Újrapróbálás",
         "automaticChecks": "Automatikus ellenőrzés",
-        "automaticChecksDescription": "A Motrix indulásakor",
+        "automaticChecksDescription": "A KAROX indulásakor",
         "automaticChecksError": "A beállítást nem sikerült menteni",
         "channelLabel": "Frissítési csatorna",
         "channelDescription": "Válaszd a stabil kiadásokat, vagy próbáld ki az új funkciókat a bétában.",
@@ -1557,9 +1557,9 @@
         "plugins": "Bővítmények",
         "changelog": "Változásnapló",
         "website": "Hivatalos weboldal",
-        "websiteDescription": "A motrix.app megnyitása",
+        "websiteDescription": "A GitHub megnyitása",
         "acknowledgments": "Közreműködők",
-        "acknowledgmentsDescription": "A projekt közreműködőinek megtekintése a motrix.app oldalon"
+        "acknowledgmentsDescription": "A projekt közreműködőinek megtekintése a GitHub oldalon"
       }
     },
     "bittorrent": {
@@ -1730,9 +1730,9 @@
       },
       "speedLimit": {
         "title": "Sebességkorlátok",
-        "titleDesc": "Válaszd ki, hogyan használja a Motrix a kapcsolatot normál, alacsony sebességű és automatikus módban.",
+        "titleDesc": "Válaszd ki, hogyan használja a KAROX a kapcsolatot normál, alacsony sebességű és automatikus módban.",
         "modeSection": "Sebességmód",
-        "modeSectionDesc": "Válaszd ki, hogyan használja a Motrix a kapcsolatot.",
+        "modeSectionDesc": "Válaszd ki, hogyan használja a KAROX a kapcsolatot.",
         "turtle": "Sebességmód",
         "turtleDesc_off": "A normál sebességkorlátok használata.",
         "turtleDesc_on": "Az alacsony sebességű korlátok használata, hogy más alkalmazásoknak is maradjon sávszélesség.",
@@ -1809,7 +1809,7 @@
         "estimateSuccess": "A kapcsolat sávszélessége kitöltve a legutóbbi sebességek alapján.",
         "estimateError": "Nem sikerült beolvasni a legutóbbi sebességelőzményeket. Add meg kézzel a sávszélességet.",
         "headroomPercent": "Fenntartás más alkalmazásoknak",
-        "headroomPercentDesc": "Jelenleg {{reserved}}% van fenntartva; a Motrix legfeljebb {{motrix}}%-ot használhat.",
+        "headroomPercentDesc": "Jelenleg {{reserved}}% van fenntartva; a KAROX legfeljebb {{motrix}}%-ot használhat.",
         "effect": {
           "title": "Jelenlegi hatás",
           "standard": "Normál korlátok vannak érvényben: letöltés {{download}}, feltöltés {{upload}}.",
@@ -1821,10 +1821,10 @@
           "adaptiveRule": "a sávszélesség {{reserved}}%-át fenntartja más alkalmazások számára",
           "adaptiveRulePending": "a sávszélesség {{reserved}}%-át fenntartja más alkalmazások számára a kapcsolat sávszélességének megadása után",
           "ruleSeparator": " és ",
-          "autoRules": "A Motrix {{rules}}.",
+          "autoRules": "A KAROX {{rules}}.",
           "lowerWins": "A legalacsonyabb aktív korlát érvényesül."
         },
-        "bandwidthUsed": "A Motrix legfeljebb {{motrix}}%-ot használhat.",
+        "bandwidthUsed": "A KAROX legfeljebb {{motrix}}%-ot használhat.",
         "bandwidthPending": "A korlát alkalmazásához add meg mindkét kapcsolati sebességet."
       },
       "newTasks": "Új feladatok",
@@ -1866,7 +1866,7 @@
         "scopeDownload": "Fájlletöltések",
         "scopeDownloadDesc": "BitTorrent esetén csak a HTTP(S) forgalom használja a proxyt. A partnerek, a DHT és az UDP-trackerek közvetlenül kapcsolódnak.",
         "scopeUpdateApp": "Alkalmazásfrissítések",
-        "scopeUpdateAppDesc": "Motrix-frissítések keresése a proxyn keresztül.",
+        "scopeUpdateAppDesc": "KAROX-frissítések keresése a proxyn keresztül.",
         "scopeUpdateTrackers": "Trackerlisták frissítése",
         "scopeUpdateTrackersDesc": "Trackerlisták letöltése a proxyn keresztül; a BitTorrent-forgalmat nem érinti.",
         "importFromSystem": "Importálás a rendszerből",
@@ -1929,13 +1929,13 @@
     "integration": {
       "system": {
         "title": "Alapértelmezett alkalmazás",
-        "protocolMagnet": "Magnet hivatkozások megnyitása a Motrixszal",
-        "protocolMagnetDesc": "A böngészőből megnyitott magnet hivatkozások kezelése a Motrixszal.",
-        "torrentAssociation": ".torrent fájlok megnyitása a Motrixszal",
-        "torrentAssociationDesc": "Kattints duplán egy .torrent fájlra a Motrixban való megnyitáshoz.",
-        "torrentAssociationMacDesc": "A Finderben kattints jobb gombbal egy .torrent fájlra → Információk → Megnyitás ezzel → válaszd a Motrixot → Összes módosítása…",
+        "protocolMagnet": "Magnet hivatkozások megnyitása a KAROX-szal",
+        "protocolMagnetDesc": "A böngészőből megnyitott magnet hivatkozások kezelése a KAROX-szal.",
+        "torrentAssociation": ".torrent fájlok megnyitása a KAROX-szal",
+        "torrentAssociationDesc": "Kattints duplán egy .torrent fájlra a KAROX-ban való megnyitáshoz.",
+        "torrentAssociationMacDesc": "A Finderben kattints jobb gombbal egy .torrent fájlra → Információk → Megnyitás ezzel → válaszd a KAROX-ot → Összes módosítása…",
         "defaultAssociationsWindows": "Alapértelmezett alkalmazás torrentekhez és magnet hivatkozásokhoz",
-        "defaultAssociationsWindowsDesc": "A Windows beállításaiban válaszd a Motrixot a .torrent fájlokhoz és a magnet hivatkozásokhoz. Ehhez telepített Motrix szükséges.",
+        "defaultAssociationsWindowsDesc": "A Windows beállításaiban válaszd a KAROX-ot a .torrent fájlokhoz és a magnet hivatkozásokhoz. Ehhez telepített KAROX szükséges.",
         "torrentFiles": ".torrent fájlok",
         "magnetLinks": "Magnet hivatkozások",
         "associationStatusLabel": "Az alapértelmezett alkalmazás jelenlegi állapota a Windowsban",
@@ -1949,9 +1949,9 @@
         "defaultAssociationsLinux": "Fájl- és hivatkozástársítások Linuxon",
         "defaultAssociationsLinuxCheckingDesc": "A Linux-csomag és a jelenlegi asztali társítások ellenőrzése…",
         "defaultAssociationsLinuxUnavailableDesc": "Az asztali társítások állapota ebből az alkalmazáskörnyezetből nem érhető el.",
-        "defaultAssociationsLinuxDesc": "Telepített deb vagy rpm csomag esetén a Motrix beállíthatja magát alapértelmezett alkalmazásként a .torrent fájlokhoz. A magnet hivatkozások társításának módosításai a párbeszédablak beállításainak alkalmazásakor lépnek életbe.",
-        "defaultAssociationsLinuxAppImageDesc": "Az alábbi Asztali integrációval biztonságosan regisztrálható vagy eltávolítható ez az AppImage. A Motrix a saját asztali bejegyzésének törlése előtt visszaállítja az ellenőrzött korábbi kezelőket.",
-        "defaultAssociationsLinuxSandboxDesc": "Ez a csomag kezelőként regisztrálja a Motrixot, de az alapértelmezett alkalmazást az asztali környezet választja ki. A csomag eltávolítása nem feltétlenül állítja vissza automatikusan a korábbi alapértelmezettet.",
+        "defaultAssociationsLinuxDesc": "Telepített deb vagy rpm csomag esetén a KAROX beállíthatja magát alapértelmezett alkalmazásként a .torrent fájlokhoz. A magnet hivatkozások társításának módosításai a párbeszédablak beállításainak alkalmazásakor lépnek életbe.",
+        "defaultAssociationsLinuxAppImageDesc": "Az alábbi Asztali integrációval biztonságosan regisztrálható vagy eltávolítható ez az AppImage. A KAROX a saját asztali bejegyzésének törlése előtt visszaállítja az ellenőrzött korábbi kezelőket.",
+        "defaultAssociationsLinuxSandboxDesc": "Ez a csomag kezelőként regisztrálja a KAROX-ot, de az alapértelmezett alkalmazást az asztali környezet választja ki. A csomag eltávolítása nem feltétlenül állítja vissza automatikusan a korábbi alapértelmezettet.",
         "associationStatusLabelLinux": "A fájl- és hivatkozástársítások jelenlegi állapota Linuxon",
         "linuxPackageDetected": "Csomag: {{package}}",
         "linuxPackage": {
@@ -1962,19 +1962,19 @@
           "unknown": "Ismeretlen csomag"
         },
         "protocolMagnetAppImageDesc": "Mentés után azonnal érvénybe lép, ha az Asztali integráció engedélyezve van.",
-        "protocolMagnetSandboxDesc": "A Motrix mentéskor kéri a módosítást, de az elkülönített futtatási környezet vagy az asztali környezet megkövetelheti az alapértelmezett alkalmazás kézi kiválasztását.",
+        "protocolMagnetSandboxDesc": "A KAROX mentéskor kéri a módosítást, de az elkülönített futtatási környezet vagy az asztali környezet megkövetelheti az alapértelmezett alkalmazás kézi kiválasztását.",
         "protocolMagnetApplyFailed": "A beállítás mentve, de az asztali társítást nem sikerült módosítani. Válaszd ki az alapértelmezett alkalmazást a rendszerbeállításokban.",
         "setTorrentDefaultLinux": "Beállítás alapértelmezettként .torrent fájlokhoz",
         "repairLinuxAssociations": "Társítások javítása",
         "viewLinuxInstructions": "Beállítási lépések megtekintése",
-        "linuxActionSet": "A Motrix mostantól a .torrent fájlok alapértelmezett alkalmazása.",
+        "linuxActionSet": "A KAROX mostantól a .torrent fájlok alapértelmezett alkalmazása.",
         "linuxActionFallback": "Ehhez a csomaghoz nem érhető el automatikus beállítás. Helyette megnyílt a beállítási útmutató.",
         "linuxActionFailed": "Nem sikerült módosítani a Linux alapértelmezett társítását. Ellenőrizd az asztali környezet beállításait."
       },
       "browser": {
         "title": "Böngészőbővítmények",
         "masterSwitch": "Böngészőbővítmények csatlakoztatása",
-        "masterSwitchDesc": "Weboldalak letöltéseinek küldése a Motrixnak a böngészőbővítménnyel.",
+        "masterSwitchDesc": "Weboldalak letöltéseinek küldése a KAROX-nak a böngészőbővítménnyel.",
         "install": {
           "chrome": "Chrome",
           "edge": "Microsoft Edge",
@@ -2000,14 +2000,14 @@
           "addAction": "Hozzáadás"
         },
         "pairToast": {
-          "title": "Egy {{browser}}-bővítmény csatlakozni szeretne a Motrixhoz",
+          "title": "Egy {{browser}}-bővítmény csatlakozni szeretne a KAROX-hoz",
           "extensionId": "Azonosító: {{id}}",
           "deny": "Tiltás",
           "pairCode": "Párosítási kód",
           "copyCode": "Párosítási kód másolása",
           "pairCodeHint": "Írd be ezt a kódot a bővítményben",
           "identityLabel": {
-            "official": "Hivatalos Motrix-bővítmény",
+            "official": "Hivatalos KAROX-bővítmény",
             "attested": "Ellenőrzött bővítmény",
             "unverified": "Nem ellenőrzött bővítmény"
           },
@@ -2033,7 +2033,7 @@
         },
         "pairingStateDegraded": {
           "title": "A bővítmények hozzáférése ideiglenesen le van tiltva",
-          "description": "A Motrix nem tudta biztonságosan frissíteni a párosított bővítmények adatait. A meglévő bővítménymunkamenetek lezárultak, és az alkalmazás újraindításáig az új hozzáférések is tiltva maradnak. Indítsd újra a Motrixot a javítás újbóli megkísérléséhez; amíg ez az üzenet látható, ne hagyatkozz az alábbi listára."
+          "description": "A KAROX nem tudta biztonságosan frissíteni a párosított bővítmények adatait. A meglévő bővítménymunkamenetek lezárultak, és az alkalmazás újraindításáig az új hozzáférések is tiltva maradnak. Indítsd újra a KAROX-ot a javítás újbóli megkísérléséhez; amíg ez az üzenet látható, ne hagyatkozz az alábbi listára."
         }
       },
       "cli": {
@@ -2083,15 +2083,15 @@
             "nodeTooOld": "Node.js 22 vagy újabb verzió szükséges. Észlelt verzió: {{version}}.",
             "managerMissing": "Nem található támogatott csomagkezelő. Telepíts npm, pnpm, Yarn Classic, Bun vagy Volta csomagkezelőt, majd ellenőrizd újra.",
             "sandboxed": "Ebben az elkülönített környezetben futó csomagban az egykattintásos telepítés nem érhető el. Másold ki a parancsot, és futtasd egy terminálban.",
-            "unsupportedWeb": "Az egykattintásos telepítés csak az asztali alkalmazásban érhető el. Másold ki a parancsot, és futtasd a Motrixot futtató gépen.",
+            "unsupportedWeb": "Az egykattintásos telepítés csak az asztali alkalmazásban érhető el. Másold ki a parancsot, és futtasd a KAROX-ot futtató gépen.",
             "permission": "A csomagkezelő nem tud írni a globális telepítési helyre. Használj Node.js-verziókezelőt vagy olyan telepítési útvonalat, amelyhez van írási jogosultságod; ne használj sudo parancsot.",
             "network": "A csomagkezelő nem tudta elérni a csomagtárat. Ellenőrizd a hálózat és a csomagtár beállításait, majd próbáld újra.",
             "timeout": "A telepítés túl sokáig tartott, ezért leállt. Ellenőrizd a hálózatot, majd próbáld újra.",
             "pathMissing": "A csomag telepítve lett, de a motrix nem érhető el a PATH alapján. Nyiss új terminált, vagy add hozzá a jelzett telepítési mappát a PATH-hoz.",
             "pathShadowed": "Egy másik motrix futtatható állomány előbb található meg a PATH alapján. Távolítsd el a régebbi bejegyzést, vagy javítsd a PATH-ot, majd ellenőrizd újra.",
-            "verifyFailed": "A telepítő befejezte a futást, de a Motrix nem tudta ellenőrizni az aktív motrix futtatható állományt.",
+            "verifyFailed": "A telepítő befejezte a futást, de a KAROX nem tudta ellenőrizni az aktív motrix futtatható állományt.",
             "installFailed": "A csomagkezelő nem tudta telepíteni az @motrix/cli csomagot. Tekintsd át a részleteket, majd próbáld újra, vagy futtasd kézzel a parancsot.",
-            "unknown": "A Motrix nem tudta ellenőrizni a parancssori eszközt. Próbáld újra, vagy futtasd kézzel a kimásolt parancsot."
+            "unknown": "A KAROX nem tudta ellenőrizni a parancssori eszközt. Próbáld újra, vagy futtasd kézzel a kimásolt parancsot."
           }
         },
         "remote": {
@@ -2103,7 +2103,7 @@
           "revoke": "Hozzáférés visszavonása"
         },
         "pairToast": {
-          "title": "A(z) {{name}} párosítást kezdeményez a Motrixszal",
+          "title": "A(z) {{name}} párosítást kezdeményez a KAROX-szal",
           "code": "Ellenőrző kód: {{code}}",
           "allow": "Engedélyezés",
           "deny": "Tiltás"
@@ -2131,14 +2131,14 @@
           "installing": "Ellenőrzés…",
           "installed": "Ellenőrizve és telepítve.",
           "failed": "A letöltés vagy az ellenőrzés sikertelen. A korábbi telepítés megmaradt.",
-          "disclosure": "A Motrix projektaláírását ellenőrzi, nem Authenticode-aláírást. A Windows továbbra is figyelmeztethet.",
-          "projectDisclosure": "Motrix-build · GPL. Ellenőrzés után a Motrix adatkönyvtárába kerül.",
+          "disclosure": "A KAROX projektaláírását ellenőrzi, nem Authenticode-aláírást. A Windows továbbra is figyelmeztethet.",
+          "projectDisclosure": "KAROX-build · GPL. Ellenőrzés után a KAROX adatkönyvtárába kerül.",
           "macDisclosure": "Ellenőrzi a Developer ID-t és az Apple hitelesítését. A rendszervédelem bekapcsolva marad.",
           "progress": "Az FFmpeg letöltésének állapota",
           "bytes": "{{received}} / {{total}} bájt",
           "directory": "Telepítési könyvtár: {{path}}",
           "detectionRefreshFailed": "Nem sikerült frissíteni az FFmpeg észlelését. Kattints újra a Frissítésre.",
-          "restartPluginHint": "Indítsd újra a Motrixot, hogy az aktív bővítmények észleljék a telepítést.",
+          "restartPluginHint": "Indítsd újra a KAROX-ot, hogy az aktív bővítmények észleljék a telepítést.",
           "phases": {
             "idle": "Készen áll a letöltésre",
             "metadata": "A hivatalos kiadás ellenőrzése…",
@@ -2174,15 +2174,15 @@
           "source": "Forrás",
           "location": "Ellenőrzött hely",
           "result": "Eredmény",
-          "copyManagedPath": "A Motrix által kezelt FFmpeg elérési útjának másolása",
+          "copyManagedPath": "A KAROX által kezelt FFmpeg elérési útjának másolása",
           "editCustomPath": "Az FFmpeg egyéni elérési útjának szerkesztése",
           "finishEditingCustomPath": "Az FFmpeg egyéni elérési útja szerkesztésének befejezése",
           "notConfigured": "Nincs beállítva"
         },
         "candidateKind": {
           "manual": "Egyéni elérési út",
-          "userData": "A Motrix adatmappája",
-          "env": "MOTRIX_FFMPEG_BIN",
+          "userData": "A KAROX adatmappája",
+          "env": "KAROX_FFMPEG_BIN",
           "path": "A rendszer PATH változója"
         },
         "state": {
@@ -2199,27 +2199,27 @@
         "opTimeoutSecDesc": "Egy médiaművelet maximális futási ideje, legfeljebb 3 600 másodperc.",
         "cleanupStaging": "Ideiglenes fájlok törlése",
         "cleanupConfirm": "Eltávolítod az összes ideiglenes FFmpeg-mappát?",
-        "restartHint": "Mentve. Indítsd újra a Motrixot, hogy az aktív bővítmények észleljék a módosításokat.",
+        "restartHint": "Mentve. Indítsd újra a KAROX-ot, hogy az aktív bővítmények észleljék a módosításokat.",
         "restartNow": "Újraindítás most",
         "validation": {
           "fileMissing": "Ezen az elérési úton nem létezik fájl."
         },
         "applyHint": "Mentsd a beállítást, hogy az új médialetöltések ezt az elérési utat használják. A támogatás frissítéséhez indíts új keresést a böngészőbővítményben.",
         "savedTitle": "FFmpeg-beállítások mentve",
-        "desktopSavedHint": "Az új médialetöltések a mentett elérési utat használják. Indítsd újra a Motrixot, hogy az aktív bővítmények észleljék a módosítást.",
+        "desktopSavedHint": "Az új médialetöltések a mentett elérési utat használják. Indítsd újra a KAROX-ot, hogy az aktív bővítmények észleljék a módosítást.",
         "pipelineUnavailable": "A médialetöltési támogatás nem érhető el.",
         "ffmpegRequired": "Ehhez a letöltéshez FFmpeg szükséges. Állítsd be a Beállítások → Integráció → Médiaeszközök alatt, mentsd, majd próbáld újra."
       },
       "pairResolveFailed": "Nem sikerült elküldeni a döntést — próbáld újra.",
       "appimage": {
         "title": "Asztali integráció",
-        "desc": "A Motrix AppImage regisztrálása az asztali környezetben, hogy a böngészőkből és magnet hivatkozásokkal indított letöltéseket át lehessen adni neki.",
+        "desc": "A KAROX AppImage regisztrálása az asztali környezetben, hogy a böngészőkből és magnet hivatkozásokkal indított letöltéseket át lehessen adni neki.",
         "enable": "Asztali integráció engedélyezése",
         "remove": "Asztali integráció eltávolítása",
         "prompt": {
-          "title": "Integrálod a Motrixot az asztali környezetbe?",
-          "message": "Engedélyezed, hogy ez a Motrix AppImage regisztrálja magát az asztali környezetben?",
-          "detail": "A Motrix létrehoz egy asztali bejegyzést és ikont a felhasználói adatmappában, és regisztrálja magát a motrix: hivatkozások, magnet hivatkozások és .torrent fájlok kezelőjeként. Így a böngésző és a Motrix-bővítmény elindíthatja a Motrixot, és átadhatja neki a letöltéseket. A saját mappádon kívül semmit nem ír, és az integráció a Beállításokban visszavonható.",
+          "title": "Integrálod a KAROX-ot az asztali környezetbe?",
+          "message": "Engedélyezed, hogy ez a KAROX AppImage regisztrálja magát az asztali környezetben?",
+          "detail": "A KAROX létrehoz egy asztali bejegyzést és ikont a felhasználói adatmappában, és regisztrálja magát a karox: hivatkozások, magnet hivatkozások és .torrent fájlok kezelőjeként. Így a böngésző és a KAROX-bővítmény elindíthatja a KAROX-ot, és átadhatja neki a letöltéseket. A saját mappádon kívül semmit nem ír, és az integráció a Beállításokban visszavonható.",
           "accept": "Integrálás",
           "decline": "Most nem"
         },
@@ -2227,11 +2227,11 @@
           "healthy": "Integrálva az asztali környezetbe.",
           "notIntegrated": "Nincs integrálva az asztali környezetbe.",
           "failedTitle": "Az asztali integráció nem teljes",
-          "failedDetail": "A Motrix nem tudta regisztrálni magát a hivatkozásai kezelőjeként. A letöltések böngészőből történő átadása nem biztos, hogy működik, amíg újra nem engedélyezed az asztali integrációt.",
-          "removeBlockedDetail": "A Motrix nem tudta biztonságosan visszaállítani az ellenőrzött korábbi kezelőt, ezért megtartotta az asztali bejegyzését, hogy ne maradjon hibás alapértelmezett társítás. Válassz másik alapértelmezett alkalmazást az asztali környezet beállításaiban, majd próbáld meg újra eltávolítani az integrációt.",
-          "externalManaged": "Az asztali integrációt egy másik Motrix-telepítés biztosítja."
+          "failedDetail": "A KAROX nem tudta regisztrálni magát a hivatkozásai kezelőjeként. A letöltések böngészőből történő átadása nem biztos, hogy működik, amíg újra nem engedélyezed az asztali integrációt.",
+          "removeBlockedDetail": "A KAROX nem tudta biztonságosan visszaállítani az ellenőrzött korábbi kezelőt, ezért megtartotta az asztali bejegyzését, hogy ne maradjon hibás alapértelmezett társítás. Válassz másik alapértelmezett alkalmazást az asztali környezet beállításaiban, majd próbáld meg újra eltávolítani az integrációt.",
+          "externalManaged": "Az asztali integrációt egy másik KAROX-telepítés biztosítja."
         },
-        "movedHint": "Ha a Motrix bezárt állapotában áthelyezed az AppImage fájlt, a hivatkozások nem feltétlenül tudják elindítani a Motrixot, amíg egyszer el nem indítod az új helyéről."
+        "movedHint": "Ha a KAROX bezárt állapotában áthelyezed az AppImage fájlt, a hivatkozások nem feltétlenül tudják elindítani a KAROX-ot, amíg egyszer el nem indítod az új helyéről."
       },
       "appimageHost": {
         "title": "AppImage indítása böngészőből",
@@ -2286,8 +2286,8 @@
       "retrySync": "Szinkronizálás újrapróbálása",
       "applyFailedTitle": "Beállítások mentve; egyes módosításokat nem sikerült alkalmazni",
       "applyFailedBody": "A mentett beállítások megmaradnak. Ellenőrizd az alkalmazás naplóit, és a probléma megoldása után indítsd újra az érintett szolgáltatást.",
-      "appRestartTitle": "A beállítások alkalmazásához indítsd újra a Motrixot",
-      "appRestartBody": "A beállítások mentve vannak. Indítsd újra a Motrixot, amikor alkalmas."
+      "appRestartTitle": "A beállítások alkalmazásához indítsd újra a KAROX-ot",
+      "appRestartBody": "A beállítások mentve vannak. Indítsd újra a KAROX-ot, amikor alkalmas."
     },
     "connection": {
       "originMismatchTitle": "A szerver elérési címe nem egyezik.",
@@ -2306,15 +2306,15 @@
   },
   "menu": {
     "app": {
-      "title": "Motrix",
-      "about": "A Motrix névjegye",
+      "title": "KAROX",
+      "about": "A KAROX névjegye",
       "preferences": "Beállítások…",
       "checkForUpdates": "Frissítések keresése",
-      "show": "Motrix megjelenítése",
-      "hide": "Motrix elrejtése",
+      "show": "KAROX megjelenítése",
+      "hide": "KAROX elrejtése",
       "hideOthers": "A többi elrejtése",
       "unhide": "Összes megjelenítése",
-      "quit": "Kilépés a Motrixból"
+      "quit": "Kilépés a KAROX-ból"
     },
     "file": {
       "title": "Fájl"
@@ -2356,8 +2356,8 @@
     },
     "help": {
       "title": "Súgó",
-      "officialWebsite": "Motrix weboldala",
-      "manual": "Motrix súgó",
+      "officialWebsite": "KAROX weboldala",
+      "manual": "KAROX súgó",
       "changelog": "Kiadási megjegyzések",
       "reportProblem": "Probléma jelentése",
       "toggleDevTools": "Fejlesztői eszközök be-/kikapcsolása"
@@ -2522,7 +2522,7 @@
         "publicCommands": "Új nyilvános parancsok",
         "publicCommandsSchema": "A nyilvános parancsok sémája megváltozott",
         "heap": "Memóriaigény",
-        "engines": "Motrix motorverzió",
+        "engines": "KAROX motorverzió",
         "source": "Bővítménycsomag forrása"
       }
     },
@@ -2566,9 +2566,9 @@
       "attentionGeneric": "A részleteket a naplókban találod.",
       "viewIssue": "Probléma megtekintése",
       "removeTitle": "Bővítmény eltávolítása",
-      "removeDesc": "A bővítmény eltávolításával a Motrixban tárolt adatai is törlődnek.",
+      "removeDesc": "A bővítmény eltávolításával a KAROX-ban tárolt adatai is törlődnek.",
       "uninstallConfirmTitle": "Eltávolítod a(z) {{name}} bővítményt?",
-      "uninstallConfirmDesc": "Ezzel a bővítmény és a Motrixban tárolt beállításai is törlődnek."
+      "uninstallConfirmDesc": "Ezzel a bővítmény és a KAROX-ban tárolt beállításai is törlődnek."
     },
     "permissions": {
       "empty": "Ez a bővítmény nem kér engedélyeket.",
@@ -2597,13 +2597,13 @@
       "emptyHint": "Az új bővítménytevékenységek automatikusan megjelennek itt.",
       "emptyFiltered": "Nincs ennek a szintnek megfelelő bejegyzés."
     },
-    "lead": "Adj kisebb funkciókat a Motrixhoz. Tartsd meg azokat, amelyekben megbízol, a többit kapcsold ki.",
+    "lead": "Adj kisebb funkciókat a KAROX-hoz. Tartsd meg azokat, amelyekben megbízol, a többit kapcsold ki.",
     "search": "Bővítmény keresése",
     "registry": {
       "availableTitle": "Elérhető bővítmények",
       "featured": "Kiemelt",
       "byAuthor": "Szerző: {{name}}",
-      "requires": "Motrix {{range}} szükséges",
+      "requires": "KAROX {{range}} szükséges",
       "notInstalled": "Nincs telepítve",
       "notFound": "A(z) „{{id}}” bővítmény nem található a bővítményjegyzékben",
       "viewOnWebsite": "Megtekintés a motrix.app oldalon",
@@ -2619,7 +2619,7 @@
       "builtinUpdateTitle": "Beépített bővítmény frissítése",
       "builtinConsentLead": "Ez a frissítés új hozzáférést kér:",
       "revertToBundled": "Visszaállítás a beépített verzióra",
-      "restartRequired": "A frissítés telepítve. Az alkalmazás befejezéséhez indítsd újra a Motrixot.",
+      "restartRequired": "A frissítés telepítve. Az alkalmazás befejezéséhez indítsd újra a KAROX-ot.",
       "updateInstalled": "A frissítés telepítve.",
       "actionFailed": "A művelet nem hajtható végre."
     },
@@ -2861,7 +2861,7 @@
       "error": {
         "invalidPayload": "Érvénytelen kérés érkezett a bővítménytől",
         "invalidUrlScheme": "Az URL-nek http: vagy https: sémájúnak kell lennie",
-        "unsupportedKind": "A(z) {{kind}} típusú letöltéseket ez a Motrix-verzió nem támogatja",
+        "unsupportedKind": "A(z) {{kind}} típusú letöltéseket ez a KAROX-verzió nem támogatja",
         "unsupportedLive": "Élő közvetítések nem tölthetők le",
         "unsupportedMaster": "A bővítmény master playlistet küldött; variant playlist volt várható",
         "unsupportedEncryption": "DRM-védett tartalom nem tölthető le",
@@ -2889,7 +2889,7 @@
         "chinese": "简体中文"
       },
       "summary": "Kérjük, a folytatás előtt olvasd el az alábbiakat.",
-      "body": "A Motrix kizárólag letöltéskezelést biztosít. Nem biztosít, nem tárol, nem hosztol és nem ajánl letölthető tartalmakat. Neked kell meggyőződnöd arról, hogy a Motrixon keresztül elért, használt vagy megosztott tartalom jogszerűen engedélyezett, és megfelel az alkalmazandó szerzői jogi és egyéb jogszabályoknak. A tartalom letöltéséből, használatából vagy megosztásából eredő következményekért te vagy felelős. Az „Elfogadom és folytatom” lehetőség kiválasztásával megerősíted, hogy elolvastad és megértetted ezt a tájékoztatót.",
+      "body": "A KAROX kizárólag letöltéskezelést biztosít. Nem biztosít, nem tárol, nem hosztol és nem ajánl letölthető tartalmakat. Neked kell meggyőződnöd arról, hogy a KAROX-on keresztül elért, használt vagy megosztott tartalom jogszerűen engedélyezett, és megfelel az alkalmazandó szerzői jogi és egyéb jogszabályoknak. A tartalom letöltéséből, használatából vagy megosztásából eredő következményekért te vagy felelős. Az „Elfogadom és folytatom” lehetőség kiválasztásával megerősíted, hogy elolvastad és megértetted ezt a tájékoztatót.",
       "highlights": {
         "downloadManagement": "kizárólag letöltéskezelést biztosít",
         "authorized": "jogszerűen engedélyezett",
@@ -2923,7 +2923,7 @@
     },
     "dnsFallback": {
       "title": "A(z) {{name}} újrapróbálva rendszer-DNS-sel",
-      "body": "A Motrix nem tudta elérni a DNS-kiszolgálót, ezért erre a munkamenetre a rendszer DNS-ére váltott."
+      "body": "A KAROX nem tudta elérni a DNS-kiszolgálót, ezért erre a munkamenetre a rendszer DNS-ére váltott."
     },
     "center": {
       "title": "Értesítések",
@@ -3072,12 +3072,12 @@
     "perSecond": "{{value}}/s"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "A mo:// protokoll megszűnt. Használja a motrix:// protokollt.",
-    "deprecatedCommand": "Ez a hivatkozásművelet megszűnt. Használja a Motrix vezérlőit.",
+    "title": "KAROX",
+    "deprecatedScheme": "A mo:// protokoll megszűnt. Használja a karox:// protokollt.",
+    "deprecatedCommand": "Ez a hivatkozásművelet megszűnt. Használja a KAROX vezérlőit.",
     "unsupportedCommand": "Ez a hivatkozásparancs nem támogatott.",
     "unsupportedParameters": "A hivatkozás nem támogatott paramétereket tartalmaz. Semmi sem nyílt meg és nem változott.",
-    "invalidLink": "Érvénytelen Motrix-hivatkozás.",
+    "invalidLink": "Érvénytelen KAROX-hivatkozás.",
     "invalidSource": "A hivatkozásnak egyetlen érvényes HTTP-, HTTPS-, FTP- vagy Magnet-címet kell tartalmaznia.",
     "waitingMerged": "A várakozó feladatok most az Aktív nézetben találhatók. Ez a nézet megnyílt.",
     "stoppedSplit": "A leállított feladatok a Befejezett és Hiba csoportokba kerültek. Az összes letöltés megnyílt.",

@@ -172,7 +172,7 @@ describe('toast', () => {
       })
 
       expect(
-        await screen.findByText('Motrix CLI wants to pair with Motrix')
+        await screen.findByText('Motrix CLI wants to pair with KAROX')
       ).toBeInTheDocument()
       expect(
         screen.getByText('Verification code: WXYZ-2345')
@@ -231,7 +231,7 @@ describe('toast', () => {
           // exactly once, in the mono description line. The browser rides in
           // the title instead of a separate "From …" row.
           await screen.findByText(
-            'A Chrome / Edge extension wants to connect to Motrix'
+            'A Chrome / Edge extension wants to connect to KAROX'
           )
         ).toBeInTheDocument()
         expect(screen.getByText('ID: ext-1')).toBeInTheDocument()
@@ -282,12 +282,12 @@ describe('toast', () => {
           },
         })
         expect(
-          await screen.findByText('Official Motrix extension')
+          await screen.findByText('Official KAROX extension')
         ).toBeInTheDocument()
         expect(screen.queryByText(/could not be verified/i)).toBeNull()
       })
 
-      it('attested-non-official: shows a generic verified label with no Motrix branding and no warning', async () => {
+      it('attested-non-official: shows a generic verified label with no KAROX branding and no warning', async () => {
         render(<Toaster />)
         add({
           id: 'chromium:ext-attested:nonce',

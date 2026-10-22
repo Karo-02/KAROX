@@ -283,7 +283,8 @@ export async function setLinuxDefaultTorrentHandler(
     currentExecutable,
     deps.readDesktopFile ?? defaultReadDesktopFile
   )
-  if (!desktopId) throw new Error('Motrix desktop entry not found')
+  if (!desktopId)
+    throw new Error(`${BRAND.productName} desktop entry not found`)
 
   const setDefault = deps.setDefault ?? defaultSetDefault
   if (!(await setDefault(desktopId, TORRENT_MIME))) {

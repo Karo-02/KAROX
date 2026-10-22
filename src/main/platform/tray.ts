@@ -3,7 +3,7 @@ import path from 'node:path'
 import type { EventBus } from '@core/events/event-bus'
 import { getLogger } from '@core/logger'
 import type { SettingsManager } from '@core/settings/settings-manager'
-import { RunMode } from '@shared/constants'
+import { APP_NAME, RunMode } from '@shared/constants'
 import { Events } from '@shared/protocol/events'
 import { resolveByteUnitSystem } from '@shared/schemas/byte-unit-system'
 import type { AppSettings } from '@shared/types/settings'
@@ -102,7 +102,7 @@ export function setupTray(deps: TrayDeps): TrayHandle {
         : new Tray(icon)
 
     if (process.platform !== 'darwin') {
-      tray.setToolTip('Motrix')
+      tray.setToolTip(APP_NAME)
     }
 
     // macOS: speedometer
