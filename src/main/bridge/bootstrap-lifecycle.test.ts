@@ -696,6 +696,7 @@ describe('desktop bridge bootstrap ownership', () => {
       ).mockResolvedValueOnce({
         failures: [
           {
+            host: 'app.motrix.bridge',
             browser: 'chrome',
             path: '/test/chrome',
             operation: 'manifest',
@@ -802,6 +803,7 @@ describe('desktop bridge bootstrap ownership', () => {
       NativeMessagingInstaller.prototype.syncManifests
     ).mockResolvedValueOnce({
       failures: (['chrome', 'edge', 'firefox'] as const).map((browser) => ({
+        host: 'app.motrix.bridge',
         browser,
         path: `/test/${browser}`,
         operation: 'manifest',
@@ -834,6 +836,7 @@ describe('desktop bridge bootstrap ownership', () => {
       ).mockResolvedValueOnce({
         failures: [
           {
+            host: 'app.motrix.bridge',
             browser: 'edge',
             path: '/test/edge',
             operation: 'manifest',

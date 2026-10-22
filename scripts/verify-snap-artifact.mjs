@@ -34,6 +34,9 @@ const PERSONAL_FILES = [
   '$HOME/.config/google-chrome/NativeMessagingHosts/app.motrix.bridge.json',
   '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.motrix.bridge.json',
   '$HOME/.mozilla/native-messaging-hosts/app.motrix.bridge.json',
+  '$HOME/.config/google-chrome/NativeMessagingHosts/app.karox.bridge.json',
+  '$HOME/.config/microsoft-edge/NativeMessagingHosts/app.karox.bridge.json',
+  '$HOME/.mozilla/native-messaging-hosts/app.karox.bridge.json',
 ]
 
 const KAROX_PLUGS = [

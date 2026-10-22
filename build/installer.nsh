@@ -76,10 +76,27 @@
   System::Call 'shell32::SHChangeNotify(i, i, i, i) v (0x08000000, 0, 0, 0)'
 !macroend
 
-!macro deleteMotrixNativeMessagingKeys
-  DeleteRegKey HKCU "SOFTWARE\Google\Chrome\NativeMessagingHosts\app.motrix.bridge"
-  DeleteRegKey HKCU "SOFTWARE\Microsoft\Edge\NativeMessagingHosts\app.motrix.bridge"
-  DeleteRegKey HKCU "SOFTWARE\Mozilla\NativeMessagingHosts\app.motrix.bridge"
+; KAROX writes its Native Messaging manifests only into its own profile
+; (src/main/bridge/native-messaging-installer.ts), never into Motrix's.
+!define KAROX_NM_MANIFESTS "$APPDATA\KAROX\bridge\manifests"
+
+; app.motrix.bridge is shared with a side-by-side Motrix. Remove a key only
+; while it still names KAROX's own manifest; otherwise it is Motrix's.
+!macro deleteOwnedSharedNativeMessagingKey VENDOR BROWSER
+  ReadRegStr $0 HKCU "SOFTWARE\${VENDOR}\NativeMessagingHosts\app.motrix.bridge" ""
+  ${if} $0 == "${KAROX_NM_MANIFESTS}\app.motrix.bridge.${BROWSER}.json"
+    DeleteRegKey HKCU "SOFTWARE\${VENDOR}\NativeMessagingHosts\app.motrix.bridge"
+  ${endif}
+!macroend
+
+!macro deleteKaroxNativeMessagingKeys
+  ; app.karox.bridge is KAROX's own host name.
+  DeleteRegKey HKCU "SOFTWARE\Google\Chrome\NativeMessagingHosts\app.karox.bridge"
+  DeleteRegKey HKCU "SOFTWARE\Microsoft\Edge\NativeMessagingHosts\app.karox.bridge"
+  DeleteRegKey HKCU "SOFTWARE\Mozilla\NativeMessagingHosts\app.karox.bridge"
+  !insertmacro deleteOwnedSharedNativeMessagingKey "Google\Chrome" "chrome"
+  !insertmacro deleteOwnedSharedNativeMessagingKey "Microsoft\Edge" "edge"
+  !insertmacro deleteOwnedSharedNativeMessagingKey "Mozilla" "firefox"
 !macroend
 
 !macro customInstall
@@ -101,19 +118,23 @@
   !insertmacro deleteKaroxDefaultApps
 
   ${ifNot} ${isUpdated}
-    !insertmacro deleteMotrixNativeMessagingKeys
+    !insertmacro deleteKaroxNativeMessagingKeys
 
     ; Remove keys left by a previous 32-bit build as well.
     ${if} ${RunningX64}
       SetRegView 32
-      !insertmacro deleteMotrixNativeMessagingKeys
+      !insertmacro deleteKaroxNativeMessagingKeys
       SetRegView 64
     ${endif}
 
-    ; Remove only generated manifests and preserve all other application data.
-    Delete "$APPDATA\Motrix\bridge\manifests\chrome.json"
-    Delete "$APPDATA\Motrix\bridge\manifests\edge.json"
-    Delete "$APPDATA\Motrix\bridge\manifests\firefox.json"
-    RMDir "$APPDATA\Motrix\bridge\manifests"
+    ; Remove only KAROX's generated manifests and preserve all other
+    ; application data. Motrix's manifests folder is never touched.
+    Delete "${KAROX_NM_MANIFESTS}\app.motrix.bridge.chrome.json"
+    Delete "${KAROX_NM_MANIFESTS}\app.motrix.bridge.edge.json"
+    Delete "${KAROX_NM_MANIFESTS}\app.motrix.bridge.firefox.json"
+    Delete "${KAROX_NM_MANIFESTS}\app.karox.bridge.chrome.json"
+    Delete "${KAROX_NM_MANIFESTS}\app.karox.bridge.edge.json"
+    Delete "${KAROX_NM_MANIFESTS}\app.karox.bridge.firefox.json"
+    RMDir "${KAROX_NM_MANIFESTS}"
   ${endif}
 !macroend

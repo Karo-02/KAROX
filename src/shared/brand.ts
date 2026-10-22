@@ -11,9 +11,9 @@
  * `@motrix/*` packages, the plugin contract (`motrix-plugin.json`,
  * `engines.motrix`, `motrix:plugin-api`), the plugin registry URL, aria2 fork
  * version strings, and `ENGINE_RPC_SECRET`. They live next to the code that
- * speaks each protocol and must not be renamed. A KAROX-specific
- * native-messaging host or browser extension may later be added alongside
- * them; nothing defines one yet.
+ * speaks each protocol and must not be renamed. KAROX's own native-messaging
+ * host name, `app.karox.bridge` (used by `@karox/extension`), is registered
+ * alongside the shared one by `src/main/bridge/native-messaging-installer.ts`.
  */
 
 const UPDATE_OWNER = 'Karo-02'

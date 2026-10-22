@@ -223,6 +223,44 @@ describe('Windows Default Apps registration', () => {
     }
   })
 
+  it('removes only KAROX-owned Native Messaging registrations on uninstall', async () => {
+    const installer = await readText('build/installer.nsh')
+    const shared =
+      /!macro deleteOwnedSharedNativeMessagingKey VENDOR BROWSER\n([\s\S]*?)!macroend/u.exec(
+        installer
+      )?.[1] ?? ''
+    const keys = nsisMacro(installer, 'deleteKaroxNativeMessagingKeys')
+    const uninstall = nsisMacro(installer, 'customUnInstall')
+
+    // The shared app.motrix.bridge key is deleted only behind a check that
+    // it still names KAROX's own manifest.
+    for (const line of installer.split('\n')) {
+      if (!/DeleteRegKey HKCU .*\\app\.motrix\.bridge"/u.test(line)) continue
+      expect(line.trim()).toBe(
+        `DeleteRegKey HKCU "SOFTWARE\\\${VENDOR}\\NativeMessagingHosts\\app.motrix.bridge"`
+      )
+    }
+    expect(shared).toContain(
+      `ReadRegStr $0 HKCU "SOFTWARE\\\${VENDOR}\\NativeMessagingHosts\\app.motrix.bridge" ""`
+    )
+    expect(shared).toContain(
+      `\${if} $0 == "\${KAROX_NM_MANIFESTS}\\app.motrix.bridge.\${BROWSER}.json"`
+    )
+    expect(installer).toContain(
+      '!define KAROX_NM_MANIFESTS "$APPDATA\\KAROX\\bridge\\manifests"'
+    )
+    for (const vendor of ['Google\\Chrome', 'Microsoft\\Edge', 'Mozilla']) {
+      expect(keys).toContain(
+        `DeleteRegKey HKCU "SOFTWARE\\${vendor}\\NativeMessagingHosts\\app.karox.bridge"`
+      )
+    }
+    // Motrix's manifests folder is never touched.
+    expect(installer).not.toMatch(/\$APPDATA\\Motrix/u)
+    expect(uninstall).toContain(
+      `Delete "\${KAROX_NM_MANIFESTS}\\app.karox.bridge.chrome.json"`
+    )
+  })
+
   it('keeps a generic settings fallback for Windows 10 and portable ZIPs', () => {
     expect(WINDOWS_DEFAULT_APPS_SETTINGS_URL).toBe('ms-settings:defaultapps')
   })
