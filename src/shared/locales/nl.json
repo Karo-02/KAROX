@@ -3082,5 +3082,13 @@
     "waitingMerged": "Wachtende taken staan nu onder Actief. Deze weergave is geopend.",
     "stoppedSplit": "Gestopte taken staan onder Voltooid en Fouten. Alle downloads zijn geopend.",
     "invalidStatus": "Deze categorie is ongeldig. Alle downloads zijn geopend."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix is nog actief",
+      "message": "Sluit Motrix af en start KAROX opnieuw om je downloads en instellingen te importeren.",
+      "detail": "Je Motrix-gegevens zijn niet gewijzigd. Het importeren gebeurt alleen zolang KAROX nog geen eigen downloads heeft."
+    },
+    "note": "Dit Motrix-profiel is naar KAROX gekopieerd; KAROX gebruikt nu {{target}}. Er is niets in deze map gewijzigd of verwijderd en Motrix kan deze nog steeds gebruiken."
   }
 }

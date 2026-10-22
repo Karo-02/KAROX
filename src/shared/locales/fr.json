@@ -3106,5 +3106,13 @@
     "waitingMerged": "Les tâches en attente figurent désormais dans Actifs. Cette vue a été ouverte.",
     "stoppedSplit": "Les tâches arrêtées sont classées dans Terminés et Erreurs. Tous les téléchargements ont été ouverts.",
     "invalidStatus": "Cette catégorie est invalide. Tous les téléchargements ont été ouverts."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix est toujours en cours d’exécution",
+      "message": "Quittez Motrix, puis redémarrez KAROX pour importer vos téléchargements et vos paramètres.",
+      "detail": "Vos données Motrix n’ont pas été modifiées. L’importation n’a lieu que tant que KAROX n’a aucun téléchargement qui lui est propre."
+    },
+    "note": "Ce profil Motrix a été copié vers KAROX, qui utilise désormais {{target}}. Rien dans ce dossier n’a été modifié ni supprimé, et Motrix peut toujours l’utiliser."
   }
 }

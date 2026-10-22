@@ -3058,5 +3058,13 @@
     "waitingMerged": "대기 작업이 활성 작업에 통합되었습니다. 활성 작업을 열었습니다.",
     "stoppedSplit": "중지된 작업은 완료 및 오류로 분류됩니다. 모든 다운로드를 열었습니다.",
     "invalidStatus": "잘못된 다운로드 분류입니다. 모든 다운로드를 열었습니다."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix가 아직 실행 중입니다",
+      "message": "Motrix를 종료한 다음 KAROX를 다시 시작하면 다운로드와 설정을 가져올 수 있습니다.",
+      "detail": "Motrix 데이터는 변경되지 않았습니다. 가져오기는 KAROX에 자체 다운로드가 없을 때만 실행됩니다."
+    },
+    "note": "이 Motrix 프로필은 KAROX로 복사되었으며, KAROX는 이제 {{target}}을(를) 사용합니다. 이 폴더의 내용은 변경되거나 삭제되지 않았으며 Motrix에서 계속 사용할 수 있습니다."
   }
 }

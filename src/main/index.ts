@@ -225,6 +225,7 @@ import { resolveDefaultSaveDirOptions } from './platform/default-save-dir'
 import { resolveDesktopBackgroundPolicy } from './platform/desktop-background-policy'
 import { resolveDistributionContext } from './platform/distribution-context'
 import { removePathRecursive, renameAtomic } from './platform/fs-helpers'
+import { runLegacyProfileMigrationAtStartup } from './platform/legacy-profile-migration-host'
 import { setupNativeThemeSync } from './platform/native-theme-sync'
 import { setupPowerManager } from './platform/power-manager'
 import { createProtocolManager } from './platform/protocol-manager'
@@ -292,6 +293,13 @@ if (process.platform === 'linux') {
 }
 
 const platform = createElectronPlatformServices(distributionContext)
+// Import a Motrix profile before anything below opens a file in the profile
+// (logger, settings.json, aria2-owner.json, motrix.db) and before the
+// single-instance lock. Synchronous and never throws.
+const legacyProfileMigration = runLegacyProfileMigrationAtStartup({
+  userDataDir: platform.userDataDir,
+  distributionContext,
+})
 const rendererUrlPolicy = initializeRendererUrlPolicy({
   isPackaged: app.isPackaged,
   appPath: app.getAppPath(),
@@ -304,6 +312,7 @@ const logDir = path.join(platform.userDataDir, 'logs')
 setupLogger({ level: 'info', logDir, isDev: platform.isDev })
 const log = getLogger('main')
 logRuntimeEnvAliasUsage(log)
+legacyProfileMigration.flushLog(getLogger('legacy-profile-migration'))
 
 // ─── Core Services ──────────────────────────────────────
 
@@ -1891,6 +1900,9 @@ async function initializeMainProcess(): Promise<void> {
   if (!mainProcessWork.isAccepting()) return
   syncAutoLaunch(settingsManager.getApp().launchAtStartup)
   protocolManager.register()
+  runShellAsyncWork('legacy profile follow-up', () =>
+    legacyProfileMigration.runPostReady()
+  )
 
   // Linux AppImage self-integration (desktop entry, icon, URL-scheme handlers).
   // No-op on other platforms/packagings; deferred so the one-time consent

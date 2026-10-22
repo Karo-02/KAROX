@@ -3106,5 +3106,13 @@
     "waitingMerged": "As tarefas em espera agora aparecem em Ativas. Essa visualização foi aberta.",
     "stoppedSplit": "As tarefas paradas são agrupadas em Concluídas e Erros. Todos os downloads foram abertos.",
     "invalidStatus": "A categoria é inválida. Todos os downloads foram abertos."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "O Motrix ainda está em execução",
+      "message": "Feche o Motrix e reinicie o KAROX para importar seus downloads e configurações.",
+      "detail": "Seus dados do Motrix não foram alterados. A importação só acontece enquanto o KAROX não tiver downloads próprios."
+    },
+    "note": "Este perfil do Motrix foi copiado para o KAROX, que agora usa {{target}}. Nada nesta pasta foi alterado ou excluído, e o Motrix ainda pode usá-la."
   }
 }

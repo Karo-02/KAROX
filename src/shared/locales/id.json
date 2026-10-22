@@ -3058,5 +3058,13 @@
     "waitingMerged": "Tugas menunggu kini ditampilkan di Aktif. Tampilan Aktif telah dibuka.",
     "stoppedSplit": "Tugas yang dihentikan dikelompokkan ke Selesai dan Galat. Semua unduhan telah dibuka.",
     "invalidStatus": "Kategori unduhan tidak valid. Semua unduhan telah dibuka."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix masih berjalan",
+      "message": "Tutup Motrix, lalu mulai ulang KAROX untuk mengimpor unduhan dan pengaturan Anda.",
+      "detail": "Data Motrix Anda tidak diubah. Impor hanya dilakukan selama KAROX belum memiliki unduhan sendiri."
+    },
+    "note": "Profil Motrix ini telah disalin ke KAROX, yang kini menggunakan {{target}}. Tidak ada isi folder ini yang diubah atau dihapus, dan Motrix masih dapat menggunakannya."
   }
 }

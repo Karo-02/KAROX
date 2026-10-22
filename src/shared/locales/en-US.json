@@ -3082,5 +3082,13 @@
     "waitingMerged": "Waiting tasks are now shown in Active. The Active view has been opened.",
     "stoppedSplit": "Stopped tasks are now grouped under Completed and Error. All downloads have been opened.",
     "invalidStatus": "This download category is invalid. All downloads have been opened."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix is still running",
+      "message": "Quit Motrix, then restart KAROX to import your downloads and settings.",
+      "detail": "Your Motrix data has not been changed. The import runs only while KAROX has no downloads of its own."
+    },
+    "note": "This Motrix profile was copied to KAROX, which now uses {{target}}. Nothing in this folder was changed or deleted, and Motrix can still use it."
   }
 }

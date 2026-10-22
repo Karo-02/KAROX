@@ -3082,5 +3082,13 @@
     "waitingMerged": "Ventende oppgaver vises nå under Aktive. Denne visningen er åpnet.",
     "stoppedSplit": "Stoppede oppgaver er gruppert under Fullførte og Feil. Alle nedlastinger er åpnet.",
     "invalidStatus": "Ugyldig nedlastingskategori. Alle nedlastinger er åpnet."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix kjører fortsatt",
+      "message": "Avslutt Motrix, og start KAROX på nytt for å importere nedlastingene og innstillingene dine.",
+      "detail": "Motrix-dataene dine er ikke endret. Importen skjer bare så lenge KAROX ikke har egne nedlastinger."
+    },
+    "note": "Denne Motrix-profilen ble kopiert til KAROX, som nå bruker {{target}}. Ingenting i denne mappen ble endret eller slettet, og Motrix kan fortsatt bruke den."
   }
 }

@@ -3106,5 +3106,13 @@
     "waitingMerged": "Las tareas en espera ahora aparecen en Activas. Se ha abierto esa vista.",
     "stoppedSplit": "Las tareas detenidas se agrupan en Completadas y Errores. Se han abierto todas las descargas.",
     "invalidStatus": "La categoría no es válida. Se han abierto todas las descargas."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix sigue en ejecución",
+      "message": "Cierra Motrix y vuelve a iniciar KAROX para importar tus descargas y tu configuración.",
+      "detail": "Tus datos de Motrix no se han modificado. La importación solo se realiza mientras KAROX no tenga descargas propias."
+    },
+    "note": "Este perfil de Motrix se copió a KAROX, que ahora usa {{target}}. No se modificó ni eliminó nada en esta carpeta, y Motrix puede seguir usándola."
   }
 }

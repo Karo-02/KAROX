@@ -3130,5 +3130,13 @@
     "waitingMerged": "Oczekujące zadania są teraz w Aktywnych. Otwarto ten widok.",
     "stoppedSplit": "Zatrzymane zadania są podzielone na Ukończone i Błędy. Otwarto wszystkie pobrania.",
     "invalidStatus": "Nieprawidłowa kategoria. Otwarto wszystkie pobrania."
+  },
+  "legacyMigration": {
+    "motrixRunning": {
+      "title": "Motrix nadal działa",
+      "message": "Zamknij Motrix, a następnie uruchom ponownie KAROX, aby zaimportować pobrane pliki i ustawienia.",
+      "detail": "Twoje dane Motrix nie zostały zmienione. Import odbywa się tylko wtedy, gdy KAROX nie ma jeszcze własnych pobrań."
+    },
+    "note": "Ten profil Motrix został skopiowany do KAROX, który teraz używa {{target}}. Nic w tym folderze nie zostało zmienione ani usunięte, a Motrix nadal może z niego korzystać."
   }
 }
