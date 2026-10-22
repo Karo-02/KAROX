@@ -61,7 +61,7 @@ const TRUSTED_INPUT_SHA256 = Object.freeze({
   'signing-build-resources/torrent.ico':
     '1401d2e09c04bb5020d557f37218ff81fdefb337e2205ac8bd2c595d35ee8599',
   'signing-policy/installer.nsh':
-    'a015f0815fc1a6a04e372859df84dbee3f927d358c3933947ec510a87791a856',
+    '0ba780f2465621524f60185426dd79617145d2fe76885225d269357511b60d8a',
   'signing-tool/package.json':
     'b8ddd0e1bb90198d99628eb8b5b8c3c2b8cbda4a3aee48f118a36244467fac51',
   'signing-tool/package-lock.json':
