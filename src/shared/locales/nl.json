@@ -31,7 +31,7 @@
         "rangeNotSatisfiable": "Hervatten is mislukt; start de download opnieuw",
         "transientFailure": "De download is na meerdere pogingen mislukt: {{detail}}",
         "unsupportedEncryption": "Inhoud met DRM-beveiliging kan niet worden gedownload",
-        "unsupportedKind": "Downloads van het type {{kind}} worden niet ondersteund in deze Motrix-versie",
+        "unsupportedKind": "Downloads van het type {{kind}} worden niet ondersteund in deze KAROX-versie",
         "unsupportedLive": "Livestreams kunnen niet worden gedownload",
         "unsupportedMaster": "De extensie heeft een hoofdafspeellijst verzonden; er werd een variant verwacht"
       }
@@ -173,14 +173,14 @@
   },
   "menu": {
     "app": {
-      "about": "Over Motrix",
+      "about": "Over KAROX",
       "checkForUpdates": "Zoeken naar updates",
-      "hide": "Motrix verbergen",
+      "hide": "KAROX verbergen",
       "hideOthers": "Andere verbergen",
       "preferences": "Instellingen…",
-      "quit": "Motrix afsluiten",
-      "show": "Motrix tonen",
-      "title": "Motrix",
+      "quit": "KAROX afsluiten",
+      "show": "KAROX tonen",
+      "title": "KAROX",
       "unhide": "Alles tonen"
     },
     "edit": {
@@ -198,8 +198,8 @@
     },
     "help": {
       "changelog": "Uitgavenotities",
-      "manual": "Motrix-help",
-      "officialWebsite": "Motrix-website",
+      "manual": "KAROX-help",
+      "officialWebsite": "KAROX-website",
       "reportProblem": "Een probleem melden",
       "title": "Help",
       "toggleDevTools": "Ontwikkelaarstools tonen of verbergen"
@@ -357,7 +357,7 @@
       "viewTask": "Taak bekijken"
     },
     "dnsFallback": {
-      "body": "Motrix kon geen DNS-server bereiken en is daarom voor deze sessie overgeschakeld op de systeem-DNS.",
+      "body": "KAROX kon geen DNS-server bereiken en is daarom voor deze sessie overgeschakeld op de systeem-DNS.",
       "title": "{{name}} is opnieuw geprobeerd met de systeem-DNS"
     },
     "engineCompatibility": {
@@ -382,7 +382,7 @@
   "onboarding": {
     "disclaimer": {
       "agree": "Akkoord en doorgaan",
-      "body": "Motrix biedt alleen downloadbeheer. Het biedt, bewaart, host of beveelt geen downloadbare inhoud aan. Je moet ervoor zorgen dat je wettelijk gerechtigd bent om inhoud via Motrix te openen, te gebruiken of te delen en dat je daarbij voldoet aan het toepasselijke auteursrecht en andere wetgeving. Je bent verantwoordelijk voor eventuele gevolgen van het downloaden, gebruiken of delen van inhoud. Door ‘Akkoord en doorgaan’ te kiezen, bevestig je dat je deze informatie hebt gelezen en begrepen.",
+      "body": "KAROX biedt alleen downloadbeheer. Het biedt, bewaart, host of beveelt geen downloadbare inhoud aan. Je moet ervoor zorgen dat je wettelijk gerechtigd bent om inhoud via KAROX te openen, te gebruiken of te delen en dat je daarbij voldoet aan het toepasselijke auteursrecht en andere wetgeving. Je bent verantwoordelijk voor eventuele gevolgen van het downloaden, gebruiken of delen van inhoud. Door ‘Akkoord en doorgaan’ te kiezen, bevestig je dat je deze informatie hebt gelezen en begrepen.",
       "highlights": {
         "authorized": "wettelijk gerechtigd",
         "downloadManagement": "biedt alleen downloadbeheer",
@@ -406,34 +406,34 @@
       "approve": "{{userCode}} goedgekeurd voor {{clientName}} ({{clientVersion}}).",
       "deny": "{{userCode}} geweigerd voor {{clientName}} ({{clientVersion}})."
     },
-    "errorPrefix": "motrix-admin: {{message}}",
+    "errorPrefix": "karox-admin: {{message}}",
     "errors": {
       "credential": {
-        "dataDirNotAbsolute": "MOTRIX_DATA_DIR moet een absoluut pad zijn.",
+        "dataDirNotAbsolute": "KAROX_DATA_DIR moet een absoluut pad zijn.",
         "invalid": "Het bestand met operatorinloggegevens is ongeldig.",
         "notFile": "Het pad naar de operatorinloggegevens verwijst niet naar een gewoon bestand.",
-        "rejected": "De operatorinloggegevens zijn door Motrix geweigerd.",
-        "tokenHeaderInvalid": "MOTRIX_OPERATOR_TOKEN kan niet in een HTTP-header worden gebruikt.",
-        "unavailable": "De operatorinloggegevens zijn niet beschikbaar. Stel MOTRIX_OPERATOR_TOKEN in of zorg dat operator-token in de gegevensmap staat.",
+        "rejected": "De operatorinloggegevens zijn door KAROX geweigerd.",
+        "tokenHeaderInvalid": "KAROX_OPERATOR_TOKEN kan niet in een HTTP-header worden gebruikt.",
+        "unavailable": "De operatorinloggegevens zijn niet beschikbaar. Stel KAROX_OPERATOR_TOKEN in of zorg dat operator-token in de gegevensmap staat.",
         "unreadable": "De operatorinloggegevens konden niet worden gelezen."
       },
       "server": {
         "ambiguousRequest": "Meer dan één koppelingsverzoek in behandeling komt overeen met {{userCode}}; er is geen beslissing toegepast.",
-        "approvalUnavailable": "Koppelingsgoedkeuring is niet beschikbaar op de actieve Motrix-server.",
+        "approvalUnavailable": "Koppelingsgoedkeuring is niet beschikbaar op de actieve KAROX-server.",
         "decisionOutcomeUnknown": "Het resultaat van de koppelingsbeslissing is onbekend. Voer pairing pending uit voordat je het opnieuw probeert.",
-        "decisionResponseInvalid": "Motrix heeft een ongeldig antwoord op de koppelingsbeslissing geretourneerd.",
+        "decisionResponseInvalid": "KAROX heeft een ongeldig antwoord op de koppelingsbeslissing geretourneerd.",
         "noMatchingRequest": "Geen koppelingsverzoek in behandeling komt overeen met {{userCode}}.",
-        "pendingResponseInvalid": "Motrix heeft een ongeldig antwoord voor koppelingsverzoeken in behandeling geretourneerd.",
+        "pendingResponseInvalid": "KAROX heeft een ongeldig antwoord voor koppelingsverzoeken in behandeling geretourneerd.",
         "requestNoLongerPending": "Het koppelingsverzoek is niet meer in behandeling.",
-        "responseInvalidJson": "Motrix heeft een ongeldig JSON-antwoord geretourneerd.",
-        "responseOversized": "Motrix heeft een te groot antwoord geretourneerd.",
-        "responseUnreadable": "Motrix heeft een onleesbaar antwoord geretourneerd.",
-        "rpcHttp": "De koppelings-RPC van Motrix is mislukt met HTTP {{status}}.",
-        "unexpected": "Onverwachte fout in motrix-admin."
+        "responseInvalidJson": "KAROX heeft een ongeldig JSON-antwoord geretourneerd.",
+        "responseOversized": "KAROX heeft een te groot antwoord geretourneerd.",
+        "responseUnreadable": "KAROX heeft een onleesbaar antwoord geretourneerd.",
+        "rpcHttp": "De koppelings-RPC van KAROX is mislukt met HTTP {{status}}.",
+        "unexpected": "Onverwachte fout in karox-admin."
       },
       "unavailable": {
-        "approvalNotReady": "Koppelingsgoedkeuring is nog niet gereed op de actieve Motrix-server.",
-        "loopback": "De actieve Motrix-server is niet bereikbaar via de loopbackinterface van de container."
+        "approvalNotReady": "Koppelingsgoedkeuring is nog niet gereed op de actieve KAROX-server.",
+        "loopback": "De actieve KAROX-server is niet bereikbaar via de loopbackinterface van de container."
       },
       "usage": {
         "jsonRepeated": "--json mag slechts één keer worden opgegeven.",
@@ -444,20 +444,20 @@
         "unknownOption": "Onbekende opdrachtregeloptie."
       }
     },
-    "help": "Gebruik:\n  motrix-admin pairing pending [--json]\n  motrix-admin pairing approve <user-code> [--json]\n  motrix-admin pairing deny <user-code> [--json]\n\nDe opdracht communiceert alleen met de actieve Motrix-server via de loopbackinterface van de container.",
+    "help": "Gebruik:\n  karox-admin pairing pending [--json]\n  karox-admin pairing approve <user-code> [--json]\n  karox-admin pairing deny <user-code> [--json]\n\nDe opdracht communiceert alleen met de actieve KAROX-server via de loopbackinterface van de container.",
     "pending": {
       "none": "Geen koppelingsverzoeken in behandeling.",
       "row": "{{userCode}}  {{clientName}}  {{clientVersion}}  verloopt over {{ttl}}",
       "ttl": "{{minutes}}m {{seconds}}s"
     },
-    "usageHint": "Voer `motrix-admin --help` uit voor gebruiksinstructies."
+    "usageHint": "Voer `karox-admin --help` uit voor gebruiksinstructies."
   },
   "operatorUnlock": {
-    "error": "Ongeldig operatortoken. Controleer MOTRIX_OPERATOR_TOKEN of <dataDir>/operator-token op de host en probeer het opnieuw.",
-    "help": "Deze server vereist het operatortoken. Stel op de host MOTRIX_OPERATOR_TOKEN in of lees het token uit <dataDir>/operator-token en plak het hieronder.",
+    "error": "Ongeldig operatortoken. Controleer KAROX_OPERATOR_TOKEN of <dataDir>/operator-token op de host en probeer het opnieuw.",
+    "help": "Deze server vereist het operatortoken. Stel op de host KAROX_OPERATOR_TOKEN in of lees het token uit <dataDir>/operator-token en plak het hieronder.",
     "placeholder": "Operatortoken",
     "submit": "Ontgrendelen",
-    "title": "Motrix ontgrendelen"
+    "title": "KAROX ontgrendelen"
   },
   "panel": {
     "completed": {
@@ -582,32 +582,32 @@
             "rpc": "RPC-poort"
           },
           "communication": {
-            "ready": "Motrix kan communiceren met aria2."
+            "ready": "KAROX kan communiceren met aria2."
           },
           "confirmForce": {
             "action": "Geforceerd stoppen en herstellen",
-            "description": "PID {{pid}} komt overeen met het meegeleverde uitvoerbare bestand, het privé-RPC-geheim en de gegevenspaden van Motrix. Het wordt onmiddellijk beëindigd, waarna aria2 op de RPC-poort van Motrix wordt herstart.",
+            "description": "PID {{pid}} komt overeen met het meegeleverde uitvoerbare bestand, het privé-RPC-geheim en de gegevenspaden van KAROX. Het wordt onmiddellijk beëindigd, waarna aria2 op de RPC-poort van KAROX wordt herstart.",
             "title": "Het achtergebleven aria2-proces geforceerd stoppen?"
           },
           "copied": "Gekopieerd",
           "copy": "Diagnose kopiëren",
           "copyFailed": "De diagnose kon niet worden gekopieerd. Probeer het opnieuw.",
           "currentStatus": "Huidige status",
-          "description": "Controleer de engine, identificeer het proces dat de RPC-poort van Motrix gebruikt en herstel veilig.",
+          "description": "Controleer de engine, identificeer het proces dat de RPC-poort van KAROX gebruikt en herstel veilig.",
           "details": "Diagnostische details",
           "fallback": {
-            "available": "De standaardpoort {{port}} van Motrix is beschikbaar en kan nu worden hersteld.",
-            "blocked": "De standaardpoort {{port}} wordt gebruikt door PID {{pid}} ({{name}}), maar Motrix kan niet bevestigen van wie het proces is. Het proces wordt niet beëindigd.",
+            "available": "De standaardpoort {{port}} van KAROX is beschikbaar en kan nu worden hersteld.",
+            "blocked": "De standaardpoort {{port}} wordt gebruikt door PID {{pid}} ({{name}}), maar KAROX kan niet bevestigen van wie het proces is. Het proces wordt niet beëindigd.",
             "confirm": {
               "action": "Stoppen en poort {{port}} herstellen",
-              "description": "PID {{pid}} is bevestigd als een achtergebleven aria2-proces van Motrix. Het wordt gestopt, de standaardpoort {{port}} wordt opgeslagen en aria2 wordt herstart.",
+              "description": "PID {{pid}} is bevestigd als een achtergebleven aria2-proces van KAROX. Het wordt gestopt, de standaardpoort {{port}} wordt opgeslagen en aria2 wordt herstart.",
               "title": "Het achtergebleven proces stoppen en poort {{port}} herstellen?"
             },
-            "restore": "Standaardpoort {{port}} van Motrix herstellen",
-            "restoredDefault": "De standaard-RPC-poort {{port}} van Motrix is hersteld.",
-            "restoring": "Standaardpoort {{port}} van Motrix herstellen…",
-            "unidentified": "Het proces dat de standaardpoort {{port}} gebruikt kon niet worden geïdentificeerd. Motrix blijft de huidige poort gebruiken.",
-            "verifiedOrphan": "Een bevestigd achtergebleven aria2-proces van Motrix (PID {{pid}}) gebruikt de standaardpoort {{port}}. Motrix kan het veilig stoppen voordat de poort wordt hersteld."
+            "restore": "Standaardpoort {{port}} van KAROX herstellen",
+            "restoredDefault": "De standaard-RPC-poort {{port}} van KAROX is hersteld.",
+            "restoring": "Standaardpoort {{port}} van KAROX herstellen…",
+            "unidentified": "Het proces dat de standaardpoort {{port}} gebruikt kon niet worden geïdentificeerd. KAROX blijft de huidige poort gebruiken.",
+            "verifiedOrphan": "Een bevestigd achtergebleven aria2-proces van KAROX (PID {{pid}}) gebruikt de standaardpoort {{port}}. KAROX kan het veilig stoppen voordat de poort wordt hersteld."
           },
           "features": {
             "none": "Niet gerapporteerd",
@@ -629,25 +629,25 @@
             "occupied": "{{port}} (in gebruik)"
           },
           "process": {
-            "current_app": "PID {{pid}} ({{name}}), beheerd door Motrix",
+            "current_app": "PID {{pid}} ({{name}}), beheerd door KAROX",
             "external_aria2": "PID {{pid}} ({{name}}), eigendom niet bevestigd; wordt niet gestopt",
             "none": "Geen poortconflict",
             "other": "PID {{pid}} ({{name}}), eigendom niet bevestigd; wordt niet gestopt",
             "unidentified": "Niet geïdentificeerd; wordt niet gestopt",
             "unknown": "PID {{pid}}, niet geïdentificeerd; wordt niet gestopt",
-            "verified_orphan": "PID {{pid}} ({{name}}), bevestigd achtergebleven Motrix-proces; kan veilig worden gestopt"
+            "verified_orphan": "PID {{pid}} ({{name}}), bevestigd achtergebleven KAROX-proces; kan veilig worden gestopt"
           },
           "reason": {
             "binary_unavailable": "Het meegeleverde uitvoerbare aria2-bestand ontbreekt of is niet beschikbaar.",
-            "health_check_failed": "aria2 reageert niet meer op Motrix.",
-            "port_in_use": "De RPC-poort van Motrix is bezet, waardoor de aria2-engine niet kon starten.",
-            "rpc_unavailable": "De aria2-engine is gestart, maar accepteerde geen RPC-verbindingen van Motrix.",
+            "health_check_failed": "aria2 reageert niet meer op KAROX.",
+            "port_in_use": "De RPC-poort van KAROX is bezet, waardoor de aria2-engine niet kon starten.",
+            "rpc_unavailable": "De aria2-engine is gestart, maar accepteerde geen RPC-verbindingen van KAROX.",
             "spawn_failed": "Het aria2-proces kon niet worden aangemaakt.",
             "unexpected_exit": "De aria2-engine is onverwacht afgesloten.",
             "unknown": "De aria2-engine kon om een onbekende reden niet starten."
           },
           "recommendation": {
-            "force_terminate": "Dit proces behoort aantoonbaar tot Motrix. Stop PID {{pid}} geforceerd en herstart aria2 op de RPC-poort {{rpcPort}} van Motrix.",
+            "force_terminate": "Dit proces behoort aantoonbaar tot KAROX. Stop PID {{pid}} geforceerd en herstart aria2 op de RPC-poort {{rpcPort}} van KAROX.",
             "retry": "De poort is vrij. Probeer aria2 opnieuw te starten zonder je instellingen te wijzigen.",
             "switch_port": "Het proces kan niet veilig worden beëindigd. Gebruik poort {{port}} alleen als uitwijkmogelijkheid of sluit het conflicterende proces zelf af.",
             "title": "Aanbevolen herstel"
@@ -1404,7 +1404,7 @@
       "calleeMissing": "Niet geïnstalleerd",
       "confirm": "Toestaan en installeren",
       "diff": {
-        "engines": "Motrix-engineversie",
+        "engines": "KAROX-engineversie",
         "heap": "Aangevraagd geheugen",
         "hostPermissions": "Toegevoegde toegang tot websites",
         "invokesCommands": "Nieuwe opdrachtaanroepen tussen plug-ins",
@@ -1459,12 +1459,12 @@
         "purpose": "Doel"
       },
       "overview": "Overzicht",
-      "removeDesc": "Bij het verwijderen van deze plug-in worden ook de bijbehorende gegevens in Motrix verwijderd.",
+      "removeDesc": "Bij het verwijderen van deze plug-in worden ook de bijbehorende gegevens in KAROX verwijderd.",
       "removeTitle": "Plug-in verwijderen",
       "settings": "Instellingen",
       "uninstall": "De-installeren",
       "uninstallConfirm": "Deze plug-in de-installeren? De bijbehorende gegevens worden verwijderd.",
-      "uninstallConfirmDesc": "Hiermee worden de plug-in en de opgeslagen instellingen uit Motrix verwijderd.",
+      "uninstallConfirmDesc": "Hiermee worden de plug-in en de opgeslagen instellingen uit KAROX verwijderd.",
       "uninstallConfirmTitle": "{{name}} de-installeren?",
       "viewIssue": "Probleem bekijken"
     },
@@ -1624,7 +1624,7 @@
       "url.spec": "Bundel-URL (.moext)",
       "warning": "Vóór installatie: ga alleen door als je de auteur vertrouwt en verwacht dat de plug-in de hierboven vermelde toegang gebruikt."
     },
-    "lead": "Voeg kleine functies toe aan Motrix. Laat de plug-ins die je vertrouwt ingeschakeld en schakel de rest uit.",
+    "lead": "Voeg kleine functies toe aan KAROX. Laat de plug-ins die je vertrouwt ingeschakeld en schakel de rest uit.",
     "logs": {
       "clear": "Wissen",
       "copy": "Kopiëren",
@@ -1732,8 +1732,8 @@
       "permissionsPreviewNote": "Voorbeeld uit de registervermelding. Het daadwerkelijke toestemmingsverzoek is altijd gebaseerd op het manifest in het plug-inpakket.",
       "permissionsTitle": "Machtigingen",
       "refresh": "Zoeken naar updates",
-      "requires": "Vereist Motrix {{range}}",
-      "restartRequired": "Update geïnstalleerd. Herstart Motrix om deze volledig toe te passen.",
+      "requires": "Vereist KAROX {{range}}",
+      "restartRequired": "Update geïnstalleerd. Herstart KAROX om deze volledig toe te passen.",
       "revertToBundled": "Terugzetten naar meegeleverde versie",
       "updateAvailable": "Update beschikbaar",
       "updateInstalled": "Update geïnstalleerd.",
@@ -1768,7 +1768,7 @@
   },
   "settings": {
     "about": {
-      "appIconAlt": "Motrix-apppictogram",
+      "appIconAlt": "KAROX-apppictogram",
       "details": {
         "author": "Auteur",
         "createdBy": "Gemaakt door",
@@ -1777,7 +1777,7 @@
       },
       "resources": {
         "acknowledgments": "Dankbetuigingen",
-        "acknowledgmentsDescription": "Bekijk op motrix.app wie aan het project heeft bijgedragen.",
+        "acknowledgmentsDescription": "Bekijk op GitHub wie aan het project heeft bijgedragen.",
         "changelog": "Wijzigingslogboek",
         "manual": "Handleiding",
         "manualDescription": "Lees de gebruikershandleiding",
@@ -1786,16 +1786,16 @@
         "repositoryDescription": "Bekijk de code op GitHub",
         "title": "Bronnen",
         "website": "Officiële website",
-        "websiteDescription": "Bezoek motrix.app"
+        "websiteDescription": "Bezoek GitHub"
       },
       "tagline": "Bewaar wat echt telt voordat inhoud verdwijnt en geef schoonheid een plek in je verzameling.",
       "update": {
         "automaticChecks": "Automatisch controleren",
-        "automaticChecksDescription": "Bij het openen van Motrix",
+        "automaticChecksDescription": "Bij het openen van KAROX",
         "automaticChecksError": "Deze instelling kon niet worden opgeslagen",
-        "available": "Motrix {{version}} is beschikbaar.",
+        "available": "KAROX {{version}} is beschikbaar.",
         "availableDescription": "Download de update nu en kies wanneer je wilt herstarten en installeren.",
-        "availableTitle": "Motrix {{version}} is beschikbaar",
+        "availableTitle": "KAROX {{version}} is beschikbaar",
         "cancelled": "Het downloaden van de update is geannuleerd.",
         "cancelledDescription": "Probeer de download opnieuw wanneer het uitkomt.",
         "cancelledTitle": "Download geannuleerd",
@@ -1808,20 +1808,20 @@
         "check": "Zoeken naar updates",
         "checkAction": "Controleren",
         "checking": "Controleren…",
-        "checkingDescription": "Verbinding maken met de Motrix-updatedienst…",
+        "checkingDescription": "Verbinding maken met de KAROX-updatedienst…",
         "checkingTitle": "Zoeken naar updates…",
         "currentVersion": "Huidige versie {{version}}",
         "download": "Update downloaden",
-        "downloaded": "Motrix {{version}} is klaar voor installatie.",
+        "downloaded": "KAROX {{version}} is klaar voor installatie.",
         "downloadedTitle": "Update klaar voor installatie",
         "downloading": "Downloaden…",
         "downloadingDescription": "Je kunt dit venster sluiten. De download gaat op de achtergrond door.",
-        "downloadingTitle": "Motrix {{version}} downloaden",
+        "downloadingTitle": "KAROX {{version}} downloaden",
         "error": "Update mislukt: {{message}}",
         "errorDescription": "Controleer je verbinding en probeer het opnieuw.",
-        "errorTitle": "Motrix kon niet worden bijgewerkt",
-        "idle": "Versie {{version}} is geïnstalleerd. Controleer nu of laat Motrix bij het openen controleren.",
-        "idleTitle": "Houd Motrix up-to-date",
+        "errorTitle": "KAROX kon niet worden bijgewerkt",
+        "idle": "Versie {{version}} is geïnstalleerd. Controleer nu of laat KAROX bij het openen controleren.",
+        "idleTitle": "Houd KAROX up-to-date",
         "restart": "Herstarten en installeren",
         "retry": "Opnieuw proberen",
         "title": "Appupdates",
@@ -1830,7 +1830,7 @@
         "managedDescription": "Deze verpakte Windows-editie wordt bijgewerkt via de oorspronkelijke installatiebron. Updates vanuit de app zijn niet beschikbaar.",
         "unsupportedTitle": "Automatische updates niet beschikbaar",
         "upToDate": "Versie {{version}} is de nieuwste beschikbare versie.",
-        "upToDateTitle": "Motrix is up-to-date"
+        "upToDateTitle": "KAROX is up-to-date"
       },
       "version": "Versie {{version}}",
       "webVersionNote": "Deze webversie wordt bijgewerkt door de beheerder van de installatie."
@@ -1881,7 +1881,7 @@
       "reduceMotionDesc": "Minder animaties in de hele app gebruiken.",
       "runMode": "App tonen in",
       "runModeHideTray": "Alleen Dock",
-      "runModeLaunch": "Bij het openen van Motrix",
+      "runModeLaunch": "Bij het openen van KAROX",
       "runModeLinuxDesc": "De beschikbaarheid en het activeringsgedrag van het systeemvak hangen af van je desktopomgeving.",
       "runModeStandard": "Dock en menubalk",
       "runModeStandardDesktop": "Hoofdvenster openen",
@@ -2048,7 +2048,7 @@
       "originMismatchBody": "Realtime updates zijn niet beschikbaar. Gebruik het ingestelde serveradres of vraag de beheerder dit te corrigeren.",
       "originMismatchTitle": "Het toegangsadres van de server komt niet overeen."
     },
-    "desc": "Motrix configureren",
+    "desc": "KAROX configureren",
     "downloads": {
       "autofillFromClipboard": "Links automatisch invullen vanuit klembord",
       "defaultDownloadFolder": "Standaarddownloadmap",
@@ -2155,7 +2155,7 @@
         "autoSection": "Automatische regels",
         "autoSectionDesc": "Deze regels gelden alleen in de automatische modus.",
         "bandwidthPending": "Voer beide verbindingssnelheden in om deze limiet toe te passen.",
-        "bandwidthUsed": "Motrix kan maximaal {{motrix}}% gebruiken.",
+        "bandwidthUsed": "KAROX kan maximaal {{motrix}}% gebruiken.",
         "baseDownload": "Download",
         "baseDownloadDesc": "De maximale downloadsnelheid voor dagelijks gebruik.",
         "baseSection": "Standaardlimieten",
@@ -2165,7 +2165,7 @@
         "effect": {
           "adaptiveRule": "{{reserved}}% van de bandbreedte voor andere apps reserveren",
           "adaptiveRulePending": "{{reserved}}% van de bandbreedte voor andere apps reserveren nadat de verbindingsbandbreedte is ingevoerd",
-          "autoRules": "Motrix zal {{rules}}.",
+          "autoRules": "KAROX zal {{rules}}.",
           "lowSpeed": "Lage snelheidslimieten nu actief: download {{download}}, upload {{upload}}.",
           "lowerWins": "De laagste actieve limiet geldt.",
           "nextDay": " op de volgende dag",
@@ -2182,13 +2182,13 @@
         "fillFromPeak": "Verbindingssnelheid schatten",
         "fillFromPeakHint": "Gebaseerd op de snelste recente downloads en uploads.",
         "headroomPercent": "Reserveren voor andere apps",
-        "headroomPercentDesc": "Er wordt {{reserved}}% gereserveerd; Motrix kan maximaal {{motrix}}% gebruiken.",
+        "headroomPercentDesc": "Er wordt {{reserved}}% gereserveerd; KAROX kan maximaal {{motrix}}% gebruiken.",
         "linkDown": "Downloadsnelheid van verbinding",
         "linkDownDesc": "De downloadsnelheid die je internetverbinding kan bereiken.",
         "linkUp": "Uploadsnelheid van verbinding",
         "linkUpDesc": "De uploadsnelheid die je internetverbinding kan bereiken.",
         "modeSection": "Snelheidsmodus",
-        "modeSectionDesc": "Kies hoe Motrix je verbinding moet gebruiken.",
+        "modeSectionDesc": "Kies hoe KAROX je verbinding moet gebruiken.",
         "scheduleDays": "Dagen",
         "scheduleDaysHint": "Als de eindtijd vóór de begintijd ligt, eindigt het tijdvak op de volgende dag.",
         "scheduleEnabled": "Lage snelheid plannen",
@@ -2199,7 +2199,7 @@
         "setUnlimited": "Onbeperkt instellen",
         "standardLimit": "Standaard gebruiken",
         "title": "Snelheidslimieten",
-        "titleDesc": "Kies hoe Motrix je verbinding gebruikt in de standaardmodus, lagesnelheidsmodus en automatische modus.",
+        "titleDesc": "Kies hoe KAROX je verbinding gebruikt in de standaardmodus, lagesnelheidsmodus en automatische modus.",
         "turtle": "Snelheidsmodus",
         "turtleDesc_auto": "De snelheid automatisch aanpassen op basis van de tijd en verbindingsbandbreedte.",
         "turtleDesc_off": "De standaardsnelheidslimieten gebruiken.",
@@ -2242,8 +2242,8 @@
       }
     },
     "feedback": {
-      "appRestartBody": "Je instellingen zijn opgeslagen. Herstart Motrix wanneer het uitkomt.",
-      "appRestartTitle": "Herstart Motrix om de instellingen toe te passen",
+      "appRestartBody": "Je instellingen zijn opgeslagen. Herstart KAROX wanneer het uitkomt.",
+      "appRestartTitle": "Herstart KAROX om de instellingen toe te passen",
       "applyFailedBody": "De opgeslagen configuratie blijft behouden. Controleer de applogboeken en herstart de betreffende dienst nadat je het probleem hebt opgelost.",
       "applyFailedTitle": "Instellingen opgeslagen; sommige wijzigingen konden niet worden toegepast",
       "retrySync": "Synchronisatie opnieuw proberen",
@@ -2262,7 +2262,7 @@
       "inAppNotifications": "Meldingen in de app",
       "inAppNotificationsDesc": "Kies welke downloadmeldingen je wilt zien. Appwaarschuwingen blijven ingeschakeld.",
       "launchAtStartup": "Openen bij inloggen",
-      "launchAtStartupDesc": "Motrix automatisch starten wanneer je inlogt.",
+      "launchAtStartupDesc": "KAROX automatisch starten wanneer je inlogt.",
       "linuxAutostartDesc": "Stel automatisch starten bij aanmelden in via je bureaubladomgeving.",
       "linuxAutostartGuide": "Installatiehandleiding bekijken",
       "lightweightMode": "Geheugen besparen wanneer het venster gesloten is",
@@ -2302,24 +2302,24 @@
     },
     "integration": {
       "appimage": {
-        "desc": "Registreer deze Motrix-AppImage bij je desktop zodat browsers en magnetlinks downloads kunnen doorgeven.",
+        "desc": "Registreer deze KAROX-AppImage bij je desktop zodat browsers en magnetlinks downloads kunnen doorgeven.",
         "enable": "Desktopintegratie inschakelen",
-        "movedHint": "Als je de AppImage verplaatst terwijl Motrix gesloten is, kunnen links mogelijk niet starten totdat je Motrix eenmaal vanaf de nieuwe locatie opent.",
+        "movedHint": "Als je de AppImage verplaatst terwijl KAROX gesloten is, kunnen links mogelijk niet starten totdat je KAROX eenmaal vanaf de nieuwe locatie opent.",
         "prompt": {
           "accept": "Integreren",
           "decline": "Niet nu",
-          "detail": "Motrix voegt een desktopvermelding en pictogram toe in je gebruikersgegevensmap en registreert zich als app voor motrix:-links, magnetlinks en .torrent-bestanden. Zo kunnen je browser en de Motrix-extensie Motrix starten en downloads doorgeven. Er wordt niets buiten je persoonlijke map geschreven en je kunt dit ongedaan maken via Instellingen.",
-          "message": "Toestaan dat deze Motrix-AppImage zich registreert bij je desktopomgeving?",
-          "title": "Motrix integreren met je desktop?"
+          "detail": "KAROX voegt een desktopvermelding en pictogram toe in je gebruikersgegevensmap en registreert zich als app voor karox:-links, magnetlinks en .torrent-bestanden. Zo kunnen je browser en de KAROX-extensie KAROX starten en downloads doorgeven. Er wordt niets buiten je persoonlijke map geschreven en je kunt dit ongedaan maken via Instellingen.",
+          "message": "Toestaan dat deze KAROX-AppImage zich registreert bij je desktopomgeving?",
+          "title": "KAROX integreren met je desktop?"
         },
         "remove": "Desktopintegratie verwijderen",
         "status": {
-          "externalManaged": "De desktopintegratie wordt verzorgd door een andere Motrix-installatie.",
-          "failedDetail": "Motrix kon zich niet registreren als app voor zijn links. Het doorgeven vanuit de browser werkt mogelijk pas nadat je desktopintegratie opnieuw inschakelt.",
+          "externalManaged": "De desktopintegratie wordt verzorgd door een andere KAROX-installatie.",
+          "failedDetail": "KAROX kon zich niet registreren als app voor zijn links. Het doorgeven vanuit de browser werkt mogelijk pas nadat je desktopintegratie opnieuw inschakelt.",
           "failedTitle": "Desktopintegratie onvolledig",
           "healthy": "Geïntegreerd met deze desktop.",
           "notIntegrated": "Niet geïntegreerd met deze desktop.",
-          "removeBlockedDetail": "Motrix kon een bevestigde eerdere standaardapp niet veilig herstellen en heeft daarom zijn desktopvermelding behouden om een onbruikbare standaardkoppeling te voorkomen. Kies een andere standaardapp in je desktopinstellingen en probeer de integratie opnieuw te verwijderen."
+          "removeBlockedDetail": "KAROX kon een bevestigde eerdere standaardapp niet veilig herstellen en heeft daarom zijn desktopvermelding behouden om een onbruikbare standaardkoppeling te voorkomen. Kies een andere standaardapp in je desktopinstellingen en probeer de integratie opnieuw te verwijderen."
         },
         "title": "Desktopintegratie"
       },
@@ -2372,26 +2372,26 @@
         },
         "lastActive": "Laatst actief",
         "masterSwitch": "Browserextensies verbinden",
-        "masterSwitchDesc": "Stuur downloads van webpagina's naar Motrix met de browserextensie.",
+        "masterSwitchDesc": "Stuur downloads van webpagina's naar KAROX met de browserextensie.",
         "pairToast": {
           "copyCode": "Koppelingscode kopiëren",
           "deny": "Niet toestaan",
           "extensionId": "ID: {{id}}",
           "identityLabel": {
             "attested": "Geverifieerde extensie",
-            "official": "Officiële Motrix-extensie",
+            "official": "Officiële KAROX-extensie",
             "unverified": "Niet-geverifieerde extensie"
           },
           "identityUnverifiedWarning": "De identiteit van deze extensie kon niet worden geverifieerd. Ga alleen door als je deze vertrouwt.",
           "pairCode": "Koppelingscode",
           "pairCodeHint": "Voer deze code in de extensie in",
-          "title": "Een {{browser}}-extensie wil verbinding maken met Motrix"
+          "title": "Een {{browser}}-extensie wil verbinding maken met KAROX"
         },
         "pairUnavailable": "Dit koppelingsverzoek is niet meer in behandeling — probeer opnieuw te koppelen vanuit de browserextensie.",
         "pairedEmpty": "Nog geen extensies verbonden.",
         "pairedTitle": "Verbonden extensies",
         "pairingStateDegraded": {
-          "description": "Motrix kon de gegevens van gekoppelde extensies niet veilig bijwerken. Bestaande extensiesessies zijn gesloten en nieuwe toegang is voor deze uitvoering geblokkeerd. Herstart Motrix om het herstel opnieuw te proberen; vertrouw niet op de onderstaande lijst totdat dit bericht verdwenen is.",
+          "description": "KAROX kon de gegevens van gekoppelde extensies niet veilig bijwerken. Bestaande extensiesessies zijn gesloten en nieuwe toegang is voor deze uitvoering geblokkeerd. Herstart KAROX om het herstel opnieuw te proberen; vertrouw niet op de onderstaande lijst totdat dit bericht verdwenen is.",
           "title": "Toegang voor extensies is tijdelijk afgesloten"
         },
         "removeTrusted": "Verwijderen",
@@ -2419,7 +2419,7 @@
           "allow": "Toestaan",
           "code": "Verificatiecode: {{code}}",
           "deny": "Niet toestaan",
-          "title": "{{name}} wil koppelen met Motrix"
+          "title": "{{name}} wil koppelen met KAROX"
         },
         "pairUnavailable": "Dit koppelingsverzoek is niet meer in behandeling — voer motrix pair opnieuw uit.",
         "remote": {
@@ -2471,9 +2471,9 @@
             "permission": "De pakketbeheerder kan niet schrijven naar de globale installatielocatie. Gebruik een Node.js-versiebeheerder of een prefix waar je schrijfrechten hebt; gebruik geen sudo.",
             "sandboxed": "Installatie met één klik is niet beschikbaar in dit sandboxpakket. Kopieer de opdracht en voer deze uit in een terminal.",
             "timeout": "De installatie duurde te lang en is gestopt. Controleer je netwerk en probeer het opnieuw.",
-            "unknown": "Motrix kon het opdrachtregelhulpmiddel niet controleren. Probeer het opnieuw of voer de gekopieerde opdracht handmatig uit.",
-            "unsupportedWeb": "Installatie met één klik is alleen beschikbaar in de desktopapp. Kopieer de opdracht en voer deze uit op de Motrix-host.",
-            "verifyFailed": "De installatie is voltooid, maar Motrix kon het actieve uitvoerbare motrix-bestand niet verifiëren."
+            "unknown": "KAROX kon het opdrachtregelhulpmiddel niet controleren. Probeer het opnieuw of voer de gekopieerde opdracht handmatig uit.",
+            "unsupportedWeb": "Installatie met één klik is alleen beschikbaar in de desktopapp. Kopieer de opdracht en voer deze uit op de KAROX-host.",
+            "verifyFailed": "De installatie is voltooid, maar KAROX kon het actieve uitvoerbare motrix-bestand niet verifiëren."
           },
           "status": {
             "checking": "Controleren",
@@ -2494,17 +2494,17 @@
         "binaryPath": "Aangepast FFmpeg-pad",
         "browse": "Bladeren…",
         "candidateKind": {
-          "env": "MOTRIX_FFMPEG_BIN",
+          "env": "KAROX_FFMPEG_BIN",
           "manual": "Aangepast pad",
           "path": "Systeem-PATH",
-          "userData": "Motrix-gegevensmap"
+          "userData": "KAROX-gegevensmap"
         },
         "cleanupConfirm": "Alle tijdelijke FFmpeg-mappen verwijderen?",
         "cleanupStaging": "Tijdelijke bestanden opruimen",
         "desc": "Media samenvoegen of converteren met FFmpeg.",
-        "desktopSavedHint": "Nieuwe mediadownloads gebruiken het opgeslagen pad. Herstart Motrix zodat actieve plug-ins de wijziging herkennen.",
+        "desktopSavedHint": "Nieuwe mediadownloads gebruiken het opgeslagen pad. Herstart KAROX zodat actieve plug-ins de wijziging herkennen.",
         "detection": {
-          "copyManagedPath": "Motrix-FFmpeg-pad kopiëren",
+          "copyManagedPath": "KAROX-FFmpeg-pad kopiëren",
           "editCustomPath": "Aangepast FFmpeg-pad bewerken",
           "finishEditingCustomPath": "Bewerken van aangepast FFmpeg-pad afronden",
           "hideDetails": "Detectiedetails verbergen",
@@ -2529,14 +2529,14 @@
           "installing": "Verifiëren…",
           "installed": "Geverifieerd en geïnstalleerd.",
           "failed": "Downloaden of verifiëren is mislukt. De vorige installatie is behouden.",
-          "disclosure": "De Motrix-projecthandtekening wordt gecontroleerd, niet Authenticode. Windows kan waarschuwingen blijven tonen.",
-          "projectDisclosure": "Motrix-build · GPL. Wordt geverifieerd en geïnstalleerd in de gegevensmap van Motrix.",
+          "disclosure": "De KAROX-projecthandtekening wordt gecontroleerd, niet Authenticode. Windows kan waarschuwingen blijven tonen.",
+          "projectDisclosure": "KAROX-build · GPL. Wordt geverifieerd en geïnstalleerd in de gegevensmap van KAROX.",
           "macDisclosure": "Developer ID en notarisatie worden gecontroleerd. Systeembeveiliging blijft ingeschakeld.",
           "progress": "Downloadvoortgang van FFmpeg",
           "bytes": "{{received}} / {{total}} bytes",
           "directory": "Installatiemap: {{path}}",
           "detectionRefreshFailed": "De FFmpeg-detectie kon niet worden vernieuwd. Klik opnieuw op Vernieuwen.",
-          "restartPluginHint": "Start Motrix opnieuw zodat actieve plugins de installatie detecteren.",
+          "restartPluginHint": "Start KAROX opnieuw zodat actieve plugins de installatie detecteren.",
           "phases": {
             "idle": "Klaar om te downloaden",
             "metadata": "Officiële release controleren…",
@@ -2564,7 +2564,7 @@
         "opTimeoutSecDesc": "Maximale tijd voor één mediabewerking, tot 3.600 seconden.",
         "pipelineUnavailable": "Ondersteuning voor mediadownloads is niet beschikbaar.",
         "refresh": "Vernieuwen",
-        "restartHint": "Opgeslagen. Herstart Motrix zodat actieve plug-ins de wijzigingen herkennen.",
+        "restartHint": "Opgeslagen. Herstart KAROX zodat actieve plug-ins de wijzigingen herkennen.",
         "restartNow": "Nu herstarten",
         "savedTitle": "FFmpeg-instellingen opgeslagen",
         "stagingMB": "Limiet voor tijdelijke bestanden (MB)",
@@ -2593,16 +2593,16 @@
         "associationStatusLabelLinux": "Huidige status van bestands- en linkkoppelingen in Linux",
         "associationUnavailable": "Kon niet worden gecontroleerd",
         "defaultAssociationsLinux": "Bestands- en linkkoppelingen in Linux",
-        "defaultAssociationsLinuxAppImageDesc": "Gebruik de desktopintegratie hieronder om deze AppImage veilig te registreren of te verwijderen. Motrix herstelt bevestigde eerdere bestands- en linkkoppelingen voordat het zijn desktopvermelding verwijdert.",
+        "defaultAssociationsLinuxAppImageDesc": "Gebruik de desktopintegratie hieronder om deze AppImage veilig te registreren of te verwijderen. KAROX herstelt bevestigde eerdere bestands- en linkkoppelingen voordat het zijn desktopvermelding verwijdert.",
         "defaultAssociationsLinuxCheckingDesc": "Dit Linux-pakket en de huidige desktopkoppelingen controleren…",
-        "defaultAssociationsLinuxDesc": "Motrix kan zichzelf instellen als standaardapp voor .torrent-bestanden bij een geïnstalleerd deb- of rpm-pakket. Wijzigingen voor magnetlinks worden actief wanneer je de wijzigingen in dit dialoogvenster toepast.",
-        "defaultAssociationsLinuxSandboxDesc": "Dit pakket meldt Motrix aan als app voor deze bestanden en links, maar je desktopomgeving kiest de standaardapp. Bij het verwijderen van het pakket wordt de vorige standaard mogelijk niet automatisch hersteld.",
+        "defaultAssociationsLinuxDesc": "KAROX kan zichzelf instellen als standaardapp voor .torrent-bestanden bij een geïnstalleerd deb- of rpm-pakket. Wijzigingen voor magnetlinks worden actief wanneer je de wijzigingen in dit dialoogvenster toepast.",
+        "defaultAssociationsLinuxSandboxDesc": "Dit pakket meldt KAROX aan als app voor deze bestanden en links, maar je desktopomgeving kiest de standaardapp. Bij het verwijderen van het pakket wordt de vorige standaard mogelijk niet automatisch hersteld.",
         "defaultAssociationsLinuxUnavailableDesc": "De status van desktopkoppelingen is niet beschikbaar vanuit deze appomgeving.",
         "defaultAssociationsWindows": "Standaardapp voor torrents en magnetlinks",
-        "defaultAssociationsWindowsDesc": "Kies Motrix voor .torrent-bestanden en magnetlinks in de Windows-instellingen. Vereist een geïnstalleerde versie van Motrix.",
+        "defaultAssociationsWindowsDesc": "Kies KAROX voor .torrent-bestanden en magnetlinks in de Windows-instellingen. Vereist een geïnstalleerde versie van KAROX.",
         "linuxActionFailed": "De standaardapp in Linux kon niet worden bijgewerkt. Controleer de instellingen van je desktopomgeving.",
         "linuxActionFallback": "Automatische configuratie is niet beschikbaar voor dit pakket. De configuratie-instructies zijn geopend.",
-        "linuxActionSet": "Motrix is nu de standaardapp voor .torrent-bestanden.",
+        "linuxActionSet": "KAROX is nu de standaardapp voor .torrent-bestanden.",
         "linuxPackage": {
           "appimage": "AppImage",
           "flatpak": "Flatpak",
@@ -2613,17 +2613,17 @@
         "linuxPackageDetected": "Pakket: {{package}}",
         "magnetLinks": "Magnetlinks",
         "openWindowsSettings": "Windows-instellingen openen",
-        "protocolMagnet": "Magnetlinks openen met Motrix",
+        "protocolMagnet": "Magnetlinks openen met KAROX",
         "protocolMagnetAppImageDesc": "Direct na het opslaan toegepast wanneer desktopintegratie is ingeschakeld.",
         "protocolMagnetApplyFailed": "De voorkeur is opgeslagen, maar de desktopkoppeling kon niet worden gewijzigd. Kies de standaardapp in je systeeminstellingen.",
-        "protocolMagnetDesc": "Magnetlinks uit je browser openen in Motrix.",
-        "protocolMagnetSandboxDesc": "Motrix vraagt de wijziging aan bij het opslaan, maar de sandbox of desktopomgeving kan vereisen dat je de standaardapp handmatig kiest.",
+        "protocolMagnetDesc": "Magnetlinks uit je browser openen in KAROX.",
+        "protocolMagnetSandboxDesc": "KAROX vraagt de wijziging aan bij het opslaan, maar de sandbox of desktopomgeving kan vereisen dat je de standaardapp handmatig kiest.",
         "repairLinuxAssociations": "Koppelingen herstellen",
         "setTorrentDefaultLinux": "Als standaard voor .torrent instellen",
         "title": "Standaardapp",
-        "torrentAssociation": ".torrent-bestanden openen met Motrix",
-        "torrentAssociationDesc": "Dubbelklik op een .torrent-bestand om het in Motrix te openen.",
-        "torrentAssociationMacDesc": "Klik in Finder met de rechtermuisknop op een .torrent-bestand → Toon info → Open met → kies Motrix → Wijzig alles…",
+        "torrentAssociation": ".torrent-bestanden openen met KAROX",
+        "torrentAssociationDesc": "Dubbelklik op een .torrent-bestand om het in KAROX te openen.",
+        "torrentAssociationMacDesc": "Klik in Finder met de rechtermuisknop op een .torrent-bestand → Toon info → Open met → kies KAROX → Wijzig alles…",
         "torrentFiles": ".torrent-bestanden",
         "viewLinuxInstructions": "Configuratiestappen bekijken"
       }
@@ -2679,7 +2679,7 @@
         "scopeNone": "Niets geselecteerd",
         "scopeSeparator": ", ",
         "scopeUpdateApp": "Appupdates",
-        "scopeUpdateAppDesc": "Via de proxy zoeken naar Motrix-updates.",
+        "scopeUpdateAppDesc": "Via de proxy zoeken naar KAROX-updates.",
         "scopeUpdateTrackers": "Updates van trackerlijsten",
         "scopeUpdateTrackersDesc": "Trackerlijsten downloaden via de proxy; BT-verkeer blijft ongewijzigd.",
         "scopes": "Proxy gebruiken voor",
@@ -2760,9 +2760,9 @@
       "duplicate": {
         "active-info-hash": "{{name}} is al actief. aria2 kan dezelfde torrentinhoud niet twee keer tegelijk uitvoeren.",
         "createCopy": "Afzonderlijke kopie maken",
-        "existing-files": "{{name}} bestaat al op deze bestemming, maar de bijbehorende taakgegevens zijn niet beschikbaar. Motrix overschrijft deze niet.",
+        "existing-files": "{{name}} bestaat al op deze bestemming, maar de bijbehorende taakgegevens zijn niet beschikbaar. KAROX overschrijft deze niet.",
         "filesOnDisk": "Torrentbestanden",
-        "selection-mismatch": "{{name}} gebruikt dezelfde bestemming met een andere bestandsselectie. Motrix overschrijft deze niet en maakt ook niet ongemerkt een kopie met een andere naam.",
+        "selection-mismatch": "{{name}} gebruikt dezelfde bestemming met een andere bestandsselectie. KAROX overschrijft deze niet en maakt ook niet ongemerkt een kopie met een andere naam.",
         "showExisting": "Bestaande taak tonen",
         "title": "Deze torrent bestaat al"
       },
@@ -2908,7 +2908,7 @@
       }
     },
     "recovery": {
-      "finalizeRenameFailed": "Het bestand kon niet worden hernoemd. Het downloadbestand behoudt het achtervoegsel .motrix.",
+      "finalizeRenameFailed": "Het bestand kon niet worden hernoemd. Het downloadbestand behoudt het achtervoegsel .karox.",
       "metaMissing": "De torrentmetadata ontbreken. Seeden kan niet worden gestart.",
       "reseedFailed": "Download voltooid, maar het seeden kon niet worden gestart.",
       "startup": {
@@ -2920,7 +2920,7 @@
         "resumePathInvalid": "Het gedeeltelijke bestand is bewaard omdat het opgeslagen uitvoerpad ongeldig is.",
         "resumeRangeUnsupported": "Het gedeeltelijke bestand is bewaard omdat de server veilig hervatten met bereikverzoeken niet ondersteunt.",
         "resumeSourceChanged": "Het gedeeltelijke bestand is bewaard omdat het externe bestand is gewijzigd sinds de download begon.",
-        "resumeValidationFailed": "Het gedeeltelijke bestand is bewaard omdat Motrix niet kon controleren of het externe bestand ongewijzigd is.",
+        "resumeValidationFailed": "Het gedeeltelijke bestand is bewaard omdat KAROX niet kon controleren of het externe bestand ongewijzigd is.",
         "torrentMetaMissing": "Deze BitTorrent-taak kan niet worden hersteld: het .torrent-metadatabestand ontbreekt. Verwijder de taak en voeg deze opnieuw toe."
       },
       "toast": "Herstelde onderbroken taken: {{count}}. Klik om ze te bekijken."
@@ -3051,7 +3051,7 @@
     "openTorrentFile": "Torrentbestand openen",
     "preferences": "Instellingen",
     "quit": "Afsluiten",
-    "showMotrix": "Motrix tonen"
+    "showMotrix": "KAROX tonen"
   },
   "units": {
     "bytes": {
@@ -3072,12 +3072,12 @@
     "perSecond": "{{value}}/s"
   },
   "protocol": {
-    "title": "Motrix",
-    "deprecatedScheme": "Het protocol mo:// is vervallen. Gebruik motrix://.",
-    "deprecatedCommand": "Deze linkactie is vervallen. Gebruik de bediening in Motrix.",
+    "title": "KAROX",
+    "deprecatedScheme": "Het protocol mo:// is vervallen. Gebruik karox://.",
+    "deprecatedCommand": "Deze linkactie is vervallen. Gebruik de bediening in KAROX.",
     "unsupportedCommand": "Deze linkopdracht wordt niet ondersteund.",
     "unsupportedParameters": "De link bevat niet-ondersteunde parameters. Er is niets geopend of gewijzigd.",
-    "invalidLink": "Deze Motrix-link is ongeldig.",
+    "invalidLink": "Deze KAROX-link is ongeldig.",
     "invalidSource": "De link moet één geldig HTTP-, HTTPS-, FTP- of Magnet-adres bevatten.",
     "waitingMerged": "Wachtende taken staan nu onder Actief. Deze weergave is geopend.",
     "stoppedSplit": "Gestopte taken staan onder Voltooid en Fouten. Alle downloads zijn geopend.",

@@ -252,7 +252,7 @@ describe('IntegrationDialog scaffold', () => {
               expect.objectContaining({
                 title: 'FFmpeg settings saved',
                 description: expect.stringContaining(
-                  'Restart Motrix for active plugins'
+                  'Restart KAROX for active plugins'
                 ),
                 timeout: 0,
               })
@@ -324,7 +324,7 @@ describe('IntegrationDialog scaffold', () => {
 
     await user.click(
       await screen.findByRole('switch', {
-        name: 'Open magnet links with Motrix',
+        name: 'Open magnet links with KAROX',
       })
     )
     await user.click(screen.getByRole('button', { name: 'Save' }))

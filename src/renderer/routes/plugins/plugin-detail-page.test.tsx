@@ -443,7 +443,7 @@ describe('PluginDetailPage', () => {
 
     expect(toastAddMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Update installed. Restart Motrix to finish applying it.',
+        title: 'Update installed. Restart KAROX to finish applying it.',
       })
     )
   })
