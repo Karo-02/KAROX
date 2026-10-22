@@ -21,7 +21,7 @@ MBP1 安全信道位于 MDXP **之下**。
 
 Native Messaging（NM）时代对 server 的认证是隐式的：WebSocket 端口来自
 `endpoint.json`——一个 owner-only（0600）文件——因此连上这个端口就证明对端是
-用户自己的 KAROX。固定候选端口（16802–16806）移除了这一证明。MBP1 以下列
+用户自己的 KAROX。固定候选端口（16812–16816）移除了这一证明。MBP1 以下列
 机制替代：
 
 1. **首次配对** — code-entry 平衡 PAKE（SPAKE2，[RFC 9382]），其口令是一个
@@ -119,8 +119,12 @@ constant-time。独立审查已在 MBP1 的逐会话 threat model 下评估并�
 
 ## 4. 传输面与入口 demultiplexing
 
-bridge server 监听 loopback，绑定候选段 **16802–16806** 中第一个空闲端口
-（全占用时降级 ephemeral 端口）。与 MBP1 相关的四个面：
+bridge server 监听 loopback，绑定候选段 **16812–16816** 中第一个空闲端口
+（全占用时降级 ephemeral 端口）。该端口段为 KAROX 专用：Motrix 绑定
+16802–16806，因此并行安装的 Motrix 不会与 KAROX 争用候选端口，KAROX 扩展也只
+扫描 16812–16816。扫描 Motrix 端口段的扩展（包括官方 Motrix 扩展）只能通过
+Native Messaging 连接 KAROX，由它从 `endpoint.json` 报告实际端口。与 MBP1
+相关的四个面：
 
 | 面 | 方法 | 认证 | 用途 |
 |---|---|---|---|

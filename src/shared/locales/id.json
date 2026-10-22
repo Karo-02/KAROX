@@ -2013,7 +2013,7 @@
         },
         "degradedPort": {
           "title": "Jembatan koneksi berjalan pada port alternatif",
-          "description": "Port 16802–16806 tidak tersedia, sehingga jembatan koneksi menggunakan port {{port}}. Ekstensi browser tidak akan menemukannya dengan memeriksa rentang standar — pasangkan melalui native messaging atau tentukan port tetap. CLI dan host native Motrix tidak terpengaruh."
+          "description": "Port 16812–16816 tidak tersedia, sehingga jembatan koneksi menggunakan port {{port}}. Ekstensi browser tidak akan menemukannya dengan memeriksa rentang standar — pasangkan melalui native messaging atau tentukan port tetap. CLI dan host native Motrix tidak terpengaruh."
         },
         "pairingStateDegraded": {
           "title": "Akses ekstensi ditutup sementara",

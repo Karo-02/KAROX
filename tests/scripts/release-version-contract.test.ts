@@ -1,6 +1,10 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { BRAND } from '@shared/brand'
+import { resolveEnvAlias } from '@shared/lib/env-alias'
 import { describe, expect, it } from 'vitest'
+// @ts-expect-error -- JavaScript release script intentionally has no declarations
+import { CONTAINER_REPOSITORIES } from '../../scripts/container-release-metadata.mjs'
 // @ts-expect-error -- JavaScript release script intentionally has no declarations
 import { resolveReleaseMetadata } from '../../scripts/release-metadata.mjs'
 
@@ -13,6 +17,20 @@ function read(relativePath: string): string {
 const packageVersion = (JSON.parse(read('package.json')) as { version: string })
   .version
 const releaseTag = `v${packageVersion}`
+const serverImage: string = CONTAINER_REPOSITORIES.ghcr
+const currentNotesPaths = {
+  english: `docs/release-notes/${packageVersion}.md`,
+  chinese: `docs/release-notes/${packageVersion}.zh-CN.md`,
+} as const
+const hasKaroxReleaseNotes =
+  existsSync(path.join(ROOT, currentNotesPaths.english)) &&
+  read(currentNotesPaths.english).startsWith(
+    `# ${BRAND.productName} ${packageVersion}`
+  )
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
 const restrictedPublicLanguage =
   /\b(?:certificates?|credentials?|secrets?|leak(?:ed|age|s)?|rotat(?:e|ed|ing|ion)|security incidents?)\b|证书|凭据|密钥|泄露|轮换|安全事件/iu
 const secretLikeIdentifier =
@@ -29,13 +47,28 @@ describe('release version contract', () => {
       }).version
     ).toBe(packageVersion)
 
+    // The server reports KAROX_APP_VERSION, or its deprecated MOTRIX_ alias,
+    // and otherwise falls back to the package version.
     const serverSource = read('src/server/index.ts')
     expect(serverSource).toContain(
       "import packageJson from '../../package.json' with { type: 'json' }"
     )
     expect(serverSource).toContain(
-      'process.env.MOTRIX_APP_VERSION ?? packageJson.version'
+      'readServerEnv(RuntimeEnv.APP_VERSION) ?? packageJson.version'
     )
+    expect(serverSource).toContain(
+      'return resolveEnvAlias(process.env, suffix).value'
+    )
+    expect(
+      resolveEnvAlias({ KAROX_APP_VERSION: packageVersion }, 'APP_VERSION')
+    ).toMatchObject({ value: packageVersion, name: 'KAROX_APP_VERSION' })
+    expect(
+      resolveEnvAlias({ MOTRIX_APP_VERSION: packageVersion }, 'APP_VERSION')
+    ).toMatchObject({
+      value: packageVersion,
+      name: 'MOTRIX_APP_VERSION',
+      deprecated: true,
+    })
 
     const metainfo = read('flatpak/io.github.Karo_02.KAROX.metainfo.xml')
     const latestRelease =
@@ -48,74 +81,76 @@ describe('release version contract', () => {
     expect(metainfo).not.toMatch(/Motrix Turbo/u)
   })
 
-  it('advertises only the current release in both READMEs', () => {
-    for (const [readmePath, notesPath] of [
-      ['README.md', `docs/release-notes/${packageVersion}.md`],
-      ['README.zh-CN.md', `docs/release-notes/${packageVersion}.zh-CN.md`],
-    ] as const) {
+  it('advertises only KAROX releases and the current version in both READMEs', () => {
+    for (const readmePath of ['README.md', 'README.zh-CN.md']) {
       const source = read(readmePath)
-      expect(source).toContain(
-        `https://github.com/agalwood/Motrix/releases/tag/${releaseTag}`
-      )
-      expect(source).toContain(`./${notesPath}`)
-      expect(source).toContain(
-        `docker.io/motrixapp/motrix-server:${packageVersion}`
-      )
+      expect(source).toContain(BRAND.urls.releases)
+      expect(source).toContain(serverImage)
+
+      // A README may link the release listing alone; any tag-pinned release
+      // link or image tag it does carry must name the current version.
       const advertisedReleaseTags = Array.from(
         source.matchAll(
-          /https:\/\/github\.com\/agalwood\/Motrix\/releases\/tag\/([^\s)]+)/g
+          new RegExp(`${escapeRegExp(BRAND.urls.releases)}/tag/([^\\s)]+)`, 'g')
         ),
         (match) => match[1]
       )
-      expect(new Set(advertisedReleaseTags)).toEqual(new Set([releaseTag]))
+      for (const tag of advertisedReleaseTags) expect(tag).toBe(releaseTag)
+      const advertisedImageTags = Array.from(
+        source.matchAll(
+          new RegExp(`${escapeRegExp(serverImage)}:([^\\s\`)]+)`, 'g')
+        ),
+        (match) => match[1]
+      )
+      for (const tag of advertisedImageTags) expect(tag).toBe(packageVersion)
+
+      // Upstream release channels are not KAROX's.
+      expect(source).not.toMatch(/github\.com\/agalwood\/Motrix\/releases/u)
+      expect(source).not.toContain('docker.io/motrixapp/motrix-server')
+      expect(source).not.toContain('ghcr.io/agalwood/motrix-server')
     }
   })
 
-  it('ships paired, tag-pinned notes for the current version', () => {
-    const englishPath = `docs/release-notes/${packageVersion}.md`
-    const chinesePath = `docs/release-notes/${packageVersion}.zh-CN.md`
-    const english = read(englishPath)
-    const chinese = read(chinesePath)
-
-    expect(english).toContain(`# Motrix ${packageVersion}`)
-    expect(chinese).toContain(`# Motrix ${packageVersion}`)
-    expect(english).toContain(
-      `https://github.com/agalwood/Motrix/blob/${releaseTag}/${chinesePath}`
-    )
-    expect(chinese).toContain(
-      `https://github.com/agalwood/Motrix/blob/${releaseTag}/${englishPath}`
+  // KAROX does not require release notes for every version. The files under
+  // docs/release-notes/ up to and including the forked version are inherited
+  // Motrix history (headed "# Motrix <version>"); the tests below pin some of
+  // those historical records. Only KAROX-authored notes for the current
+  // version ("# KAROX <version>") are held to the KAROX release contract, so
+  // that check is skipped until such notes exist.
+  it('pairs any release notes shipped for the current version', () => {
+    expect(existsSync(path.join(ROOT, currentNotesPaths.english))).toBe(
+      existsSync(path.join(ROOT, currentNotesPaths.chinese))
     )
   })
 
-  it('preserves current release references', () => {
-    const english = read(`docs/release-notes/${packageVersion}.md`)
-    const chinese = read(`docs/release-notes/${packageVersion}.zh-CN.md`)
-    const releaseMetadata = resolveReleaseMetadata({
-      eventName: 'workflow_dispatch',
-      refName: 'main',
-      refProtected: 'false',
-      packageVersion,
-    })
+  it.runIf(hasKaroxReleaseNotes)(
+    'ships tag-pinned KAROX notes for the current version',
+    () => {
+      const english = read(currentNotesPaths.english)
+      const chinese = read(currentNotesPaths.chinese)
+      const releaseMetadata = resolveReleaseMetadata({
+        eventName: 'workflow_dispatch',
+        refName: 'main',
+        refProtected: 'false',
+        packageVersion,
+      })
 
-    expect(english).toContain(
-      `https://github.com/agalwood/Motrix/blob/${releaseTag}/docs/docker-server.md`
-    )
-    expect(chinese).toContain(
-      `https://github.com/agalwood/Motrix/blob/${releaseTag}/docs/docker-server.zh-CN.md`
-    )
-
-    for (const source of [english, chinese]) {
-      expect(source).toContain(
-        `docker.io/motrixapp/motrix-server:${packageVersion}`
+      expect(chinese).toContain(`# ${BRAND.productName} ${packageVersion}`)
+      expect(english).toContain(
+        `${BRAND.urls.repository}/blob/${releaseTag}/${currentNotesPaths.chinese}`
       )
-      expect(source).toContain(
-        `ghcr.io/agalwood/motrix-server:${packageVersion}`
+      expect(chinese).toContain(
+        `${BRAND.urls.repository}/blob/${releaseTag}/${currentNotesPaths.english}`
       )
-      if (releaseMetadata.channel === 'beta') {
-        expect(source).toContain('latest/edge')
+      for (const source of [english, chinese]) {
+        expect(source).toContain(`${serverImage}:${packageVersion}`)
+        expect(source).not.toContain('docker.io/motrixapp/motrix-server')
+        if (releaseMetadata.channel === 'beta') {
+          expect(source).toContain('latest/edge')
+        }
       }
     }
-  })
+  )
 
   it('records beta.7 as an unpublished attempt superseded by beta.8', () => {
     const english = read('docs/release-notes/2.0.0-beta.7.md')

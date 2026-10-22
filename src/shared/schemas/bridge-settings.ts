@@ -4,7 +4,7 @@ import { z } from 'zod'
 // downloads to Motrix (see MotrixAppSettings.browserBridgeEnabled for the
 // master on/off switch).
 export const bridgeSettingsSchema = z.object({
-  // 'auto' tries the 16802-16806 candidate range; a number pins the bridge
+  // 'auto' tries the 16812-16816 candidate range; a number pins the bridge
   // to a single fixed port for networks/firewalls where the range is
   // unusable.
   fixedPort: z

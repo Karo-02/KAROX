@@ -1,3 +1,4 @@
+import { BRIDGE_CANDIDATE_PORTS } from '@karox/bridge-protocol/ports'
 import { createBootstrapProvider } from '@/background/create-bootstrap-provider'
 import {
   type EndpointConfig,
@@ -266,11 +267,7 @@ export async function runConnectionDiagnostics(
     })
     const ports = [
       ...new Set([
-        16812,
-        16813,
-        16814,
-        16815,
-        16816,
+        ...BRIDGE_CANDIDATE_PORTS,
         ...(nativePort ? [nativePort] : []),
       ]),
     ]

@@ -2375,7 +2375,7 @@
           "labelPlaceholder": "Etiqueta (opcional)"
         },
         "degradedPort": {
-          "description": "Els ports 16802–16806 no estaven disponibles i el pont ha utilitzat el port {{port}}. Les extensions del navegador no el trobaran comprovant l'interval estàndard; aparelleu mitjançant missatgeria nativa o establiu un port fix. No afecta la CLI del Motrix ni l'amfitrió natiu.",
+          "description": "Els ports 16812–16816 no estaven disponibles i el pont ha utilitzat el port {{port}}. Les extensions del navegador no el trobaran comprovant l'interval estàndard; aparelleu mitjançant missatgeria nativa o establiu un port fix. No afecta la CLI del Motrix ni l'amfitrió natiu.",
           "title": "El pont funciona en un port alternatiu"
         },
         "disconnecting": "S'està desconnectant…",

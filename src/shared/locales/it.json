@@ -2045,7 +2045,7 @@
         },
         "degradedPort": {
           "title": "Bridge in esecuzione su una porta alternativa",
-          "description": "Le porte 16802–16806 non erano disponibili, quindi il bridge usa la porta {{port}}. Le estensioni del browser non lo troveranno cercando nell’intervallo standard: esegui l’associazione tramite native messaging o imposta una porta fissa. La CLI e l’host nativo di Motrix rimangono invariati."
+          "description": "Le porte 16812–16816 non erano disponibili, quindi il bridge usa la porta {{port}}. Le estensioni del browser non lo troveranno cercando nell’intervallo standard: esegui l’associazione tramite native messaging o imposta una porta fissa. La CLI e l’host nativo di Motrix rimangono invariati."
         },
         "pairingStateDegraded": {
           "title": "Accesso delle estensioni temporaneamente chiuso",

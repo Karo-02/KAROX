@@ -6,6 +6,7 @@ import { BridgeReceiverError } from '@core/bridge-receiver/errors'
 import { AsyncWorkTracker } from '@core/inspector-activity/async-work-tracker'
 import { DownloadSourceError } from '@core/task/source-admission'
 import {
+  BRIDGE_CANDIDATE_PORTS,
   KAROX_PRODUCT,
   type KaroxCapabilities,
   KaroxMethods,
@@ -350,10 +351,12 @@ const EXTENSION_WS_KAROX = [
 const SSE_HEARTBEAT_MS = 15_000
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost'])
 
-/** §4: the candidate range the bridge tries in order before falling back. */
-export const BRIDGE_CANDIDATE_PORTS = [
-  16802, 16803, 16804, 16805, 16806,
-] as const
+/**
+ * §4: the candidate range the bridge tries in order before falling back. The
+ * range is KAROX's own (16812–16816) and shared with the KAROX extension's
+ * sweep through `@karox/bridge-protocol`.
+ */
+export { BRIDGE_CANDIDATE_PORTS }
 
 /** §4: total pre-authentication connections admitted per route at once. */
 const PRE_AUTH_CAP = 32

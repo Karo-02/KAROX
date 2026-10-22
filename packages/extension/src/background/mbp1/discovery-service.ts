@@ -38,6 +38,7 @@
  * Nonces MUST NOT be persisted by any party (§4.2) — they are returned to the
  * caller and never touch `storage.local` here.
  */
+import { BRIDGE_CANDIDATE_PORTS } from '@karox/bridge-protocol/ports'
 import type { Pin } from '@/background/mbp1/pin-store'
 import { extensionBrowser } from '@/shared/browser'
 import { KAROX_PRODUCT } from '@/shared/karox-protocol'
@@ -131,7 +132,7 @@ export interface DiscoveryServiceOptions extends Partial<DiscoveryConfig> {
 }
 
 /** §4: the bridge binds the first free port of this range. */
-const DEFAULT_CANDIDATE_PORTS = [16812, 16813, 16814, 16815, 16816]
+const DEFAULT_CANDIDATE_PORTS: number[] = [...BRIDGE_CANDIDATE_PORTS]
 
 /**
  * One knob covers the pinned probe and every sweep probe, because they are the

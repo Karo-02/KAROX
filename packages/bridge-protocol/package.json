@@ -8,6 +8,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./ports": "./src/ports.ts",
     "./test-vectors": "./src/test-vectors.ts"
   },
   "scripts": {

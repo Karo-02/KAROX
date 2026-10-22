@@ -54,7 +54,8 @@ flag, graceful degradation, and a unit test for the failure path.
   (`ATTRIBUTION` in `src/shared/links.ts`). `src/shared/__tests__/rebrand.test.ts`
   fails on any other "Motrix" in locale values.
 - Native-messaging host `app.karox.bridge`; Gecko ID
-  `karox-extension@karo-02.github.io`; bridge candidate ports 16812-16816; build
+  `karox-extension@karo-02.github.io`; bridge candidate ports 16812-16816
+  (`BRIDGE_CANDIDATE_PORTS` from `@karox/bridge-protocol/ports`); build
   defines `__KAROX_BUILD__`, `__KAROX_DEV_PAIR_BACKOFF_MS__`.
 - Never embed a Chromium store `key` in the manifest. Store identities are
   placeholders until store accounts exist; local builds are trusted through the
