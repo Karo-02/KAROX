@@ -39,7 +39,7 @@ itself from the same releases.
 | System | Packages |
 | --- | --- |
 | Windows | NSIS installer, ZIP (x64) |
-| macOS | DMG, ZIP |
+| macOS | Not yet available |
 | Linux | AppImage, `.deb`, `.rpm`, `.pacman` (x64, arm64); see [Arch Linux](docs/arch-linux.md) |
 | Flatpak | `.flatpak` bundle attached to releases; see [Flatpak installation](docs/flatpak.md) |
 

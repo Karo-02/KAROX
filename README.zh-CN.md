@@ -34,7 +34,7 @@ KAROX 基于 Dr_rOot 的 [Motrix](https://github.com/agalwood/Motrix)。
 | 系统 | 安装包 |
 | --- | --- |
 | Windows | NSIS 安装程序、ZIP（x64） |
-| macOS | DMG、ZIP |
+| macOS | 暂未提供 |
 | Linux | AppImage、`.deb`、`.rpm`、`.pacman`（x64、arm64）；见 [Arch Linux](docs/arch-linux.zh-CN.md) |
 | Flatpak | 随发布附带的 `.flatpak` 包；见 [Flatpak 安装](docs/flatpak.zh-CN.md) |
 
