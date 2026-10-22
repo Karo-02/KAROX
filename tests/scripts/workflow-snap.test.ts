@@ -334,7 +334,7 @@ describe('Snap build workflow contract', () => {
     ).toContain('secrets.SNAPCRAFT_STORE_CREDENTIALS')
     const uploadCommand = stringField(upload as LooseRecord, 'run')
     expect(uploadCommand).toContain(
-      `release/snap-verified/motrix_verified_\${arch}.snap`
+      `release/snap-verified/karox_verified_\${arch}.snap`
     )
     expect(uploadCommand).toContain('snapcraft upload "$snap"')
     expect(uploadCommand).not.toContain('--release')
@@ -375,13 +375,13 @@ describe('Snap build workflow contract', () => {
       writeNestedSnap(
         fixture.root,
         'amd64',
-        'motrix_2.0.0-beta.2_amd64.snap',
+        'karox_2.0.0-beta.2_amd64.snap',
         'amd64-payload'
       )
       writeNestedSnap(
         fixture.root,
         'arm64',
-        'motrix_2.0.0-beta.2_arm64.snap',
+        'karox_2.0.0-beta.2_arm64.snap',
         'arm64-payload'
       )
       const reportDirectory = path.join(
@@ -402,26 +402,26 @@ describe('Snap build workflow contract', () => {
         'snap-verified'
       )
       expect(readdirSync(verifiedDirectory).sort()).toEqual([
-        'motrix_verified_amd64.snap',
-        'motrix_verified_arm64.snap',
+        'karox_verified_amd64.snap',
+        'karox_verified_arm64.snap',
       ])
       expect(
         readFileSync(
-          path.join(verifiedDirectory, 'motrix_verified_amd64.snap'),
+          path.join(verifiedDirectory, 'karox_verified_amd64.snap'),
           'utf8'
         )
       ).toBe('amd64-payload')
       expect(
         readFileSync(
-          path.join(verifiedDirectory, 'motrix_verified_arm64.snap'),
+          path.join(verifiedDirectory, 'karox_verified_arm64.snap'),
           'utf8'
         )
       ).toBe('arm64-payload')
       expect(
         readFileSync(fixture.verificationLog, 'utf8').trim().split('\n')
       ).toEqual([
-        'scripts/verify-snap-artifact.mjs --snap release/snap-upload/snap-amd64/motrix_2.0.0-beta.2_amd64.snap --arch amd64 --version 2.0.0-beta.2',
-        'scripts/verify-snap-artifact.mjs --snap release/snap-upload/snap-arm64/motrix_2.0.0-beta.2_arm64.snap --arch arm64 --version 2.0.0-beta.2',
+        'scripts/verify-snap-artifact.mjs --snap release/snap-upload/snap-amd64/karox_2.0.0-beta.2_amd64.snap --arch amd64 --version 2.0.0-beta.2',
+        'scripts/verify-snap-artifact.mjs --snap release/snap-upload/snap-arm64/karox_2.0.0-beta.2_arm64.snap --arch arm64 --version 2.0.0-beta.2',
       ])
     } finally {
       rmSync(fixture.root, { recursive: true, force: true })
@@ -432,30 +432,15 @@ describe('Snap build workflow contract', () => {
     {
       label: 'a missing architecture',
       prepare(root: string) {
-        writeNestedSnap(
-          root,
-          'amd64',
-          'motrix_2.0.0-beta.2_amd64.snap',
-          'amd64'
-        )
+        writeNestedSnap(root, 'amd64', 'karox_2.0.0-beta.2_amd64.snap', 'amd64')
       },
       error: /Expected exactly two Snap artifacts, found 1/,
     },
     {
       label: 'an extra Snap',
       prepare(root: string) {
-        writeNestedSnap(
-          root,
-          'amd64',
-          'motrix_2.0.0-beta.2_amd64.snap',
-          'amd64'
-        )
-        writeNestedSnap(
-          root,
-          'arm64',
-          'motrix_2.0.0-beta.2_arm64.snap',
-          'arm64'
-        )
+        writeNestedSnap(root, 'amd64', 'karox_2.0.0-beta.2_amd64.snap', 'amd64')
+        writeNestedSnap(root, 'arm64', 'karox_2.0.0-beta.2_arm64.snap', 'arm64')
         writeFileSync(
           path.join(root, 'release', 'snap-upload', 'unexpected.snap'),
           'extra'
@@ -467,7 +452,7 @@ describe('Snap build workflow contract', () => {
       label: 'a duplicate basename',
       prepare(root: string) {
         for (const arch of ['amd64', 'arm64'] as const) {
-          writeNestedSnap(root, arch, 'motrix_2.0.0-beta.2_amd64.snap', arch)
+          writeNestedSnap(root, arch, 'karox_2.0.0-beta.2_amd64.snap', arch)
         }
       },
       error: /Duplicate Snap artifact basename/,
@@ -475,18 +460,8 @@ describe('Snap build workflow contract', () => {
     {
       label: 'an architecture-mismatched name',
       prepare(root: string) {
-        writeNestedSnap(
-          root,
-          'amd64',
-          'motrix_2.0.0-beta.2_amd64.snap',
-          'amd64'
-        )
-        writeNestedSnap(
-          root,
-          'arm64',
-          'motrix_2.0.0-beta.2_s390x.snap',
-          'arm64'
-        )
+        writeNestedSnap(root, 'amd64', 'karox_2.0.0-beta.2_amd64.snap', 'amd64')
+        writeNestedSnap(root, 'arm64', 'karox_2.0.0-beta.2_s390x.snap', 'arm64')
       },
       error: /Unexpected arm64 Snap artifact name/,
     },
@@ -635,7 +610,7 @@ interface SnapUploadFixture {
 }
 
 function createSnapUploadFixture(): SnapUploadFixture {
-  const root = mkdtempSync(path.join(tmpdir(), 'motrix-snap-workflow-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'karox-snap-workflow-'))
   const binaryDirectory = path.join(root, 'bin')
   const verificationLog = path.join(root, 'verification.log')
   // Dependency provisioning is covered by the static publish-edge contract;
