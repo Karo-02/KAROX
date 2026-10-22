@@ -1743,8 +1743,12 @@ jobs:
       startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
+    # packages: read lets the probe authenticate: GHCR answers an anonymous
+    # inspect of a package that does not exist yet (or is private) with
+    # denied/unauthorized, which must not be mistaken for "absent".
     permissions:
       contents: read
+      packages: read
     outputs:
       action: ${{ steps.publication-state.outputs.publication_action }}
       digest: ${{ steps.publication-state.outputs.publication_digest }}
@@ -1754,6 +1758,13 @@ jobs:
     steps:
       - name: Checkout release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Login to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
