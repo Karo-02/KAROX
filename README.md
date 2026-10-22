@@ -95,7 +95,8 @@ request. Report security issues privately as described in
 
 KAROX is released under the [MIT License](LICENSE).
 
-Copyright 2018-present Dr_rOot (Motrix)  
+Copyright 2018-present Dr_rOot (Motrix)
+
 Copyright 2026-present [Karo](https://github.com/Karo-02)
 
 Based on Motrix by Dr_rOot. Third-party assets that are not covered by the MIT

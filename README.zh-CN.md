@@ -87,7 +87,8 @@ docker compose exec server karox-admin pairing approve ABCD-EFGH
 
 KAROX 采用 [MIT 许可证](LICENSE)发布。
 
-Copyright 2018-present Dr_rOot (Motrix)  
+Copyright 2018-present Dr_rOot (Motrix)
+
 Copyright 2026-present [Karo](https://github.com/Karo-02)
 
 基于 Dr_rOot 的 Motrix（Based on Motrix by Dr_rOot）。不受 MIT 许可覆盖的第三方
