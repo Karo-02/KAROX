@@ -184,7 +184,7 @@ describe('NativeMessagingInstaller.syncManifests', () => {
     const flatpakManifest = {
       name: 'app.motrix.bridge',
       description: 'Motrix browser download bridge',
-      path: `${dir}/.local/share/motrix/native-messaging/motrix-flatpak-native-host`,
+      path: `${dir}/.local/share/karox/native-messaging/motrix-flatpak-native-host`,
       type: 'stdio',
       allowed_origins: ['chrome-extension://lggbokfckofcgjndaboioakcmincinpo/'],
     }
@@ -266,7 +266,7 @@ describe('NativeMessagingInstaller.syncManifests', () => {
 
     const replacement = {
       name: 'app.motrix.bridge',
-      path: `${dir}/.local/share/motrix/native-messaging/motrix-flatpak-native-host`,
+      path: `${dir}/.local/share/karox/native-messaging/motrix-flatpak-native-host`,
     }
     await writeFile(paths.chrome, JSON.stringify(replacement))
     await installer.unregister()

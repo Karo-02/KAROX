@@ -12,6 +12,9 @@ use sha2::{Digest, Sha256};
 
 use crate::endpoint::{effective_user_id, is_owner_only};
 use crate::launcher::spawn_configured;
+use crate::user_data::{
+    BRIDGE_DATA_DIR_ENV, LEGACY_BRIDGE_DATA_DIR_ENV, LEGACY_USER_DATA_ENV, USER_DATA_ENV,
+};
 
 pub const HOST_NAME: &str = "motrix-appimage-native-host";
 
@@ -205,9 +208,14 @@ impl AppImageConfig {
                 command.env_remove(name);
             }
         }
+        // The app reads `KAROX_*` before the deprecated `MOTRIX_*` aliases, so
+        // set the primary names (an inherited `KAROX_*` would otherwise win)
+        // and drop the aliases so only the recorded profile is in play.
         command
-            .env("MOTRIX_USER_DATA", &self.user_data_dir)
-            .env("MOTRIX_BRIDGE_DATA_DIR", &self.bridge_data_dir);
+            .env_remove(LEGACY_USER_DATA_ENV)
+            .env_remove(LEGACY_BRIDGE_DATA_DIR_ENV)
+            .env(USER_DATA_ENV, &self.user_data_dir)
+            .env(BRIDGE_DATA_DIR_ENV, &self.bridge_data_dir);
         Some(spawn_configured(command))
     }
 }

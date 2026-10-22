@@ -82,8 +82,10 @@ function isFlatpakCompanionManifest(value: unknown): boolean {
     !manifest.path.includes('\0') &&
     posix.isAbsolute(manifest.path) &&
     posix.normalize(manifest.path) === manifest.path &&
+    // KAROX's companion installs under `karox/`; a Motrix companion under
+    // `motrix/` is another program's registration, not one to defer to.
     manifest.path.endsWith(
-      `/motrix/native-messaging/${FLATPAK_COMPANION_BINARY}`
+      `/karox/native-messaging/${FLATPAK_COMPANION_BINARY}`
     )
   ) {
     const keys = Object.keys(value).sort().join(',')

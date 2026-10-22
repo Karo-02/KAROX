@@ -26,10 +26,10 @@ cd Motrix-Native-Host-<version>-linux-<arch>
 安装器会把 companion 复制到：
 
 ```text
-$XDG_DATA_HOME/motrix/native-messaging/motrix-flatpak-native-host
+$XDG_DATA_HOME/karox/native-messaging/motrix-flatpak-native-host
 ```
 
-未设置 `XDG_DATA_HOME` 时使用 `~/.local/share`。配置写入 `$XDG_CONFIG_HOME/motrix/native-messaging/flatpak-companion.json`，未设置时回退到 `~/.config`。安装器会为 Chrome、Chromium、Edge 和 Firefox 写入用户级 Native Messaging manifest。
+未设置 `XDG_DATA_HOME` 时使用 `~/.local/share`。配置写入 `$XDG_CONFIG_HOME/karox/native-messaging/flatpak-companion.json`，未设置时回退到 `~/.config`。安装器会为 Chrome、Chromium、Edge 和 Firefox 写入用户级 Native Messaging manifest。
 
 如果 Flatpak 位于非标准路径，请传入经过确认的绝对路径：
 

@@ -11,7 +11,7 @@ mod secure_fs;
 #[cfg(test)]
 mod tests;
 
-pub use crate::MOTRIX_FLATPAK_ID;
+pub use crate::KAROX_FLATPAK_ID;
 pub use allowlist::{NativeMessagingAllowlist, embedded_allowlist};
 pub use command::{
     BrowserCaller, CompanionCommand, parse_companion_command, validate_browser_caller,

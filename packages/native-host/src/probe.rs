@@ -11,6 +11,12 @@ const MAX_HTTP_WIRE_BYTES: usize = 128 * 1024;
 const MAX_DISCOVERY_BODY_BYTES: usize = 4 * 1024;
 const MAX_DISCOVERY_FIELD_BYTES: usize = 128;
 const DISCOVERY_APP: &str = "motrix-bridge";
+/// KAROX's `GET /discovery` `product` hint. `app: "motrix-bridge"` is a shared
+/// wire contract, and KAROX binds the same candidate ports as Motrix, so a
+/// stale KAROX `endpoint.json` could name a port a side-by-side Motrix now
+/// holds. Requiring the product keeps this host from handing that Motrix's
+/// nonce to the extension; it is an instance filter, never trust.
+const DISCOVERY_PRODUCT: &str = "karox";
 const DISCOVERY_API_VERSION: u32 = 1;
 
 #[derive(Deserialize)]
@@ -25,6 +31,8 @@ struct DiscoveryResponse {
     api_version: u32,
     instance_id: String,
     app_version: String,
+    #[serde(default)]
+    product: Option<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -95,6 +103,7 @@ pub fn probe_liveness(port: u16, timeout: Duration) -> bool {
         return false;
     };
     response.app == DISCOVERY_APP
+        && response.product.as_deref() == Some(DISCOVERY_PRODUCT)
         && response.api_version == DISCOVERY_API_VERSION
         && is_reasonable_discovery_field(&response.instance_id)
         && is_reasonable_discovery_field(&response.app_version)
@@ -469,7 +478,7 @@ mod tests {
 
     #[test]
     fn probe_liveness_hits_discovery_and_accepts_motrix_shape() {
-        let body = r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"i","appVersion":"2.0.0","extensionPairing":{"protocol":"mbp1"}}"#;
+        let body = r#"{"app":"motrix-bridge","product":"karox","apiVersion":1,"instanceId":"i","appVersion":"2.0.0","extensionPairing":{"protocol":"mbp1"}}"#;
         let (port, server) = serve_once_capturing(vec![discovery_response(body)], Duration::ZERO);
         assert!(probe_liveness(port, Duration::from_secs(1)));
         let request = server.join().expect("fake bridge thread");
@@ -492,12 +501,26 @@ mod tests {
     }
 
     #[test]
+    fn probe_liveness_rejects_a_motrix_bridge_that_is_not_karox() {
+        for body in [
+            r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"i","appVersion":"2.0.0"}"#,
+            r#"{"app":"motrix-bridge","product":"motrix","apiVersion":1,"instanceId":"i","appVersion":"2.0.0"}"#,
+            r#"{"app":"motrix-bridge","product":null,"apiVersion":1,"instanceId":"i","appVersion":"2.0.0"}"#,
+        ] {
+            let (port, server) =
+                serve_once_capturing(vec![discovery_response(body)], Duration::ZERO);
+            assert!(!probe_liveness(port, Duration::from_secs(1)), "{body}");
+            server.join().expect("fake bridge thread");
+        }
+    }
+
+    #[test]
     fn probe_liveness_rejects_incompatible_or_unreasonable_motrix_shape() {
         for body in [
-            r#"{"app":"motrix-bridge","apiVersion":2,"instanceId":"i","appVersion":"2.0.0"}"#,
-            r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"","appVersion":"2.0.0"}"#,
-            r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"bad id","appVersion":"2.0.0"}"#,
-            r#"{"app":"motrix-bridge","apiVersion":1,"instanceId":"i","appVersion":""}"#,
+            r#"{"app":"motrix-bridge","product":"karox","apiVersion":2,"instanceId":"i","appVersion":"2.0.0"}"#,
+            r#"{"app":"motrix-bridge","product":"karox","apiVersion":1,"instanceId":"","appVersion":"2.0.0"}"#,
+            r#"{"app":"motrix-bridge","product":"karox","apiVersion":1,"instanceId":"bad id","appVersion":"2.0.0"}"#,
+            r#"{"app":"motrix-bridge","product":"karox","apiVersion":1,"instanceId":"i","appVersion":""}"#,
         ] {
             let (port, server) =
                 serve_once_capturing(vec![discovery_response(body)], Duration::ZERO);
@@ -510,7 +533,7 @@ mod tests {
     fn probe_liveness_bounds_discovery_body_and_fields() {
         let long_instance = "x".repeat(MAX_DISCOVERY_FIELD_BYTES + 1);
         let body = format!(
-            r#"{{"app":"motrix-bridge","apiVersion":1,"instanceId":"{long_instance}","appVersion":"2.0.0"}}"#
+            r#"{{"app":"motrix-bridge","product":"karox","apiVersion":1,"instanceId":"{long_instance}","appVersion":"2.0.0"}}"#
         );
         let (port, server) = serve_once_capturing(vec![discovery_response(&body)], Duration::ZERO);
         assert!(!probe_liveness(port, Duration::from_secs(1)));
@@ -518,7 +541,7 @@ mod tests {
 
         let padding = "x".repeat(MAX_DISCOVERY_BODY_BYTES);
         let body = format!(
-            r#"{{"app":"motrix-bridge","apiVersion":1,"instanceId":"i","appVersion":"2.0.0","padding":"{padding}"}}"#
+            r#"{{"app":"motrix-bridge","product":"karox","apiVersion":1,"instanceId":"i","appVersion":"2.0.0","padding":"{padding}"}}"#
         );
         let (port, server) = serve_once_capturing(vec![discovery_response(&body)], Duration::ZERO);
         assert!(!probe_liveness(port, Duration::from_secs(1)));
