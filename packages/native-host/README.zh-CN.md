@@ -1,9 +1,9 @@
 # Flatpak Native Messaging companion
 
-Motrix 的 Flatpak 浏览器集成明确拆为两层：
+KAROX 的 Flatpak 浏览器集成明确拆为两层：
 
-1. `motrix-flatpak-native-host` 在 Flatpak 沙箱外作为浏览器 Native Messaging host 运行，负责浏览器 manifest、启动固定的 Motrix Flatpak 应用，以及仅转发带帧边界的配对请求。
-2. `motrix-native-host-broker` 在 Motrix Flatpak 沙箱内运行，负责解析 Bridge endpoint、执行 localhost 健康检查并获取一次性 nonce。外层 companion 不会重复实现或弱化这一安全边界。
+1. `motrix-flatpak-native-host` 在 Flatpak 沙箱外作为浏览器 Native Messaging host 运行，负责浏览器 manifest、启动固定的 KAROX Flatpak 应用，以及仅转发带帧边界的配对请求。
+2. `motrix-native-host-broker` 在 KAROX Flatpak 沙箱内运行，负责解析 Bridge endpoint、执行 localhost 健康检查并获取一次性 nonce。外层 companion 不会重复实现或弱化这一安全边界。
 
 GitHub Release 会为受支持的 64 位 Linux 架构分别发布独立压缩包：
 
@@ -12,9 +12,11 @@ GitHub Release 会为受支持的 64 位 Linux 架构分别发布独立压缩包
 
 每个压缩包都包含项目许可证、中英双语第三方声明，以及 Rust 可执行文件所需的完整第三方许可证文本。
 
+压缩包、可执行文件和目录名称保留 `motrix` 拼写，以兼容现有的 Native Messaging manifest 和官方 Motrix 浏览器扩展；它们不会随产品改名。
+
 ## 安装
 
-请先安装 Motrix Flatpak，再从同一个 Motrix GitHub Release 下载与宿主机 CPU 匹配的压缩包：
+请先安装 KAROX Flatpak，再从同一个 KAROX GitHub Release 下载与宿主机 CPU 匹配的压缩包：
 
 ```sh
 tar -xzf Motrix-Native-Host-<version>-linux-<arch>.tar.gz
@@ -53,8 +55,8 @@ Flatpak 应用无法自行安装这个宿主机侧组件或浏览器 manifest；
 
 标准 manifest 覆盖直接安装在宿主机上的浏览器。如果浏览器自身也运行在沙箱中，则可能需要由其发行渠道另行提供并信任的 Native Messaging proxy；仅安装本压缩包不会自动打通这类浏览器。
 
-Companion 只注册 Motrix 内置的官方扩展身份。在 Flatpak 应用内添加的自定义扩展 ID 不会同步到宿主机 companion，因此本安装器不会注册这些 ID。
+Companion 只注册 KAROX 内置的官方扩展身份。在 Flatpak 应用内添加的自定义扩展 ID 不会同步到宿主机 companion，因此本安装器不会注册这些 ID。
 
-升级 companion 压缩包后，请运行 `install --force`，随后运行 `status`。普通 Motrix `.deb` 和 `.rpm` 包不会携带这个仅用于 Flatpak 的 companion。
+升级 companion 压缩包后，请运行 `install --force`，随后运行 `status`。普通 KAROX `.deb` 和 `.rpm` 包不会携带这个仅用于 Flatpak 的 companion。
 
-安装后，companion 会持续拥有 Motrix 共用的 Linux 浏览器 manifest。`.deb`、`.rpm` 或 Snap 版 Motrix 不会覆盖或删除 companion 所拥有的 manifest。若要有意把浏览器集成切换回非 Flatpak 安装，请先卸载 companion。
+安装后，companion 会持续拥有 KAROX 共用的 Linux 浏览器 manifest。`.deb`、`.rpm` 或 Snap 版 KAROX 不会覆盖或删除 companion 所拥有的 manifest。若要有意把浏览器集成切换回非 Flatpak 安装，请先卸载 companion。

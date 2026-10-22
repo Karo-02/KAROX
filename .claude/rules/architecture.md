@@ -5,7 +5,7 @@ paths: ["src/**/*.ts", "src/**/*.tsx", "scripts/check-boundaries.mjs"]
 
 # Architecture
 
-Motrix keeps its product core host-neutral so it can run behind either the
+KAROX keeps its product core host-neutral so it can run behind either the
 Electron shell or the Node server and remain replaceable by a future engine.
 
 ## Layer Matrix

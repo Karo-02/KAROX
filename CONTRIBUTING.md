@@ -1,16 +1,16 @@
-# Contributing to Motrix
+# Contributing to KAROX
 
 English | [简体中文](CONTRIBUTING.zh-CN.md)
 
-Thank you for contributing to Motrix. Code, tests, documentation, translations, issue reports, and design feedback are all valuable ways to improve the project.
+Thank you for contributing to KAROX. Code, tests, documentation, translations, issue reports, and design feedback are all valuable ways to improve the project.
 
 Participation in this project is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). Report suspected vulnerabilities privately according to the [Security Policy](SECURITY.md); never disclose them in a public issue, discussion, or pull request.
 
 ## Choose the Right Channel
 
-- Search the [open and closed issues](https://github.com/agalwood/Motrix/issues?q=is%3Aissue) before creating a new report.
-- Use the repository's [issue forms](https://github.com/agalwood/Motrix/issues/new/choose) for reproducible bugs and focused feature requests.
-- Use [GitHub Discussions](https://github.com/agalwood/Motrix/discussions) for support questions, usage guidance, and ideas that are not yet ready to become an issue.
+- Search the [open and closed issues](https://github.com/Karo-02/KAROX/issues?q=is%3Aissue) before creating a new report.
+- Use the repository's [issue forms](https://github.com/Karo-02/KAROX/issues/new/choose) for reproducible bugs and focused feature requests.
+- Use [GitHub Discussions](https://github.com/Karo-02/KAROX/discussions) for support questions, usage guidance, and ideas that are not yet ready to become an issue.
 - Discuss significant features, architecture changes, new dependencies, and breaking changes before investing in an implementation.
 - Keep each issue and pull request focused on one problem or capability.
 
@@ -21,13 +21,13 @@ Development requires Git, Node.js 22 or later, and the pnpm version declared in 
 Fork the repository if you do not have write access, then clone your fork and install the dependencies:
 
 ```bash
-git clone https://github.com/<your-account>/Motrix.git
-cd Motrix
+git clone https://github.com/<your-account>/KAROX.git
+cd KAROX
 pnpm install
 pnpm start
 ```
 
-By default, `pnpm start` uses a separate user-data profile next to the regular Motrix profile (normally `Motrix-dev`), so development does not modify the installed application's data. To select another directory, set `MOTRIX_USER_DATA` to its absolute path before running `pnpm start`.
+By default, `pnpm start` uses a separate user-data profile next to the regular KAROX profile (normally `KAROX-dev`), so development does not modify the installed application's data. To select another directory, set `KAROX_USER_DATA` to its absolute path before running `pnpm start`.
 
 Create your development branch from the latest `main` and target `main` with your pull request. The legacy `master` branch only preserves the v1 codebase and is frozen; do not submit new changes to it.
 
@@ -35,7 +35,7 @@ Branch names use `<type>/<snake_case_topic>_<YYYYMMDD>`. You may place an issue 
 
 ## Understand the Architecture
 
-Motrix Turbo has one host-neutral product core behind two application shells: an Electron desktop application and a Node/Web server. The shared renderer runs in both environments. This separation keeps product behavior reusable, prevents Electron concerns from leaking into the server, and allows the download engine to be replaced behind a stable adapter.
+KAROX has one host-neutral product core behind two application shells: an Electron desktop application and a Node/Web server. The shared renderer runs in both environments. This separation keeps product behavior reusable, prevents Electron concerns from leaking into the server, and allows the download engine to be replaced behind a stable adapter.
 
 ### Layer Responsibilities
 

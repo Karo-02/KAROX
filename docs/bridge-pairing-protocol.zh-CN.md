@@ -1,8 +1,8 @@
-# Motrix Bridge 配对协议 — MBP1
+# KAROX Bridge 配对协议 — MBP1
 
 规范性文档，版本 1（`protocolVersion = 1`）。
 
-本文档定义 Motrix 浏览器扩展与 Motrix bridge server 之间配对与认证的 wire
+本文档定义 KAROX 浏览器扩展（以及仍被接受的官方 Motrix 扩展）与 KAROX bridge server 之间配对与认证的 wire
 契约，并把所有密码学参数钉死到字节级。**MUST**、**MUST NOT**、**SHOULD**、
 **MAY** 按 RFC 2119 / RFC 8174 的含义使用。
 
@@ -21,11 +21,11 @@ MBP1 安全信道位于 MDXP **之下**。
 
 Native Messaging（NM）时代对 server 的认证是隐式的：WebSocket 端口来自
 `endpoint.json`——一个 owner-only（0600）文件——因此连上这个端口就证明对端是
-用户自己的 Motrix。固定候选端口（16802–16806）移除了这一证明。MBP1 以下列
+用户自己的 KAROX。固定候选端口（16802–16806）移除了这一证明。MBP1 以下列
 机制替代：
 
 1. **首次配对** — code-entry 平衡 PAKE（SPAKE2，[RFC 9382]），其口令是一个
-   短时效配对码，**由 Motrix 显示、由用户手动输入进扩展**。假 server 没有
+   短时效配对码，**由 KAROX 显示、由用户手动输入进扩展**。假 server 没有
    对话框也没有配对码，用户无从输入：首次配对在构造上即 fail closed。
 2. **重连** — 基于长期对称凭据（`mutualKey`）的双向 challenge–response。
    bearer token 绝不出现在网络或 URL 中。
@@ -35,18 +35,18 @@ Native Messaging（NM）时代对 server 的认证是隐式的：WebSocket 端�
    一次性 ticket，证明调用方*是哪一个*扩展，支撑审批对话框中的
    `official / attested-non-official / unverified` 三态身份显示。
 
-角色分配：**扩展是 A 方**（发起方，使用点 *M*），**Motrix bridge server 是
+角色分配：**扩展是 A 方**（发起方，使用点 *M*），**KAROX bridge server 是
 B 方**（应答方，使用点 *N*），与 [RFC 9382] §3.1 的规定一致。
 
 ### 1.1 MBP1 不防御什么
 
-明示边界以免读者高估保证。不在范围内：同 UID 本地代码（可 `ptrace` Motrix、
+明示边界以免读者高估保证。不在范围内：同 UID 本地代码（可 `ptrace` KAROX、
 读取 `storage.local`）、root 或具备 raw-socket / eBPF 能力的代码、共享 X11
 输入注入、被攻破的浏览器。MBP1 必须挡住的攻击者是**共宿主机的不同 UID
 用户**：其可以抢占 loopback 候选端口并主动连接或中继，但无法读取其他 UID 的
 0600 文件，也无法被动截获其他 UID 已建立的 loopback 流。
 
-**透明中继**（抢占端口、把一场 PAKE 会话逐帧转发给真正的 Motrix）会建立一条
+**透明中继**（抢占端口、把一场 PAKE 会话逐帧转发给真正的 KAROX）会建立一条
 它自己无法读取的端到端密钥。AEAD 信道使其得不到明文、无法伪造、无法篡改；
 剩余的——存在于路径中、可见流量大小与时序、成为扩展 pin 的端口——是 loopback
 端口抢占的固有残留，如实记录，不声称已关闭。
@@ -124,7 +124,7 @@ bridge server 监听 loopback，绑定候选段 **16802–16806** 中第一个�
 
 | 面 | 方法 | 认证 | 用途 |
 |---|---|---|---|
-| `/discovery` | `GET` | 无 | 探测 hint：这里有没有 Motrix、是哪个实例？ |
+| `/discovery` | `GET` | 无 | 探测 hint：这里有没有 KAROX、是哪个实例？ |
 | `/nonce` | `POST` + 自定义头 | 无 | 一次性配对 nonce 签发 |
 | `/pair` | WS upgrade，`?nonce=` | MBP1 首次配对 | code-entry PAKE 配对 |
 | `/v1` | WS upgrade，URL 无凭据 | MBP1 重连 | challenge–response 会话 |
@@ -195,7 +195,7 @@ token + 反向代理模型，不在 MBP1 范围内。）
 
 | 状态 | 条件 | UI |
 |---|---|---|
-| `official` | 已证明的调用方身份——Chromium 的 verified `Origin` host，或有效 NM attestation ticket（§9）内的 `callerId`——出现在不可变 allowlist `src/shared/config/native-messaging-extensions.json` 中 | 可展示 Motrix 品牌 |
+| `official` | 已证明的调用方身份——Chromium 的 verified `Origin` host，或有效 NM attestation ticket（§9）内的 `callerId`——出现在不可变 allowlist `src/shared/config/native-messaging-extensions.json` 中 | 可展示官方品牌 |
 | `attested-non-official` | 有效 ticket 证明了确切的调用方 ID，但该 ID 不在 allowlist 中 | 展示原始已证明 ID，无品牌 |
 | `unverified` | 无任何 attestation：不带 ticket 的任何 Firefox `/pair`（`moz-extension://<UUID>` origin 无法映射到 Gecko ID）、候选段扫描到的对端 | 警示样式，展示原始 claimed ID |
 
@@ -225,13 +225,13 @@ token + 反向代理模型，不在 MBP1 范围内。）
 `protocolViolation` 中止连接。
 
 ```
-extension (A)                                Motrix (B)
+extension (A)                                KAROX (B)
     |                                            |
     |-- pairHello ------------------------------>|  校验 nonce、origin、
     |                                            |  ticket；排队审批对话框
     |<------------------------------- pairAccept |  （对话框显示配对码）
     |                                            |
-    |            用户在 Motrix 窗口读取配对码     |
+    |            用户在 KAROX 窗口读取配对码     |
     |            用户在扩展中输入配对码           |
     |                                            |
     |-- pakeA {pA} ----------------------------->|
@@ -310,7 +310,7 @@ RFC 推荐的 MHF；每次尝试只需计算一次，同时也彻底封死在配
 
 ### 6.3 SPAKE2 计算
 
-按 [RFC 9382] §3.3，A = 扩展，B = Motrix：
+按 [RFC 9382] §3.3，A = 扩展，B = KAROX：
 
 - A 以**拒绝采样**（[RFC 9382] §7）从 `[1, ℓ)` 均匀抽取 `x`：抽 32 个
   CSPRNG 字节按大端解释，值为 0 或 ≥ ℓ 时重抽。`X = x·P`，`pA = w·M + X`。
@@ -527,7 +527,7 @@ WebSocket 会重置 worker 空闲计时器（见附录 B）；即便 worker 仍�
   （32 个符号；排除 `I`、`L`、`O`、`U`）。
 - **长度**：8 个符号 = 恰好 40 bit，取自 5 个 CSPRNG 字节：将 40 bit 按
   大端切成 8 组、每组 5 bit，逐组索引字母表。
-- **展示**：大写、按 `XXXX-XXXX` 分组，**只**显示在 Motrix 审批对话框中。
+- **展示**：大写、按 `XXXX-XXXX` 分组，**只**显示在 KAROX 审批对话框中。
   配对码即 PAKE 口令：MUST 绝不以任何形式经任何网络信道传输，MUST 绝不
   写入日志。
 - **输入规范化**（扩展侧，本地校验之前）：去掉 ASCII 连字符与空格；转
@@ -572,7 +572,7 @@ WebSocket 会重置 worker 空闲计时器（见附录 B）；即便 worker 仍�
   重连失败子计数器 MAY 额外存在，但与本全局首配计数器分离、绝不替代它。
   两个客户端限制（每会话 ≤3 轮、本条全局 backoff）都与 server 报告的任何
   `attemptsRemaining` 无关地成立。
-- 该计数器是进程生命周期状态；能重启 Motrix 的同 UID 攻击者不在威胁模型
+- 该计数器是进程生命周期状态；能重启 KAROX 的同 UID 攻击者不在威胁模型
   内（§1.1）。40 bit 码空间、每会话 3 次尝试加上述锁定表，在线猜测者的
   成功概率约为 `3·k / 2^40`（`k` 为会话数）——按上限每天不足约 700 个
   会话，即持续攻击每天约 2·10⁻⁹，且每个会话都需要受害者屏幕上一次新的
@@ -618,7 +618,7 @@ constant-time 验证。成功后回复：
 
 客户端 MUST 在**发送任何其他内容之前**验证 `reconnectAccept.mac`——假
 listener 重放 `/discovery` 数据得不到任何可用信息，且客户端 MUST 把验证
-失败视为“不是我的 Motrix”（清除端口 pin，回退到扫描 / 重新配对；绝不
+失败视为“不是我的 KAROX”（清除端口 pin，回退到扫描 / 重新配对；绝不
 静默重新信任）。
 
 失败行为：对未知 `credentialId` 与错误 MAC，server MUST 表现完全一致——
@@ -672,7 +672,7 @@ origin；Firefox：扩展 ID 参数）。NM host 读取它并铸造一张一次�
    用户、`LocalSystem` 与 `BUILTIN\Administrators` 授权，对无法证明无害的
    ACE 类型一律 fail closed），对记录端口做存活检查（TCP / `/discovery` 探测；
    未认证即足够——MBP1 客户端会在下游自行认证 server），必要时唤醒
-   Motrix，经 `POST /nonce` 取得新 nonce，铸造 ticket，然后应答：
+   KAROX，经 `POST /nonce` 取得新 nonce，铸造 ticket，然后应答：
    `{ "action": "requestPair", "protocolVersion": 1, "port": <n>,
    "nonce": "<...>", "nmTicket": { ... } }`。
 4. 扩展把 ticket 连同 `ticketBindingKey = bindingPub` 放进
