@@ -191,8 +191,8 @@ const EXPECTED_TARGETS: ExpectedTarget[] = [
   },
 ]
 const EXPECTED_APP_PATHS = new Map([
-  ['darwin-arm64', 'release/mac-arm64/Motrix.app'],
-  ['darwin-x64', 'release/mac/Motrix.app'],
+  ['darwin-arm64', 'release/mac-arm64/KAROX.app'],
+  ['darwin-x64', 'release/mac/KAROX.app'],
   ['linux-arm64', 'release/linux-arm64-unpacked'],
   ['linux-x64', 'release/linux-unpacked'],
   ['win32-x64', 'release/win-unpacked'],
@@ -422,7 +422,7 @@ describe('CI and release target matrix contract', () => {
     }
 
     expect(macX64.assetNames(unsafeVersion)).toContain(
-      'Motrix-2.0.0-arm64.1-x64.zip'
+      'KAROX-2.0.0-arm64.1-x64.zip'
     )
     expect(
       macX64.assetNames(unsafeVersion).some((name) => name.includes('arm64'))
@@ -730,7 +730,6 @@ describe('release workflow publication contract', () => {
     for (const output of [
       'container_version',
       'container_prerelease',
-      'container_dockerhub_repository',
       'container_ghcr_repository',
       'container_immutable_tags',
       'container_floating_tags',
@@ -755,9 +754,12 @@ describe('release workflow publication contract', () => {
     expect(jobNeeds(asRecord(jobs.publish, 'publish job'))).toEqual(
       expect.arrayContaining(['preflight', 'assemble'])
     )
-    expect(
-      jobNeeds(asRecord(jobs['publish-feed'], 'publish-feed job'))
-    ).toEqual(expect.arrayContaining(['preflight', 'assemble', 'publish']))
+    expect(jobNeeds(asRecord(jobs['verify-feed'], 'verify-feed job'))).toEqual(
+      expect.arrayContaining(['preflight', 'assemble', 'publish'])
+    )
+    expect(preflightOutputs).not.toHaveProperty(
+      'container_dockerhub_repository'
+    )
   })
 
   it('publishes once, from the publish job, and never on manual dispatch', () => {
@@ -947,7 +949,7 @@ describe('release workflow publication contract', () => {
       'run'
     )
     expect(stagedSmoke).toContain('smoke-server-image.mjs')
-    expect(stagedSmoke).toContain('"$DOCKERHUB_REPOSITORY" "$GHCR_REPOSITORY"')
+    expect(stagedSmoke).toContain('for repository in "$GHCR_REPOSITORY"; do')
     expect(stagedSmoke).not.toContain('--mode health')
     const metadataCommand = stringField(
       buildSteps[
@@ -957,7 +959,7 @@ describe('release workflow publication contract', () => {
     )
     expect(metadataCommand).toContain('container-platform-metadata.mjs create')
     expect(metadataCommand).toContain('--runner-arch')
-    expect(metadataCommand).toContain('--docker-hub-index')
+    expect(metadataCommand).not.toContain('--docker-hub-')
     expect(metadataCommand).toContain('--ghcr-index')
     const metadataUpload = buildSteps[
       buildStepIndex('Upload immutable platform build metadata')
@@ -994,12 +996,13 @@ describe('release workflow publication contract', () => {
     expect(
       finalStepIndex('Create immutable multi-platform indexes')
     ).toBeLessThan(finalStepIndex('Verify immutable publication state'))
+    // GHCR is the only registry, so there is no second registry to repair a
+    // partial publication from: the state is either build or resume.
     expect(
       finalStepIndex('Verify partial immutable source before repair')
-    ).toBeLessThan(finalStepIndex('Repair partial immutable publication'))
-    expect(finalStepIndex('Repair partial immutable publication')).toBeLessThan(
-      finalStepIndex('Verify immutable publication state')
-    )
+    ).toBe(-1)
+    expect(finalStepIndex('Repair partial immutable publication')).toBe(-1)
+    expect(releaseSource).not.toContain("publication_action == 'copy'")
     expect(finalStepIndex('Verify immutable publication state')).toBeLessThan(
       finalStepIndex(
         'Verify anonymous multi-platform index artifacts before signing'
@@ -1030,18 +1033,6 @@ describe('release workflow publication contract', () => {
     expect(createCommand).toContain('AMD64_DIGEST')
     expect(createCommand).toContain('ARM64_DIGEST')
     expect(createCommand).toContain('imagetools create')
-    const repairVerification = stringField(
-      finalSteps[
-        finalStepIndex('Verify partial immutable source before repair')
-      ] as LooseRecord,
-      'run'
-    )
-    expect(repairVerification).toContain('--repository "$source_repository"')
-    expect(repairVerification).toContain(
-      '--platform-metadata "$VERIFIED_METADATA"'
-    )
-    expect(repairVerification).toContain("--format '{{json .SBOM}}'")
-    expect(repairVerification).toContain("--format '{{json .Provenance}}'")
 
     const signatureVerification = finalSteps[
       finalStepIndex('Verify immutable signatures')
@@ -1061,6 +1052,9 @@ describe('release workflow publication contract', () => {
     expect(signatureCommand).toContain('local retry_delay_seconds=10')
     expect(signatureCommand).toContain('cosign verify')
     expect(signatureCommand).toContain('--certificate-identity "$identity"')
+    expect(signatureCommand).toContain(
+      'https://github.com/Karo-02/KAROX/.github/workflows/release.yml@refs/tags/'
+    )
     expect(signatureCommand).toContain(
       "'https://token.actions.githubusercontent.com'"
     )
@@ -1116,7 +1110,7 @@ describe('release workflow publication contract', () => {
       'run'
     )
     expect(publicSmoke).toContain('smoke-server-image.mjs')
-    expect(publicSmoke).toContain('"$DOCKERHUB_REPOSITORY" "$GHCR_REPOSITORY"')
+    expect(publicSmoke).toContain('for repository in "$GHCR_REPOSITORY"; do')
     expect(publicSmoke).toContain('--platform "$PLATFORM"')
     expect(publicSmoke).not.toContain('--mode health')
 
@@ -1146,11 +1140,11 @@ describe('release workflow publication contract', () => {
       .filter(([, job]) => JSON.stringify(job).includes('DOCKERHUB_TOKEN'))
       .map(([name]) => name)
       .sort()
-    expect(jobsWithDockerHubToken).toEqual([
-      'build-container-platform',
-      'promote-container-aliases',
-      'publish-container',
-    ])
+    // KAROX publishes the Server image to GHCR only; no Docker Hub registry,
+    // credential, or tag may reappear.
+    expect(jobsWithDockerHubToken).toEqual([])
+    expect(releaseSource).not.toMatch(/DOCKERHUB|docker\.io|hub\.docker\.com/)
+    expect(releaseSource).not.toContain('Login to Docker Hub')
   })
 
   it('bounds anonymous signature visibility retries and still fails closed', () => {
@@ -1200,8 +1194,7 @@ describe('release workflow publication contract', () => {
         env: {
           ...process.env,
           COSIGN_VERIFY_ERROR: errorPath,
-          DOCKERHUB_REPOSITORY: 'docker.io/motrixapp/motrix-server',
-          GHCR_REPOSITORY: 'ghcr.io/agalwood/motrix-server',
+          GHCR_REPOSITORY: 'ghcr.io/karo-02/karox-server',
           GITHUB_REF_NAME: 'v2.0.0-beta.13',
           MOTRIX_FAKE_COSIGN_COUNT: countPath,
           MOTRIX_FAKE_COSIGN_FAILURES: String(failures),
@@ -1214,7 +1207,7 @@ describe('release workflow publication contract', () => {
     try {
       const converged = runVerification(2)
       expect(converged.status).toBe(0)
-      expect(readFileSync(countPath, 'utf8').trim()).toBe('4')
+      expect(readFileSync(countPath, 'utf8').trim()).toBe('3')
 
       const exhausted = runVerification(100)
       expect(exhausted.status).toBe(1)
@@ -1239,81 +1232,67 @@ describe('release workflow publication contract', () => {
     ).toBe(true)
   })
 
-  it('publishes the generic feed only after GitHub and writes manifests last', () => {
+  it('verifies the GitHub Releases feed after publication without feed credentials', () => {
     const jobs = workflowJobs(releaseWorkflow)
-    const feedJob = asRecord(jobs['publish-feed'], 'publish-feed job')
-    expect(stringField(feedJob, 'environment')).toBe('app-update-feed')
+    // electron-builder publishes through the GitHub provider, so the GitHub
+    // Release is the update feed; no separate generic/R2 feed job may exist.
+    expect(jobs).not.toHaveProperty('publish-feed')
+    expect(releaseSource).not.toMatch(/R2_|dl\.motrix\.app|aws s3/)
+    const publishConfig = asRecord(
+      JSON.parse(readFileSync(path.join(ROOT, 'electron-builder.json'), 'utf8'))
+        .publish,
+      'electron-builder publish config'
+    )
+    expect(publishConfig).toEqual({
+      provider: 'github',
+      owner: 'Karo-02',
+      repo: 'KAROX',
+    })
+
+    const feedJob = asRecord(jobs['verify-feed'], 'verify-feed job')
     expect(stringField(feedJob, 'if')).toContain(
       "startsWith(github.ref, 'refs/tags/v')"
     )
+    expect(feedJob).not.toHaveProperty('environment')
+    expect(asRecord(feedJob.permissions, 'verify-feed permissions')).toEqual({
+      contents: 'read',
+    })
+    expect(JSON.stringify(feedJob)).not.toContain('secrets.')
 
-    const environment = asRecord(feedJob.env, 'publish-feed environment')
-    for (const [name, secret] of [
-      ['AWS_ACCESS_KEY_ID', 'R2_ACCESS_KEY_ID'],
-      ['AWS_SECRET_ACCESS_KEY', 'R2_SECRET_ACCESS_KEY'],
-      ['R2_ACCOUNT_ID', 'R2_ACCOUNT_ID'],
-      ['R2_BUCKET', 'R2_BUCKET'],
-    ] as const) {
-      expect(stringField(environment, name)).toContain(`secrets.${secret}`)
-    }
+    const environment = asRecord(feedJob.env, 'verify-feed environment')
     expect(stringField(environment, 'RELEASE_CHANNEL')).toContain(
       'needs.preflight.outputs.channel'
     )
+    expect(stringField(environment, 'RELEASE_PRERELEASE')).toContain(
+      'needs.preflight.outputs.prerelease'
+    )
 
     const steps = jobSteps(feedJob)
-    const assetsIndex = steps.findIndex(
-      (step) => step.name === 'Upload versioned update assets'
-    )
-    const manifestsIndex = steps.findIndex(
-      (step) => step.name === 'Publish channel manifests'
-    )
-    expect(assetsIndex).toBeGreaterThanOrEqual(0)
-    expect(manifestsIndex).toBeGreaterThan(assetsIndex)
-
-    const assetsCommand = stringField(steps[assetsIndex] as LooseRecord, 'run')
-    expect(assetsCommand).toContain("--exclude '*.yml'")
-    expect(assetsCommand).toContain(`s3://\${R2_BUCKET}/`)
-    expect(assetsCommand).not.toContain('/releases/')
-    const manifestsCommand = stringField(
-      steps[manifestsIndex] as LooseRecord,
+    const visibility = stringField(
+      steps.find(
+        (step) => step.name === 'Verify GitHub Release visibility'
+      ) as LooseRecord,
       'run'
     )
-    expect(manifestsCommand).toContain(`s3://\${R2_BUCKET}/`)
-    expect(manifestsCommand).not.toContain('/releases/')
-    expect(manifestsCommand).toContain("--include 'latest*.yml'")
-    expect(manifestsCommand).toContain("--include 'beta*.yml'")
-    expect(manifestsCommand).toContain("--exclude '*'")
-    expect(manifestsCommand).toContain('no-cache')
+    expect(visibility).toContain('isDraft,isPrerelease')
+    expect(visibility).toContain(`"false \${RELEASE_PRERELEASE}"`)
 
-    const validation = steps.find(
-      (step) => step.name === 'Validate update feed credentials'
+    const verificationCommand = stringField(
+      steps.find(
+        (step) =>
+          step.name === 'Verify channel manifests through GitHub Releases'
+      ) as LooseRecord,
+      'run'
     )
-    const validationCommand = stringField(validation as LooseRecord, 'run')
-    expect(validationCommand).toContain("R2_BUCKET\" != 'motrix-releases'")
-
-    const verification = steps.find(
-      (step) => step.name === 'Verify channel manifests through dl.motrix.app'
+    expect(verificationCommand).toContain(
+      'manifests=(release/latest*.yml release/beta*.yml)'
     )
-    const verificationCommand = stringField(verification as LooseRecord, 'run')
-    expect(verificationCommand).toContain('aws s3api head-object')
-    expect(verificationCommand).toContain('https://dl.motrix.app/releases/')
-    expect(verificationCommand).toContain('sha256sum')
     expect(verificationCommand).toContain('beta) expected_count=4')
     expect(verificationCommand).toContain('stable) expected_count=8')
-
-    const nativeMetadata = steps.find(
-      (step) =>
-        step.name === 'Verify native AppImage update metadata distribution'
-    )
-    const nativeMetadataCommand = stringField(
-      nativeMetadata as LooseRecord,
-      'run'
-    )
-    expect(nativeMetadataCommand).toContain('release/*.AppImage.zsync')
-    expect(nativeMetadataCommand).toContain('dl.motrix.app/releases/')
-    expect(nativeMetadataCommand).toContain(
-      'github.com/agalwood/Motrix/releases/download/'
-    )
+    expect(verificationCommand).toContain('zsyncs=(release/*.AppImage.zsync)')
+    expect(verificationCommand).toContain('gh release download')
+    expect(verificationCommand).toContain('--repo "$GITHUB_REPOSITORY"')
+    expect(verificationCommand).toContain('sha256sum')
   })
 
   it('uploads only stable and beta metadata from target builds', () => {
@@ -1386,10 +1365,13 @@ describe('release workflow publication contract', () => {
     expect(cleanSmokeCommand).toContain('libfuse.so.2')
     expect(cleanSmokeCommand).toContain('--appimage-updateinformation')
     expect(cleanSmokeCommand).toMatch(
-      /--appimage-extract \\\n\s+motrix\.desktop/
+      /--appimage-extract \\\n\s+karox\.desktop/
     )
-    expect(cleanSmokeCommand).toContain('test -f squashfs-root/motrix.desktop')
-    expect(cleanSmokeCommand).not.toContain('app.motrix.native.desktop')
+    expect(cleanSmokeCommand).toContain('test -f squashfs-root/karox.desktop')
+    expect(cleanSmokeCommand).not.toContain('io.github.Karo_02.KAROX.desktop')
+    expect(cleanSmokeCommand).toContain(
+      `gh-releases-zsync|Karo-02|KAROX|\${native_release}|KAROX-*-\${artifact_arch}.AppImage.zsync`
+    )
 
     const upload = buildSteps.find(
       (step) => step.name === 'Upload target release input'

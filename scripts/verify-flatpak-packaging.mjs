@@ -616,7 +616,7 @@ export async function verifyFlatpakPackaging(root = REPO_ROOT) {
       ) &&
       workflow.includes('"$installed_companion" status') &&
       workflow.includes('"$installed_companion" uninstall') &&
-      workflow.includes(`bridge_dir="\${XDG_CONFIG_HOME:?}/motrix/bridge"`) &&
+      workflow.includes(`bridge_dir="\${XDG_CONFIG_HOME:?}/KAROX/bridge"`) &&
       workflow.includes("self.path != '/discovery'") &&
       workflow.includes("self.path != '/nonce'") &&
       workflow.includes("self.headers.get('X-Motrix-Bridge') != '1'") &&
