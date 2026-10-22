@@ -1,16 +1,16 @@
-# 为 Motrix 做贡献
+# 为 KAROX 做贡献
 
 [English](CONTRIBUTING.md) | 简体中文
 
-感谢你参与 Motrix 项目。代码、测试、文档、翻译、Issue 反馈和设计建议都能帮助项目持续改进。
+感谢你参与 KAROX 项目。代码、测试、文档、翻译、Issue 反馈和设计建议都能帮助项目持续改进。
 
 参与项目即表示你同意遵守[行为准则](CODE_OF_CONDUCT.zh-CN.md)。如需报告疑似安全漏洞，请按照[安全策略](SECURITY.zh-CN.md)私密提交；切勿在公开 Issue、Discussion 或 Pull Request 中披露漏洞信息。
 
 ## 选择合适的沟通渠道
 
-- 创建反馈前，请先搜索[现有及已关闭的 Issue](https://github.com/agalwood/Motrix/issues?q=is%3Aissue)。
-- 使用项目的 [Issue 表单](https://github.com/agalwood/Motrix/issues/new/choose)反馈可复现的问题或明确的功能建议。
-- 使用 [GitHub Discussions](https://github.com/agalwood/Motrix/discussions)咨询使用问题、获取帮助，或讨论尚未成熟到可以创建 Issue 的想法。
+- 创建反馈前，请先搜索[现有及已关闭的 Issue](https://github.com/Karo-02/KAROX/issues?q=is%3Aissue)。
+- 使用项目的 [Issue 表单](https://github.com/Karo-02/KAROX/issues/new/choose)反馈可复现的问题或明确的功能建议。
+- 使用 [GitHub Discussions](https://github.com/Karo-02/KAROX/discussions)咨询使用问题、获取帮助，或讨论尚未成熟到可以创建 Issue 的想法。
 - 在投入实现之前，请先讨论重要功能、架构调整、新增依赖和破坏性变更。
 - 每个 Issue 和 Pull Request 应只处理一个明确的问题或功能点。
 
@@ -21,13 +21,13 @@
 如果你没有仓库写入权限，请先 Fork 仓库，再克隆自己的 Fork 并安装依赖：
 
 ```bash
-git clone https://github.com/<your-account>/Motrix.git
-cd Motrix
+git clone https://github.com/<your-account>/KAROX.git
+cd KAROX
 pnpm install
 pnpm start
 ```
 
-默认情况下，`pnpm start` 会使用常规 Motrix 配置目录旁独立的用户数据目录（通常为 `Motrix-dev`），避免开发过程修改已安装应用的数据。如需使用其他目录，请在运行 `pnpm start` 前将 `MOTRIX_USER_DATA` 设为该目录的绝对路径。
+默认情况下，`pnpm start` 会使用常规 KAROX 配置目录旁独立的用户数据目录（通常为 `KAROX-dev`），避免开发过程修改已安装应用的数据。如需使用其他目录，请在运行 `pnpm start` 前将 `KAROX_USER_DATA` 设为该目录的绝对路径。
 
 请从最新的 `main` 创建开发分支，并将 Pull Request 提交到 `main`。`master` 仅保留旧版 v1 代码，已经冻结；请勿向该分支提交新改动。
 
@@ -35,7 +35,7 @@ pnpm start
 
 ## 了解项目架构
 
-Motrix Turbo 采用宿主无关的产品核心，并在其外部提供两种应用宿主：Electron 桌面应用和 Node/Web 服务端。两种运行方式共用同一套渲染层。这样的分层可以复用产品行为，避免 Electron 相关逻辑渗透到服务端，并允许下载引擎在稳定的适配器之后独立替换。
+KAROX 采用宿主无关的产品核心，并在其外部提供两种应用宿主：Electron 桌面应用和 Node/Web 服务端。两种运行方式共用同一套渲染层。这样的分层可以复用产品行为，避免 Electron 相关逻辑渗透到服务端，并允许下载引擎在稳定的适配器之后独立替换。
 
 ### 各层职责
 

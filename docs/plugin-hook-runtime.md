@@ -1,15 +1,15 @@
 # Plugin Hook Runtime Specification
 
-Status: normative for Motrix 2.x plugin Hook execution. Independent design
+Status: normative for KAROX plugin Hook execution. Independent design
 review passed on 2026-08-31.
 
-This document defines how Motrix discovers, activates, schedules, validates,
+This document defines how KAROX discovers, activates, schedules, validates,
 commits, recovers, and observes plugin Hooks. The same rules apply to the
 Electron and Server hosts.
 
 ## 1. Problem statement
 
-Motrix exposes four task lifecycle Hooks: `beforeCreate`, `beforeFinalize`,
+KAROX exposes four task lifecycle Hooks: `beforeCreate`, `beforeFinalize`,
 `afterComplete`, and `onError`. A reliable implementation has to cross several
 boundaries at once: an installed manifest, an inactive or recycled QuickJS
 worker, the SDK object seen by guest code, host capabilities, the task and
@@ -40,7 +40,7 @@ This specification closes the following failure classes:
   permissions.
 - It does not make arbitrary external side effects exactly-once. That is not
   possible across a guest, a remote service, and SQLite without a shared
-  transaction. Motrix provides at-least-once delivery and a stable delivery ID;
+  transaction. KAROX provides at-least-once delivery and a stable delivery ID;
   plugins must use that ID when an external operation needs deduplication.
 - It does not allow a plugin to finalize outside the task save directory or to
   overwrite an unrelated existing path.
@@ -395,7 +395,7 @@ returning an independently validated `upload.wikimedia.org` download URL.
   valid 40-hex or 32-base32 info hash, otherwise
   `urn:motrix:bt:<base64url(taskId)>`. Torrent file paths, raw magnet query
   strings, tracker URLs, and credentials never cross this boundary;
-- `inputFilePath`: the completed artifact currently owned by Motrix;
+- `inputFilePath`: the completed artifact currently owned by KAROX;
 - `filePath`: the proposed final target, retained for SDK 2.0 compatibility;
 - `targetFilePath`: the same proposed target under its explicit name;
 - the complete plugin task snapshot and common context.
@@ -500,7 +500,7 @@ successfully quiesces the engine and every Host-owned writer. A failed engine
 stop or an unaccounted writer fails closed; logging and continuing is forbidden.
 The lease and held no-follow artifact/directory handles remain owned through
 `db_committed` and compensation, and through cleanup for every path cleanup may
-delete. The lease coordinates all Motrix/engine writers; external changes are
+delete. The lease coordinates all KAROX/engine writers; external changes are
 detected by the identity checks below and are never deleted as known data.
 
 A replacement exists only when one plugin produced a regular artifact through
@@ -547,7 +547,7 @@ prepared -> target_staged -> source_preserved? -> target_installed
   -> db_committed -> cleaned
 ```
 
-Before filesystem mutation, Motrix durably writes `prepared` with normalized
+Before filesystem mutation, KAROX durably writes `prepared` with normalized
 paths, case-equivalence decisions, expected strong identities, plan identity,
 the exact staging mapping, rollback path, and metadata operations. The database
 commit/WAL durability point completes before any file action.
@@ -558,7 +558,7 @@ large BitTorrent-directory path. Otherwise the selected artifact is
 materialized under an invocation-private name inside the target filesystem.
 Same-device regular files may hard-link; cross-device files copy. Directories
 copy recursively without following links, use exclusive destination creation,
-fsync every completed file, and fsync directories in postorder. Motrix then
+fsync every completed file, and fsync directories in postorder. KAROX then
 recomputes the complete `ArtifactIdentity`, fsyncs the private item's parent,
 and durably records `target_staged`. Partial file or directory copies are
 private and can never be selected as a target.
@@ -580,7 +580,7 @@ themselves and the parent; directories fsync the renamed root and affected
 parents before `target_installed`. On database failure or recovery compensation,
 the adapter renames that exact identity back no-replace. A cross-device source
 is retained unchanged until `db_committed` and uses the private-copy path.
-When `source == target` and no replacement exists, Motrix revalidates and makes
+When `source == target` and no replacement exists, KAROX revalidates and makes
 that artifact durable, then advances directly from `prepared` to
 `target_installed` without changing a path.
 
@@ -593,7 +593,7 @@ following:
 - the terminal occurrence;
 - journal phase `db_committed`.
 
-Only after that transaction succeeds may Motrix delete the rollback artifact,
+Only after that transaction succeeds may KAROX delete the rollback artifact,
 the now-obsolete original source, target-local temporary files, and unused
 staging. Each deletion first revalidates the current type and full identity
 against the journal through the held handle; mismatch leaves the path untouched
@@ -606,7 +606,7 @@ journal as the quarantine policy requires. Cleanup is idempotent.
 
 If target staging or installation fails, the source is restored from the
 rollback path when necessary and the task remains recoverable. If the database
-commit fails, Motrix removes only a target whose strong identity matches the
+commit fails, KAROX removes only a target whose strong identity matches the
 journal and restores the recorded source. A failed compensation leaves the
 journal for startup recovery and never marks the task completed.
 
@@ -704,7 +704,7 @@ after delivery/dead-letter, with limits of 4,000 rows/4 MiB per plugin and
 40,000 rows/40 MiB globally. The ledger releases exact active bytes on
 compaction/prune and is reconciled from table contents at startup.
 
-If either active quota is exhausted, Motrix does not write the full DTO or an
+If either active quota is exhausted, KAROX does not write the full DTO or an
 ordinary delivery row. The terminal transaction instead updates a fixed-size
 quota tombstone bucket keyed by `(pluginId, hook, reason, UTC day)` with count,
 first/last occurrence ID, and times; one bucket is at most 1 KiB. There are at
@@ -724,7 +724,7 @@ and occurrences still commit. Physical disk failure inside the core reserve is
 a system-wide retryable storage error; it is never attributed to or hidden as a
 plugin delivery result.
 
-`deliveryId` is stable across attempts. Motrix records a receipt only after a
+`deliveryId` is stable across attempts. KAROX records a receipt only after a
 matching Hook exit. A process crash after the guest side effect but before the
 receipt can cause redelivery; plugins that call external systems must use the
 delivery ID with `storage.compareAndSet` or the external system's idempotency
