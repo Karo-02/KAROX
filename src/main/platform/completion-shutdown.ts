@@ -5,6 +5,7 @@ import {
   type CompletionShutdownSnapshot,
   type ShutdownPreparation,
 } from '@core/task/completion-shutdown-controller'
+import { APP_NAME } from '@shared/constants'
 import { Commands } from '@shared/protocol/commands'
 import { Events } from '@shared/protocol/events'
 import { Queries } from '@shared/protocol/queries'
@@ -152,7 +153,7 @@ export function setupCompletionShutdown(
           deps.showMainWindow()
           return dialog.showMessageBox(parent, {
             type: 'warning',
-            title: 'Motrix',
+            title: APP_NAME,
             message: deps.translate(`${KEY_PREFIX[state.action]}.countdown`, {
               seconds: 60,
             }),
@@ -177,7 +178,7 @@ export function setupCompletionShutdown(
         ['preparing', 'requested'].includes(previousPhase)
       ) {
         dialog.showErrorBox(
-          'Motrix',
+          APP_NAME,
           deps.translate(`${KEY_PREFIX[state.action]}.failed`)
         )
       }

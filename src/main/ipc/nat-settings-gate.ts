@@ -1,3 +1,5 @@
+import { APP_NAME } from '@shared/constants'
+
 export interface PrivacyGateInput<T> {
   oldSettings: T
   newSettings: T
@@ -33,7 +35,7 @@ export async function applyNatPrivacyGate<T extends MinimalSettingsShape>(
       title: 'Enable NAT type detection?',
       message: 'NAT type detection uses STUN servers you configure.',
       detail:
-        'When enabled, Motrix will contact the STUN servers you have added. ' +
+        `When enabled, ${APP_NAME} will contact the STUN servers you have added. ` +
         'Each server will see your public IP address. No servers are pre-configured. ' +
         'You can disable this feature at any time.',
     })
@@ -50,7 +52,7 @@ export async function applyNatPrivacyGate<T extends MinimalSettingsShape>(
       title: 'Enable port reachability check?',
       message: 'Port reachability check contacts external services.',
       detail:
-        'When enabled, Motrix will send your public IP and listening port to the ' +
+        `When enabled, ${APP_NAME} will send your public IP and listening port to the ` +
         'HTTPS endpoints you have configured. No endpoints are pre-configured. ' +
         'You can disable this feature at any time.',
     })

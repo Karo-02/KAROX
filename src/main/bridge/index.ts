@@ -54,6 +54,7 @@ import type { PluginHost } from '@core/plugin/host/plugin-host'
 import type { PluginRegistry } from '@core/plugin/plugin-registry'
 import { handleCreateTask } from '@core/task/create-task-handler'
 import { Notifications } from '@motrix/mdxp'
+import { BRAND } from '@shared/brand'
 import { RuntimeEnv } from '@shared/constants/runtime-env'
 import { resolveEnvAlias } from '@shared/lib/env-alias'
 import {
@@ -376,7 +377,7 @@ export async function syncNativeMessagingManifests(args: {
     }
 
     warn(
-      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart Motrix.`
+      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart ${BRAND.productName}.`
     )
     return
   }
@@ -405,7 +406,7 @@ export async function syncNativeMessagingManifests(args: {
     isValidSnapInstanceName(args.snap.instanceName)
   ) {
     warn(
-      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart Motrix.`
+      `Browser Native Messaging registration is blocked by Snap confinement. Run "sudo snap connect ${args.snap.instanceName}:browser-native-messaging", then restart ${BRAND.productName}.`
     )
   }
 }
