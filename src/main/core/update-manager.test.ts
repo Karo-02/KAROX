@@ -530,6 +530,10 @@ function supportInfo(version: string) {
 describe('isVersionAllowedForChannel', () => {
   it.each([
     ['2.1.0', 'stable', true],
+    // KAROX's own version line starts at a stable 1.0.0.
+    ['1.0.0', 'stable', true],
+    ['1.0.0', 'beta', true],
+    ['1.1.0-beta.1', 'stable', false],
     ['2.1.0+build.7', 'stable', true],
     ['2.1.0-beta.1', 'stable', false],
     ['2.1.0-beta.1', 'beta', true],

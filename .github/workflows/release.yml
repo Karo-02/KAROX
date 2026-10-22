@@ -1,16 +1,25 @@
 # KAROX — native multi-platform build and release
 #
-# A tag push builds each platform on a native runner, assembles the five
-# independently produced artifact sets, validates their updater metadata, and
-# publishes exactly once to GitHub Releases of Karo-02/KAROX. That Release is
+# A tag push builds each platform on a native runner, assembles the
+# independently produced artifact sets of the selected platform set, validates
+# their updater metadata, and publishes exactly once to GitHub Releases of
+# Karo-02/KAROX. That Release is
 # also the electron-updater feed (GitHub provider), and the Server image is
 # published to ghcr.io/karo-02/karox-server only. A manual dispatch exercises
 # the same build and assembly path without signing or publishing.
 #
 # Signing policy (.claude/rules/git-workflow.md):
-#   - macOS must be signed and notarized. Without the macos-release-signing
-#     secrets the darwin finalization jobs fail, and because no partial
-#     platform set may be published, the whole tag release stops there.
+#   - macOS is optional. The macos-signing job reads the Apple secrets inside
+#     the macos-release-signing environment and reports only whether all of
+#     them are present (`true`) or none are (`false`); a partial set fails.
+#     With them, the `full` platform set builds, signs, and notarizes both
+#     darwin targets. Without them, preflight selects the explicit
+#     `without-macos` set (scripts/release-platform-set.mjs): the darwin
+#     build and finalize jobs do not exist, assembly and the update-artifact
+#     and feed checks expect no macOS metadata, and preflight refuses release
+#     notes that do not say macOS is not included.
+#   - Every target of the selected set must succeed; a failing Linux or
+#     Windows job still blocks the whole release. No other subset exists.
 #   - Windows is finalized without Authenticode; the release notes must say
 #     so, and preflight refuses notes that do not.
 #
@@ -37,6 +46,14 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      platform_set:
+        description: Desktop platform set to build and assemble (never signed or published)
+        type: choice
+        options:
+          - full
+          - without-macos
+        default: full
 
 permissions:
   contents: read
@@ -46,14 +63,79 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Secrets cannot appear in `if:` expressions, and environment secrets are
+  # visible only to a job that declares that environment. This job declares
+  # macos-release-signing (the same environment the darwin finalize jobs
+  # use), checks the five Apple secrets for presence inside one step, and
+  # exports only a boolean. It has no checkout, runs no project code, and never
+  # prints a value; GitHub would also redact any output equal to a secret.
+  macos-signing:
+    name: Detect macOS signing configuration
+    if: >-
+      github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    environment:
+      name: macos-release-signing
+      deployment: false
+    outputs:
+      available: ${{ steps.detect.outputs.available }}
+    steps:
+      - name: Detect macOS signing secrets
+        id: detect
+        shell: bash
+        env:
+          MAC_CERTS: ${{ secrets.MAC_CERTS }}
+          MAC_CERTS_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+          API_KEY: ${{ secrets.API_KEY }}
+          API_KEY_ID: ${{ secrets.API_KEY_ID }}
+          API_KEY_ISSUER_ID: ${{ secrets.API_KEY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          present=()
+          missing=()
+          for name in MAC_CERTS MAC_CERTS_PASSWORD API_KEY API_KEY_ID API_KEY_ISSUER_ID; do
+            if [[ -n "${!name:-}" ]]; then
+              present+=("$name")
+            else
+              missing+=("$name")
+            fi
+          done
+          if (( ${#missing[@]} == 0 )); then
+            available='true'
+            echo 'macOS signing secrets are configured; releasing the full platform set.'
+          elif (( ${#present[@]} == 0 )); then
+            available='false'
+            echo '::notice title=macOS not included::The macos-release-signing environment has no Apple signing secrets; this release uses the without-macos platform set.'
+          else
+            echo "::error title=Incomplete macOS signing configuration::Add ${missing[*]} to the macos-release-signing environment, or remove all Apple signing secrets to release without macOS." >&2
+            exit 1
+          fi
+          printf 'available=%s\n' "$available" >> "$GITHUB_OUTPUT"
+
   preflight:
     name: Validate release source
+    needs: macos-signing
+    # Tag releases need the signing probe; a manual dispatch skips it and
+    # names its platform set explicitly. Jobs that also run on a manual
+    # dispatch (build, flatpak, assemble) state an explicit status condition,
+    # so the skipped probe upstream of preflight never skips them.
+    if: >-
+      (
+        (github.event_name == 'push' && needs.macos-signing.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && needs.macos-signing.result == 'skipped')
+      ) && !cancelled()
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       prerelease: ${{ steps.metadata.outputs.prerelease }}
       channel: ${{ steps.metadata.outputs.channel }}
+      platform_set: ${{ steps.platforms.outputs.platform_set }}
+      macos: ${{ steps.platforms.outputs.macos }}
+      build_matrix: ${{ steps.platforms.outputs.build_matrix }}
+      finalize_matrix: ${{ steps.platforms.outputs.finalize_matrix }}
       release_notes_path: ${{ steps.release_notes.outputs.path }}
       container_version: ${{ steps.container.outputs.container_version }}
       container_prerelease: ${{ steps.container.outputs.container_prerelease }}
@@ -78,11 +160,22 @@ jobs:
           --package-json package.json
           --github-output "$GITHUB_OUTPUT"
 
+      - name: Resolve release platform set
+        id: platforms
+        env:
+          RELEASE_EVENT_NAME: ${{ github.event_name }}
+          MACOS_SIGNING_AVAILABLE: ${{ needs.macos-signing.outputs.available }}
+          DISPATCH_PLATFORM_SET: ${{ inputs.platform_set }}
+        run: >-
+          node scripts/release-platform-set.mjs
+          --github-output "$GITHUB_OUTPUT"
+
       - name: Validate release notes
         id: release_notes
         shell: bash
         env:
           RELEASE_VERSION: ${{ steps.metadata.outputs.version }}
+          RELEASE_MACOS: ${{ steps.platforms.outputs.macos }}
         run: |
           set -euo pipefail
           if [[ ! "$RELEASE_VERSION" =~ ^[0-9A-Za-z.+-]+$ ]] ||
@@ -104,6 +197,29 @@ jobs:
               "$release_notes_path" >&2
             exit 1
           fi
+          # The without-macos platform set must be disclosed on a line naming
+          # macOS; a full release must not carry that disclosure.
+          macos_disclosure='macos.*not included|not included.*macos'
+          case "$RELEASE_MACOS" in
+            false)
+              if ! grep -qiE "$macos_disclosure" "$release_notes_path"; then
+                printf 'Release notes must disclose that macOS is not included: %s\n' \
+                  "$release_notes_path" >&2
+                exit 1
+              fi
+              ;;
+            true)
+              if grep -qiE "$macos_disclosure" "$release_notes_path"; then
+                printf 'Release notes say macOS is not included, but this release includes macOS: %s\n' \
+                  "$release_notes_path" >&2
+                exit 1
+              fi
+              ;;
+            *)
+              printf 'Unexpected macOS release mode: %s\n' "$RELEASE_MACOS" >&2
+              exit 1
+              ;;
+          esac
           printf 'path=%s\n' "$release_notes_path" >> "$GITHUB_OUTPUT"
 
       - name: Resolve container release metadata
@@ -130,6 +246,7 @@ jobs:
   build:
     name: Build / ${{ matrix.target }}
     needs: preflight
+    if: needs.preflight.result == 'success' && !cancelled()
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     environment:
@@ -137,48 +254,10 @@ jobs:
       deployment: false
     strategy:
       fail-fast: false
+      # scripts/release-platform-set.mjs holds the target table; the
+      # without-macos set omits both darwin entries.
       matrix:
-        include:
-          - target: darwin-arm64
-            os: macos-26
-            platform: darwin
-            arch: arm64
-            rust_target: aarch64-apple-darwin
-            electron_builder_args: --mac --arm64
-            resources_dir: release/mac-arm64/KAROX.app/Contents/Resources
-            app_path: release/mac-arm64/KAROX.app
-          - target: darwin-x64
-            os: macos-26-intel
-            platform: darwin
-            arch: x64
-            rust_target: x86_64-apple-darwin
-            electron_builder_args: --mac --x64
-            resources_dir: release/mac/KAROX.app/Contents/Resources
-            app_path: release/mac/KAROX.app
-          - target: linux-x64
-            os: ubuntu-22.04
-            platform: linux
-            arch: x64
-            rust_target: x86_64-unknown-linux-musl
-            electron_builder_args: --linux deb rpm pacman AppImage --x64
-            resources_dir: release/linux-unpacked/resources
-            app_path: release/linux-unpacked
-          - target: linux-arm64
-            os: ubuntu-22.04-arm
-            platform: linux
-            arch: arm64
-            rust_target: aarch64-unknown-linux-musl
-            electron_builder_args: --linux deb rpm pacman AppImage --arm64
-            resources_dir: release/linux-arm64-unpacked/resources
-            app_path: release/linux-arm64-unpacked
-          - target: win32-x64
-            os: windows-2025
-            platform: win32
-            arch: x64
-            rust_target: x86_64-pc-windows-msvc
-            electron_builder_args: --win --x64
-            resources_dir: release/win-unpacked/resources
-            app_path: release/win-unpacked
+        include: ${{ fromJSON(needs.preflight.outputs.build_matrix) }}
 
     # rustc's musl std is self-contained; overriding the linker with Ubuntu's
     # musl-gcc mixes CRTs and produces binaries that SIGSEGV at load (see
@@ -609,35 +688,10 @@ jobs:
       deployment: false
     strategy:
       fail-fast: false
+      # Darwin entries exist only in the full platform set, which preflight
+      # selects only when every Apple signing secret is configured.
       matrix:
-        include:
-          - target: darwin-arm64
-            os: macos-26
-            platform: darwin
-            arch: arm64
-            signing_environment: macos-release-signing
-            electron_builder_args: --mac --arm64
-            resources_dir: release/mac-arm64/KAROX.app/Contents/Resources
-            app_path: release/mac-arm64/KAROX.app
-            electron_sha256: 2a1d54d0c4c5fd0b16c9627e8d6cd5730ae564f0f3a0bdda7c7f97391069e552
-          - target: darwin-x64
-            os: macos-26-intel
-            platform: darwin
-            arch: x64
-            signing_environment: macos-release-signing
-            electron_builder_args: --mac --x64
-            resources_dir: release/mac/KAROX.app/Contents/Resources
-            app_path: release/mac/KAROX.app
-            electron_sha256: a7c09e80e349ac9efc452c1cf6ae481eae22c3cc0421795a7f520c6086ffc0fb
-          - target: win32-x64
-            os: windows-2025
-            platform: win32
-            arch: x64
-            signing_environment: windows-release-signing
-            electron_builder_args: --win --x64
-            resources_dir: release/win-unpacked/resources
-            app_path: release/win-unpacked
-            electron_sha256: b3405d8847bc5054cd16272f538d22ba5b73032945e85cef26241f7135035278
+        include: ${{ fromJSON(needs.preflight.outputs.finalize_matrix) }}
     env:
       CUSTOM_DMGBUILD_PATH: ''
       ELECTRON_BUILDER_7ZIP_PATH: ''
@@ -914,7 +968,7 @@ jobs:
           EXPECTED_COMMIT: ${{ github.sha }}
           EXPECTED_PLATFORM: ${{ matrix.platform }}
           # Updated only after reviewing the verifier source itself.
-          VERIFIER_SHA256: 4a67461efaa65048f5cca54916c7bf092509f4caee0dc57b71bd84663e70097d
+          VERIFIER_SHA256: 80c0e3ad6fc60f8ea9fc0c28de14f0ad57e5762d53580d2474c13ceebadf7bdf
         run: |
           const crypto = require('node:crypto')
           const fs = require('node:fs')
@@ -1103,7 +1157,7 @@ jobs:
             [[ -n "${!name:-}" ]] || missing+=("$name")
           done
           if (( ${#missing[@]} > 0 )); then
-            echo "::error title=macOS signing required::macOS releases must be signed and notarized (.claude/rules/git-workflow.md). Add ${missing[*]} to the macos-release-signing environment; no partial platform set is published, so this release stops here." >&2
+            echo "::error title=macOS signing required::A release that includes macOS must be signed and notarized (.claude/rules/git-workflow.md), but ${missing[*]} disappeared from the macos-release-signing environment after the signing probe; this release stops here." >&2
             exit 1
           fi
 
@@ -1563,6 +1617,7 @@ jobs:
   flatpak:
     name: Build and validate Flatpak
     needs: preflight
+    if: needs.preflight.result == 'success' && !cancelled()
     uses: ./.github/workflows/flatpak.yml
     with:
       release-version: ${{ needs.preflight.outputs.version }}
@@ -1584,6 +1639,7 @@ jobs:
     env:
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
       RELEASE_CHANNEL: ${{ needs.preflight.outputs.channel }}
+      RELEASE_PLATFORM_SET: ${{ needs.preflight.outputs.platform_set }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1628,6 +1684,7 @@ jobs:
           --output release
           --version "$RELEASE_VERSION"
           --channel "$RELEASE_CHANNEL"
+          --platform-set "$RELEASE_PLATFORM_SET"
 
       - name: Verify update artifacts
         run: >-
@@ -1635,6 +1692,7 @@ jobs:
           -- --version "$RELEASE_VERSION"
           --dir release
           --channel "$RELEASE_CHANNEL"
+          --platform-set "$RELEASE_PLATFORM_SET"
           --require-all
 
       - name: Upload validated release
@@ -2317,6 +2375,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RELEASE_CHANNEL: ${{ needs.preflight.outputs.channel }}
       RELEASE_PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
+      RELEASE_PLATFORM_SET: ${{ needs.preflight.outputs.platform_set }}
     steps:
       - name: Download validated release
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -2346,16 +2405,23 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           manifests=(release/latest*.yml release/beta*.yml)
-          case "$RELEASE_CHANNEL" in
-            beta) expected_count=4 ;;
-            stable) expected_count=8 ;;
+          case "${RELEASE_CHANNEL}:${RELEASE_PLATFORM_SET}" in
+            beta:full) expected_count=4; expected_mac=1 ;;
+            stable:full) expected_count=8; expected_mac=2 ;;
+            beta:without-macos) expected_count=3; expected_mac=0 ;;
+            stable:without-macos) expected_count=6; expected_mac=0 ;;
             *)
-              echo "Unsupported release channel: ${RELEASE_CHANNEL}" >&2
+              echo "Unsupported release channel/platform set: ${RELEASE_CHANNEL}/${RELEASE_PLATFORM_SET}" >&2
               exit 1
               ;;
           esac
           if (( ${#manifests[@]} != expected_count )); then
-            echo "Expected ${expected_count} ${RELEASE_CHANNEL} update manifests, found ${#manifests[@]}" >&2
+            echo "Expected ${expected_count} ${RELEASE_CHANNEL} update manifests for ${RELEASE_PLATFORM_SET}, found ${#manifests[@]}" >&2
+            exit 1
+          fi
+          mac_manifests=(release/*-mac.yml)
+          if (( ${#mac_manifests[@]} != expected_mac )); then
+            echo "Expected ${expected_mac} macOS update manifests for ${RELEASE_PLATFORM_SET}, found ${#mac_manifests[@]}" >&2
             exit 1
           fi
           zsyncs=(release/*.AppImage.zsync)
