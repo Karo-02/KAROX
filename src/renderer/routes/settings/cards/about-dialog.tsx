@@ -13,6 +13,7 @@ import {
   ScrollAreaViewport,
   ScrollBar,
 } from '@renderer/components/ui/scroll-area'
+import { BRAND } from '@shared/brand'
 import { EXTERNAL_URLS } from '@shared/external-urls'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -121,6 +122,24 @@ export function AboutDialog({
                   })}
                 </span>
               </div>
+              <p
+                data-testid="about-credits"
+                className="mt-2 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
+              >
+                <span>{BRAND.attribution}</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  ©{' '}
+                  <a
+                    href={BRAND.copyrightHolderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-foreground outline-none hover:underline hover:underline-offset-4 focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {BRAND.copyrightHolder}
+                  </a>
+                </span>
+              </p>
             </div>
           </div>
 
