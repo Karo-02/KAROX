@@ -1,7 +1,9 @@
 # 第三方资源声明（Third-Party Notices）
 
-Motrix 采用 MIT 许可证发布（详见 `package.json` 与 `LICENSE`）。本项目
-自行编写的源代码整体以 MIT 授权。
+KAROX 采用 MIT 许可证发布（详见 `package.json` 与 `LICENSE`）。本项目
+自行编写的源代码整体以 MIT 授权。KAROX 基于 Dr_rOot 的
+[Motrix](https://github.com/agalwood/Motrix)（同为 MIT 许可），`LICENSE`
+保留了该版权行，并与 KAROX 自身的版权行并列。
 
 但是，**本仓库还包含一部分不在 MIT 许可范围内的第三方资源**。这些资源按各自
 的许可条款使用，清单见下文。若你 fork、二次分发或重新打包本项目，你需自行
@@ -18,7 +20,7 @@ Motrix 采用 MIT 许可证发布（详见 `package.json` 与 `LICENSE`）。本
 `src/renderer/routes/settings/icons/icon-*@1x.webp` 和 `icon-*@2x.webp`。
 
 所提供的素材集未包含作者署名或许可证声明，因此许可证记录为 `NOASSERTION`；
-这些素材并未重新授权为 Motrix 的 MIT 许可。
+这些素材并未重新授权为 KAROX 的 MIT 许可。
 
 ## 玻璃质感速度模式图标（Glassmorphism speed mode icons）
 
@@ -27,7 +29,7 @@ Dashboard 速度模式卡片使用新建的兔子、乌龟和松鼠几何模型�
 六个无损 WebP 资源以 52px 和 104px 保存于
 `src/renderer/routes/dashboard/icons/speed-*@1x.webp` 和 `speed-*@2x.webp`。
 所提供的源文件没有可确认的作者或许可证声明，继承的材质和灯光许可记录为
-`NOASSERTION`，未重新授权为 Motrix 的 MIT 许可。
+`NOASSERTION`，未重新授权为 KAROX 的 MIT 许可。
 
 圆卷尾松鼠的轮廓依据用户提供的参考图重建，该参考图的外部作者和许可尚未确认。
 
@@ -38,7 +40,7 @@ Dashboard 速度模式卡片使用新建的兔子、乌龟和松鼠几何模型�
 
 ## 浏览器扩展安装图标
 
-安装入口使用来自各品牌官方网站和应用的原始图标，保留原始形状与配色；SVG 仅补充无障碍标题。GitHub 按界面主题使用官方提供的黑、白两版。这些品牌素材的权利仍归各自所有者，并未重新授权为 Motrix 的 MIT 许可。
+安装入口使用来自各品牌官方网站和应用的原始图标，保留原始形状与配色；SVG 仅补充无障碍标题。GitHub 按界面主题使用官方提供的黑、白两版。这些品牌素材的权利仍归各自所有者，并未重新授权为 KAROX 的 MIT 许可。
 
 文件位于 `src/renderer/routes/settings/icons/`。
 
@@ -66,7 +68,7 @@ Safari 图标是从 macOS 27.0（26A428）自带的 Safari 27.0 中 `Safari.app/
 - **官方条款：** <https://developer.apple.com/fonts/>
 
 该文件是 macOS 托盘渲染链路的一部分，因此予以保留。但无论它出现在本仓库还是
-应用安装包中，都不会使下游用户获得 Apple 许可条款以外的权利。任何分发 Motrix
+应用安装包中，都不会使下游用户获得 Apple 许可条款以外的权利。任何分发 KAROX
 或其衍生版本的人，都必须自行确认其 Apple 协议或 Apple 另行出具的书面授权涵盖
 相应的分发方式；若不涵盖，则应在分发前取得授权或替换该字体。
 
@@ -91,7 +93,7 @@ Safari 图标是从 macOS 27.0（26A428）自带的 Safari 27.0 中 `Safari.app/
 
 ## GeoIP 数据库（用户自行启用、自行下载）
 
-Motrix Turbo 提供一个可选的 IP→国家查找功能，依赖 **MaxMind GeoLite2-Country**
+KAROX 提供一个可选的 IP→国家查找功能，依赖 **MaxMind GeoLite2-Country**
 数据库。本仓库**不**再分发任何 GeoLite2 数据文件。当用户在 Settings → Advanced
 中启用该功能时，应用从用户选择的源下载 `GeoLite2-Country.mmdb` 并保存在用户数据目录中。
 
@@ -109,7 +111,7 @@ Motrix Turbo 提供一个可选的 IP→国家查找功能，依赖 **MaxMind Ge
 - **P3TERX/GeoLite.mmdb**（<https://github.com/P3TERX/GeoLite.mmdb>）—— 每周
   自动同步上游 MaxMind release 的镜像。
 
-选择任一镜像即表示在 MaxMind 自身许可之外还接受该镜像的条款。Motrix 的 MIT
+选择任一镜像即表示在 MaxMind 自身许可之外还接受该镜像的条款。KAROX 的 MIT
 许可不覆盖数据库内容——后者由 MaxMind / CC BY-SA 4.0 约束。
 
 ---
@@ -123,7 +125,7 @@ Motrix Turbo 提供一个可选的 IP→国家查找功能，依赖 **MaxMind Ge
 - `motrix.scraper-hook`
 - `motrix.url-resolver`
 
-这些扩展由 Motrix 项目自行维护和发布，并不是 npm 第三方依赖。但当前上游扩展包
+这些扩展由上游 Motrix 项目自行维护和发布，并不是 npm 第三方依赖。但当前上游扩展包
 没有携带独立的许可证声明，因此生成的 SBOM 将其许可证记为 `NOASSERTION`，而不会
 擅自认定另一个仓库也受本仓库的 MIT 许可证覆盖。在上游项目发布适用条款之前，
 下游分发者不应自行假定拥有再分发权。由产出扩展包的上游仓库补充许可证信息和

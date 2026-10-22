@@ -1,7 +1,10 @@
 # Third-Party Notices
 
-Motrix is distributed under the MIT license (see `package.json` /
+KAROX is distributed under the MIT license (see `package.json` /
 `LICENSE`). The source code written for this project is MIT-licensed in full.
+KAROX is based on [Motrix](https://github.com/agalwood/Motrix) by Dr_rOot,
+also MIT-licensed; the `LICENSE` file keeps that copyright line next to
+KAROX's own.
 
 However, **this repository also contains third-party assets that are NOT
 covered by the MIT license**. Those assets are used under their own terms and
@@ -23,7 +26,7 @@ and encoded as lossless WebP in
 
 The supplied collection does not include an author attribution or license
 statement. Its license is recorded as `NOASSERTION`; these assets are not
-relicensed under Motrix’s MIT license.
+relicensed under KAROX’s MIT license.
 
 ## Glassmorphism speed mode icons
 
@@ -33,7 +36,7 @@ the supplied Glassmorphism collection's `Add File.blend`. The six lossless WebP
 assets are stored in `src/renderer/routes/dashboard/icons/speed-*@1x.webp` and
 `speed-*@2x.webp` at 52px and 104px. The supplied source has no verified author
 or license declaration; inherited materials and lighting remain `NOASSERTION`
-and are not relicensed under Motrix’s MIT license.
+and are not relicensed under KAROX’s MIT license.
 
 The round curled-tail squirrel silhouette follows a user-supplied reference
 image whose external author and license have not been verified.
@@ -46,7 +49,7 @@ original UI8 license terms.
 
 ## Browser extension install icons
 
-The installation cards use artwork from the brands’ official websites and applications. Original shapes and colors are preserved; SVG files only add accessible titles. GitHub supplies separate black and white variants. These brand assets retain their respective owners’ rights and are not relicensed under Motrix’s MIT license.
+The installation cards use artwork from the brands’ official websites and applications. Original shapes and colors are preserved; SVG files only add accessible titles. GitHub supplies separate black and white variants. These brand assets retain their respective owners’ rights and are not relicensed under KAROX’s MIT license.
 
 Files are under `src/renderer/routes/settings/icons/`.
 
@@ -76,7 +79,7 @@ Brand resources: [Google](https://about.google/brand-resource-center/), [Microso
 
 This file is kept because it is part of the macOS tray rendering path. Its
 presence in this repository and in a packaged application does not grant
-downstream users any rights beyond Apple's terms. Anyone redistributing Motrix
+downstream users any rights beyond Apple's terms. Anyone redistributing KAROX
 or a derivative must independently verify that their Apple agreement or other
 written authorization covers the intended distribution. If it does not, they
 must obtain permission or replace the font before distributing the build.
@@ -104,7 +107,7 @@ libraries linked into their own builds.
 
 ## GeoIP database (opt-in, downloaded by the user)
 
-Motrix Turbo includes an optional IP-to-country lookup feature that depends on
+KAROX includes an optional IP-to-country lookup feature that depends on
 the **MaxMind GeoLite2-Country** database. This repository does **not**
 redistribute any GeoLite2 data file. When the user enables the feature in
 Settings → Advanced, the application downloads `GeoLite2-Country.mmdb` from a
@@ -127,7 +130,7 @@ Default community mirrors that the user can choose:
   automated mirror of the upstream MaxMind release.
 
 Selecting either mirror means accepting that mirror's terms in addition to
-MaxMind's own license. Motrix's MIT license does not extend to the database
+MaxMind's own license. KAROX's MIT license does not extend to the database
 contents — those remain governed by MaxMind / CC BY-SA 4.0.
 
 ---
@@ -142,7 +145,7 @@ application:
 - `motrix.scraper-hook`
 - `motrix.url-resolver`
 
-They are maintained and released by the Motrix project, rather than consumed
+They are maintained and released by the upstream Motrix project, rather than consumed
 as third-party npm dependencies. Their current upstream bundles do not contain
 a standalone license declaration, so the generated SBOM records their license
 as `NOASSERTION` instead of assuming that this repository's MIT license applies
