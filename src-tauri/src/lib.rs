@@ -1,4 +1,6 @@
+pub mod clipboard;
 mod sidecar;
+pub mod tray;
 pub mod window;
 
 use sidecar::SidecarManager;
@@ -27,6 +29,12 @@ pub fn run() {
       if let Some(main_win) = app.get_webview_window("main") {
         window::apply_native_window_vibrancy(&main_win);
       }
+
+      // Setup native system tray
+      let _ = tray::setup_tray(app.handle());
+
+      // Start zero-overhead Win32 clipboard listener
+      clipboard::start_clipboard_monitor(app.handle().clone());
 
       // Start the host-neutral Node Core sidecar
       let state = app.state::<SidecarManager>();
