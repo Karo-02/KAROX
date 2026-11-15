@@ -1868,6 +1868,8 @@ async function initializeMainProcess(): Promise<void> {
     if (mainWindowPlan.create) {
       windowManager.open('main', { show: mainWindowPlan.show })
     }
+    // Pre-warm the add-task window so clipboard links and protocol clicks open instantly (<20ms)
+    windowManager.precreate('add-task')
   } else {
     const disposeDisclaimerIpc = registerDisclaimerIpc({
       gate,
@@ -1901,6 +1903,7 @@ async function initializeMainProcess(): Promise<void> {
   if (!mainProcessWork.isAccepting()) return
   syncAutoLaunch(settingsManager.getApp().launchAtStartup)
   protocolManager.register()
+  windowManager?.precreate('add-task')
   runShellAsyncWork('legacy profile follow-up', () =>
     legacyProfileMigration.runPostReady()
   )

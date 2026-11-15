@@ -72,6 +72,8 @@ vi.mock('electron', () => {
     setMenuBarVisibility = vi.fn()
     setTitleBarOverlay = vi.fn()
     setWindowButtonVisibility = vi.fn()
+    setAlwaysOnTop = vi.fn()
+    moveTop = vi.fn()
     center = vi.fn()
     on = vi.fn().mockReturnThis()
     onceListeners: Record<string, ((...args: unknown[]) => void)[]> = {}
@@ -1027,6 +1029,36 @@ describe('WindowManager', () => {
     expect(sendMock).toHaveBeenCalledWith(Events.SetAddTaskMode, {
       mode: 'torrent',
     })
+    vi.useRealTimers()
+  })
+
+  it('guarantees foreground focus on Windows by temporarily setting always-on-top for add-task', () => {
+    vi.useFakeTimers()
+    const sm = createMockSettingsManager()
+    const wm = new WindowManager({
+      settingsManager: sm,
+      preloadPath: '/fake/preload.cjs',
+      loadUrl: vi.fn(),
+      platform: 'win32',
+    })
+
+    wm.open('add-task')
+    const win = wm.get('add-task')
+    expect(win).not.toBeNull()
+    if (!win) return
+
+    const setAlwaysOnTop = win.setAlwaysOnTop as ReturnType<typeof vi.fn>
+    const focus = win.focus as ReturnType<typeof vi.fn>
+    setAlwaysOnTop.mockClear()
+    focus.mockClear()
+
+    wm.show('add-task')
+
+    expect(setAlwaysOnTop).toHaveBeenCalledWith(true, 'screen-saver')
+    expect(focus).toHaveBeenCalled()
+
+    vi.advanceTimersByTime(200)
+    expect(setAlwaysOnTop).toHaveBeenCalledWith(false)
     vi.useRealTimers()
   })
 })

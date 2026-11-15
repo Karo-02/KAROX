@@ -130,7 +130,19 @@ export class WindowManager {
     }
 
     win.show()
-    win.focus()
+    const platform = this.deps.platform ?? process.platform
+    if (platform === 'win32' && id === 'add-task') {
+      win.setAlwaysOnTop(true, 'screen-saver')
+      win.focus()
+      win.moveTop?.()
+      setTimeout(() => {
+        if (!win.isDestroyed()) {
+          win.setAlwaysOnTop(false)
+        }
+      }, 200)
+    } else {
+      win.focus()
+    }
 
     if (options && id === 'add-task') {
       setTimeout(() => {
