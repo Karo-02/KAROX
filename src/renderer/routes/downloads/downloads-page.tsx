@@ -41,6 +41,7 @@ import { StatusTitleMenu } from './status-title-menu'
 import { useDownloadsSelection } from './store'
 import { TaskInspectorDrawer } from './task-inspector-drawer'
 import { TaskListPanel } from './task-list-panel'
+import { TaskStatusDialog } from './task-status-dialog'
 import { useDownloadsView } from './view-preferences'
 
 interface ActiveDeepLink {
@@ -332,6 +333,22 @@ export function DownloadsPage() {
   const committedIds = useDownloadsSelection(
     (state) => state.committedSelectedIds
   )
+  const singleSelectedTask = useMemo(() => {
+    if (committedIds.size !== 1) return null
+    const [id] = committedIds
+    return tasks.find((t) => t.id === id) ?? null
+  }, [committedIds, tasks])
+
+  const isMultiSelection = committedIds.size > 1
+
+  useLayoutEffect(() => {
+    // Clearing selection closes the inspector. Selecting another task later
+    // must not reopen it without an explicit request to view its details.
+    if (inspectorVisible && committedIds.size === 0) {
+      useDownloadsView.getState().setInspectorVisible(false)
+    }
+  }, [inspectorVisible, committedIds.size])
+
   // Mirror useTaskInspectorState's open condition so scroll space is only
   // reserved while the drawer actually overlays the page.
   const inspectorOpen = useMemo(
@@ -448,12 +465,22 @@ export function DownloadsPage() {
           {taskList}
         </PanelShell>
       </div>
-      <TaskInspectorDrawer
-        selection={useDownloadsSelection}
-        tasks={tasks}
-        container={container}
-        onDismiss={removeTaskQuery}
+      <TaskStatusDialog
+        task={singleSelectedTask}
+        open={Boolean(inspectorVisible && singleSelectedTask)}
+        onOpenChange={(open) => {
+          useDownloadsView.getState().setInspectorVisible(open)
+          if (!open) removeTaskQuery()
+        }}
       />
+      {isMultiSelection && (
+        <TaskInspectorDrawer
+          selection={useDownloadsSelection}
+          tasks={tasks}
+          container={container}
+          onDismiss={removeTaskQuery}
+        />
+      )}
     </div>
   )
 }

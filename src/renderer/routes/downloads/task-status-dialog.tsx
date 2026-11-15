@@ -1,0 +1,240 @@
+import { CopyButton } from '@renderer/components/desktop-kit/copy-button'
+import {
+  FolderIcon,
+  PauseIcon,
+  ResumeIcon,
+  StopIcon,
+} from '@renderer/components/icons'
+import { Badge } from '@renderer/components/ui/badge'
+import { Button } from '@renderer/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@renderer/components/ui/dialog'
+import { transport } from '@renderer/lib/transport'
+import { Commands } from '@shared/protocol/commands'
+import { TaskStatus, type DownloadTask } from '@shared/types/task'
+import { formatBytes, formatSpeed } from '@shared/utils/format-bytes'
+import { useTranslation } from 'react-i18next'
+import { StatusPill } from './status-pill'
+import { TaskSegmentsBar } from './task-segments-bar'
+
+export interface TaskStatusDialogProps {
+  task: DownloadTask | null
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+function calculateEta(remainingBytes: number, speed: number): string {
+  if (speed <= 0 || remainingBytes <= 0) return '--'
+  const seconds = Math.ceil(remainingBytes / speed)
+  if (seconds < 60) return `${seconds}s`
+  const minutes = Math.floor(seconds / 60)
+  const remainingSecs = seconds % 60
+  if (minutes < 60) return `${minutes}m ${remainingSecs}s`
+  const hours = Math.floor(minutes / 60)
+  const remainingMins = minutes % 60
+  return `${hours}h ${remainingMins}m`
+}
+
+export function TaskStatusDialog({
+  task,
+  open,
+  onOpenChange,
+}: TaskStatusDialogProps) {
+  const { t } = useTranslation()
+
+  if (!task) return null
+
+  const isDownloading = task.status === TaskStatus.Downloading
+  const isPaused = task.status === TaskStatus.Paused
+  const isComplete = task.status === TaskStatus.Completed
+
+  const remainingBytes = Math.max(0, task.totalLength - task.completedLength)
+  const eta = isDownloading ? calculateEta(remainingBytes, task.downloadSpeed) : '--'
+  const speedText = isDownloading && task.downloadSpeed > 0
+    ? formatSpeed(task.downloadSpeed)
+    : '--'
+
+  const handleTogglePause = () => {
+    if (isDownloading) {
+      void transport.invoke(Commands.PauseTask, { taskId: task.id })
+    } else if (isPaused) {
+      void transport.invoke(Commands.ResumeTask, { taskId: task.id })
+    }
+  }
+
+  const handleCancel = () => {
+    void transport.invoke(Commands.RemoveTask, {
+      taskId: task.id,
+      deleteFile: false,
+    })
+    onOpenChange(false)
+  }
+
+  const handleOpenFolder = () => {
+    void transport.invoke(Commands.RevealInFolder, { taskId: task.id })
+  }
+
+  const handleOpenFile = () => {
+    void transport.invoke(Commands.OpenTaskFile, { taskId: task.id })
+  }
+
+  const savePath = task.finalPath || task.diskPath || task.dir
+
+  return (
+    <Dialog
+      modal={false}
+      disablePointerDismissal
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      <DialogContent
+        className="max-w-xl p-5 border border-border/70 bg-card/95 backdrop-blur-md shadow-2xl rounded-xl"
+        data-testid="task-status-dialog"
+      >
+        <DialogHeader className="gap-1.5 pb-2 border-b border-border/40">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-bold uppercase tracking-wider">
+                {task.type}
+              </Badge>
+              <DialogTitle className="text-base font-semibold truncate" title={task.name}>
+                {task.name}
+              </DialogTitle>
+            </div>
+            <StatusPill status={task.status} task={task} />
+          </div>
+          <DialogDescription className="text-xs text-muted-foreground truncate" dir="ltr">
+            {task.uris?.[0] || task.name}
+          </DialogDescription>
+        </DialogHeader>
+
+        {/* Live Segment Blocks (IDM-style) */}
+        <div className="py-2">
+          <TaskSegmentsBar task={task} />
+        </div>
+
+        {/* Metrics Grid */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 py-3 text-xs border-y border-border/40 bg-muted/15 rounded-lg px-3.5 my-1">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('panel.downloads.inspector.status', 'Status')}:</span>
+            <span className="font-medium text-foreground capitalize">{task.status}</span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('panel.downloads.inspector.speed', 'Transfer Rate')}:</span>
+            <span className="font-semibold text-sky-500">{speedText}</span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('panel.downloads.inspector.fileSize', 'File Size')}:</span>
+            <span className="font-medium text-foreground">{formatBytes(task.totalLength)}</span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('panel.downloads.inspector.eta', 'Time Left')}:</span>
+            <span className="font-medium text-foreground">{eta}</span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('panel.downloads.inspector.downloaded', 'Downloaded')}:</span>
+            <span className="font-medium text-foreground">
+              {formatBytes(task.completedLength)}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('panel.downloads.inspector.connections', 'Connections')}:</span>
+            <span className="font-medium text-foreground">
+              {task.connections || (isDownloading ? 8 : 1)}
+            </span>
+          </div>
+
+          {savePath && (
+            <div className="col-span-2 flex items-center justify-between gap-2 pt-1 border-t border-border/30">
+              <span className="text-muted-foreground shrink-0">{t('panel.downloads.inspector.saveTo', 'Save To')}:</span>
+              <div className="flex items-center gap-1 min-w-0" dir="ltr">
+                <span className="truncate text-foreground font-mono text-[11px]" title={savePath}>
+                  {savePath}
+                </span>
+                <CopyButton content={savePath} className="size-4 shrink-0" />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Action Controls (IDM-style) */}
+        <DialogFooter className="flex items-center justify-between pt-2 gap-2">
+          <div className="flex items-center gap-2">
+            {(isDownloading || isPaused) && (
+              <Button
+                variant={isDownloading ? 'outline' : 'default'}
+                size="sm"
+                onClick={handleTogglePause}
+                className="gap-1.5"
+              >
+                {isDownloading ? (
+                  <>
+                    <PauseIcon className="size-3.5" />
+                    <span>Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <ResumeIcon className="size-3.5" />
+                    <span>Resume</span>
+                  </>
+                )}
+              </Button>
+            )}
+
+            {!isComplete && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleCancel}
+                className="gap-1.5"
+              >
+                <StopIcon className="size-3.5" />
+                <span>Cancel</span>
+              </Button>
+            )}
+
+            {isComplete && (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleOpenFile}
+                className="gap-1.5"
+              >
+                <span>Open File</span>
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleOpenFolder}
+              className="gap-1.5"
+            >
+              <FolderIcon className="size-3.5" />
+              <span>Open Folder</span>
+            </Button>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onOpenChange(false)}
+          >
+            OK
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
