@@ -36,7 +36,7 @@ function calculateEta(remainingBytes: number, speed: number): string {
   const minutes = Math.floor(seconds / 60)
   const remainingSecs = seconds % 60
   if (minutes < 60) return `${minutes}m ${remainingSecs}s`
-  const hours = Math.floor(minutes / 60)
+  const hours = Math.floor(seconds / 60)
   const remainingMins = minutes % 60
   return `${hours}h ${remainingMins}m`
 }
@@ -54,7 +54,16 @@ export function TaskStatusDialog({
   const isPaused = task.status === TaskStatus.Paused
   const isComplete = task.status === TaskStatus.Completed
 
-  const remainingBytes = Math.max(0, task.totalLength - task.completedLength)
+  const total =
+    task.totalBytes ||
+    (task as unknown as { totalLength?: number }).totalLength ||
+    0
+  const downloaded =
+    task.downloadedBytes ||
+    (task as unknown as { completedLength?: number }).completedLength ||
+    0
+
+  const remainingBytes = Math.max(0, total - downloaded)
   const eta = isDownloading
     ? calculateEta(remainingBytes, task.downloadSpeed)
     : '--'
@@ -87,122 +96,127 @@ export function TaskStatusDialog({
     void transport.invoke(Commands.OpenTaskFile, { taskId: task.id })
   }
 
-  const savePath = task.finalPath || task.diskPath || task.dir
+  const savePath = task.finalPath || task.diskPath || task.saveDir
 
   return (
-    <Dialog
-      modal={false}
-      disablePointerDismissal
-      open={open}
-      onOpenChange={onOpenChange}
-    >
+    <Dialog modal={true} open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-xl p-5 border border-border/70 bg-card/95 backdrop-blur-md shadow-2xl rounded-xl"
+        className="max-w-xl p-5 border border-border/80 bg-[#131418] text-foreground shadow-[0_20px_60px_rgba(0,0,0,0.85)] rounded-xl outline-none"
+        overlayClassName="bg-black/75 backdrop-blur-xs"
         data-testid="task-status-dialog"
       >
-        <DialogHeader className="gap-1.5 pb-2 border-b border-border/40">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0">
+        <DialogHeader className="gap-2 pb-3 border-b border-border/50 pe-8">
+          <div className="flex items-center justify-between gap-3 min-w-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <Badge
                 variant="outline"
-                className="text-[10px] px-1.5 py-0 font-bold uppercase tracking-wider"
+                className="text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider shrink-0 bg-secondary/50"
               >
                 {task.type}
               </Badge>
               <DialogTitle
-                className="text-base font-semibold truncate"
+                className="text-base font-semibold truncate text-foreground"
                 title={task.name}
               >
                 {task.name}
               </DialogTitle>
             </div>
-            <StatusPill status={task.status} task={task} />
+            <div className="shrink-0">
+              <StatusPill status={task.status} task={task} />
+            </div>
           </div>
           <DialogDescription
-            className="text-xs text-muted-foreground truncate"
+            className="text-xs text-muted-foreground/80 truncate font-mono"
             dir="ltr"
           >
             {task.uris?.[0] || task.name}
           </DialogDescription>
         </DialogHeader>
 
-        {/* Live Segment Blocks (IDM-style) */}
-        <div className="py-2">
+        {/* Live IDM-style Speed Progress Bar */}
+        <div className="py-2.5">
           <TaskSegmentsBar task={task} />
         </div>
 
         {/* Metrics Grid */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 py-3 text-xs border-y border-border/40 bg-muted/15 rounded-lg px-3.5 my-1">
-          <div className="flex justify-between">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 py-3 text-xs border border-border/60 bg-zinc-950/70 rounded-lg px-4 my-1">
+          <div className="flex justify-between items-center">
             <span className="text-muted-foreground">
               {t('panel.downloads.inspector.status', 'Status')}:
             </span>
-            <span className="font-medium text-foreground capitalize">
+            <span className="font-semibold text-foreground capitalize">
               {task.status}
             </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center">
             <span className="text-muted-foreground">
               {t('panel.downloads.inspector.speed', 'Transfer Rate')}:
             </span>
-            <span className="font-semibold text-sky-500">{speedText}</span>
+            <span className="font-bold text-sky-400 font-mono">
+              {speedText}
+            </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center">
             <span className="text-muted-foreground">
               {t('panel.downloads.inspector.fileSize', 'File Size')}:
             </span>
-            <span className="font-medium text-foreground">
-              {formatBytes(task.totalLength)}
+            <span className="font-semibold text-foreground font-mono">
+              {formatBytes(total)}
             </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center">
             <span className="text-muted-foreground">
               {t('panel.downloads.inspector.eta', 'Time Left')}:
             </span>
-            <span className="font-medium text-foreground">{eta}</span>
+            <span className="font-semibold text-foreground font-mono">
+              {eta}
+            </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center">
             <span className="text-muted-foreground">
               {t('panel.downloads.inspector.downloaded', 'Downloaded')}:
             </span>
-            <span className="font-medium text-foreground">
-              {formatBytes(task.completedLength)}
+            <span className="font-semibold text-emerald-400 font-mono">
+              {formatBytes(downloaded)}
             </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center">
             <span className="text-muted-foreground">
               {t('panel.downloads.inspector.connections', 'Connections')}:
             </span>
-            <span className="font-medium text-foreground">
+            <span className="font-semibold text-foreground font-mono">
               {task.connections || (isDownloading ? 8 : 1)}
             </span>
           </div>
 
           {savePath && (
-            <div className="col-span-2 flex items-center justify-between gap-2 pt-1 border-t border-border/30">
+            <div className="col-span-2 flex items-center justify-between gap-2 pt-2 border-t border-border/40">
               <span className="text-muted-foreground shrink-0">
                 {t('panel.downloads.inspector.saveTo', 'Save To')}:
               </span>
-              <div className="flex items-center gap-1 min-w-0" dir="ltr">
+              <div className="flex items-center gap-1.5 min-w-0" dir="ltr">
                 <span
-                  className="truncate text-foreground font-mono text-[11px]"
+                  className="truncate text-foreground/90 font-mono text-[11px]"
                   title={savePath}
                 >
                   {savePath}
                 </span>
-                <CopyButton content={savePath} className="size-4 shrink-0" />
+                <CopyButton
+                  content={savePath}
+                  className="size-4 shrink-0 text-muted-foreground hover:text-foreground"
+                />
               </div>
             </div>
           )}
         </div>
 
         {/* Action Controls (IDM-style) */}
-        <DialogFooter className="flex items-center justify-between pt-2 gap-2">
+        <DialogFooter className="flex items-center justify-between pt-3 gap-2">
           <div className="flex items-center gap-2">
             {(isDownloading || isPaused) && (
               <Button
@@ -260,9 +274,10 @@ export function TaskStatusDialog({
           </div>
 
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => onOpenChange(false)}
+            className="px-5"
           >
             OK
           </Button>

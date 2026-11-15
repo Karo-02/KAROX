@@ -10,6 +10,7 @@ export interface WindowMaximizedChangedPayload {
 }
 
 export const Events = {
+  LinkAccumulatorUpdated: 'event:linkAccumulatorUpdated',
   CompletionShutdownChanged: 'event:completionShutdownChanged',
   TaskUpdated: 'event:taskUpdated',
   TaskFilesUpdated: 'event:taskFilesUpdated',

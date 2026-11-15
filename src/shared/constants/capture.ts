@@ -69,6 +69,9 @@ export const DEFAULT_CAPTURE_FILE_TYPES: readonly string[] = [
 /** Interval for a host clipboard monitor's polling. */
 export const CLIPBOARD_POLL_MS = 1000
 
+/** Fast high-responsiveness interval for desktop clipboard capture (<200ms target). */
+export const CLIPBOARD_POLL_MS_DESKTOP = 150
+
 /** How long a browser capture may wait for the user's decision. */
 export const CAPTURE_TIMEOUT_MS = 600_000
 

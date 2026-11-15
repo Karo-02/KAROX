@@ -21,12 +21,12 @@ describe('TaskStatusDialog (IDM-style)', () => {
     name: 'ubuntu-24.04-desktop.iso',
     type: TaskType.Http,
     status: TaskStatus.Downloading,
-    totalLength: 5 * 1024 * 1024 * 1024, // 5 GB
-    completedLength: 2.5 * 1024 * 1024 * 1024, // 2.5 GB (50%)
+    totalBytes: 5 * 1024 * 1024 * 1024, // 5 GB
+    downloadedBytes: 2.5 * 1024 * 1024 * 1024, // 2.5 GB (50%)
     downloadSpeed: 10 * 1024 * 1024, // 10 MB/s
     uploadSpeed: 0,
     connections: 8,
-    dir: 'C:\\Downloads',
+    saveDir: 'C:\\Downloads',
   })
 
   it('renders file name, progress and action buttons when open', () => {
@@ -46,7 +46,8 @@ describe('TaskStatusDialog (IDM-style)', () => {
     render(<TaskStatusDialog task={task} open={true} onOpenChange={vi.fn()} />)
 
     expect(screen.getByTestId('task-segments-bar')).toBeInTheDocument()
-    expect(screen.getByText(/8 connections/i)).toBeInTheDocument()
+    expect(screen.getByText(/Connection Threads/i)).toBeInTheDocument()
+    expect(screen.getByText(/50\.0%/i)).toBeInTheDocument()
   })
 
   it('does not render dialog content when closed', () => {

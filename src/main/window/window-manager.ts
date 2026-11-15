@@ -131,7 +131,10 @@ export class WindowManager {
 
     win.show()
     const platform = this.deps.platform ?? process.platform
-    if (platform === 'win32' && id === 'add-task') {
+    if (
+      platform === 'win32' &&
+      (id === 'add-task' || id === 'batch-download')
+    ) {
       win.setAlwaysOnTop(true, 'screen-saver')
       win.focus()
       win.moveTop?.()
@@ -140,11 +143,11 @@ export class WindowManager {
           win.setAlwaysOnTop(false)
         }
       }, 200)
-    } else {
+    } else if (id !== 'floating-badge') {
       win.focus()
     }
 
-    if (options && id === 'add-task') {
+    if (options && (id === 'add-task' || id === 'batch-download')) {
       setTimeout(() => {
         if (!win.isDestroyed()) {
           win.webContents.send(Events.SetAddTaskMode, options)

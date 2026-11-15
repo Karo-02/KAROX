@@ -123,6 +123,9 @@ export interface QueryContext {
   getDirectResourceProxyOptions: DirectResourceProxyOptionsProvider
   /** Pending link batches (`ListPendingLinkBatches`, `ProbeLinkBatchItems`). */
   linkBatch: LinkBatchHandlerDeps
+  linkAccumulator?: {
+    getAccumulatedUrls(): string[]
+  }
 }
 
 export function buildQueryHandlers(ctx: QueryContext): QueryHandlerMap {
@@ -220,6 +223,9 @@ export function buildQueryHandlers(ctx: QueryContext): QueryHandlerMap {
     },
 
     [Queries.GetUpdateState]: async () => updateManager.getState(),
+
+    [Queries.GetAccumulatedLinks]: async () =>
+      ctx.linkAccumulator?.getAccumulatedUrls() ?? [],
 
     [Queries.GetSystemProxy]: async () => {
       // The default session carries Motrix's explicit app-update route, which

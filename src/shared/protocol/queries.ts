@@ -1,4 +1,5 @@
 export const Queries = {
+  GetAccumulatedLinks: 'query:getAccumulatedLinks',
   GetCompletionShutdown: 'query:getCompletionShutdown',
   GetDownloadsSettingsDraft: 'query:getDownloadsSettingsDraft',
   GetDisclaimerState: 'query:getDisclaimerState',

@@ -1,7 +1,7 @@
 import { ClipboardCapturePolicy } from '@core/capture/clipboard-capture-policy'
 import type { EventBus } from '@core/events/event-bus'
 import type { Logger } from '@core/logger'
-import { CLIPBOARD_POLL_MS } from '@shared/constants/capture'
+import { CLIPBOARD_POLL_MS_DESKTOP } from '@shared/constants/capture'
 import { Events } from '@shared/protocol/events'
 import type { AddTaskIntent } from '@shared/schemas/add-task'
 import type { AppSettings, MotrixAppSettings } from '@shared/types/settings'
@@ -27,8 +27,10 @@ export interface ClipboardMonitorDeps {
     'clipboardMonitoring' | 'clipboardFileTypes'
   >
   listTasks: () => readonly Pick<DownloadTask, 'uris'>[]
-  /** True while the add-task window is shown; copies are ignored then. */
-  isAddTaskWindowVisible: () => boolean
+  /** True while the add-task window is shown; copies are ignored then unless allowAccumulation is true. */
+  isAddTaskWindowVisible?: () => boolean
+  /** When true, allows copying subsequent links to accumulate even while add-task is visible. */
+  allowAccumulation?: boolean
   openCapture: (request: ClipboardCaptureRequest) => void | Promise<void>
   /** Receives no clipboard text or links. */
   log: Pick<Logger, 'debug' | 'warn'>
@@ -74,7 +76,7 @@ export function setupClipboardMonitor(
   const readText = deps.readClipboardText ?? (() => clipboard.readText())
   const isAppFocused =
     deps.isAppFocused ?? (() => BrowserWindow.getFocusedWindow() !== null)
-  const pollMs = deps.pollMs ?? CLIPBOARD_POLL_MS
+  const pollMs = deps.pollMs ?? CLIPBOARD_POLL_MS_DESKTOP
   const policy = new ClipboardCapturePolicy({
     listTasks: deps.listTasks,
     log: deps.log,
@@ -108,7 +110,11 @@ export function setupClipboardMonitor(
     const text = await read()
     if (runGeneration !== generation) return
     if (text === null || text.length === 0) return
-    if (isAppFocused() || deps.isAddTaskWindowVisible()) {
+    if (isAppFocused()) {
+      policy.observe(text)
+      return
+    }
+    if (deps.isAddTaskWindowVisible?.() && !deps.allowAccumulation) {
       policy.observe(text)
       return
     }

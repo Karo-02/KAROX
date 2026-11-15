@@ -24,6 +24,18 @@ const AddTaskWindow = lazy(() =>
   }))
 )
 
+const BatchDownloadWindow = lazy(() =>
+  import('./windows/batch-download-window').then((m) => ({
+    default: m.BatchDownloadWindow,
+  }))
+)
+
+const FloatingBadgeWindow = lazy(() =>
+  import('./windows/floating-badge-window').then((m) => ({
+    default: m.FloatingBadgeWindow,
+  }))
+)
+
 const OnboardingWindow = lazy(() =>
   import('./windows/onboarding-window').then((module) => ({
     default: module.OnboardingWindow,
@@ -42,7 +54,11 @@ const windowId: RendererWindowId =
     ? 'add-task'
     : windowParam === 'onboarding'
       ? 'onboarding'
-      : 'main'
+      : windowParam === 'batch-download'
+        ? 'batch-download'
+        : windowParam === 'floating-badge'
+          ? 'floating-badge'
+          : 'main'
 
 document.documentElement.classList.add(`platform-${transport.platform}`)
 document.documentElement.classList.add(`window-${windowId}`)
@@ -85,6 +101,22 @@ async function startRenderer(rootContainer: HTMLElement): Promise<void> {
       <Root>
         <Suspense>
           <AddTaskWindow />
+        </Suspense>
+      </Root>
+    )
+  } else if (windowId === 'batch-download') {
+    root.render(
+      <Root>
+        <Suspense>
+          <BatchDownloadWindow />
+        </Suspense>
+      </Root>
+    )
+  } else if (windowId === 'floating-badge') {
+    root.render(
+      <Root syncSettings={false}>
+        <Suspense>
+          <FloatingBadgeWindow />
         </Suspense>
       </Root>
     )
