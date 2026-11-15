@@ -64,7 +64,17 @@ export async function handleMenuClick(
   deps: MenuClickDeps
 ): Promise<void> {
   if (!supportsBackendConnections()) return
-  const url = info.linkUrl ?? info.srcUrl
+  let url = info.linkUrl ?? info.srcUrl
+  if (!url && typeof info.selectionText === 'string') {
+    const match = info.selectionText
+      .trim()
+      .match(
+        /(?:https?:\/\/[^\s<>"'{}|\\^`]+|magnet:\?xt=urn:btih:[a-zA-Z0-9]{32,40}[^\s<>"'{}|\\^`]*)/i
+      )
+    if (match) {
+      url = match[0]
+    }
+  }
   const referrer =
     typeof info.pageUrl === 'string' ? { referrer: info.pageUrl } : {}
   const tabTitle = typeof tab?.title === 'string' ? { tabTitle: tab.title } : {}
@@ -135,7 +145,7 @@ export function registerContextMenu(deps: MenuClickDeps): void {
     browser.contextMenus.create({
       id: MENU_ID,
       ...properties,
-      contexts: ['link', 'image', 'video', 'audio'],
+      contexts: ['link', 'image', 'video', 'audio', 'selection'],
     })
   })
 }

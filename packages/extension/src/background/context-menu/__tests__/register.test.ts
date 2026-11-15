@@ -205,7 +205,7 @@ describe('updateContextMenuTitle', () => {
       expect(extensionBrowser.contextMenus.create).toHaveBeenCalledWith(
         expect.objectContaining({
           id: MENU_ID,
-          contexts: ['link', 'image', 'video', 'audio'],
+          contexts: ['link', 'image', 'video', 'audio', 'selection'],
         })
       )
     )

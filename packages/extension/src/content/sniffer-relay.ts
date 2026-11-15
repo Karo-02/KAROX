@@ -6,6 +6,7 @@ import { extensionBrowser as browser } from '@/shared/browser'
 // completes the hello/ready/ack handshake.
 
 import { imageThumbnailSampler } from '@/content/image-thumbnail'
+import { initLinkSelectionListener } from '@/content/link-selection-button'
 import {
   installSniffer,
   type SnifferHandle,
@@ -379,6 +380,10 @@ if (!relayWindow.__motrixSnifferRelayInstalled) {
       startFirefoxFallback,
       FIREFOX_MAIN_FALLBACK_MS
     )
+  }
+
+  if (typeof window !== 'undefined' && window === window.top) {
+    initLinkSelectionListener()
   }
 }
 

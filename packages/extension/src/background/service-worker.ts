@@ -549,6 +549,49 @@ bus.on('bg.cancelDownload', async (params) => {
   await manager.cancelDownload(params.taskId)
   return { ok: true } as const
 })
+bus.on('bg.offerLinks', async (payload) => {
+  const { items, page, origin = 'selection' } = payload as {
+    items: Array<{ url: string; text?: string; kind?: string }>
+    page?: { url: string; title?: string }
+    origin?: string
+  }
+  if (!Array.isArray(items) || items.length === 0) return { ok: false }
+
+  try {
+    const offerId = crypto.randomUUID()
+    const result = await manager.request('karox/links/offer', {
+      offerId,
+      origin,
+      page,
+      items: items.map((it) => ({
+        url: it.url,
+        ...(it.text ? { text: it.text } : {}),
+        kind: it.kind ?? 'link',
+      })),
+    })
+    return { ok: true, result }
+  } catch {
+    for (const item of items) {
+      void submissions
+        .run(
+          {
+            idempotencyKey: newDownloadOperationId(),
+            source: 'direct',
+            resourceKey: JSON.stringify([item.url]),
+          },
+          async () => ({
+            selection: { kind: 'direct', primary: { url: item.url } },
+            meta: {
+              suggestedFilename:
+                item.text || item.url.split('/').pop() || 'download',
+            },
+          })
+        )
+        .catch(() => {})
+    }
+    return { ok: true }
+  }
+})
 
 function senderDocumentKey(value: string | undefined): string | null {
   if (!value) return null
