@@ -20,20 +20,23 @@ export async function confirmInterceptedDownload(
   config: TakeoverConfig,
   capturedWindow: Promise<number | null> | undefined,
   deps: ChromiumInterceptionDeps,
-  capturedGuard?: HandoffGuard
+  capturedGuard?: HandoffGuard,
+  preparedTarget?: TakeoverTarget
 ): Promise<void> {
   if (!deps.confirm) return
-  const target = normalizeTarget({
-    url: pickDownloadUrl(item),
-    ...(item.referrer ? { referrer: item.referrer } : {}),
-    ...(item.filename ? { suggestedFilename: item.filename } : {}),
-    ...(item.mime ? { mime: item.mime } : {}),
-    sizeBytes:
-      typeof item.totalBytes === 'number' && item.totalBytes > 0
-        ? item.totalBytes
-        : null,
-    origin: 'auto',
-  })
+  const target =
+    preparedTarget ??
+    normalizeTarget({
+      url: pickDownloadUrl(item),
+      ...(item.referrer ? { referrer: item.referrer } : {}),
+      ...(item.filename ? { suggestedFilename: item.filename } : {}),
+      ...(item.mime ? { mime: item.mime } : {}),
+      sizeBytes:
+        typeof item.totalBytes === 'number' && item.totalBytes > 0
+          ? item.totalBytes
+          : null,
+      origin: 'auto',
+    })
   const decision = decideTakeover(config, target)
   log.debug(
     '[takeover] confirm-path decision=',

@@ -137,13 +137,12 @@ describe('registerChromiumInterception', () => {
     expect(mockedRunHandoff).not.toHaveBeenCalled()
   })
 
-  it('releases the native filename hold before opening confirmation and never cancels while waiting', async () => {
+  it('cancels the native download immediately in confirm mode and passes nativeDownloadCancelled: true', async () => {
     vi.useFakeTimers()
     const deps = makeDeps(enabledConfig({ downloadMode: 'confirm' }))
     const suggest = vi.fn()
     let finish!: () => void
     const confirm = vi.fn(() => {
-      expect(suggest).toHaveBeenCalledOnce()
       return new Promise<void>((resolve) => {
         finish = resolve
       })
@@ -156,19 +155,15 @@ describe('registerChromiumInterception', () => {
     listener?.(item(), suggest)
     await vi.waitFor(() =>
       expect(confirm).toHaveBeenCalledWith(
-        expect.objectContaining({ origin: 'auto' }),
+        expect.objectContaining({ origin: 'auto', nativeDownloadCancelled: true }),
         4,
         expect.anything()
       )
     )
-    await vi.advanceTimersByTimeAsync(HOLD_DEADLINE_MS + 20_000)
-    expect(downloads.cancel).not.toHaveBeenCalled()
-    expect(downloads.erase).not.toHaveBeenCalled()
-    expect(probeTarget).not.toHaveBeenCalled()
-    expect(mockedRunHandoff).not.toHaveBeenCalled()
+    expect(downloads.cancel).toHaveBeenCalledWith(7)
+    expect(downloads.erase).toHaveBeenCalledWith({ id: 7 })
+    expect(suggest).not.toHaveBeenCalled()
     finish()
-    await Promise.resolve()
-    expect(suggest).toHaveBeenCalledOnce()
   })
 
   it('passes only the leaf of a Windows download path to handoff', async () => {

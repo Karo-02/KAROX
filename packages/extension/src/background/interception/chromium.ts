@@ -110,12 +110,7 @@ async function handleHeld(
   try {
     const cfg = await deps.getConfig()
     if (!cfg.enabled) return
-    if (cfg.downloadMode === 'confirm') {
-      // Never hold filename determination while waiting for a human.
-      hold.release()
-      await confirmInterceptedDownload(item, cfg, popupWindow, deps)
-      return
-    }
+
     const guard = await deps.captureGuard()
     if (guard === null) return
 
@@ -165,6 +160,23 @@ async function handleHeld(
       deps.manager.getState()
     )
     if (decision !== 'motrix') return // finally releases the native download
+
+    if (cfg.downloadMode === 'confirm') {
+      if (!deps.confirm) {
+        return
+      }
+      await hold.cancelNative()
+      const cancelledTarget = { ...target, nativeDownloadCancelled: true }
+      await confirmInterceptedDownload(
+        item,
+        cfg,
+        popupWindow,
+        deps,
+        guard,
+        cancelledTarget
+      )
+      return
+    }
     const { contentType } = await runProbe()
     if (
       !isFaithfulReplay({
