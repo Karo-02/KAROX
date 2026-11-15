@@ -144,9 +144,20 @@ export function createFloatingButton(
     btn.style.backgroundColor = 'rgba(15, 23, 42, 0.94)'
   })
 
+  btn.addEventListener('mousedown', (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+  })
+
   btn.addEventListener('click', (e) => {
     e.stopPropagation()
     e.preventDefault()
+    const urls = links.map((it) => it.url).join('\n')
+    try {
+      void navigator.clipboard?.writeText(urls)
+    } catch {
+      // Best-effort clipboard copy
+    }
     try {
       void browser.runtime.sendMessage({
         kind: 'bg.offerLinks',

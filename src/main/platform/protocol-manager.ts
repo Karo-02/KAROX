@@ -71,6 +71,9 @@ function uriToAddTaskParams(url: string): AddTaskUrlParams | null {
     lower.startsWith('https:') ||
     lower.startsWith('ftp:')
   ) {
+    if (url.includes('\n')) {
+      return { mode: 'links', url }
+    }
     // A single direct link opens the "download file info" presentation.
     return { mode: 'links', url, intent: 'capture', source: 'protocol' }
   }

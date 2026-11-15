@@ -561,6 +561,8 @@ bus.on('bg.offerLinks', async (payload) => {
   }
   if (!Array.isArray(items) || items.length === 0) return { ok: false }
 
+  const urls = items.map((it) => it.url).join('\n')
+
   try {
     const offerId = crypto.randomUUID()
     // biome-ignore lint/suspicious/noExplicitAny: extension method
@@ -576,37 +578,22 @@ bus.on('bg.offerLinks', async (payload) => {
     })
     return { ok: true, result }
   } catch {
-    for (const item of items) {
-      void submissions
-        .run(
-          {
-            idempotencyKey: newDownloadOperationId(),
-            source: 'direct',
-            resourceKey: JSON.stringify([item.url]),
-          },
-          async () => ({
-            source: {
-              pageUrl: page?.url ?? item.url,
-              pageTitle: page?.title ?? '',
-              detectedAt: Date.now(),
-            },
-            selection: {
-              kind: 'direct',
-              primary: {
-                url: item.url,
-                headers: {},
-                cookies: [],
-                refererPolicy: 'no-referrer-when-downgrade',
-              },
-            },
-            meta: {
-              suggestedFilename:
-                item.text || item.url.split('/').pop() || 'download',
-              qualityLabel: 'Original',
-            },
-          })
-        )
-        .catch(() => {})
+    try {
+      const firstUrl = items[0]?.url
+      const deepLink = firstUrl
+        ? `karox://new-task?uri=${encodeURIComponent(firstUrl)}`
+        : 'karox://new-task'
+      if (browser.tabs?.create) {
+        const tab = await browser.tabs.create({ url: deepLink, active: false })
+        if (tab?.id) {
+          setTimeout(
+            () => void browser.tabs.remove(tab.id as number).catch(() => {}),
+            1500
+          )
+        }
+      }
+    } catch {
+      // Protocol fallback is best-effort
     }
     return { ok: true }
   }

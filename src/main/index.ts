@@ -2526,6 +2526,15 @@ async function initializeMainProcess(): Promise<void> {
     presenter: linkPickerPresenters,
   })
   linkBatchCoordinator = activeLinkBatchCoordinator
+  linkPickerPresenters.register({
+    show(batch) {
+      const urls = batch.items.map((it) => it.url).join('\n')
+      openAddTask({
+        mode: 'links',
+        url: urls,
+      })
+    },
+  })
   const linkBatchService = new LinkBatchService({
     coordinator: activeLinkBatchCoordinator,
     createTask: async (request) => {
