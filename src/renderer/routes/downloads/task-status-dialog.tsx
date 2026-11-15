@@ -17,7 +17,7 @@ import {
 } from '@renderer/components/ui/dialog'
 import { transport } from '@renderer/lib/transport'
 import { Commands } from '@shared/protocol/commands'
-import { TaskStatus, type DownloadTask } from '@shared/types/task'
+import { type DownloadTask, TaskStatus } from '@shared/types/task'
 import { formatBytes, formatSpeed } from '@shared/utils/format-bytes'
 import { useTranslation } from 'react-i18next'
 import { StatusPill } from './status-pill'
@@ -55,10 +55,13 @@ export function TaskStatusDialog({
   const isComplete = task.status === TaskStatus.Completed
 
   const remainingBytes = Math.max(0, task.totalLength - task.completedLength)
-  const eta = isDownloading ? calculateEta(remainingBytes, task.downloadSpeed) : '--'
-  const speedText = isDownloading && task.downloadSpeed > 0
-    ? formatSpeed(task.downloadSpeed)
+  const eta = isDownloading
+    ? calculateEta(remainingBytes, task.downloadSpeed)
     : '--'
+  const speedText =
+    isDownloading && task.downloadSpeed > 0
+      ? formatSpeed(task.downloadSpeed)
+      : '--'
 
   const handleTogglePause = () => {
     if (isDownloading) {
@@ -100,16 +103,25 @@ export function TaskStatusDialog({
         <DialogHeader className="gap-1.5 pb-2 border-b border-border/40">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-bold uppercase tracking-wider">
+              <Badge
+                variant="outline"
+                className="text-[10px] px-1.5 py-0 font-bold uppercase tracking-wider"
+              >
                 {task.type}
               </Badge>
-              <DialogTitle className="text-base font-semibold truncate" title={task.name}>
+              <DialogTitle
+                className="text-base font-semibold truncate"
+                title={task.name}
+              >
                 {task.name}
               </DialogTitle>
             </div>
             <StatusPill status={task.status} task={task} />
           </div>
-          <DialogDescription className="text-xs text-muted-foreground truncate" dir="ltr">
+          <DialogDescription
+            className="text-xs text-muted-foreground truncate"
+            dir="ltr"
+          >
             {task.uris?.[0] || task.name}
           </DialogDescription>
         </DialogHeader>
@@ -122,34 +134,50 @@ export function TaskStatusDialog({
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 py-3 text-xs border-y border-border/40 bg-muted/15 rounded-lg px-3.5 my-1">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('panel.downloads.inspector.status', 'Status')}:</span>
-            <span className="font-medium text-foreground capitalize">{task.status}</span>
+            <span className="text-muted-foreground">
+              {t('panel.downloads.inspector.status', 'Status')}:
+            </span>
+            <span className="font-medium text-foreground capitalize">
+              {task.status}
+            </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('panel.downloads.inspector.speed', 'Transfer Rate')}:</span>
+            <span className="text-muted-foreground">
+              {t('panel.downloads.inspector.speed', 'Transfer Rate')}:
+            </span>
             <span className="font-semibold text-sky-500">{speedText}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('panel.downloads.inspector.fileSize', 'File Size')}:</span>
-            <span className="font-medium text-foreground">{formatBytes(task.totalLength)}</span>
+            <span className="text-muted-foreground">
+              {t('panel.downloads.inspector.fileSize', 'File Size')}:
+            </span>
+            <span className="font-medium text-foreground">
+              {formatBytes(task.totalLength)}
+            </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('panel.downloads.inspector.eta', 'Time Left')}:</span>
+            <span className="text-muted-foreground">
+              {t('panel.downloads.inspector.eta', 'Time Left')}:
+            </span>
             <span className="font-medium text-foreground">{eta}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('panel.downloads.inspector.downloaded', 'Downloaded')}:</span>
+            <span className="text-muted-foreground">
+              {t('panel.downloads.inspector.downloaded', 'Downloaded')}:
+            </span>
             <span className="font-medium text-foreground">
               {formatBytes(task.completedLength)}
             </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('panel.downloads.inspector.connections', 'Connections')}:</span>
+            <span className="text-muted-foreground">
+              {t('panel.downloads.inspector.connections', 'Connections')}:
+            </span>
             <span className="font-medium text-foreground">
               {task.connections || (isDownloading ? 8 : 1)}
             </span>
@@ -157,9 +185,14 @@ export function TaskStatusDialog({
 
           {savePath && (
             <div className="col-span-2 flex items-center justify-between gap-2 pt-1 border-t border-border/30">
-              <span className="text-muted-foreground shrink-0">{t('panel.downloads.inspector.saveTo', 'Save To')}:</span>
+              <span className="text-muted-foreground shrink-0">
+                {t('panel.downloads.inspector.saveTo', 'Save To')}:
+              </span>
               <div className="flex items-center gap-1 min-w-0" dir="ltr">
-                <span className="truncate text-foreground font-mono text-[11px]" title={savePath}>
+                <span
+                  className="truncate text-foreground font-mono text-[11px]"
+                  title={savePath}
+                >
                   {savePath}
                 </span>
                 <CopyButton content={savePath} className="size-4 shrink-0" />

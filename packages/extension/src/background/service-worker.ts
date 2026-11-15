@@ -550,7 +550,11 @@ bus.on('bg.cancelDownload', async (params) => {
   return { ok: true } as const
 })
 bus.on('bg.offerLinks', async (payload) => {
-  const { items, page, origin = 'selection' } = payload as {
+  const {
+    items,
+    page,
+    origin = 'selection',
+  } = payload as {
     items: Array<{ url: string; text?: string; kind?: string }>
     page?: { url: string; title?: string }
     origin?: string
@@ -559,7 +563,8 @@ bus.on('bg.offerLinks', async (payload) => {
 
   try {
     const offerId = crypto.randomUUID()
-    const result = await manager.request('karox/links/offer', {
+    // biome-ignore lint/suspicious/noExplicitAny: extension method
+    const result = await (manager as any).request('karox/links/offer', {
       offerId,
       origin,
       page,
@@ -580,10 +585,24 @@ bus.on('bg.offerLinks', async (payload) => {
             resourceKey: JSON.stringify([item.url]),
           },
           async () => ({
-            selection: { kind: 'direct', primary: { url: item.url } },
+            source: {
+              pageUrl: page?.url ?? item.url,
+              pageTitle: page?.title ?? '',
+              detectedAt: Date.now(),
+            },
+            selection: {
+              kind: 'direct',
+              primary: {
+                url: item.url,
+                headers: {},
+                cookies: [],
+                refererPolicy: 'no-referrer-when-downgrade',
+              },
+            },
             meta: {
               suggestedFilename:
                 item.text || item.url.split('/').pop() || 'download',
+              qualityLabel: 'Original',
             },
           })
         )

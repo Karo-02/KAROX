@@ -76,7 +76,7 @@ export function extractLinksFromRange(range: Range): ExtractedLink[] {
 let floatingBtn: HTMLElement | null = null
 
 export function removeFloatingButton(): void {
-  if (floatingBtn && floatingBtn.parentNode) {
+  if (floatingBtn?.parentNode) {
     floatingBtn.parentNode.removeChild(floatingBtn)
   }
   floatingBtn = null
@@ -123,7 +123,8 @@ export function createFloatingButton(
   svg.setAttribute('stroke-width', '2.5')
   svg.setAttribute('stroke-linecap', 'round')
   svg.setAttribute('stroke-linejoin', 'round')
-  svg.innerHTML = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
+  svg.innerHTML =
+    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
   btn.appendChild(svg)
 
   // Label text
@@ -169,7 +170,7 @@ export function createFloatingButton(
 export function initLinkSelectionListener(): void {
   document.addEventListener('mouseup', (event) => {
     // If click inside the floating button, don't recreate
-    if (floatingBtn && floatingBtn.contains(event.target as Node)) {
+    if (floatingBtn?.contains(event.target as Node)) {
       return
     }
 

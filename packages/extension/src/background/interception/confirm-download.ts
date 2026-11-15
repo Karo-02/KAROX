@@ -4,7 +4,7 @@ import type { ChromiumInterceptionDeps } from '@/background/interception/chromiu
 import { pickDownloadUrl } from '@/background/interception/eligibility'
 import { describeUrlForLog, log } from '@/background/log'
 import { decideTakeover } from '@/background/policy/decide-takeover'
-import type { TakeoverConfig } from '@/shared/takeover'
+import type { TakeoverConfig, TakeoverTarget } from '@/shared/takeover'
 
 /** Keep the original response alive: neither metadata probes nor an open form
  * can prove that a one-use URL will tolerate another request. */

@@ -1,6 +1,6 @@
 import { Commands } from '@shared/protocol/commands'
 import type { EventChannel } from '@shared/protocol/events'
-import { HttpWsTransport, type HttpWsOptions } from './http-ws'
+import { type HttpWsOptions, HttpWsTransport } from './http-ws'
 import type {
   AnyChannel,
   EventListener,

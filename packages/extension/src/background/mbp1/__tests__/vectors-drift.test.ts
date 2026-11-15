@@ -10,9 +10,10 @@ import { MBP1_VECTORS_SHA256 } from '@/background/mbp1/__fixtures__/vectors'
 describe('mbp1 vector fixture drift guard', () => {
   it('mbp1 vector fixture matches its recorded sha256 (cross-impl drift guard)', () => {
     const raw = readFileSync(
-      new URL('../__fixtures__/mbp1-vectors.json', import.meta.url)
-    )
-    expect(createHash('sha256').update(raw).digest('hex')).toBe(
+      new URL('../__fixtures__/mbp1-vectors.json', import.meta.url),
+      'utf8'
+    ).replace(/\r\n/g, '\n')
+    expect(createHash('sha256').update(Buffer.from(raw, 'utf8')).digest('hex')).toBe(
       MBP1_VECTORS_SHA256
     )
   })

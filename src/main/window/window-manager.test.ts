@@ -1,3 +1,5 @@
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { Events } from '@shared/protocol/events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -122,9 +124,11 @@ import { initializeRendererUrlPolicy } from './renderer-url-policy'
 import { WINDOW_CONFIGS } from './window-configs'
 import { WindowManager } from './window-manager'
 
+const testAppPath = path.resolve('/app')
+
 initializeRendererUrlPolicy({
   isPackaged: true,
-  appPath: '/app',
+  appPath: testAppPath,
 })
 
 function createMockSettingsManager(
@@ -369,7 +373,8 @@ describe('WindowManager', () => {
     const externalEvent = { preventDefault: vi.fn() }
     const redirectEvent = { preventDefault: vi.fn() }
 
-    navigate?.(trustedEvent, 'file:///app/dist/renderer/index.html?w=add-task')
+    const trustedUrl = `${pathToFileURL(path.join(testAppPath, 'dist/renderer/index.html')).href}?w=add-task`
+    navigate?.(trustedEvent, trustedUrl)
     navigate?.(externalEvent, 'https://attacker.example/')
     redirect?.(redirectEvent, 'file:///tmp/attacker.html')
 

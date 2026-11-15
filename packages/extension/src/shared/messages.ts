@@ -52,6 +52,14 @@ export const MEDIA_SUBMIT_ERROR = {
  * JSON-serializable.
  */
 export interface MessageMap {
+  'bg.offerLinks': {
+    request: {
+      items: Array<{ url: string; text?: string; kind?: string }>
+      page?: { url: string; title?: string }
+      origin?: string
+    }
+    response: { ok: boolean; result?: unknown }
+  }
   'bg.getDownloadDirectories': {
     request: undefined
     response: import('@/shared/download-directories').DownloadDirectoriesResponse
