@@ -15,6 +15,8 @@
   "main": "dist/main/index.cjs",
   "private": true,
   "scripts": {
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
     "ensure:electron-runtime": "node scripts/ensure-electron-runtime.mjs",
     "prestart": "pnpm run ensure:electron-runtime && node scripts/ensure-native-abi.mjs electron && pnpm run build:finalize-fs",
     "start": "node scripts/dev.mjs",
@@ -100,6 +102,8 @@
     "@motrix/plugin-api": "2.1.0",
     "@motrix/plugin-api-2-0": "npm:@motrix/plugin-api@2.1.0",
     "@playwright/test": "^1.63.0",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/cli": "^2.12.4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
