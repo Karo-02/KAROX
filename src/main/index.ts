@@ -2612,7 +2612,10 @@ async function initializeMainProcess(): Promise<void> {
             .split('\n')
             .map((u) => u.trim())
             .filter(Boolean)
-          linkAccumulator?.handleCopiedUrls(urls)
+          linkAccumulator?.handleCopiedUrls(urls, {
+            items: request.items,
+            immediateBatch: urls.length > 1,
+          })
         }
       },
       log: getLogger('clipboard-monitor'),

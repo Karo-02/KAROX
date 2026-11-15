@@ -92,6 +92,11 @@ export function BatchDownloadWindow() {
     useState<boolean>(true)
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
 
+  // Queue Modal State
+  const [isQueueModalOpen, setIsQueueModalOpen] = useState<boolean>(false)
+  const [queueModalTarget, setQueueModalTarget] = useState<string>('')
+  const [queueModalAlwaysUse, setQueueModalAlwaysUse] = useState<boolean>(false)
+
   // Load queues and default save dir
   useEffect(() => {
     void transport
@@ -108,18 +113,38 @@ export function BatchDownloadWindow() {
     void transport
       .invoke(Queries.ListQueues)
       .then((res: unknown) => {
-        if (Array.isArray(res) && res.length > 0) {
-          setQueuesList(
-            res.map(
-              (q: {
+        let rawList: Array<{
+          id: string
+          name?: string
+          config?: { name?: string }
+        }> = []
+        if (Array.isArray(res)) {
+          rawList = res
+        } else if (
+          res &&
+          typeof res === 'object' &&
+          'queues' in res &&
+          Array.isArray((res as { queues: unknown[] }).queues)
+        ) {
+          rawList = (
+            res as {
+              queues: Array<{
                 id: string
                 name?: string
                 config?: { name?: string }
-              }) => ({
-                id: q.id,
-                name: q.name || q.config?.name || q.id,
-              })
-            )
+              }>
+            }
+          ).queues
+        }
+        if (rawList.length > 0) {
+          setQueuesList(
+            rawList.map((q) => ({
+              id: q.id,
+              name:
+                q.config?.name ||
+                q.name ||
+                (q.id === 'main' ? 'عمومی (Main)' : q.id),
+            }))
           )
         }
       })
@@ -127,72 +152,78 @@ export function BatchDownloadWindow() {
   }, [])
 
   // Ingest URLs from accumulator, query, or SetAddTaskMode event
-  const ingestUrls = useCallback((rawUrls: string[]) => {
-    const seen = new Set<string>()
-    const parsed: BatchItem[] = []
+  const ingestUrls = useCallback(
+    (rawUrls: Array<string | { url: string; text?: string }>) => {
+      const seen = new Set<string>()
+      const parsed: BatchItem[] = []
 
-    for (let i = 0; i < rawUrls.length; i++) {
-      const url = rawUrls[i].trim()
-      if (!url) continue
-      const isDuplicate = seen.has(url)
-      seen.add(url)
+      for (let i = 0; i < rawUrls.length; i++) {
+        const raw = rawUrls[i]
+        const url = (typeof raw === 'string' ? raw : raw?.url || '').trim()
+        const text = typeof raw === 'object' ? raw?.text : undefined
+        if (!url) continue
+        const isDuplicate = seen.has(url)
+        seen.add(url)
 
-      const classified = classifyLink(url)
-      const isHtml =
-        classified.isWebPage ||
-        ['html', 'htm', 'php', 'asp'].includes(
-          classified.extension.toLowerCase()
-        )
+        const classified = classifyLink(url)
+        const isHtml =
+          classified.isWebPage ||
+          ['html', 'htm', 'php', 'asp'].includes(
+            classified.extension.toLowerCase()
+          )
 
-      parsed.push({
-        id: `batch-item-${i}-${Date.now()}`,
-        url,
-        filename: classified.filename,
-        extension: classified.extension,
-        category: classified.category,
-        isWebPage: classified.isWebPage,
-        probed: false,
-        selected: !isHtml, // HTML unchecked by default like IDM
-        isDuplicate,
-      })
-    }
+        parsed.push({
+          id: `batch-item-${i}-${Date.now()}`,
+          url,
+          text,
+          filename: classified.filename,
+          extension: classified.extension,
+          category: classified.category,
+          isWebPage: classified.isWebPage,
+          probed: false,
+          selected: !isHtml, // HTML unchecked by default like IDM
+          isDuplicate,
+        })
+      }
 
-    setItems(parsed)
+      setItems(parsed)
 
-    // Probe file sizes and real names in background
-    for (const item of parsed) {
-      void transport
-        .invoke(Queries.ProbeDownloadUrl, { url: item.url })
-        .then((res: unknown) => {
-          const probeRes = res as {
-            sizeBytes?: number
-            filename?: string
-            mimeType?: string
-          }
-          if (probeRes) {
+      // Probe file sizes and real names in background
+      for (const item of parsed) {
+        void transport
+          .invoke(Queries.ProbeDownloadUrl, { url: item.url })
+          .then((res: unknown) => {
+            const probeRes = res as {
+              sizeBytes?: number
+              filename?: string
+              mimeType?: string
+            }
+            if (probeRes) {
+              setItems((current) =>
+                current.map((it) =>
+                  it.id === item.id
+                    ? {
+                        ...it,
+                        sizeBytes: probeRes.sizeBytes ?? it.sizeBytes,
+                        filename: probeRes.filename ?? it.filename,
+                        probed: true,
+                      }
+                    : it
+                )
+              )
+            }
+          })
+          .catch(() => {
             setItems((current) =>
               current.map((it) =>
-                it.id === item.id
-                  ? {
-                      ...it,
-                      sizeBytes: probeRes.sizeBytes ?? it.sizeBytes,
-                      filename: probeRes.filename ?? it.filename,
-                      probed: true,
-                    }
-                  : it
+                it.id === item.id ? { ...it, probed: true } : it
               )
             )
-          }
-        })
-        .catch(() => {
-          setItems((current) =>
-            current.map((it) =>
-              it.id === item.id ? { ...it, probed: true } : it
-            )
-          )
-        })
-    }
-  }, [])
+          })
+      }
+    },
+    []
+  )
 
   useEffect(() => {
     // Check initial search params or query accumulator
@@ -278,7 +309,10 @@ export function BatchDownloadWindow() {
     } catch {}
   }
 
-  const handleStartDownloads = async () => {
+  const executeDownloads = async (options: {
+    start: boolean
+    queueId?: string
+  }) => {
     const toDownload = visibleItems.filter((i) => i.selected)
     if (toDownload.length === 0) return
 
@@ -293,23 +327,69 @@ export function BatchDownloadWindow() {
         }
 
         await transport.invoke(Commands.CreateTask, {
-          source: { type: 'uri', uri: item.url },
+          type: 'http',
+          uris: [item.url],
           saveDir,
-          queueId:
-            destinationMode === 'single_queue' ? selectedQueue : undefined,
+          filename: item.filename,
+          queueId: options.queueId,
+          start: options.start,
           description: useLinkTextAsDescription
             ? item.text || item.filename
             : undefined,
-          start: true,
         })
       }
 
       // Reset accumulator and close
       void transport.invoke(Commands.DismissLinkAccumulator)
       void electronServices.closeHost({ showMain: true })
-    } catch {
+    } catch (err) {
+      console.error('Batch task creation failed:', err)
       setIsSubmitting(false)
     }
+  }
+
+  const handleStartDownloads = () => {
+    void executeDownloads({
+      start: true,
+      queueId: destinationMode === 'single_queue' ? selectedQueue : undefined,
+    })
+  }
+
+  const handleAddQueueClick = () => {
+    const toDownload = visibleItems.filter((i) => i.selected)
+    if (toDownload.length === 0) return
+
+    const alwaysUse =
+      localStorage.getItem('karox:batch:always-use-queue') === 'true'
+    const savedQueueId = localStorage.getItem('karox:batch:preferred-queue-id')
+
+    if (
+      alwaysUse &&
+      savedQueueId &&
+      queuesList.some((q) => q.id === savedQueueId)
+    ) {
+      void executeDownloads({
+        start: false,
+        queueId: savedQueueId,
+      })
+      return
+    }
+
+    setQueueModalTarget(queuesList[0]?.id || 'main')
+    setQueueModalAlwaysUse(false)
+    setIsQueueModalOpen(true)
+  }
+
+  const handleConfirmQueueModal = () => {
+    if (queueModalAlwaysUse && queueModalTarget) {
+      localStorage.setItem('karox:batch:always-use-queue', 'true')
+      localStorage.setItem('karox:batch:preferred-queue-id', queueModalTarget)
+    }
+    setIsQueueModalOpen(false)
+    void executeDownloads({
+      start: false,
+      queueId: queueModalTarget,
+    })
   }
 
   const handleCancel = () => {
@@ -588,20 +668,116 @@ export function BatchDownloadWindow() {
             size="sm"
             disabled={selectedCount === 0 || isSubmitting}
             onClick={handleStartDownloads}
-            className="px-6 bg-sky-600 hover:bg-sky-500 text-white font-semibold"
+            className="px-5 bg-sky-600 hover:bg-sky-500 text-white font-semibold"
           >
-            تأیید ({selectedCount})
+            Start Download ({selectedCount})
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={selectedCount === 0 || isSubmitting}
+            onClick={handleAddQueueClick}
+            className="px-4 font-medium"
+          >
+            Add to Queue
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={handleCancel}
-            className="px-5"
+            className="px-4"
           >
             انصراف
           </Button>
         </div>
       </div>
+
+      {/* Add to Queue Selection Modal */}
+      {isQueueModalOpen && (
+        <div
+          data-testid="queue-selection-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+        >
+          <div className="w-full max-w-md rounded-xl border border-border/80 bg-[#16171b] p-5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] text-foreground flex flex-col gap-4">
+            <div className="flex items-center justify-between border-b border-border/40 pb-3">
+              <h3 className="font-semibold text-sm">افزودن به صف دانلود</h3>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setIsQueueModalOpen(false)}
+                className="text-muted-foreground hover:text-foreground size-6"
+              >
+                ✕
+              </Button>
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              صف مورد نظر را برای افزودن فایل‌ها انتخاب کنید. دانلودها شروع
+              نمی‌شوند و در حالت توقف درون صف قرار می‌گیرند:
+            </p>
+
+            <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+              {queuesList.map((q) => (
+                <label
+                  key={q.id}
+                  className={cn(
+                    'flex items-center justify-between p-2.5 rounded-lg border text-xs cursor-pointer transition-colors',
+                    queueModalTarget === q.id
+                      ? 'border-sky-500 bg-sky-500/10 text-foreground font-medium'
+                      : 'border-border/60 hover:bg-muted/20 text-muted-foreground'
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="queue-select"
+                      value={q.id}
+                      checked={queueModalTarget === q.id}
+                      onChange={() => setQueueModalTarget(q.id)}
+                      className="accent-sky-500"
+                    />
+                    <span>{q.name}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 pt-1 border-t border-border/30">
+              <Checkbox
+                id="always-use-queue-chk"
+                checked={queueModalAlwaysUse}
+                onCheckedChange={(c) => setQueueModalAlwaysUse(Boolean(c))}
+              />
+              <label
+                htmlFor="always-use-queue-chk"
+                className="text-xs text-muted-foreground cursor-pointer select-none"
+              >
+                همیشه به این صف اضافه شود (عدم نمایش مجدد)
+              </label>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsQueueModalOpen(false)}
+                className="h-8 px-4 text-xs"
+              >
+                انصراف
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                disabled={!queueModalTarget || isSubmitting}
+                onClick={handleConfirmQueueModal}
+                className="h-8 px-4 text-xs bg-sky-600 hover:bg-sky-500 text-white font-medium"
+              >
+                افزودن به صف
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -16,6 +16,100 @@ function lastPathSegmentExtension(url: string): string {
   return extractExtension(segment).slice(1)
 }
 
+export interface ExtractedLink {
+  url: string
+  text?: string
+}
+
+/**
+ * Extracts links from HTML fragment (such as copied browser DOM selection).
+ * Parses <a href="..."> tags, decodes entity chars, extracts text.
+ */
+export function extractHyperlinksFromHtml(html: string): ExtractedLink[] {
+  if (!html?.includes('<a')) return []
+  const links: ExtractedLink[] = []
+  const seen = new Set<string>()
+
+  const aRegex =
+    /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi
+  let match: RegExpExecArray | null = aRegex.exec(html)
+
+  while (match !== null) {
+    const rawHref = match[1] ?? match[2] ?? match[3] ?? ''
+    const cleanHref = rawHref
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .trim()
+
+    if (
+      cleanHref &&
+      !cleanHref.startsWith('#') &&
+      !cleanHref.startsWith('javascript:') &&
+      /^(https?|ftp|magnet):/i.test(cleanHref) &&
+      !seen.has(cleanHref)
+    ) {
+      seen.add(cleanHref)
+      const rawText = match[4]?.replace(/<[^>]+>/g, '').trim() || undefined
+      links.push({ url: cleanHref, text: rawText })
+    }
+
+    match = aRegex.exec(html)
+  }
+
+  return links
+}
+
+/**
+ * Robust extractor that extracts capturable URLs from either clipboard text or HTML.
+ * If HTML contains multiple hyperlinks, or text contains multiple URLs, returns all of them.
+ * If only 1 URL is found, falls back to extension checking against fileTypes.
+ */
+export function extractBatchUrlsFromTextOrHtml(
+  text: string,
+  html?: string,
+  fileTypes: readonly string[] = []
+): ExtractedLink[] {
+  // 1. Try extracting from HTML first (e.g. browser selection Ctrl+C)
+  if (html) {
+    const fromHtml = extractHyperlinksFromHtml(html)
+    if (fromHtml.length >= 2) {
+      return fromHtml
+    }
+    if (fromHtml.length === 1) {
+      const ext = lastPathSegmentExtension(fromHtml[0].url)
+      const wanted = new Set(fileTypes.map((t) => t.toLowerCase()))
+      if (fromHtml[0].url.startsWith('magnet:') || wanted.has(ext)) {
+        return fromHtml
+      }
+    }
+  }
+
+  // 2. Try standard line-by-line extraction
+  const standard = extractCapturableUrls(text, fileTypes)
+  if (standard.length > 0) {
+    return standard.map((url) => ({ url }))
+  }
+
+  // 3. If line-by-line failed (e.g. URLs embedded in prose or text), search for URLs via regex
+  const urlRegex = /\b(?:https?:\/\/[^\s<>"'`]+|magnet:\?[^\s<>"'`]+)/gi
+  const foundUrls: string[] = []
+  let urlMatch: RegExpExecArray | null = urlRegex.exec(text)
+  while (urlMatch !== null) {
+    const u = urlMatch[0].trim()
+    if (!foundUrls.includes(u)) {
+      foundUrls.push(u)
+    }
+    urlMatch = urlRegex.exec(text)
+  }
+
+  if (foundUrls.length >= 2) {
+    return foundUrls.map((url) => ({ url }))
+  }
+
+  return []
+}
+
 /**
  * Links in copied text that are worth offering for download. The whole text
  * must be links: one per line, at most `MAX_CLIPBOARD_LINES` lines and

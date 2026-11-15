@@ -1,8 +1,10 @@
 import '@testing-library/jest-dom/vitest'
 import '@renderer/lib/i18n'
+import { transport } from '@renderer/lib/transport'
+import { Commands } from '@shared/protocol/commands'
 import { TaskStatus, TaskType } from '@shared/types/task'
 import { makeDownloadTask } from '@test-utils/task'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { TaskStatusDialog } from './task-status-dialog'
 
@@ -40,6 +42,27 @@ describe('TaskStatusDialog (IDM-style)', () => {
       screen.getByRole('button', { name: /pause|resume/i })
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /cancel/i })).toBeInTheDocument()
+  })
+
+  it('invokes PauseTask with taskId string when pause is clicked', () => {
+    render(<TaskStatusDialog task={task} open={true} onOpenChange={vi.fn()} />)
+
+    const pauseBtn = screen.getByRole('button', { name: /pause/i })
+    fireEvent.click(pauseBtn)
+
+    expect(transport.invoke).toHaveBeenCalledWith(Commands.PauseTask, 'task-1')
+  })
+
+  it('invokes ResumeTask with taskId string when resume is clicked on paused task', () => {
+    const pausedTask = { ...task, status: TaskStatus.Paused }
+    render(
+      <TaskStatusDialog task={pausedTask} open={true} onOpenChange={vi.fn()} />
+    )
+
+    const resumeBtn = screen.getByRole('button', { name: /resume/i })
+    fireEvent.click(resumeBtn)
+
+    expect(transport.invoke).toHaveBeenCalledWith(Commands.ResumeTask, 'task-1')
   })
 
   it('renders segment blocks and connection count for active download', () => {

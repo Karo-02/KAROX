@@ -1,5 +1,6 @@
 import { CopyButton } from '@renderer/components/desktop-kit/copy-button'
 import {
+  CloseIcon,
   FolderIcon,
   PauseIcon,
   ResumeIcon,
@@ -53,6 +54,10 @@ export function TaskStatusDialog({
   const isDownloading = task.status === TaskStatus.Downloading
   const isPaused = task.status === TaskStatus.Paused
   const isComplete = task.status === TaskStatus.Completed
+  const canResume =
+    isPaused ||
+    task.status === TaskStatus.Queued ||
+    task.status === TaskStatus.Error
 
   const total =
     task.totalBytes ||
@@ -74,16 +79,16 @@ export function TaskStatusDialog({
 
   const handleTogglePause = () => {
     if (isDownloading) {
-      void transport.invoke(Commands.PauseTask, { taskId: task.id })
-    } else if (isPaused) {
-      void transport.invoke(Commands.ResumeTask, { taskId: task.id })
+      void transport.invoke(Commands.PauseTask, task.id)
+    } else if (canResume) {
+      void transport.invoke(Commands.ResumeTask, task.id)
     }
   }
 
   const handleCancel = () => {
     void transport.invoke(Commands.RemoveTask, {
       taskId: task.id,
-      deleteFile: false,
+      deleteWithFiles: false,
     })
     onOpenChange(false)
   }
@@ -101,11 +106,12 @@ export function TaskStatusDialog({
   return (
     <Dialog modal={true} open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-xl p-5 border border-border/80 bg-[#131418] text-foreground shadow-[0_20px_60px_rgba(0,0,0,0.85)] rounded-xl outline-none"
+        showCloseButton={false}
+        className="sm:max-w-[580px] w-full max-w-[95vw] p-5 border border-border/80 bg-[#131418] text-foreground shadow-[0_20px_60px_rgba(0,0,0,0.85)] rounded-xl outline-none overflow-hidden"
         overlayClassName="bg-black/75 backdrop-blur-xs"
         data-testid="task-status-dialog"
       >
-        <DialogHeader className="gap-2 pb-3 border-b border-border/50 pe-8">
+        <DialogHeader className="gap-2 pb-3 border-b border-border/50">
           <div className="flex items-center justify-between gap-3 min-w-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <Badge
@@ -115,19 +121,29 @@ export function TaskStatusDialog({
                 {task.type}
               </Badge>
               <DialogTitle
-                className="text-base font-semibold truncate text-foreground"
+                className="text-base font-semibold truncate text-foreground min-w-0 flex-1"
                 title={task.name}
               >
                 {task.name}
               </DialogTitle>
             </div>
-            <div className="shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <StatusPill status={task.status} task={task} />
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onOpenChange(false)}
+                className="text-muted-foreground hover:text-foreground size-7 rounded-md"
+                title="Close"
+              >
+                <CloseIcon className="size-4" />
+              </Button>
             </div>
           </div>
           <DialogDescription
             className="text-xs text-muted-foreground/80 truncate font-mono"
             dir="ltr"
+            title={task.uris?.[0] || task.name}
           >
             {task.uris?.[0] || task.name}
           </DialogDescription>
@@ -218,7 +234,7 @@ export function TaskStatusDialog({
         {/* Action Controls (IDM-style) */}
         <DialogFooter className="flex items-center justify-between pt-3 gap-2">
           <div className="flex items-center gap-2">
-            {(isDownloading || isPaused) && (
+            {(isDownloading || canResume) && (
               <Button
                 variant={isDownloading ? 'outline' : 'default'}
                 size="sm"

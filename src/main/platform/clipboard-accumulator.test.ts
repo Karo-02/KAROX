@@ -64,6 +64,24 @@ describe('ClipboardLinkAccumulator', () => {
     expect(mockWindowManager.broadcast).toHaveBeenCalled()
   })
 
+  it('immediately opens batch download dialog when multiple links are copied at once', () => {
+    const handled = accumulator.handleCopiedUrls([
+      'https://example.com/file1.zip',
+      'https://example.com/file2.zip',
+      'https://example.com/file3.zip',
+    ])
+    expect(handled).toBe(true)
+    expect(accumulator.count).toBe(3)
+    // Single task should NOT be opened
+    expect(onOpenSingleTask).not.toHaveBeenCalled()
+    // Batch download should be opened immediately
+    expect(onOpenBatchDownload).toHaveBeenCalledWith([
+      'https://example.com/file1.zip',
+      'https://example.com/file2.zip',
+      'https://example.com/file3.zip',
+    ])
+  })
+
   it('triggers batch download when requested and clears badge', () => {
     accumulator.handleCopiedUrls(['https://example.com/file1.zip'])
     accumulator.handleCopiedUrls(['https://example.com/file2.zip'])

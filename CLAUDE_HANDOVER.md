@@ -1,0 +1,175 @@
+# KAROX — Handover Documentation for Claude Code
+
+> **Branch:** `native_windows_migration_redesign` (Worktree: `native_windows_migration_redesign`)  
+> **Target:** Native Windows migration, high-performance download manager (Electron 44 + Aria2 + React 19 + Tailwind v4).  
+> **Important Rule:** Strictly commit and work on branch `native_windows_migration_redesign`. **Never commit to or push directly to `main` or `master`**.
+
+---
+
+## 1. Architecture Overview & Directory Layout
+
+KAROX follows strict layer boundary rules enforced by `scripts/check-boundaries.mjs`:
+
+```
+KAROX/
+├── src/
+│   ├── core/                  # Host-neutral core logic (Aria2 engine, task manager, queue manager, policies)
+│   │                          # NO imports of Electron or Fastify allowed here!
+│   │   ├── capture/           # Clipboard policies and URL extractors
+│   │   ├── engine/            # Aria2 JSON-RPC adapter and supervisor
+│   │   ├── queue/             # Download queues, scheduling, and membership
+│   │   └── task/              # Task lifecycle, create-task handler, state machine
+│   ├── main/                  # Electron main process
+│   │   ├── ipc/               # IPC command, query, and event handlers
+│   │   ├── platform/          # Clipboard monitor & accumulator, shell hooks
+│   │   └── window/            # Window manager and per-window configurations
+│   ├── renderer/              # React 19 UI with Tailwind CSS v4 and Base-UI primitives
+│   │   ├── components/        # Atomic UI kit, forms, icons, window chrome
+│   │   ├── hooks/             # Custom hooks (e.g. useQueues, useDownloadsView)
+│   │   ├── routes/            # Main application views (downloads, queues, settings)
+│   │   └── windows/           # Distinct desktop window components (add-task, batch-download, floating-badge)
+│   └── shared/                # Cross-layer shared contracts (PURE data & types only)
+│       ├── constants/         # Timings, capacities, file type defaults
+│       ├── protocol/          # Commands, Queries, Events, Bridge protocol constants
+│       ├── schemas/           # Zod validation schemas (add-task, queues, settings)
+│       └── types/             # Domain models (DownloadTask, DownloadQueue, WindowId)
+├── packages/
+│   └── extension/             # Browser extension (Chromium Manifest V3 & Firefox)
+│       └── dist/chromium/     # Built unpacked extension ready for browser loading
+└── release/                   # Packaged artifacts (.exe installer, extension zip)
+```
+
+---
+
+## 2. Key Features Implemented & Modified
+
+### A. IDM-Style Batch Downloader (`batch-download-window.tsx`)
+- **Route / Window ID:** `'batch-download'`
+- **Window Specs:** 880x580, center of screen, dark titled window frame (`WindowChrome`).
+- **File:** `src/renderer/windows/batch-download-window.tsx`
+- **Capabilities:**
+  1. **Table View:**
+     - Interactive row checkboxes, category file icons (`FilesReadyIcon`, `VideoIcon`, `AudioIcon`, `ImageIcon`, `DocumentIcon`).
+     - Columns: File Name (truncated), File Type (classified via `classifyLink`), Size (probed asynchronously via `Queries.ProbeDownloadUrl`), URL, Save Path.
+  2. **Smart Filters:**
+     - Select All (`علامت گذاری همه`) & Deselect All (`برداشتن علامت همه`).
+     - Hide HTML (`عدم نمایش فایلهای HTML`).
+     - Hide Images (`عکسهای موجود در صفحه پنهان شوند`).
+     - Hide Duplicates (`عدم نمایش فایلهای تکراری`).
+     - Use link text as description (`استفاده از متن لینک به عنوان توضیحات`).
+  3. **Destination Directory Routing:**
+     - Mode 1: By file category (`<defaultSaveDir>\<category>`).
+     - Mode 2: In a single download queue.
+     - Mode 3: In a custom directory with folder picker (`pickSaveDir`).
+  4. **Queue Modal & "Add to Queue":**
+     - Button: `Add to Queue`.
+     - If the user previously selected "Always use this Queue" (`همیشه به این صف اضافه شود`), it retrieves the preference from `localStorage.getItem('karox:batch:preferred-queue-id')` and immediately enqueues the tasks.
+     - Otherwise, displays an interactive modal (`queue-selection-modal`) with user queues fetched via `Queries.ListQueues`.
+     - Enqueued tasks are submitted with `start: false`. They remain paused in the queue until the user manually triggers the queue.
+  5. **"Start Download":**
+     - Button: `Start Download (${selectedCount})`.
+     - Submits selected items with `start: true` via `Commands.CreateTask` with schema:
+       ```ts
+       {
+         type: 'http',
+         uris: [item.url],
+         saveDir,
+         filename: item.filename,
+         queueId?: string,
+         start: boolean,
+         description?: string
+       }
+       ```
+
+### B. Multi-Link Accumulator & Floating Badge
+- **Components:**
+  - `src/main/platform/clipboard-accumulator.ts` (`ClipboardLinkAccumulator`)
+  - `src/renderer/windows/floating-badge-window.tsx`
+- **Workflow:**
+  1. **1st link copied:** Opens single task window (`add-task`) in foreground in `<100ms`.
+  2. **Duplicate link copied:** Deduplicated and silently ignored.
+  3. **2nd, 3rd, ... links copied sequentially:** Single task window hides; a floating glass badge appears in the top-right corner of the primary screen showing the count (e.g. `2`, `3`, ...).
+  4. **Hovering on badge:** The count badge morphs into a vibrant blue download arrow (`دانلود همه (X)`).
+  5. **Clicking badge:** Opens the Batch Download window with all accumulated links.
+  6. **Block / DOM Selection Copy (Ctrl+C on multiple links):**
+     - `src/shared/lib/clipboard-capture.ts` (`extractHyperlinksFromHtml`, `extractBatchUrlsFromTextOrHtml`).
+     - Captures both `text/html` (with `<a href="...">` and anchor texts) and plaintext.
+     - If `>= 2` links are copied in a single `Ctrl+C` action, `immediateBatch: true` is triggered, opening the Batch Download window immediately.
+
+### C. Task Status Dialog Redesign (`task-status-dialog.tsx`)
+- **File:** `src/renderer/routes/downloads/task-status-dialog.tsx`
+- **Bug Fixes & Refactoring:**
+  1. **`0 B` and `0.0%` Bug:** Corrected task fields from non-existent `totalLength`/`completedLength` to `task.totalBytes` and `task.downloadedBytes`.
+  2. **Layout Overlap & Text Bleed:**
+     - Passed `showCloseButton={false}` to Base-UI `DialogContent` to prevent absolute close button collision.
+     - Added `sm:max-w-[580px] w-full max-w-[95vw] overflow-hidden` to override Base-UI's default `sm:max-w-md` media query.
+     - Placed `StatusPill` and a custom `CloseIcon` button neatly in the header flex row.
+     - Changed dialog background to solid opaque dark card `bg-[#131418]` with `bg-black/75 backdrop-blur-xs` overlay.
+  3. **Continuous Speed Wave Bar:** Replaced blocky progress with `.karox-speed-wave` and `@keyframes karox-speed-shimmer` with cyber-emerald/cyan glowing gradient.
+  4. **Pause/Resume/Cancel IPC Contracts:**
+     - `Commands.PauseTask`: expects string `task.id` (not `{ taskId }`).
+     - `Commands.ResumeTask`: expects string `task.id` (not `{ taskId }`).
+     - `Commands.RemoveTask`: expects `{ taskId: task.id, deleteWithFiles: boolean }`.
+     - `Commands.RevealInFolder`: expects `{ taskId: task.id }`.
+     - `Commands.OpenTaskFile`: expects `{ taskId: task.id }`.
+
+---
+
+## 3. Protocol Channels Reference
+
+| Channel | Kind | Expected Payload | Return / Outcome |
+|---|---|---|---|
+| `Commands.CreateTask` | Command | `TaskCreateRequest` (`type: 'http'`, `uris: string[]`, `saveDir: string`, `filename?`, `queueId?`, `start?: boolean`, `description?`) | `{ outcome: 'created', taskId: string }` |
+| `Commands.PauseTask` | Command | `taskId: string` | `{ ok: true }` |
+| `Commands.ResumeTask` | Command | `taskId: string` | `{ ok: true }` |
+| `Commands.RemoveTask` | Command | `{ taskId: string, deleteWithFiles: boolean }` | `{ ok: true }` |
+| `Commands.OpenBatchDownload` | Command | `{ urls?: string[] }` or empty | Opens batch download window |
+| `Commands.DismissLinkAccumulator` | Command | None | Clears accumulated links and hides badge |
+| `Commands.CloseFloatingBadge` | Command | None | Hides floating badge |
+| `Queries.GetAccumulatedLinks` | Query | None | Array of accumulated URLs |
+| `Queries.ListQueues` | Query | None | `QueuesSnapshot` (`{ queues: DownloadQueueView[] }`) |
+| `Queries.ProbeDownloadUrl` | Query | `{ url: string }` | `{ sizeBytes?: number, filename?: string, mimeType?: string }` |
+| `Events.LinkAccumulatorUpdated` | Event | `{ count: number, links: string[] }` | Broadcast to renderer windows |
+
+---
+
+## 4. Verification and Build Routine
+
+Before submitting or committing any change, always run the full suite:
+
+```bash
+# 1. Architectural boundaries
+pnpm run check:boundaries
+
+# 2. Linter & Formatter (Biome)
+pnpm exec biome check <file1> <file2> ...
+# or full format check:
+pnpm exec biome format --write <files>
+
+# 3. TypeScript Compilation
+pnpm exec tsc --noEmit
+
+# 4. Targeted Vitest Suite
+pnpm exec vitest run src/renderer/routes/downloads/task-status-dialog.test.tsx
+pnpm exec vitest run src/renderer/windows/batch-download-window.test.tsx
+pnpm exec vitest run src/renderer/windows/floating-badge-window.test.tsx
+pnpm exec vitest run src/main/platform/clipboard-accumulator.test.ts
+pnpm exec vitest run src/main/platform/clipboard-monitor.test.ts
+pnpm exec vitest run src/shared/lib/clipboard-capture.test.ts
+
+# 5. Extension build
+pnpm --filter @karox/extension build:chromium
+
+# 6. Windows Desktop Packaging
+pnpm run build:electron
+pnpm run stage:electron
+pnpm exec electron-builder --win --x64 --publish never
+```
+
+---
+
+## 5. Built Artifacts Locations
+
+- **Windows Installer:** `release/KAROX-Setup-1.0.1.exe`
+- **Extension Zip:** `release/karox-chrome-extension-1.0.1.zip`
+- **Unpacked Chromium Extension:** `packages/extension/dist/chromium`

@@ -54,6 +54,33 @@ export class ClipboardCapturePolicy {
   }
 
   /**
+   * Evaluates explicit candidate URLs against seen ring and existing tasks.
+   */
+  evaluateLinks(candidates: readonly string[], rawDigestKey: string): string[] {
+    const textKey = digest('text', rawDigestKey)
+    if (this.seen.has(textKey)) return []
+    this.remember(textKey)
+
+    if (candidates.length === 0) return []
+    const known = new Set<string>()
+    for (const task of this.deps.listTasks()) {
+      for (const uri of task.uris) known.add(uri)
+    }
+    const offered: string[] = []
+    for (const url of candidates) {
+      const urlKey = digest('url', url)
+      const duplicate = this.seen.has(urlKey)
+      this.remember(urlKey)
+      if (!duplicate && !known.has(url)) offered.push(url)
+    }
+    this.deps.log?.debug(
+      { candidates: candidates.length, offered: offered.length },
+      'clipboard links evaluated'
+    )
+    return offered
+  }
+
+  /**
    * Links in `text` to offer, in order. Each is remembered, so the same
    * clipboard value or link yields nothing on later calls.
    */

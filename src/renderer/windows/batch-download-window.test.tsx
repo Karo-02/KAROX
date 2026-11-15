@@ -56,7 +56,12 @@ describe('BatchDownloadWindow', () => {
     expect(
       screen.getByRole('button', { name: /علامت گذاری همه/i })
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /تأیید/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Start Download/i })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Add to Queue/i })
+    ).toBeInTheDocument()
   })
 
   it('filters out HTML files when hideHtml is checked', async () => {
@@ -71,19 +76,45 @@ describe('BatchDownloadWindow', () => {
     expect(screen.getByText('file1.rar')).toBeInTheDocument()
   })
 
-  it('submits selected tasks when clicking OK', async () => {
+  it('submits selected tasks when clicking Start Download', async () => {
     render(<BatchDownloadWindow />)
 
     expect(await screen.findByText('file1.rar')).toBeInTheDocument()
 
-    const submitBtn = screen.getByRole('button', { name: /تأیید/i })
+    const submitBtn = screen.getByRole('button', { name: /Start Download/i })
     fireEvent.click(submitBtn)
 
     expect(transport.invoke).toHaveBeenCalledWith(
       Commands.CreateTask,
       expect.objectContaining({
-        source: { type: 'uri', uri: 'https://example.com/file1.rar' },
+        type: 'http',
+        uris: ['https://example.com/file1.rar'],
         start: true,
+      })
+    )
+  })
+
+  it('opens queue modal and adds tasks paused when clicking Add to Queue', async () => {
+    render(<BatchDownloadWindow />)
+
+    expect(await screen.findByText('file1.rar')).toBeInTheDocument()
+
+    const addQueueBtn = screen.getByRole('button', { name: /Add to Queue/i })
+    fireEvent.click(addQueueBtn)
+
+    expect(screen.getByTestId('queue-selection-modal')).toBeInTheDocument()
+
+    const confirmModalBtn = screen.getByRole('button', {
+      name: /افزودن به صف/i,
+    })
+    fireEvent.click(confirmModalBtn)
+
+    expect(transport.invoke).toHaveBeenCalledWith(
+      Commands.CreateTask,
+      expect.objectContaining({
+        type: 'http',
+        uris: ['https://example.com/file1.rar'],
+        start: false,
       })
     )
   })

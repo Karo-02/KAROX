@@ -29,8 +29,24 @@ export class ClipboardLinkAccumulator {
     return this.links.map((l) => l.url)
   }
 
-  handleCopiedUrls(urls: readonly string[]): boolean {
+  getAccumulatedItems(): AccumulatedLinkItem[] {
+    return [...this.links]
+  }
+
+  handleCopiedUrls(
+    urls: readonly string[],
+    options?: {
+      items?: Array<{ url: string; text?: string }>
+      immediateBatch?: boolean
+    }
+  ): boolean {
     const freshUrls: string[] = []
+    const itemTextMap = new Map<string, string | undefined>()
+    if (options?.items) {
+      for (const it of options.items) {
+        if (it.url) itemTextMap.set(it.url, it.text)
+      }
+    }
 
     for (const rawUrl of urls) {
       const url = rawUrl.trim()
@@ -43,12 +59,25 @@ export class ClipboardLinkAccumulator {
       this.links.push({
         url,
         addedAt: Date.now(),
+        text: itemTextMap.get(url),
       })
     }
 
     if (freshUrls.length === 0) {
       // Duplicate link copied: per user requirement, ignore and do not open anything
       return false
+    }
+
+    if (freshUrls.length > 1 || options?.immediateBatch) {
+      // Multiple links copied simultaneously (e.g. selection copy Ctrl+C) or batch forced:
+      // Hide single add-task window and floating badge, and open batch download directly!
+      const addWin = this.deps.windowManager.get('add-task')
+      if (addWin && !addWin.isDestroyed() && addWin.isVisible()) {
+        addWin.hide()
+      }
+      this.hideFloatingBadge()
+      this.deps.onOpenBatchDownload(this.links.map((l) => l.url))
+      return true
     }
 
     if (this.links.length === 1) {

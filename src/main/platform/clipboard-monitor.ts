@@ -2,6 +2,7 @@ import { ClipboardCapturePolicy } from '@core/capture/clipboard-capture-policy'
 import type { EventBus } from '@core/events/event-bus'
 import type { Logger } from '@core/logger'
 import { CLIPBOARD_POLL_MS_DESKTOP } from '@shared/constants/capture'
+import { extractBatchUrlsFromTextOrHtml } from '@shared/lib/clipboard-capture'
 import { Events } from '@shared/protocol/events'
 import type { AddTaskIntent } from '@shared/schemas/add-task'
 import type { AppSettings, MotrixAppSettings } from '@shared/types/settings'
@@ -18,6 +19,7 @@ export interface ClipboardCaptureRequest {
   url: string
   intent: AddTaskIntent
   source: 'clipboard'
+  items?: Array<{ url: string; text?: string }>
 }
 
 export interface ClipboardMonitorDeps {
@@ -36,6 +38,8 @@ export interface ClipboardMonitorDeps {
   log: Pick<Logger, 'debug' | 'warn'>
   /** Defaults to Electron's clipboard. */
   readClipboardText?: () => Promise<string> | string
+  /** Defaults to Electron's clipboard HTML reader. */
+  readClipboardHtml?: () => Promise<string> | string
   /** Defaults to `BrowserWindow.getFocusedWindow() !== null`. */
   isAppFocused?: () => boolean
   pollMs?: number
@@ -74,6 +78,34 @@ export function setupClipboardMonitor(
   deps: ClipboardMonitorDeps
 ): ClipboardMonitorHandle {
   const readText = deps.readClipboardText ?? (() => clipboard.readText())
+  const readHtml =
+    deps.readClipboardHtml ??
+    (async () => {
+      const clip = clipboard as unknown as {
+        readHTML?: () => string
+        read?: () => Promise<
+          Array<{
+            types: readonly string[]
+            getType: (type: string) => Promise<Blob>
+          }>
+        >
+      }
+      if (typeof clip.readHTML === 'function') {
+        return clip.readHTML()
+      }
+      if (typeof clip.read === 'function') {
+        try {
+          const items = await clip.read()
+          for (const item of items) {
+            if (item.types.includes('text/html')) {
+              const blob = await item.getType('text/html')
+              return await blob.text()
+            }
+          }
+        } catch {}
+      }
+      return ''
+    })
   const isAppFocused =
     deps.isAppFocused ?? (() => BrowserWindow.getFocusedWindow() !== null)
   const pollMs = deps.pollMs ?? CLIPBOARD_POLL_MS_DESKTOP
@@ -106,6 +138,14 @@ export function setupClipboardMonitor(
     }
   }
 
+  async function readHtmlSafe(): Promise<string> {
+    try {
+      return (await readHtml()) || ''
+    } catch {
+      return ''
+    }
+  }
+
   async function poll(runGeneration: number): Promise<void> {
     const text = await read()
     if (runGeneration !== generation) return
@@ -118,11 +158,34 @@ export function setupClipboardMonitor(
       policy.observe(text)
       return
     }
-    const urls = policy.evaluate(text, deps.getAppSettings().clipboardFileTypes)
+
+    const html = await readHtmlSafe()
+    const extracted = extractBatchUrlsFromTextOrHtml(
+      text,
+      html,
+      deps.getAppSettings().clipboardFileTypes
+    )
+
+    let urls: string[] = []
+    if (extracted.length > 0) {
+      const digestKey = text + (html ? `::${html.length}` : '')
+      urls = policy.evaluateLinks(
+        extracted.map((e) => e.url),
+        digestKey
+      )
+    } else {
+      urls = policy.evaluate(text, deps.getAppSettings().clipboardFileTypes)
+    }
+
     if (urls.length === 0) return
     deps.log.debug({ count: urls.length }, 'clipboard links offered')
     try {
-      await deps.openCapture(captureRequestFor(urls))
+      const matchedItems = extracted.filter((e) => urls.includes(e.url))
+      const hasSpecificDetails = matchedItems.some((e) => Boolean(e.text))
+      await deps.openCapture({
+        ...captureRequestFor(urls),
+        ...(hasSpecificDetails ? { items: matchedItems } : {}),
+      })
     } catch {
       deps.log.warn('clipboard capture could not open the add-task window')
     }

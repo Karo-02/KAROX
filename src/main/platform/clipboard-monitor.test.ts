@@ -267,4 +267,32 @@ describe('setupClipboardMonitor', () => {
       expect(logged).not.toContain(fragment)
     }
   })
+
+  it('extracts links from HTML DOM fragment with link text description', async () => {
+    let currentHtml = ''
+    const openCapture = vi.fn()
+    const { copy } = start({
+      openCapture,
+      readClipboardHtml: async () => currentHtml,
+    })
+
+    currentHtml = `
+      <div>
+        <a href="${ZIP}">Windows 11 Setup</a>
+        <a href="${ISO}">Ubuntu ISO</a>
+      </div>
+    `
+    await copy('Windows 11 Setup Ubuntu ISO')
+
+    expect(openCapture).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: `${ZIP}\n${ISO}`,
+        intent: 'add',
+        items: [
+          { url: ZIP, text: 'Windows 11 Setup' },
+          { url: ISO, text: 'Ubuntu ISO' },
+        ],
+      })
+    )
+  })
 })
