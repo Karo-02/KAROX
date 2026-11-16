@@ -101,6 +101,34 @@ export function TakeoverSection({
               </Field>
             )}
           />
+          <FormField
+            control={form.control}
+            name="autoEnqueue"
+            render={({ field }) => (
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldLabel htmlFor="auto-enqueue">
+                    {t(
+                      'popup.confirmDownload.autoEnqueue',
+                      'Auto-enqueue to queue without asking'
+                    )}
+                  </FieldLabel>
+                  <FieldDescription id="auto-enqueue-description">
+                    {t(
+                      'popup.confirmDownload.autoEnqueueDescription',
+                      'Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started.'
+                    )}
+                  </FieldDescription>
+                </FieldContent>
+                <Switch
+                  id="auto-enqueue"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  aria-describedby="auto-enqueue-description"
+                />
+              </Field>
+            )}
+          />
           {supportsDownloadTakeover() && (
             <>
               <FormField

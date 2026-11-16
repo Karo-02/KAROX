@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Το αποτέλεσμα αποστολής είναι άγνωστο. Ελέγξτε τις εργασίες πριν στείλετε ξανά.",
     "submitUnknownBody": "Το αποτέλεσμα αποστολής είναι άγνωστο. Ελέγξτε τις εργασίες πριν στείλετε ξανά.",
     "taskDetailsBody": "Ανοίξτε τη λίστα εργασιών για να δείτε τις λεπτομέρειες.",
-    "taskUpdatesTitle": "Περισσότερες ενημερώσεις εργασιών"
+    "taskUpdatesTitle": "Περισσότερες ενημερώσεις εργασιών",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Κλείσιμο",
       "interceptedDescription": "Το πρόγραμμα περιήγησης έχει ήδη ξεκινήσει τη λήψη. Το KAROX θα ζητήσει ξανά τον σύνδεσμο, κάτι που μπορεί να αποτύχει για συνδέσμους μίας χρήσης. Η αρχική λήψη συνεχίζεται και μπορεί να δημιουργήσει διπλότυπο.",
       "earlyInterceptedDescription": "Το αρχικό αίτημα του προγράμματος περιήγησης ακυρώθηκε. Η συνέχεια με το KAROX ή το πρόγραμμα περιήγησης ζητά ξανά τον σύνδεσμο· οι σύνδεσμοι μίας χρήσης μπορεί να αποτύχουν.",
-      "keepBrowser": "Διατήρηση λήψης στο πρόγραμμα περιήγησης"
+      "keepBrowser": "Διατήρηση λήψης στο πρόγραμμα περιήγησης",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

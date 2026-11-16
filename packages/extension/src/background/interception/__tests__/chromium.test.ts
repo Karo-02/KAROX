@@ -155,7 +155,10 @@ describe('registerChromiumInterception', () => {
     listener?.(item(), suggest)
     await vi.waitFor(() =>
       expect(confirm).toHaveBeenCalledWith(
-        expect.objectContaining({ origin: 'auto', nativeDownloadCancelled: true }),
+        expect.objectContaining({
+          origin: 'auto',
+          nativeDownloadCancelled: true,
+        }),
         4,
         expect.anything()
       )

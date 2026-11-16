@@ -10,6 +10,8 @@ describe('takeoverForm', () => {
       thresholdMB: '',
       unknownSizeAction: 'chrome',
       denylist: '',
+      autoEnqueue: false,
+      autoEnqueueQueueId: 'main',
     })
   })
 
@@ -20,6 +22,8 @@ describe('takeoverForm', () => {
       thresholdMB: '10',
       unknownSizeAction: 'motrix' as const,
       denylist: 'ads.example.com\ntracker.test',
+      autoEnqueue: false,
+      autoEnqueueQueueId: 'main',
     }
     const cfg = formToConfig(form, TAKEOVER_DEFAULT.consentAckVersion)
     expect(cfg.enabled).toBe(true)

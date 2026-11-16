@@ -10,6 +10,8 @@ export interface TakeoverForm {
   thresholdMB: string // '' = none
   unknownSizeAction: TakeoverSettings['unknownSizeAction']
   denylist: string // newline-separated hosts
+  autoEnqueue: boolean
+  autoEnqueueQueueId: string
 }
 
 const THRESHOLD_RULE_ID = 'mvp.threshold'
@@ -29,6 +31,8 @@ export function configToForm(config: TakeoverSettings): TakeoverForm {
     thresholdMB: typeof threshold === 'number' ? String(threshold) : '',
     unknownSizeAction: config.unknownSizeAction ?? 'chrome',
     denylist: denylist.join('\n'),
+    autoEnqueue: config.autoEnqueue ?? false,
+    autoEnqueueQueueId: config.autoEnqueueQueueId ?? 'main',
   }
 }
 
@@ -63,5 +67,7 @@ export function formToConfig(
     defaultAction: 'motrix',
     unknownSizeAction: form.unknownSizeAction,
     rules,
+    autoEnqueue: form.autoEnqueue ?? false,
+    autoEnqueueQueueId: form.autoEnqueueQueueId ?? 'main',
   }
 }

@@ -13,8 +13,8 @@ describe('mbp1 vector fixture drift guard', () => {
       new URL('../__fixtures__/mbp1-vectors.json', import.meta.url),
       'utf8'
     ).replace(/\r\n/g, '\n')
-    expect(createHash('sha256').update(Buffer.from(raw, 'utf8')).digest('hex')).toBe(
-      MBP1_VECTORS_SHA256
-    )
+    expect(
+      createHash('sha256').update(Buffer.from(raw, 'utf8')).digest('hex')
+    ).toBe(MBP1_VECTORS_SHA256)
   })
 })

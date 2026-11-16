@@ -52,6 +52,19 @@ export class BadgeController {
     await this.deps.errorStore.set(false)
     await this.refresh()
   }
+
+  async showEnqueuedBadge(text = '✓'): Promise<void> {
+    try {
+      await browser.action.setBadgeText({ text })
+      await browser.action.setBadgeBackgroundColor({ color: '#10b981' })
+      await browser.action.setBadgeTextColor?.({ color: '#ffffff' })
+      setTimeout(() => {
+        void this.refresh()
+      }, 3500)
+    } catch {
+      // best-effort
+    }
+  }
 }
 
 /**

@@ -92,6 +92,38 @@ function ConfirmationForm({
   const [remaining, setRemaining] = useState(
     Math.ceil((draft.expiresAt - Date.now()) / 1000)
   )
+  const [showQueueModal, setShowQueueModal] = useState(false)
+  const [selectedQueueId, setSelectedQueueId] = useState('main')
+  const [alwaysUseQueue, setAlwaysUseQueue] = useState(false)
+
+  const doSubmitQueue = (qId: string) => {
+    const parsed = taskOptionsSchema.safeParse(options)
+    setInvalid(!parsed.success)
+    if (!parsed.success || disabled) return
+    setSubmittedDraft(draft)
+    onDecide({
+      action: 'submit',
+      options: {
+        ...parsed.data,
+        start: false,
+        queueId: qId,
+      },
+    })
+  }
+
+  const handleQueueClick = () => {
+    const savedAlways =
+      localStorage.getItem('karox:extension:always-use-queue') === 'true'
+    const savedQueue =
+      localStorage.getItem('karox:extension:preferred-queue-id') || 'main'
+    if (savedAlways) {
+      doSubmitQueue(savedQueue)
+      return
+    }
+    setSelectedQueueId(savedQueue)
+    setShowQueueModal(true)
+  }
+
   useEffect(() => {
     const update = () =>
       setRemaining(
@@ -116,9 +148,88 @@ function ConfirmationForm({
       }}
     >
       <DialogContent
-        className="flex max-h-[min(560px,calc(100dvh-24px))] w-[calc(100%-24px)] max-w-[376px] flex-col overflow-hidden p-5 sm:max-w-[376px]"
+        className="relative flex max-h-[min(560px,calc(100dvh-24px))] w-[calc(100%-24px)] max-w-[376px] flex-col overflow-hidden p-5 sm:max-w-[376px]"
         showCloseButton={false}
       >
+        {showQueueModal && (
+          <div className="absolute inset-0 z-50 flex flex-col justify-between bg-background p-5">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h3 className="text-sm font-semibold">
+                  {t('popup.confirmDownload.addToQueue', 'Add to Queue')}
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t(
+                    'popup.confirmDownload.selectQueueDesc',
+                    'Choose a queue for this download. Tasks remain paused until manually started.'
+                  )}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="queue-select" className="text-xs font-medium">
+                  {t('popup.confirmDownload.selectQueue', 'Select Queue')}
+                </label>
+                <select
+                  id="queue-select"
+                  value={selectedQueueId}
+                  onChange={(e) => setSelectedQueueId(e.target.value)}
+                  className="h-9 w-full rounded-md border bg-muted/40 px-3 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  <option value="main">
+                    {t('queues.mainQueue', 'Main Queue (Default)')}
+                  </option>
+                </select>
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2 pt-2">
+                <input
+                  type="checkbox"
+                  checked={alwaysUseQueue}
+                  onChange={(e) => setAlwaysUseQueue(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-primary accent-primary focus:ring-primary"
+                />
+                <span className="select-none text-xs text-muted-foreground">
+                  {t(
+                    'popup.confirmDownload.alwaysUseQueue',
+                    'Always use this queue'
+                  )}
+                </span>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t pt-4">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowQueueModal(false)}
+              >
+                {t('popup.quickAdd.cancel')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  if (alwaysUseQueue) {
+                    localStorage.setItem(
+                      'karox:extension:always-use-queue',
+                      'true'
+                    )
+                    localStorage.setItem(
+                      'karox:extension:preferred-queue-id',
+                      selectedQueueId
+                    )
+                  }
+                  setShowQueueModal(false)
+                  doSubmitQueue(selectedQueueId)
+                }}
+              >
+                {t('popup.confirmDownload.addToQueue', 'Add to Queue')}
+              </Button>
+            </div>
+          </div>
+        )}
         <form
           className="flex min-h-0 min-w-0 flex-col gap-4"
           onSubmit={(event) => {
@@ -227,8 +338,17 @@ function ConfirmationForm({
                 )}
               </Button>
             )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              onClick={handleQueueClick}
+            >
+              {t('popup.confirmDownload.addToQueue', 'Add to Queue')}
+            </Button>
             <Button type="submit" size="sm" disabled={disabled}>
-              {t('popup.quickAdd.add')}
+              {t('popup.confirmDownload.startDownload', 'Start Download')}
             </Button>
           </DialogFooter>
         </form>

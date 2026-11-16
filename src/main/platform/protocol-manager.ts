@@ -246,6 +246,9 @@ export function createProtocolManager(deps: ProtocolManagerDeps) {
         case 'task':
           deps.onOpenTaskDetail(intent.id)
           break
+        case 'launch':
+          // Silent launch into tray. Main window remains hidden.
+          break
         case 'rejected':
           deps.onShowMain()
           deps.onNotice(intent.notice)

@@ -117,7 +117,9 @@ it.each(['chromium', 'safari'])(
       (screen.getByRole('textbox', { name: 'User-Agent' }) as HTMLInputElement)
         .value
     ).toBe('Browser UA')
-    await user.click(screen.getByRole('button', { name: 'Add', exact: true }))
+    await user.click(
+      screen.getByRole('button', { name: 'Start Download', exact: true })
+    )
     expect(port.postMessage).toHaveBeenLastCalledWith({
       id: draft.id,
       decision: {
@@ -128,7 +130,7 @@ it.each(['chromium', 'safari'])(
     expect(
       (
         screen.getByRole('button', {
-          name: 'Add',
+          name: 'Start Download',
           exact: true,
         }) as HTMLButtonElement
       ).disabled
@@ -147,7 +149,7 @@ it.each(['chromium', 'safari'])(
     expect(
       (
         screen.getByRole('button', {
-          name: 'Add',
+          name: 'Start Download',
           exact: true,
         }) as HTMLButtonElement
       ).disabled
@@ -171,7 +173,7 @@ it.each(['chromium', 'safari'])(
     expect(
       (
         screen.getByRole('button', {
-          name: 'Add',
+          name: 'Start Download',
           exact: true,
         }) as HTMLButtonElement
       ).disabled

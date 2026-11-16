@@ -480,10 +480,29 @@ export class BridgeReceiver {
       return created(await this.mux.dispatch(adapted))
     }
 
-    const decision = this.deps.confirmCapture
-      ? await this.deps.confirmCapture(adapted, params, token)
-      : null
-    if (decision === null) return created(await this.direct.dispatch(adapted))
+    let overridePlacement: DirectTaskPlacement | undefined = undefined
+    if (params.meta?.qualityLabel?.startsWith('karox-placement:')) {
+      try {
+        const raw = params.meta.qualityLabel.slice('karox-placement:'.length)
+        const parsed = JSON.parse(raw) as { start?: boolean; queueId?: string; description?: string }
+        if (typeof parsed === 'object' && parsed !== null) {
+          overridePlacement = {
+            start: parsed.start !== false,
+            ...(typeof parsed.queueId === 'string' && parsed.queueId ? { queueId: parsed.queueId } : {}),
+            ...(typeof parsed.description === 'string' && parsed.description ? { description: parsed.description } : {}),
+          }
+        }
+      } catch {
+        // ignore malformed placement
+      }
+    }
+
+    const decision =
+      this.deps.confirmCapture && overridePlacement === undefined
+        ? await this.deps.confirmCapture(adapted, params, token)
+        : null
+    if (decision === null)
+      return created(await this.direct.dispatch(adapted, overridePlacement))
     if (decision.action === 'cancel') {
       throw makeMdxpError(
         ErrorCodes.RequestCancelled,

@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Gönderim sonucu bilinmiyor. Tekrar göndermeden önce görevleri kontrol edin.",
     "submitUnknownBody": "Gönderim sonucu bilinmiyor. Tekrar göndermeden önce görevleri kontrol edin.",
     "taskDetailsBody": "Ayrıntıları görmek için görev listesini açın.",
-    "taskUpdatesTitle": "Diğer görev güncellemeleri"
+    "taskUpdatesTitle": "Diğer görev güncellemeleri",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Kapat",
       "interceptedDescription": "Tarayıcı bu indirmeyi zaten başlattı. KAROX bağlantıyı tekrar isteyecek; bu işlem tek kullanımlık bağlantılarda başarısız olabilir. Asıl indirme devam eder ve yinelenen bir dosya oluşturabilir.",
       "earlyInterceptedDescription": "Tarayıcının ilk isteği iptal edildi. KAROX veya tarayıcıyla devam etmek bağlantıyı yeniden ister; tek kullanımlık bağlantılar başarısız olabilir.",
-      "keepBrowser": "Tarayıcı indirmesini koru"
+      "keepBrowser": "Tarayıcı indirmesini koru",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

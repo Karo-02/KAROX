@@ -561,8 +561,6 @@ bus.on('bg.offerLinks', async (payload) => {
   }
   if (!Array.isArray(items) || items.length === 0) return { ok: false }
 
-  const urls = items.map((it) => it.url).join('\n')
-
   try {
     const offerId = crypto.randomUUID()
     // biome-ignore lint/suspicious/noExplicitAny: extension method
@@ -899,6 +897,7 @@ const interceptionDeps = {
   nudge: pairNudge,
   notify,
   selfExtensionId: extensionId,
+  badge,
 }
 if (__BROWSER__ === 'firefox') {
   registerFirefoxInterception(interceptionDeps)

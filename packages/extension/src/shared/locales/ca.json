@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Es desconeix el resultat de l'enviament. Comprova les tasques abans de tornar-lo a enviar.",
     "submitUnknownBody": "Es desconeix el resultat de l'enviament. Comprova les tasques abans de tornar-lo a enviar.",
     "taskDetailsBody": "Obre la llista de tasques per veure els detalls.",
-    "taskUpdatesTitle": "Més actualitzacions de tasques"
+    "taskUpdatesTitle": "Més actualitzacions de tasques",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Tanca",
       "interceptedDescription": "El navegador ja ha iniciat aquesta baixada. KAROX tornarà a sol·licitar l’enllaç, cosa que pot fallar amb enllaços d’un sol ús. La baixada original continua i pot crear un duplicat.",
       "earlyInterceptedDescription": "La sol·licitud original del navegador s’ha cancel·lat. Continuar amb KAROX o el navegador torna a sol·licitar l’enllaç; els enllaços d’un sol ús poden fallar.",
-      "keepBrowser": "Mantén la baixada del navegador"
+      "keepBrowser": "Mantén la baixada del navegador",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Wynik wysyłania jest nieznany. Sprawdź zadania przed ponownym wysłaniem.",
     "submitUnknownBody": "Wynik wysyłania jest nieznany. Sprawdź zadania przed ponownym wysłaniem.",
     "taskDetailsBody": "Otwórz listę zadań, aby zobaczyć szczegóły.",
-    "taskUpdatesTitle": "Więcej aktualizacji zadań"
+    "taskUpdatesTitle": "Więcej aktualizacji zadań",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Zamknij",
       "interceptedDescription": "Przeglądarka rozpoczęła już pobieranie. KAROX ponownie zażąda linku, co może się nie udać w przypadku linków jednorazowych. Pierwotne pobieranie będzie kontynuowane i może utworzyć duplikat.",
       "earlyInterceptedDescription": "Pierwotne żądanie przeglądarki zostało anulowane. Kontynuowanie w KAROX lub przeglądarce ponowi żądanie; linki jednorazowe mogą nie zadziałać.",
-      "keepBrowser": "Zachowaj pobieranie w przeglądarce"
+      "keepBrowser": "Zachowaj pobieranie w przeglądarce",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

@@ -49,6 +49,12 @@ export class TakeoverConfigStore {
       defaultAction: c.defaultAction,
       unknownSizeAction: c.unknownSizeAction === 'motrix' ? 'motrix' : 'chrome',
       rules: c.rules,
+      ...(typeof c.autoEnqueue === 'boolean'
+        ? { autoEnqueue: c.autoEnqueue }
+        : {}),
+      ...(typeof c.autoEnqueueQueueId === 'string'
+        ? { autoEnqueueQueueId: c.autoEnqueueQueueId }
+        : {}),
     }
   }
 
@@ -98,6 +104,12 @@ export class TakeoverConfigStore {
           unknownSizeAction:
             settings.unknownSizeAction === 'motrix' ? 'motrix' : 'chrome',
           rules: settings.rules,
+          ...(typeof settings.autoEnqueue === 'boolean'
+            ? { autoEnqueue: settings.autoEnqueue }
+            : {}),
+          ...(typeof settings.autoEnqueueQueueId === 'string'
+            ? { autoEnqueueQueueId: settings.autoEnqueueQueueId }
+            : {}),
         },
       })
     })

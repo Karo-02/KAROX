@@ -34,7 +34,8 @@
     "submitUnknownTitle": "A küldés eredménye ismeretlen. Újraküldés előtt ellenőrizd a feladatokat.",
     "submitUnknownBody": "A küldés eredménye ismeretlen. Újraküldés előtt ellenőrizd a feladatokat.",
     "taskDetailsBody": "A részletekhez nyisd meg a feladatlistát.",
-    "taskUpdatesTitle": "További feladatfrissítések"
+    "taskUpdatesTitle": "További feladatfrissítések",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Bezárás",
       "interceptedDescription": "A böngésző már megkezdte a letöltést. A KAROX újra lekéri a hivatkozást, ami egyszer használatos hivatkozásoknál sikertelen lehet. Az eredeti letöltés folytatódik, és másolatot hozhat létre.",
       "earlyInterceptedDescription": "A böngésző eredeti kérése megszakadt. A KAROX vagy a böngésző újból lekéri a hivatkozást; az egyszer használatos hivatkozások nem feltétlenül működnek.",
-      "keepBrowser": "Böngésző letöltésének megtartása"
+      "keepBrowser": "Böngésző letöltésének megtartása",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

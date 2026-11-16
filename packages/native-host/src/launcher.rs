@@ -185,12 +185,17 @@ pub fn launch_motrix() -> bool {
     let spec = if platform == NativeHostPlatform::Darwin {
         LaunchCommand {
             program: PathBuf::from("/usr/bin/open"),
-            args: vec![OsString::from("-a"), path.into_os_string()],
+            args: vec![
+                OsString::from("-a"),
+                path.into_os_string(),
+                OsString::from("--args"),
+                OsString::from("--tray"),
+            ],
         }
     } else {
         LaunchCommand {
             program: path,
-            args: Vec::new(),
+            args: vec![OsString::from("--tray")],
         }
     };
     spawn_detached(spec)

@@ -109,6 +109,9 @@ export function parseAppDeepLink(raw: string): AppDeepLinkIntent {
   switch (command) {
     case '':
       return { kind: 'show' }
+    case 'launch':
+    case 'tray':
+      return { kind: 'launch' }
     case 'task-list': {
       const status = (params.get('status') ?? 'active').toLowerCase()
       const route = appDeepLinkRouteSchema.safeParse(`/downloads/${status}`)

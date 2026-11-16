@@ -16,12 +16,15 @@ import {
   pickDownloadUrl,
 } from '@/background/interception/eligibility'
 import { createHold } from '@/background/interception/hold-controller'
+import { launchDesktopApp } from '@/background/launch-desktop'
 import { describeUrlForLog, log } from '@/background/log'
 import type { PairNudge } from '@/background/pair-nudge'
 import { decideTakeover } from '@/background/policy/decide-takeover'
 import { extensionBrowser as browser, nativeBrowser } from '@/shared/browser'
+import { i18n } from '@/shared/i18n'
 import type { Notify } from '@/shared/notifications'
 import type { TakeoverConfig, TakeoverTarget } from '@/shared/takeover'
+import { defaultTaskOptions } from '@/shared/task-options'
 
 export interface ChromiumInterceptionDeps {
   popup?: AutoOpenPopupService
@@ -39,6 +42,7 @@ export interface ChromiumInterceptionDeps {
   nudge: PairNudge
   notify: Notify
   selfExtensionId: string
+  badge?: { showEnqueuedBadge: (text?: string) => Promise<void> }
 }
 
 /**
@@ -161,9 +165,50 @@ async function handleHeld(
     )
     if (decision !== 'motrix') return // finally releases the native download
 
+    if (cfg.autoEnqueue) {
+      await hold.cancelNative()
+      void launchDesktopApp()
+      const queueId = cfg.autoEnqueueQueueId || 'main'
+      const ops = makeOps({
+        manager: deps.manager,
+        guard,
+        deadlineAt,
+        taskOptions: {
+          ...defaultTaskOptions(navigator.userAgent),
+          filename: target.suggestedFilename,
+          start: false,
+          queueId,
+        },
+        isPaired: deps.isPaired,
+        gate: deps.gate,
+        nudge: deps.nudge,
+        cancelNative: () => hold.cancelNative(),
+        fallbackToBrowser: async () => {
+          await browser.downloads.download({ url })
+        },
+        confirmSensitive: async () => false,
+        notify: deps.notify,
+      })
+      const result = await runHandoff(target, ops)
+      if (result?.kind === 'accepted') {
+        if (deps.badge) {
+          void deps.badge.showEnqueuedBadge('✓')
+        }
+        deps.notify({
+          title: i18n.t('notify.enqueuedTitle', 'Added to Queue'),
+          message: target.suggestedFilename || target.url,
+          severity: 'confirm',
+        })
+      }
+      return
+    }
+
     if (cfg.downloadMode === 'confirm') {
       if (!deps.confirm) {
         return
+      }
+      if (deps.manager.getState() !== 'connected') {
+        void launchDesktopApp()
       }
       await hold.cancelNative()
       const cancelledTarget = { ...target, nativeDownloadCancelled: true }

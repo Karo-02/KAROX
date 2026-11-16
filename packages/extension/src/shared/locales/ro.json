@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Rezultatul trimiterii este necunoscut. Verifică sarcinile înainte de a retrimite.",
     "submitUnknownBody": "Rezultatul trimiterii este necunoscut. Verifică sarcinile înainte de a retrimite.",
     "taskDetailsBody": "Deschide lista de sarcini pentru a vedea detaliile.",
-    "taskUpdatesTitle": "Mai multe actualizări ale sarcinilor"
+    "taskUpdatesTitle": "Mai multe actualizări ale sarcinilor",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Închide",
       "interceptedDescription": "Browserul a început deja descărcarea. KAROX va solicita din nou linkul, ceea ce poate eșua pentru linkurile de unică folosință. Descărcarea inițială continuă și poate crea un duplicat.",
       "earlyInterceptedDescription": "Cererea inițială a browserului a fost anulată. Continuarea cu KAROX sau browserul solicită din nou linkul; linkurile de unică folosință pot eșua.",
-      "keepBrowser": "Păstrează descărcarea în browser"
+      "keepBrowser": "Păstrează descărcarea în browser",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

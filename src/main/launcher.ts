@@ -83,11 +83,20 @@ export function setupLauncher(callbacks: LauncherCallbacks): LauncherHandle {
       assertExclusiveProcessOwnership: () => app.hasSingleInstanceLock(),
     })
 
-  // Detect login launch
+  // Detect login or tray launch
   let wasOpenedAtLogin = false
   if (process.platform === 'darwin') {
     wasOpenedAtLogin = app.getLoginItemSettings().wasOpenedAtLogin
-  } else if (process.argv.includes('--opened-at-login=1')) {
+  } else if (
+    process.argv.includes('--opened-at-login=1') ||
+    process.argv.includes('--tray') ||
+    process.argv.includes('--hidden') ||
+    process.argv.some(
+      (arg) =>
+        arg.toLowerCase().includes('karox://launch') ||
+        arg.toLowerCase().includes('karox://tray')
+    )
+  ) {
     wasOpenedAtLogin = true
   }
   log.info({ wasOpenedAtLogin }, 'login launch detection')

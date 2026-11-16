@@ -10,6 +10,8 @@ export const takeoverFormSchema = z.object({
     message: 'options.takeover.thresholdInvalid',
   }),
   denylist: z.string(),
+  autoEnqueue: z.boolean().default(false),
+  autoEnqueueQueueId: z.string().default('main'),
 })
 export type TakeoverFormValues = z.infer<typeof takeoverFormSchema>
 

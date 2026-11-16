@@ -113,6 +113,74 @@ KAROX/
      - `Commands.RevealInFolder`: expects `{ taskId: task.id }`.
      - `Commands.OpenTaskFile`: expects `{ taskId: task.id }`.
 
+### D. Extension Download Confirmation & Queue Placement (`download-confirmation-dialog.tsx`)
+- **Files:**
+  - `packages/extension/src/popup/download-confirmation-dialog.tsx`
+  - `packages/extension/src/shared/task-options.ts`
+  - `packages/extension/src/shared/locales/*.json`
+- **Capabilities:**
+  1. **Action Buttons:**
+     - Primary button renamed to **Start Download** (`شروع دانلود`) which submits the intercepted download with `start: true`.
+     - Added **Add to Queue** (`افزودن به صف`) button.
+  2. **Queue Selection Overlay:**
+     - When clicking "Add to Queue", checks if the user has checked "Always use this queue" (`karox:extension:always-use-queue` in `localStorage`).
+     - If preferred queue exists, immediately submits to that queue with `start: false`.
+     - If not, opens an inline queue selection modal with a dropdown of available queues (`Main Queue`, `Default`, etc.), a checkbox for "Always use this queue", and confirmation buttons.
+     - Submits the task paused (`start: false`) to the chosen queue so the user can start it manually later.
+
+### E. Auto-Enqueue Direct Mode & Icon Badge
+- **Files:**
+  - `packages/extension/src/background/interception/chromium.ts`
+  - `packages/extension/src/background/badge/badge-controller.ts`
+  - `packages/extension/src/options/sections/takeover-section.tsx`
+  - `packages/extension/src/shared/takeover.ts`
+  - `packages/extension/src/options/takeover-form.ts`
+- **Capabilities:**
+  1. **Takeover Option (`autoEnqueue` & `autoEnqueueQueueId`):**
+     - Toggle in Extension Options -> Downloads tab: "Auto-enqueue to queue without asking" (`دانلود مستقیم به صف بدون سوال`).
+     - Allows setting a target queue ID (default `'main'`).
+  2. **Interception Behavior:**
+     - When `cfg.autoEnqueue === true`, intercepted downloads bypass the confirmation dialog entirely.
+     - Automatically invokes `launchDesktopApp()` if KAROX is not running.
+     - Cancels the native browser download (`hold.cancelNative()`).
+     - Submits the task directly with `start: false` and `queueId: cfg.autoEnqueueQueueId`.
+     - Displays an instant green checkmark badge (`✓`) on the extension icon for 3.5s via `badgeController.showEnqueuedBadge('✓')`.
+     - Sends a native desktop notification confirming the file was enqueued.
+
+### F. Auto-Launch Desktop App into System Tray
+- **Files:**
+  - `packages/extension/src/background/launch-desktop.ts`
+  - `packages/native-host/src/launcher.rs`
+  - `src/main/launcher.ts`
+  - `src/main/platform/protocol-manager.ts`
+  - `src/shared/lib/app-deep-link.ts`
+  - `src/shared/schemas/app-deep-link.ts`
+- **Capabilities:**
+  1. **Native Host Launch:**
+     - The extension calls `browser.runtime.connectNative(NATIVE_HOST_NAME)` sending `{ action: 'start', allowLaunch: true }`.
+     - `motrix-native-host.exe` executes `KAROX.exe --tray` on Windows.
+  2. **Protocol Launch Fallback:**
+     - If native messaging is unavailable, the extension opens a silent background tab to `karox://launch?tray=1` which auto-closes in 1.5s.
+  3. **Silent Tray Startup:**
+     - `src/main/launcher.ts` inspects `process.argv` for `--tray`, `--hidden`, or `karox://launch` / `karox://tray`.
+     - When detected, sets `wasOpenedAtLogin = true`, ensuring `resolveMainWindowStartupPlan` sets `show = false`.
+     - `protocol-manager.ts` handles the `'launch'` intent silently without calling `focusWindow()`. KAROX starts quietly in the system notification tray just like IDM.
+
+### G. Wire Protocol & Bridge Placement Serialization
+- **Files:**
+  - `packages/extension/src/shared/task-options.ts`
+  - `src/core/bridge-receiver/bridge-receiver.ts`
+- **Wire Contract:**
+  - `@motrix/mdxp`'s `DownloadSubmitParamsSchema` allows `params.meta.qualityLabel` (string up to 256 chars).
+  - In `task-options.ts`, `applyTaskOptions` serializes placement options as:
+    `karox-placement:{"start":false,"queueId":"main"}`
+  - In `src/core/bridge-receiver/bridge-receiver.ts`, `BridgeReceiver` parses `overridePlacement` from `params.meta.qualityLabel`:
+    ```ts
+    const placement = extractPlacementOverride(params.meta?.qualityLabel)
+    // When present: bypasses confirmCapture modal and passes start: placement.start and queueId directly to direct.dispatch()
+    ```
+  - This avoids breaking schema boundaries across the MDXP wire while giving full control over start/paused state and queue membership.
+
 ---
 
 ## 3. Protocol Channels Reference

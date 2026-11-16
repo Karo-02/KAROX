@@ -18,6 +18,9 @@ export interface TakeoverConfig {
   /** Automatic downloads whose size remains unknown after probing. */
   unknownSizeAction: 'motrix' | 'chrome'
   rules: TakeoverRule[]
+  /** When enabled, intercepted downloads directly go to a specific queue without asking. */
+  autoEnqueue?: boolean
+  autoEnqueueQueueId?: string
 }
 
 export type TakeoverSettings = Omit<TakeoverConfig, 'openTaskPanelAfterSubmit'>

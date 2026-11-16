@@ -48,6 +48,8 @@ export const taskOptionsDraftSchema = z.object({
   authorization: z.string().max(8192),
   extraHeaders: z.string().max(16384),
   useBrowserCookies: z.boolean(),
+  start: z.boolean().optional(),
+  queueId: z.string().max(128).optional(),
 })
 
 export const taskOptionsSchema = taskOptionsDraftSchema.extend({
@@ -90,6 +92,12 @@ export function applyTaskOptions(
       options.filename,
       'download'
     )
+  if (options.start !== undefined || options.queueId !== undefined) {
+    result.meta.qualityLabel = `karox-placement:${JSON.stringify({
+      start: options.start !== false,
+      ...(options.queueId ? { queueId: options.queueId } : {}),
+    })}`
+  }
   if (result.selection.kind === 'direct') {
     const primary = result.selection.primary
     const headers = parseExtraHeaders(options.extraHeaders) ?? {}

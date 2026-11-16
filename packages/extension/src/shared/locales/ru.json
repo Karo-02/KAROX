@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Результат отправки неизвестен. Проверьте задачи перед повторной отправкой.",
     "submitUnknownBody": "Результат отправки неизвестен. Проверьте задачи перед повторной отправкой.",
     "taskDetailsBody": "Откройте список задач, чтобы посмотреть подробности.",
-    "taskUpdatesTitle": "Другие обновления задач"
+    "taskUpdatesTitle": "Другие обновления задач",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Закрыть",
       "interceptedDescription": "Браузер уже начал загрузку. KAROX повторно запросит ссылку, что может не сработать для одноразовых ссылок. Исходная загрузка продолжится и может создать дубликат.",
       "earlyInterceptedDescription": "Исходный запрос браузера отменён. При продолжении в KAROX или браузере ссылка будет запрошена повторно; одноразовые ссылки могут не сработать.",
-      "keepBrowser": "Оставить загрузку в браузере"
+      "keepBrowser": "Оставить загрузку в браузере",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {
