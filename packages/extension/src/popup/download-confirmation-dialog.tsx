@@ -238,7 +238,13 @@ function ConfirmationForm({
             setInvalid(!parsed.success)
             if (!parsed.success || disabled) return
             setSubmittedDraft(draft)
-            onDecide({ action: 'submit', options: parsed.data })
+            onDecide({
+              action: 'submit',
+              options: {
+                ...parsed.data,
+                start: true,
+              },
+            })
           }}
         >
           <DialogHeader>

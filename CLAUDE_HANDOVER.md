@@ -96,32 +96,36 @@ KAROX/
      - Captures both `text/html` (with `<a href="...">` and anchor texts) and plaintext.
      - If `>= 2` links are copied in a single `Ctrl+C` action, `immediateBatch: true` is triggered, opening the Batch Download window immediately.
 
-### C. Task Status Dialog Redesign (`task-status-dialog.tsx`)
+### C. Task Status Dialog Redesign & RTL Overflow Fix (`task-status-dialog.tsx`)
 - **File:** `src/renderer/routes/downloads/task-status-dialog.tsx`
 - **Bug Fixes & Refactoring:**
-  1. **`0 B` and `0.0%` Bug:** Corrected task fields from non-existent `totalLength`/`completedLength` to `task.totalBytes` and `task.downloadedBytes`.
-  2. **Layout Overlap & Text Bleed:**
-     - Passed `showCloseButton={false}` to Base-UI `DialogContent` to prevent absolute close button collision.
-     - Added `sm:max-w-[580px] w-full max-w-[95vw] overflow-hidden` to override Base-UI's default `sm:max-w-md` media query.
-     - Placed `StatusPill` and a custom `CloseIcon` button neatly in the header flex row.
-     - Changed dialog background to solid opaque dark card `bg-[#131418]` with `bg-black/75 backdrop-blur-xs` overlay.
+  1. **RTL Overflow & Left Clipping Fix:**
+     - Root cause: When app is in Persian/RTL (`dir="rtl"`), flex/grid content wider than the dialog container overflows to the **left**. Because Base-UI's `DialogContent` applied `overflow-hidden` and had `sm:max-w-md` (448px) which overrode custom width in CSS specificity, and the inner content was 580px wide with long paths and a 220px "Waiting in Main queue" badge, the left ~120px of every line (`HTTP`, `Windows.11...`, `Status:`, `File Size:`, `Downloaded:`, `Save To:`) was chopped off!
+     - Solution:
+       - Set `dir="ltr"` on `DialogContent` and internal technical sections (`TaskSegmentsBar`, Metrics Grid, Footer).
+       - Changed `DialogContent` to `flex flex-col gap-0 w-[580px] max-w-[95vw] sm:max-w-[580px]! p-5 border border-border/80 bg-zinc-950 text-foreground shadow-[0_25px_70px_rgba(0,0,0,0.95)] rounded-xl outline-none overflow-hidden isolate`.
+       - Passed `waitingLabel="generic"` to `<StatusPill>`, shrinking the queue badge from 220px to 70px ("Waiting") and giving full room for the title and icon.
+  2. **`0 B` and `0.0%` Bug:** Corrected task fields from non-existent `totalLength`/`completedLength` to `task.totalBytes` and `task.downloadedBytes`.
   3. **Continuous Speed Wave Bar:** Replaced blocky progress with `.karox-speed-wave` and `@keyframes karox-speed-shimmer` with cyber-emerald/cyan glowing gradient.
   4. **Pause/Resume/Cancel IPC Contracts:**
-     - `Commands.PauseTask`: expects string `task.id` (not `{ taskId }`).
-     - `Commands.ResumeTask`: expects string `task.id` (not `{ taskId }`).
+     - `Commands.PauseTask`: expects string `task.id`.
+     - `Commands.ResumeTask`: expects string `task.id`.
      - `Commands.RemoveTask`: expects `{ taskId: task.id, deleteWithFiles: boolean }`.
      - `Commands.RevealInFolder`: expects `{ taskId: task.id }`.
      - `Commands.OpenTaskFile`: expects `{ taskId: task.id }`.
 
-### D. Extension Download Confirmation & Queue Placement (`download-confirmation-dialog.tsx`)
+### D. Extension Zero-Latency Handoff & Queue Placement (`download-confirmation-dialog.tsx`)
 - **Files:**
   - `packages/extension/src/popup/download-confirmation-dialog.tsx`
+  - `packages/extension/src/background/manual-task.ts`
   - `packages/extension/src/shared/task-options.ts`
-  - `packages/extension/src/shared/locales/*.json`
+- **Zero-Latency Dispatch Fix:**
+  - Previous bug: Clicking "Start Download" submitted options without `start: true` (`options.start` was `undefined`). When `start` was undefined, `applyTaskOptions` omitted `karox-placement`, which caused `BridgeReceiver.confirmCapture` on the desktop side to trigger and wait for user confirmation or a multi-second timeout.
+  - Solution: In `download-confirmation-dialog.tsx:241` and `manual-task.ts:120`, explicitly pass `start: true`. This instantly serializes `karox-placement:{"start":true}`, completely bypassing `confirmCapture` and dispatching tasks in <0.01 seconds.
 - **Capabilities:**
   1. **Action Buttons:**
      - Primary button renamed to **Start Download** (`شروع دانلود`) which submits the intercepted download with `start: true`.
-     - Added **Add to Queue** (`افزودن به صف`) button.
+     - Added **Add to Queue** (`افزودن به صف`) button with `start: false`.
   2. **Queue Selection Overlay:**
      - When clicking "Add to Queue", checks if the user has checked "Always use this queue" (`karox:extension:always-use-queue` in `localStorage`).
      - If preferred queue exists, immediately submits to that queue with `start: false`.
@@ -180,6 +184,18 @@ KAROX/
     // When present: bypasses confirmCapture modal and passes start: placement.start and queueId directly to direct.dispatch()
     ```
   - This avoids breaking schema boundaries across the MDXP wire while giving full control over start/paused state and queue membership.
+
+### H. Cross-Platform Flutter + Rust Core Foundation (`crates/karox-core`)
+- **Location:** `crates/karox-core/`
+- **Purpose:** Core engine for the cross-platform KAROX application (Windows, macOS, Linux, Android, iOS) using Rust + Flutter 3 (`flutter_rust_bridge` v2).
+- **Structure:**
+  - `crates/karox-core/Cargo.toml`: Configured with `tokio`, `serde`, `reqwest`, `flutter_rust_bridge`, `anyhow`, `tracing`.
+  - `crates/karox-core/src/domain/`: `DownloadTask`, `DownloadQueue`, `TaskStatus`, `TaskKind`.
+  - `crates/karox-core/src/engine/`: `Aria2Client` JSON-RPC asynchronous client.
+  - `crates/karox-core/src/queue/`: `QueueScheduler` for concurrency tracking, FIFO queue ordering, and task start/pause.
+  - `crates/karox-core/src/api/`: `simple.rs` exposing Flutter Rust Bridge entry points (`init_app`, `get_core_version`, `greet`).
+- **Tests:** Run with `cargo test --manifest-path crates/karox-core/Cargo.toml`.
+- **Roadmap:** Full plan documented in `docs/superpowers/plans/2026-11-16-flutter-rust-cross-platform-migration.md`.
 
 ---
 

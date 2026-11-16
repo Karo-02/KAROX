@@ -1,0 +1,30 @@
+[package]
+name = "karox-core"
+version = "0.1.0"
+edition = "2021"
+authors = ["Karo"]
+description = "High-performance cross-platform download engine and queue scheduler core for KAROX"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = []
+flutter = []
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+futures = "0.3"
+anyhow = "1.0"
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+uuid = { version = "1", features = ["v4", "serde"] }
+flutter_rust_bridge = "=2.6.0"
+
+[dev-dependencies]
+tempfile = "3"
+tokio-test = "0.4"

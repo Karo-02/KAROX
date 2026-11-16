@@ -67,7 +67,9 @@ export function formToConfig(
     defaultAction: 'motrix',
     unknownSizeAction: form.unknownSizeAction,
     rules,
-    autoEnqueue: form.autoEnqueue ?? false,
-    autoEnqueueQueueId: form.autoEnqueueQueueId ?? 'main',
+    ...(form.autoEnqueue ? { autoEnqueue: true } : {}),
+    ...(form.autoEnqueue && form.autoEnqueueQueueId
+      ? { autoEnqueueQueueId: form.autoEnqueueQueueId }
+      : {}),
   }
 }

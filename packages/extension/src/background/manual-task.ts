@@ -121,7 +121,10 @@ export function createManualTaskHandler(deps: ManualTaskHandlerDeps) {
       parsed.value,
       request.idempotencyKey,
       (deps.now ?? Date.now)(),
-      options.data
+      {
+        ...options.data,
+        start: options.data.start !== false,
+      }
     )
 
     try {

@@ -35,6 +35,7 @@ export function TaskSegmentsBar({
   return (
     <div
       data-testid="task-segments-bar"
+      dir="ltr"
       className={cn('flex flex-col gap-2 w-full select-none', className)}
     >
       {/* Top info: Percent & Size */}

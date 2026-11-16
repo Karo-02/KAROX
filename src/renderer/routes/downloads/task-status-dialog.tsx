@@ -107,11 +107,12 @@ export function TaskStatusDialog({
     <Dialog modal={true} open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-[580px] w-full max-w-[95vw] p-5 border border-border/80 bg-[#131418] text-foreground shadow-[0_20px_60px_rgba(0,0,0,0.85)] rounded-xl outline-none overflow-hidden"
+        className="flex flex-col gap-0 w-[580px] max-w-[95vw] sm:max-w-[580px]! p-5 border border-border/80 bg-zinc-950 text-foreground shadow-[0_25px_70px_rgba(0,0,0,0.95)] rounded-xl outline-none overflow-hidden isolate"
         overlayClassName="bg-black/75 backdrop-blur-xs"
+        dir="ltr"
         data-testid="task-status-dialog"
       >
-        <DialogHeader className="gap-2 pb-3 border-b border-border/50">
+        <DialogHeader className="gap-2 pb-3 border-b border-border/50 shrink-0">
           <div className="flex items-center justify-between gap-3 min-w-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <Badge
@@ -128,7 +129,11 @@ export function TaskStatusDialog({
               </DialogTitle>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <StatusPill status={task.status} task={task} />
+              <StatusPill
+                status={task.status}
+                task={task}
+                waitingLabel="generic"
+              />
               <Button
                 variant="ghost"
                 size="icon-xs"
@@ -141,7 +146,7 @@ export function TaskStatusDialog({
             </div>
           </div>
           <DialogDescription
-            className="text-xs text-muted-foreground/80 truncate font-mono"
+            className="text-xs text-muted-foreground/80 truncate font-mono text-left"
             dir="ltr"
             title={task.uris?.[0] || task.name}
           >
@@ -150,74 +155,80 @@ export function TaskStatusDialog({
         </DialogHeader>
 
         {/* Live IDM-style Speed Progress Bar */}
-        <div className="py-2.5">
+        <div className="py-2.5 shrink-0" dir="ltr">
           <TaskSegmentsBar task={task} />
         </div>
 
         {/* Metrics Grid */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 py-3 text-xs border border-border/60 bg-zinc-950/70 rounded-lg px-4 my-1">
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">
+        <div
+          className="grid grid-cols-2 gap-x-6 gap-y-2.5 py-3 text-xs border border-border/60 bg-zinc-900/60 rounded-lg px-4 my-2 shrink-0"
+          dir="ltr"
+        >
+          <div className="flex justify-between items-center gap-2 min-w-0">
+            <span className="text-muted-foreground shrink-0">
               {t('panel.downloads.inspector.status', 'Status')}:
             </span>
-            <span className="font-semibold text-foreground capitalize">
+            <span className="font-semibold text-foreground capitalize truncate">
               {task.status}
             </span>
           </div>
 
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">
+          <div className="flex justify-between items-center gap-2 min-w-0">
+            <span className="text-muted-foreground shrink-0">
               {t('panel.downloads.inspector.speed', 'Transfer Rate')}:
             </span>
-            <span className="font-bold text-sky-400 font-mono">
+            <span className="font-bold text-sky-400 font-mono truncate">
               {speedText}
             </span>
           </div>
 
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">
+          <div className="flex justify-between items-center gap-2 min-w-0">
+            <span className="text-muted-foreground shrink-0">
               {t('panel.downloads.inspector.fileSize', 'File Size')}:
             </span>
-            <span className="font-semibold text-foreground font-mono">
+            <span className="font-semibold text-foreground font-mono truncate">
               {formatBytes(total)}
             </span>
           </div>
 
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">
+          <div className="flex justify-between items-center gap-2 min-w-0">
+            <span className="text-muted-foreground shrink-0">
               {t('panel.downloads.inspector.eta', 'Time Left')}:
             </span>
-            <span className="font-semibold text-foreground font-mono">
+            <span className="font-semibold text-foreground font-mono truncate">
               {eta}
             </span>
           </div>
 
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">
+          <div className="flex justify-between items-center gap-2 min-w-0">
+            <span className="text-muted-foreground shrink-0">
               {t('panel.downloads.inspector.downloaded', 'Downloaded')}:
             </span>
-            <span className="font-semibold text-emerald-400 font-mono">
+            <span className="font-semibold text-emerald-400 font-mono truncate">
               {formatBytes(downloaded)}
             </span>
           </div>
 
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">
+          <div className="flex justify-between items-center gap-2 min-w-0">
+            <span className="text-muted-foreground shrink-0">
               {t('panel.downloads.inspector.connections', 'Connections')}:
             </span>
-            <span className="font-semibold text-foreground font-mono">
+            <span className="font-semibold text-foreground font-mono truncate">
               {task.connections || (isDownloading ? 8 : 1)}
             </span>
           </div>
 
           {savePath && (
-            <div className="col-span-2 flex items-center justify-between gap-2 pt-2 border-t border-border/40">
+            <div className="col-span-2 flex items-center justify-between gap-2 pt-2 border-t border-border/40 min-w-0">
               <span className="text-muted-foreground shrink-0">
                 {t('panel.downloads.inspector.saveTo', 'Save To')}:
               </span>
-              <div className="flex items-center gap-1.5 min-w-0" dir="ltr">
+              <div
+                className="flex items-center gap-1.5 min-w-0 flex-1 justify-end"
+                dir="ltr"
+              >
                 <span
-                  className="truncate text-foreground/90 font-mono text-[11px]"
+                  className="truncate text-foreground/90 font-mono text-[11px] max-w-[380px]"
                   title={savePath}
                 >
                   {savePath}
@@ -232,7 +243,10 @@ export function TaskStatusDialog({
         </div>
 
         {/* Action Controls (IDM-style) */}
-        <DialogFooter className="flex items-center justify-between pt-3 gap-2">
+        <DialogFooter
+          className="flex items-center justify-between pt-3 gap-2 shrink-0 sm:justify-between"
+          dir="ltr"
+        >
           <div className="flex items-center gap-2">
             {(isDownloading || canResume) && (
               <Button

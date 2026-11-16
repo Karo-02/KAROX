@@ -124,7 +124,7 @@ it.each(['chromium', 'safari'])(
       id: draft.id,
       decision: {
         action: 'submit',
-        options: { ...draft.options, filename: 'chosen.zip' },
+        options: { ...draft.options, filename: 'chosen.zip', start: true },
       },
     })
     expect(
