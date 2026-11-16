@@ -252,8 +252,85 @@ pnpm exec electron-builder --win --x64 --publish never
 
 ---
 
-## 5. Built Artifacts Locations
+## 6. Full Cross-Platform Migration: Flutter 3 + Rust Core
 
-- **Windows Installer:** `release/KAROX-Setup-1.0.1.exe`
+To achieve maximum performance (sub-millisecond latency, zero Electron memory overhead, 120 FPS GPU rendering) and cross-platform reusability across Windows, Linux, macOS, Android, and iOS, the codebase now contains a production-ready Flutter 3 shell backed by a pure Rust core (`crates/karox-core`).
+
+### Directory Layout
+
+```
+KAROX/
+├── crates/
+│   └── karox-core/              # High-performance Rust Core (compiled to cdylib / staticlib)
+│       ├── Cargo.toml           # tokio, reqwest, serde, uuid, flutter_rust_bridge
+│       └── src/
+│           ├── lib.rs           # Exports domain, engine, queue, and ffi modules
+│           ├── ffi.rs           # C-ABI FFI exports for Flutter (karox_core_init, add_task, etc.)
+│           ├── domain/          # Domain models: DownloadTask, DownloadQueue, TaskStatus
+│           ├── engine/          # Aria2 JSON-RPC client and protocol engine
+│           └── queue/           # Concurrency-limited queue scheduler with active tracking
+├── apps/
+│   └── karox-flutter/           # Multi-platform Flutter 3 Application
+│       ├── pubspec.yaml         # ffi, provider, window_manager, intl
+│       ├── lib/
+│       │   ├── main.dart        # Window manager setup (1100x720 frameless/dark), MultiProvider
+│       │   ├── core/
+│       │   │   ├── ffi_bindings.dart # dart:ffi bindings to karox_core.dll
+│       │   │   └── theme.dart        # KAROX cyber dark theme (#0B0C10, emerald, sky)
+│       │   ├── models/
+│       │   │   └── task.dart         # DownloadTask, TaskStatus, formatted helpers
+│       │   ├── providers/
+│       │   │   └── task_provider.dart# ChangeNotifier with 500ms ticker syncing from Rust
+│       │   └── views/
+│       │       ├── downloads_screen.dart     # Main table view, sidebar with live counts, search
+│       │       ├── task_status_dialog.dart   # Native IDM-style dialog (speed bar, threads, ETA, metrics, buttons)
+│       │       └── batch_download_dialog.dart# Multi-link selection table, filters, Add to Queue modal
+│       └── build/windows/x64/runner/Release/ # Built standalone Windows executable
+└── release/
+    ├── KAROX-Native-Windows-Flutter-Rust.zip # Portable 12MB native Flutter+Rust Windows release
+    ├── KAROX-Setup-1.0.1.exe                # Electron production installer (with dialog fix)
+    └── karox-chrome-extension-1.0.1.zip     # Chrome/Chromium extension package
+```
+
+### Rust C-ABI FFI Interface (`crates/karox-core/src/ffi.rs`)
+
+| Function | Signature | Purpose |
+|---|---|---|
+| `karox_core_init` | `() -> i32` | Initializes Tokio runtime and scheduler |
+| `karox_core_add_task` | `(json: *const c_char) -> *mut c_char` | Creates and schedules a task from JSON input |
+| `karox_core_get_tasks` | `() -> *mut c_char` | Returns JSON array of all current tasks |
+| `karox_core_pause_task` | `(id: *const c_char) -> i32` | Pauses a task by ID |
+| `karox_core_resume_task` | `(id: *const c_char) -> i32` | Resumes a task by ID |
+| `karox_core_start_queue` | `(qid: *const c_char) -> i32` | Starts processing queued tasks in a queue |
+| `karox_core_pause_queue` | `(qid: *const c_char) -> i32` | Pauses all active downloads in a queue |
+| `karox_core_free_string` | `(ptr: *mut c_char)` | Deallocates C strings created by Rust |
+
+### How to Build & Run Flutter + Rust
+
+```powershell
+# 1. Build Rust Core (produces karox_core.dll)
+cargo build --release --manifest-path crates/karox-core/Cargo.toml
+
+# 2. Run Flutter unit tests
+cd apps/karox-flutter
+& "C:\tools\flutter\bin\flutter.bat" test
+
+# 3. Analyze Flutter code (0 issues)
+& "C:\tools\flutter\bin\flutter.bat" analyze
+
+# 4. Build Windows native release (karox_app.exe)
+& "C:\tools\flutter\bin\flutter.bat" build windows --release
+
+# 5. Copy karox_core.dll adjacent to karox_app.exe
+Copy-Item ../../crates/karox-core/target/release/karox_core.dll build/windows/x64/runner/Release/
+```
+
+---
+
+## 7. Built Artifacts Locations
+
+- **Native Windows Release (Flutter + Rust):** `release/KAROX-Native-Windows-Flutter-Rust.zip`
+- **Native Windows Binary Folder:** `apps/karox-flutter/build/windows/x64/runner/Release/karox_app.exe`
+- **Windows Electron Installer:** `release/KAROX-Setup-1.0.1.exe`
 - **Extension Zip:** `release/karox-chrome-extension-1.0.1.zip`
 - **Unpacked Chromium Extension:** `packages/extension/dist/chromium`

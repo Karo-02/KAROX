@@ -107,7 +107,7 @@ export function TaskStatusDialog({
     <Dialog modal={true} open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex flex-col gap-0 w-[580px] max-w-[95vw] sm:max-w-[580px]! p-5 border border-border/80 bg-zinc-950 text-foreground shadow-[0_25px_70px_rgba(0,0,0,0.95)] rounded-xl outline-none overflow-hidden isolate"
+        className="flex flex-col gap-0 w-full max-w-[580px] sm:max-w-[580px] p-5 border border-border/80 bg-zinc-950 text-foreground shadow-[0_25px_70px_rgba(0,0,0,0.95)] rounded-xl outline-none overflow-hidden isolate"
         overlayClassName="bg-black/75 backdrop-blur-xs"
         dir="ltr"
         data-testid="task-status-dialog"

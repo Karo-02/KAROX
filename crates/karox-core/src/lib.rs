@@ -1,6 +1,7 @@
 pub mod api;
 pub mod domain;
 pub mod engine;
+pub mod ffi;
 pub mod queue;
 
 // Flutter Rust Bridge entry point
