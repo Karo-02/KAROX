@@ -212,7 +212,8 @@ jobs:
           mkdir -p build/ios/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/KAROX.app
           cd build/ios/ipa
-          zip -r -y ../../../../KAROX-ios-unsigned-1.0.1.ipa Payload
+          zip -r -y "$GITHUB_WORKSPACE/KAROX-ios-unsigned-1.0.1.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/KAROX-ios-unsigned-1.0.1.ipa"
       - name: Upload iOS IPA to draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
