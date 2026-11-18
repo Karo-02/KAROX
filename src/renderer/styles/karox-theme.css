@@ -152,10 +152,18 @@
 .kx-tbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   height: 52px;
-  padding: 0 6px 0 18px;
+  padding: 0 6px 0 16px;
   flex: none;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .kx-tbar {
+    gap: 6px;
+    padding: 0 4px 0 12px;
+  }
 }
 
 .kx-ib {
@@ -241,20 +249,23 @@
 /* Pill Tabs / Segmented Controls */
 .kx-pill {
   display: inline-flex;
+  align-items: center;
   padding: 3px;
   gap: 2px;
   border-radius: 999px;
   background: var(--kx-panel2);
   box-shadow: inset 0 0 0 1px var(--kx-line);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .kx-pill > button,
 .kx-pill > a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   height: 30px;
-  padding: 0 14px;
+  padding: 0 13px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -264,6 +275,15 @@
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
   text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .kx-pill > button,
+  .kx-pill > a {
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 12px;
+  }
 }
 .kx-pill > button:hover,
 .kx-pill > a:hover {
@@ -467,13 +487,19 @@ select.kx-in {
   background: var(--kx-panel2);
   box-shadow: inset 0 0 0 1px var(--kx-line);
   color: var(--kx-muted);
-  width: 250px;
+  width: 100%;
+  max-width: 240px;
+  min-width: 100px;
+  flex: 0 1 240px;
+  transition: max-width 0.15s ease, min-width 0.15s ease;
 }
 .kx-search input {
   border: 0;
   background: transparent;
   outline: none;
   width: 100%;
+  min-width: 0;
+  flex: 1;
   color: var(--kx-text);
   font-size: 13px;
 }
@@ -487,6 +513,12 @@ select.kx-in {
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px var(--kx-line2);
   white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .kx-search {
+    max-width: 180px;
+    padding: 0 4px 0 10px;
+  }
 }
 
 /* Categories Sidebar Item */
@@ -531,12 +563,21 @@ select.kx-in {
   padding: 18px 10px 6px;
 }
 
-/* Downloads Table Row */
+/* Downloads Table Container & Responsive Grid */
+.kx-table-wrap {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .kx-row {
   display: grid;
-  grid-template-columns: 48px minmax(220px, 1fr) 80px 156px 88px 90px 168px 104px;
+  grid-template-columns: 48px minmax(180px, 1fr) 76px 148px 84px 84px 156px 96px;
   align-items: center;
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 0 16px 0 12px;
   border: 0;
@@ -546,6 +587,70 @@ select.kx-in {
   text-align: left;
   font-variant-numeric: tabular-nums;
   color: var(--kx-text);
+}
+
+@container (max-width: 1060px) {
+  .kx-row {
+    grid-template-columns: 48px minmax(160px, 1fr) 76px 148px 84px 84px 150px;
+  }
+  .kx-col-queue {
+    display: none !important;
+  }
+}
+
+@container (max-width: 900px) {
+  .kx-row {
+    grid-template-columns: 48px minmax(140px, 1fr) 72px 136px 80px 140px;
+  }
+  .kx-col-eta {
+    display: none !important;
+  }
+}
+
+@container (max-width: 740px) {
+  .kx-row {
+    grid-template-columns: 44px minmax(120px, 1fr) 68px 120px 130px;
+    padding: 0 10px 0 8px;
+  }
+  .kx-col-speed {
+    display: none !important;
+  }
+}
+
+@container (max-width: 580px) {
+  .kx-row {
+    grid-template-columns: 40px minmax(100px, 1fr) 64px 100px;
+    padding: 0 8px;
+  }
+  .kx-col-status {
+    display: none !important;
+  }
+}
+
+/* Fallback media queries if container queries not applicable */
+@media (max-width: 1180px) {
+  .kx-col-queue {
+    display: none !important;
+  }
+  .kx-row {
+    grid-template-columns: 48px minmax(160px, 1fr) 76px 148px 84px 84px 150px;
+  }
+}
+@media (max-width: 1020px) {
+  .kx-col-eta {
+    display: none !important;
+  }
+  .kx-row {
+    grid-template-columns: 48px minmax(140px, 1fr) 72px 136px 80px 140px;
+  }
+}
+@media (max-width: 880px) {
+  .kx-col-speed {
+    display: none !important;
+  }
+  .kx-row {
+    grid-template-columns: 44px minmax(120px, 1fr) 68px 120px 130px;
+  }
 }
 .kx-row:hover {
   background: var(--kx-panel2);

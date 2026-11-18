@@ -137,10 +137,10 @@ export function AppLayout() {
             <div className="flex items-center gap-[10px] shrink-0">
               <KaroxLogo size={24} />
               <b
+                className="shrink-0"
                 style={{
                   fontSize: 15,
                   fontWeight: 700,
-                  width: 186,
                   letterSpacing: '-0.01em',
                 }}
               >
@@ -161,7 +161,7 @@ export function AppLayout() {
                 onClick={() => navigate('/downloads/all')}
               >
                 <KaroxIcon name="dl" size={16} />
-                Downloads
+                <span>Downloads</span>
               </button>
               <button
                 type="button"
@@ -171,7 +171,7 @@ export function AppLayout() {
                 onClick={() => navigate('/dashboard')}
               >
                 <KaroxIcon name="chart" size={16} />
-                Dashboard
+                <span>Dashboard</span>
               </button>
               <button
                 type="button"
@@ -181,11 +181,11 @@ export function AppLayout() {
                 onClick={() => navigate('/queues')}
               >
                 <KaroxIcon name="queue" size={16} />
-                Queues
+                <span>Queues</span>
               </button>
             </div>
 
-            <div className="flex-1" />
+            <div className="flex-1 min-w-[8px]" />
 
             <label className="kx-search app-no-drag">
               <KaroxIcon name="search" size={16} />
@@ -197,7 +197,7 @@ export function AppLayout() {
                 placeholder="Search downloads"
                 aria-label="Search downloads"
               />
-              <span className="kx-kbd">Ctrl F</span>
+              <span className="kx-kbd hidden md:inline-block">Ctrl F</span>
             </label>
 
             <button

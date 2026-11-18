@@ -211,7 +211,25 @@ export function DownloadsPage() {
   const [openQueueMenu, setOpenQueueMenu] = useState<'start' | 'pause' | null>(
     null
   )
+  const [menuAlign, setMenuAlign] = useState<'left' | 'right'>('right')
   const queueMenuContainerRef = useRef<HTMLDivElement | null>(null)
+
+  const handleToggleQueueMenu = (
+    type: 'start' | 'pause',
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    if (openQueueMenu === type) {
+      setOpenQueueMenu(null)
+      return
+    }
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (rect.left < 360) {
+      setMenuAlign('left')
+    } else {
+      setMenuAlign('right')
+    }
+    setOpenQueueMenu(type)
+  }
 
   useEffect(() => {
     if (!openQueueMenu) return
@@ -681,110 +699,108 @@ export function DownloadsPage() {
 
         {/* Action Toolbar */}
         <div
-          className="flex flex-nowrap items-center gap-1.5 px-[14px] pb-3 overflow-x-auto overflow-y-visible min-h-[44px]"
+          className="flex flex-wrap items-center justify-between gap-y-2 gap-x-1.5 px-[14px] pb-3 min-h-[44px]"
           style={{ borderBottom: '1px solid var(--kx-line)' }}
         >
-          <button
-            type="button"
-            className="kx-btn kx-g shrink-0"
-            disabled={!canResumeSelected}
-            onClick={() =>
-              selectedTask &&
-              void transport.invoke(Commands.ResumeTask, selectedTask.id)
-            }
-          >
-            <KaroxIcon name="play" size={16} />
-            Resume
-          </button>
-          <button
-            type="button"
-            className="kx-btn kx-g shrink-0"
-            disabled={!canPauseSelected}
-            onClick={() =>
-              selectedTask &&
-              void transport.invoke(Commands.PauseTask, selectedTask.id)
-            }
-          >
-            <KaroxIcon name="pause" size={16} />
-            Pause
-          </button>
-          <button
-            type="button"
-            className="kx-btn kx-g shrink-0"
-            onClick={() => void transport.invoke(Commands.PauseAllTasks)}
-          >
-            <KaroxIcon name="stop" size={16} />
-            Stop all
-          </button>
-          <button
-            type="button"
-            className="kx-btn kx-g shrink-0"
-            disabled={!selectedTask}
-            onClick={() => {
-              if (!selectedTask) return
-              void transport.invoke(Commands.RemoveTask, {
-                taskId: selectedTask.id,
-                deleteWithFiles: false,
-              })
-            }}
-          >
-            <KaroxIcon name="trash" size={16} />
-            Delete
-          </button>
-          <button
-            type="button"
-            className="kx-btn kx-g shrink-0"
-            disabled={completedTaskIds.length === 0 || clearingCompleted}
-            title="Remove all finished downloads from queues (keeps files on disk)"
-            onClick={() => void handleDeleteAllCompleted()}
-          >
-            <KaroxIcon name="okc" size={16} />
-            Delete All Completed
-          </button>
+          {/* Left: Task Controls */}
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+            <button
+              type="button"
+              className="kx-btn kx-g shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
+              disabled={!canResumeSelected}
+              onClick={() =>
+                selectedTask &&
+                void transport.invoke(Commands.ResumeTask, selectedTask.id)
+              }
+            >
+              <KaroxIcon name="play" size={15} />
+              Resume
+            </button>
+            <button
+              type="button"
+              className="kx-btn kx-g shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
+              disabled={!canPauseSelected}
+              onClick={() =>
+                selectedTask &&
+                void transport.invoke(Commands.PauseTask, selectedTask.id)
+              }
+            >
+              <KaroxIcon name="pause" size={15} />
+              Pause
+            </button>
+            <button
+              type="button"
+              className="kx-btn kx-g shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
+              onClick={() => void transport.invoke(Commands.PauseAllTasks)}
+            >
+              <KaroxIcon name="stop" size={15} />
+              Stop all
+            </button>
+            <button
+              type="button"
+              className="kx-btn kx-g shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
+              disabled={!selectedTask}
+              onClick={() => {
+                if (!selectedTask) return
+                void transport.invoke(Commands.RemoveTask, {
+                  taskId: selectedTask.id,
+                  deleteWithFiles: false,
+                })
+              }}
+            >
+              <KaroxIcon name="trash" size={15} />
+              Delete
+            </button>
+            <button
+              type="button"
+              className="kx-btn kx-g shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
+              disabled={completedTaskIds.length === 0 || clearingCompleted}
+              title="Remove all finished downloads from queues (keeps files on disk)"
+              onClick={() => void handleDeleteAllCompleted()}
+            >
+              <KaroxIcon name="okc" size={15} />
+              Delete All Completed
+            </button>
 
-          <span
-            className="mx-1.5 inline-block h-5 w-px shrink-0"
-            style={{ background: 'var(--kx-line2)' }}
-          />
+            <span
+              className="mx-1 inline-block h-4 w-px shrink-0"
+              style={{ background: 'var(--kx-line2)' }}
+            />
 
-          <button
-            type="button"
-            className="kx-btn kx-g shrink-0"
-            disabled={!selectedTask}
-            onClick={() => setStatusDialogOpen(true)}
-          >
-            <KaroxIcon name="status" size={16} />
-            File status
-          </button>
+            <button
+              type="button"
+              className="kx-btn kx-g shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
+              disabled={!selectedTask}
+              onClick={() => setStatusDialogOpen(true)}
+            >
+              <KaroxIcon name="status" size={15} />
+              File status
+            </button>
+          </div>
 
-          <div className="flex-1 min-w-[8px]" />
-
-          <span
-            className="hidden xl:inline me-1 text-[12px] font-medium shrink-0"
-            style={{ color: 'var(--kx-muted)' }}
-          >
-            {activeQueueLabel} is {queueRunning ? 'running' : 'stopped'}
-          </span>
-
+          {/* Right: Queue Controls and Status */}
           <div
             ref={queueMenuContainerRef}
-            className="relative flex items-center gap-1.5 shrink-0"
+            className="flex items-center gap-1.5 ms-auto shrink-0"
           >
+            <span
+              className="hidden 2xl:inline me-1 text-[12px] font-medium shrink-0"
+              style={{ color: 'var(--kx-muted)' }}
+            >
+              {activeQueueLabel} is {queueRunning ? 'running' : 'stopped'}
+            </span>
+
             {isGeneralCategory || !specificActionContext ? (
               <>
                 {/* Start Queue Dropdown */}
                 <div className="relative">
                   <button
                     type="button"
-                    className="kx-btn shrink-0"
+                    className="kx-btn shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
                     aria-haspopup="menu"
                     aria-expanded={openQueueMenu === 'start'}
                     disabled={queues.length === 0 || queuePending}
-                    onClick={() =>
-                      setOpenQueueMenu((cur) =>
-                        cur === 'start' ? null : 'start'
-                      )
-                    }
+                    onClick={(e) => handleToggleQueueMenu('start', e)}
                   >
                     <KaroxIcon name="play" size={14} />
                     <span>Start Queue</span>
@@ -804,7 +820,12 @@ export function DownloadsPage() {
                     <div
                       role="menu"
                       aria-label="Start queue options"
-                      className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1"
+                      className={cn(
+                        'absolute top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1 shadow-lg',
+                        menuAlign === 'left'
+                          ? 'start-0 origin-top-left'
+                          : 'end-0 origin-top-right'
+                      )}
                       style={{
                         background: 'var(--kx-panel2)',
                         border: '1px solid var(--kx-line2)',
@@ -858,15 +879,11 @@ export function DownloadsPage() {
                 <div className="relative">
                   <button
                     type="button"
-                    className="kx-btn shrink-0"
+                    className="kx-btn shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
                     aria-haspopup="menu"
                     aria-expanded={openQueueMenu === 'pause'}
                     disabled={queues.length === 0 || queuePending}
-                    onClick={() =>
-                      setOpenQueueMenu((cur) =>
-                        cur === 'pause' ? null : 'pause'
-                      )
-                    }
+                    onClick={(e) => handleToggleQueueMenu('pause', e)}
                   >
                     <KaroxIcon name="pause" size={14} />
                     <span>Pause Queue</span>
@@ -886,7 +903,12 @@ export function DownloadsPage() {
                     <div
                       role="menu"
                       aria-label="Pause queue options"
-                      className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1"
+                      className={cn(
+                        'absolute top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1 shadow-lg',
+                        menuAlign === 'left'
+                          ? 'start-0 origin-top-left'
+                          : 'end-0 origin-top-right'
+                      )}
                       style={{
                         background: 'var(--kx-panel2)',
                         border: '1px solid var(--kx-line2)',
@@ -940,7 +962,7 @@ export function DownloadsPage() {
               <>
                 <button
                   type="button"
-                  className="kx-btn shrink-0"
+                  className="kx-btn shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
                   disabled={!specificActionContext.canStart}
                   onClick={() => void specificActionContext.onStart()}
                 >
@@ -949,7 +971,7 @@ export function DownloadsPage() {
                 </button>
                 <button
                   type="button"
-                  className="kx-btn shrink-0"
+                  className="kx-btn shrink-0 h-[30px] md:h-[32px] px-2 md:px-2.5 text-[12px] md:text-[12.5px] gap-1 md:gap-1.5"
                   disabled={!specificActionContext.canStop}
                   onClick={() => void specificActionContext.onStop()}
                 >
@@ -962,48 +984,48 @@ export function DownloadsPage() {
         </div>
 
         {/* File Table */}
-        <div className="min-h-0 flex-1 overflow-auto">
-          <div className="min-w-[960px]">
+        <div className="kx-table-wrap min-h-0 flex-1 w-full min-w-0">
+          <div className="w-full min-w-0">
             <div className="kx-row kx-head">
-              <span />
+              <span className="kx-col-ext" />
               <span
-                className="text-[12px] font-semibold"
+                className="kx-col-name text-[12px] font-semibold"
                 style={{ color: 'var(--kx-muted)' }}
               >
                 Name
               </span>
               <span
-                className="pe-[18px] text-right text-[12px] font-semibold"
+                className="kx-col-size pe-[18px] text-right text-[12px] font-semibold"
                 style={{ color: 'var(--kx-muted)' }}
               >
                 Size
               </span>
               <span
-                className="text-[12px] font-semibold"
+                className="kx-col-prog text-[12px] font-semibold"
                 style={{ color: 'var(--kx-muted)' }}
               >
                 Progress
               </span>
               <span
-                className="pe-[18px] text-right text-[12px] font-semibold"
+                className="kx-col-speed pe-[18px] text-right text-[12px] font-semibold"
                 style={{ color: 'var(--kx-muted)' }}
               >
                 Speed
               </span>
               <span
-                className="text-[12px] font-semibold"
+                className="kx-col-eta text-[12px] font-semibold"
                 style={{ color: 'var(--kx-muted)' }}
               >
                 Time left
               </span>
               <span
-                className="text-[12px] font-semibold"
+                className="kx-col-status text-[12px] font-semibold"
                 style={{ color: 'var(--kx-muted)' }}
               >
                 Status
               </span>
               <span
-                className="text-[12px] font-semibold"
+                className="kx-col-queue text-[12px] font-semibold"
                 style={{ color: 'var(--kx-muted)' }}
               >
                 Queue
@@ -1059,22 +1081,22 @@ export function DownloadsPage() {
                       setStatusDialogOpen(true)
                     }}
                   >
-                    <span>
+                    <span className="kx-col-ext">
                       <span className="kx-ext">{ext}</span>
                     </span>
                     <span
-                      className="truncate pe-4 font-semibold"
+                      className="kx-col-name truncate pe-4 font-semibold"
                       title={task.name}
                     >
                       {task.name}
                     </span>
                     <span
-                      className="pe-[18px] text-right"
+                      className="kx-col-size pe-[18px] text-right"
                       style={{ color: 'var(--kx-text2)' }}
                     >
                       {total > 0 ? formatBytes(total) : '—'}
                     </span>
-                    <span className="flex items-center gap-2.5 pe-[18px]">
+                    <span className="kx-col-prog flex items-center gap-2.5 pe-[18px]">
                       <SegmentedBar
                         percent={pct}
                         tone={tone}
@@ -1089,19 +1111,19 @@ export function DownloadsPage() {
                       </span>
                     </span>
                     <span
-                      className="pe-[18px] text-right"
+                      className="kx-col-speed pe-[18px] text-right"
                       style={{ color: 'var(--kx-text2)' }}
                     >
                       {isDownloading && task.downloadSpeed > 0
                         ? formatSpeed(task.downloadSpeed)
                         : ''}
                     </span>
-                    <span style={{ color: 'var(--kx-text2)' }}>
+                    <span className="kx-col-eta" style={{ color: 'var(--kx-text2)' }}>
                       {isDownloading
                         ? formatEta(remaining, task.downloadSpeed)
                         : ''}
                     </span>
-                    <span>
+                    <span className="kx-col-status">
                       <span
                         className={cn(
                           'kx-tag kx-dot',
@@ -1112,7 +1134,7 @@ export function DownloadsPage() {
                       </span>
                     </span>
                     <span
-                      className="truncate"
+                      className="kx-col-queue truncate"
                       style={{ color: 'var(--kx-text2)' }}
                     >
                       {qName}
