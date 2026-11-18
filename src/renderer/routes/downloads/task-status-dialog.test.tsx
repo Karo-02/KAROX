@@ -69,8 +69,8 @@ describe('TaskStatusDialog (IDM-style)', () => {
     render(<TaskStatusDialog task={task} open={true} onOpenChange={vi.fn()} />)
 
     expect(screen.getByTestId('task-segments-bar')).toBeInTheDocument()
-    expect(screen.getByText(/Connection Threads/i)).toBeInTheDocument()
-    expect(screen.getByText(/50\.0%/i)).toBeInTheDocument()
+    expect(screen.getByText(/8 connections/i)).toBeInTheDocument()
+    expect(screen.getByText(/^50%$/i)).toBeInTheDocument()
   })
 
   it('does not render dialog content when closed', () => {

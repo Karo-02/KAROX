@@ -1,20 +1,14 @@
 import {
-  AudioIcon,
-  DocumentIcon,
-  FilesReadyIcon,
-  ImageIcon,
-  VideoIcon,
-} from '@renderer/components/icons'
-import { Button } from '@renderer/components/ui/button'
-import { Checkbox } from '@renderer/components/ui/checkbox'
-import { WindowChrome } from '@renderer/components/window-chrome/window-chrome'
+  KaroxIcon,
+  type KaroxIconName,
+} from '@renderer/components/karox/karox-icon'
 import { transport } from '@renderer/lib/transport'
-import { cn } from '@renderer/lib/utils'
 import { electronServices } from '@renderer/platform/electron-services'
 import { classifyLink, type LinkCategory } from '@shared/lib/link-classify'
 import { Commands } from '@shared/protocol/commands'
 import { Events } from '@shared/protocol/events'
 import { Queries } from '@shared/protocol/queries'
+import { MAIN_QUEUE_ID } from '@shared/schemas/download-queue'
 import { formatBytes } from '@shared/utils/format-bytes'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -35,69 +29,87 @@ export interface BatchItem {
 function getFileTypeLabel(ext: string, category: LinkCategory): string {
   const e = ext.toLowerCase()
   if (['rar', 'zip', '7z', 'tar', 'gz', 'bz2', 'xz'].includes(e))
-    return 'WinRAR / Archive'
-  if (['iso', 'img', 'bin', 'vhd'].includes(e)) return 'Disk Image (ISO)'
-  if (['exe', 'msi', 'bat', 'cmd'].includes(e))
-    return 'Application / Executable'
+    return `${e.toUpperCase()} archive`
+  if (['iso', 'img', 'bin', 'vhd'].includes(e)) return 'Disk image'
+  if (['exe', 'msi', 'bat', 'cmd'].includes(e)) return 'Program'
   if (['html', 'htm', 'php', 'asp', 'aspx', 'jsp'].includes(e))
-    return 'HTML Web Document'
+    return 'Web page'
   if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'ico'].includes(e))
-    return 'Web Image'
+    return 'Image'
   if (['mp4', 'mkv', 'avi', 'mov', 'wmv', 'webm', 'flv'].includes(e))
-    return 'Video Clip'
-  if (['mp3', 'flac', 'wav', 'aac', 'ogg', 'm4a'].includes(e))
-    return 'Audio Track'
+    return 'Video'
+  if (['mp3', 'flac', 'wav', 'aac', 'ogg', 'm4a'].includes(e)) return 'Audio'
   if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(e))
     return 'Document'
-  if (category === 'compressed') return 'Compressed Archive'
-  if (category === 'video') return 'Video File'
-  if (category === 'music') return 'Audio File'
-  return e ? `${e.toUpperCase()} File` : 'Generic File'
+  if (category === 'compressed') return 'Archive'
+  if (category === 'video') return 'Video'
+  if (category === 'music') return 'Audio'
+  return e ? `${e.toUpperCase()} file` : 'File'
 }
 
-function getItemIcon(category: LinkCategory, ext: string) {
+function getItemGlyph(category: LinkCategory, ext: string): KaroxIconName {
   const e = ext.toLowerCase()
-  if (['rar', 'zip', '7z', 'iso'].includes(e) || category === 'compressed') {
-    return <FilesReadyIcon className="size-4 text-amber-400 shrink-0" />
+  if (
+    ['rar', 'zip', '7z', 'gz', 'tar'].includes(e) ||
+    category === 'compressed'
+  )
+    return 'zip'
+  if (['html', 'htm', 'php', 'asp'].includes(e)) return 'globe'
+  if (category === 'video') return 'video'
+  if (category === 'music') return 'music'
+  if (
+    category === 'images' ||
+    ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(e)
+  )
+    return 'image'
+  if (['exe', 'msi', 'iso', 'dmg', 'apk'].includes(e)) return 'app'
+  return 'doc'
+}
+
+function categoryFolderName(category: LinkCategory): string {
+  switch (category) {
+    case 'compressed':
+      return 'Compressed'
+    case 'documents':
+      return 'Documents'
+    case 'music':
+      return 'Music'
+    case 'programs':
+      return 'Programs'
+    case 'video':
+      return 'Video'
+    case 'images':
+      return 'Pictures'
+    default:
+      return 'General'
   }
-  if (category === 'video') {
-    return <VideoIcon className="size-4 text-rose-400 shrink-0" />
-  }
-  if (category === 'music') {
-    return <AudioIcon className="size-4 text-emerald-400 shrink-0" />
-  }
-  if (category === 'images' || ['jpg', 'png', 'webp', 'gif'].includes(e)) {
-    return <ImageIcon className="size-4 text-violet-400 shrink-0" />
-  }
-  return <DocumentIcon className="size-4 text-sky-400 shrink-0" />
 }
 
 export function BatchDownloadWindow() {
   const [items, setItems] = useState<BatchItem[]>([])
   const [defaultSaveDir, setDefaultSaveDir] = useState<string>('D:\\Downloads')
-  const [customDir, setCustomDir] = useState<string>('')
-  const [destinationMode, setDestinationMode] = useState<
-    'type_group' | 'single_queue' | 'custom_dir'
-  >('type_group')
-  const [selectedQueue, setSelectedQueue] = useState<string>('default')
+  const [customDir, setCustomDir] = useState<string>('D:\\Downloads')
+  const [saveMode, setSaveMode] = useState<'type' | 'cat' | 'dir'>('type')
+  const [singleCategory, setSingleCategory] = useState<string>('General')
   const [queuesList, setQueuesList] = useState<
     Array<{ id: string; name: string }>
-  >([{ id: 'default', name: 'عمومی (General)' }])
+  >([{ id: MAIN_QUEUE_ID, name: 'Main queue' }])
 
   // Filters
-  const [hideHtml, setHideHtml] = useState<boolean>(false)
+  const [hideHtml, setHideHtml] = useState<boolean>(true)
   const [hideImages, setHideImages] = useState<boolean>(false)
   const [hideDuplicates, setHideDuplicates] = useState<boolean>(true)
   const [useLinkTextAsDescription, setUseLinkTextAsDescription] =
     useState<boolean>(true)
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+  const [toastMsg, setToastMsg] = useState<string | null>(null)
 
   // Queue Modal State
   const [isQueueModalOpen, setIsQueueModalOpen] = useState<boolean>(false)
-  const [queueModalTarget, setQueueModalTarget] = useState<string>('')
+  const [queueModalTarget, setQueueModalTarget] =
+    useState<string>(MAIN_QUEUE_ID)
   const [queueModalAlwaysUse, setQueueModalAlwaysUse] = useState<boolean>(false)
 
-  // Load queues and default save dir
   useEffect(() => {
     void transport
       .invoke(Queries.GetSettings)
@@ -116,7 +128,7 @@ export function BatchDownloadWindow() {
         let rawList: Array<{
           id: string
           name?: string
-          config?: { name?: string }
+          config?: { name?: string | null }
         }> = []
         if (Array.isArray(res)) {
           rawList = res
@@ -126,32 +138,23 @@ export function BatchDownloadWindow() {
           'queues' in res &&
           Array.isArray((res as { queues: unknown[] }).queues)
         ) {
-          rawList = (
-            res as {
-              queues: Array<{
-                id: string
-                name?: string
-                config?: { name?: string }
-              }>
-            }
-          ).queues
+          rawList = (res as { queues: typeof rawList }).queues
         }
         if (rawList.length > 0) {
-          setQueuesList(
-            rawList.map((q) => ({
-              id: q.id,
-              name:
-                q.config?.name ||
-                q.name ||
-                (q.id === 'main' ? 'عمومی (Main)' : q.id),
-            }))
-          )
+          const mapped = rawList.map((q) => ({
+            id: q.id,
+            name:
+              q.config?.name ||
+              q.name ||
+              (q.id === MAIN_QUEUE_ID ? 'Main queue' : q.id),
+          }))
+          setQueuesList(mapped)
+          setQueueModalTarget(mapped[0].id)
         }
       })
       .catch(() => {})
   }, [])
 
-  // Ingest URLs from accumulator, query, or SetAddTaskMode event
   const ingestUrls = useCallback(
     (rawUrls: Array<string | { url: string; text?: string }>) => {
       const seen = new Set<string>()
@@ -181,14 +184,13 @@ export function BatchDownloadWindow() {
           category: classified.category,
           isWebPage: classified.isWebPage,
           probed: false,
-          selected: !isHtml, // HTML unchecked by default like IDM
+          selected: !isHtml && !isDuplicate,
           isDuplicate,
         })
       }
 
       setItems(parsed)
 
-      // Probe file sizes and real names in background
       for (const item of parsed) {
         void transport
           .invoke(Queries.ProbeDownloadUrl, { url: item.url })
@@ -196,8 +198,7 @@ export function BatchDownloadWindow() {
             const probeRes = res as {
               sizeBytes?: number
               filename?: string
-              mimeType?: string
-            }
+            } | null
             if (probeRes) {
               setItems((current) =>
                 current.map((it) =>
@@ -226,7 +227,6 @@ export function BatchDownloadWindow() {
   )
 
   useEffect(() => {
-    // Check initial search params or query accumulator
     const params = new URLSearchParams(window.location.search)
     const urlParam = params.get('url')
     if (urlParam) {
@@ -256,7 +256,6 @@ export function BatchDownloadWindow() {
     }
   }, [ingestUrls])
 
-  // Filtered visible items
   const visibleItems = useMemo(() => {
     return items.filter((item) => {
       if (hideDuplicates && item.isDuplicate) return false
@@ -270,7 +269,9 @@ export function BatchDownloadWindow() {
       if (
         hideImages &&
         (item.category === 'images' ||
-          ['jpg', 'png', 'webp', 'gif'].includes(item.extension.toLowerCase()))
+          ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'ico'].includes(
+            item.extension.toLowerCase()
+          ))
       ) {
         return false
       }
@@ -278,23 +279,33 @@ export function BatchDownloadWindow() {
     })
   }, [items, hideDuplicates, hideHtml, hideImages])
 
-  const selectedCount = visibleItems.filter((i) => i.selected).length
-  const totalCount = visibleItems.length
-  const allSelected = totalCount > 0 && selectedCount === totalCount
+  const selectedCount = useMemo(
+    () => visibleItems.filter((i) => i.selected).length,
+    [visibleItems]
+  )
+
+  const allSelected =
+    visibleItems.length > 0 && selectedCount === visibleItems.length
+
+  const toggleItem = (id: string) => {
+    setItems((curr) =>
+      curr.map((it) => (it.id === id ? { ...it, selected: !it.selected } : it))
+    )
+  }
 
   const toggleSelectAll = (checked: boolean) => {
     const visibleIds = new Set(visibleItems.map((i) => i.id))
-    setItems((current) =>
-      current.map((i) =>
-        visibleIds.has(i.id) ? { ...i, selected: checked } : i
+    setItems((curr) =>
+      curr.map((it) =>
+        visibleIds.has(it.id) ? { ...it, selected: checked } : it
       )
     )
   }
 
-  const toggleItemSelect = (id: string) => {
-    setItems((current) =>
-      current.map((i) => (i.id === id ? { ...i, selected: !i.selected } : i))
-    )
+  const resolveItemSaveDir = (item: BatchItem): string => {
+    if (saveMode === 'dir' && customDir.trim()) return customDir.trim()
+    if (saveMode === 'cat') return `${defaultSaveDir}\\${singleCategory}`
+    return `${defaultSaveDir}\\${categoryFolderName(item.category)}`
   }
 
   const handleBrowseDir = async () => {
@@ -304,14 +315,17 @@ export function BatchDownloadWindow() {
       )
       if (res) {
         setCustomDir(res)
-        setDestinationMode('custom_dir')
+        setSaveMode('dir')
       }
-    } catch {}
+    } catch {
+      // ignore cancel
+    }
   }
 
   const executeDownloads = async (options: {
     start: boolean
     queueId?: string
+    queueLabel?: string
   }) => {
     const toDownload = visibleItems.filter((i) => i.selected)
     if (toDownload.length === 0) return
@@ -319,17 +333,10 @@ export function BatchDownloadWindow() {
     setIsSubmitting(true)
     try {
       for (const item of toDownload) {
-        let saveDir = defaultSaveDir
-        if (destinationMode === 'custom_dir' && customDir) {
-          saveDir = customDir
-        } else if (destinationMode === 'type_group') {
-          saveDir = `${defaultSaveDir}\\${item.category}`
-        }
-
         await transport.invoke(Commands.CreateTask, {
           type: 'http',
           uris: [item.url],
-          saveDir,
+          saveDir: resolveItemSaveDir(item),
           filename: item.filename,
           queueId: options.queueId,
           start: options.start,
@@ -339,7 +346,12 @@ export function BatchDownloadWindow() {
         })
       }
 
-      // Reset accumulator and close
+      if (!options.start && options.queueLabel) {
+        setToastMsg(
+          `Added ${toDownload.length} ${toDownload.length === 1 ? 'file' : 'files'} to ${options.queueLabel}`
+        )
+      }
+
       void transport.invoke(Commands.DismissLinkAccumulator)
       void electronServices.closeHost({ showMain: true })
     } catch (err) {
@@ -349,10 +361,7 @@ export function BatchDownloadWindow() {
   }
 
   const handleStartDownloads = () => {
-    void executeDownloads({
-      start: true,
-      queueId: destinationMode === 'single_queue' ? selectedQueue : undefined,
-    })
+    void executeDownloads({ start: true })
   }
 
   const handleAddQueueClick = () => {
@@ -362,20 +371,18 @@ export function BatchDownloadWindow() {
     const alwaysUse =
       localStorage.getItem('karox:batch:always-use-queue') === 'true'
     const savedQueueId = localStorage.getItem('karox:batch:preferred-queue-id')
+    const matched = queuesList.find((q) => q.id === savedQueueId)
 
-    if (
-      alwaysUse &&
-      savedQueueId &&
-      queuesList.some((q) => q.id === savedQueueId)
-    ) {
+    if (alwaysUse && matched) {
       void executeDownloads({
         start: false,
-        queueId: savedQueueId,
+        queueId: matched.id,
+        queueLabel: matched.name,
       })
       return
     }
 
-    setQueueModalTarget(queuesList[0]?.id || 'main')
+    setQueueModalTarget(queuesList[0]?.id || MAIN_QUEUE_ID)
     setQueueModalAlwaysUse(false)
     setIsQueueModalOpen(true)
   }
@@ -385,10 +392,13 @@ export function BatchDownloadWindow() {
       localStorage.setItem('karox:batch:always-use-queue', 'true')
       localStorage.setItem('karox:batch:preferred-queue-id', queueModalTarget)
     }
+    const label =
+      queuesList.find((q) => q.id === queueModalTarget)?.name ?? 'Main queue'
     setIsQueueModalOpen(false)
     void executeDownloads({
       start: false,
       queueId: queueModalTarget,
+      queueLabel: label,
     })
   }
 
@@ -398,155 +408,442 @@ export function BatchDownloadWindow() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-[#111215] text-foreground select-none font-sans">
-      <WindowChrome
-        variant="titled"
-        compact
-        maximizable={true}
-        title="دانلود همه لینکها توسط KAROX"
-      />
+    <div
+      className="kx-root relative flex h-screen w-screen flex-col overflow-hidden select-none"
+      style={{ background: 'var(--kx-panel)', color: 'var(--kx-text)' }}
+    >
+      {/* Titlebar */}
+      <header className="kx-tbar app-drag">
+        <h3 className="text-[14px] font-bold">Download all links with Karox</h3>
+        <div className="ms-auto flex app-no-drag">
+          <button
+            type="button"
+            className="kx-ib"
+            aria-label="Maximize"
+            onClick={() =>
+              void transport.invoke(Commands.ToggleMaximizeCurrentWindow)
+            }
+          >
+            <KaroxIcon name="max" size={16} />
+          </button>
+          <button
+            type="button"
+            className="kx-ib kx-x"
+            aria-label="Close"
+            onClick={handleCancel}
+          >
+            <KaroxIcon name="x" size={16} />
+          </button>
+        </div>
+      </header>
 
-      <div className="flex flex-1 flex-col p-4 gap-3 overflow-hidden">
-        {/* Top Info Banner (IDM-style) */}
-        <div className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-zinc-900/80 border border-border/70 text-xs shadow-inner">
-          <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500" />
-            </span>
-            <span className="text-foreground/90 font-medium">
-              میتوانید صبر کنید تا KAROX نوع فایل‌ها را بررسی کند / لطفاً لینک‌هایی
-              را که می‌خواهید به لیست دانلود اضافه گردند را بررسی و بر روی تأیید
-              کلیک کنید.
-            </span>
-          </div>
-          <div className="text-[11px] font-mono text-muted-foreground shrink-0 ps-3">
-            {selectedCount} از {totalCount} انتخاب شده
-          </div>
+      {/* Main Content */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 px-5 pb-4">
+        <div
+          className="flex items-center gap-3"
+          style={{ color: 'var(--kx-text2)' }}
+        >
+          <span>Check the files to add, then press Start download.</span>
+          <div className="flex-1" />
+          <span className="kx-tag kx-t-run kx-num">
+            {selectedCount} of {visibleItems.length} selected
+          </span>
         </div>
 
-        {/* Main Links Data Table */}
-        <div className="flex-1 min-h-0 border border-border/70 rounded-lg bg-zinc-950/70 overflow-hidden flex flex-col shadow-inner">
-          {/* Table Header */}
-          <div className="flex items-center h-8 bg-zinc-900/90 border-b border-border/60 text-[11px] font-semibold text-muted-foreground px-2">
-            <div className="w-8 flex items-center justify-center">
-              <Checkbox
-                checked={allSelected}
-                onCheckedChange={(checked) => toggleSelectAll(Boolean(checked))}
-                aria-label="Select all"
-              />
-            </div>
-            <div className="w-1/4 px-2 truncate">نام فایل</div>
-            <div className="w-32 px-2 truncate">نوع فایل</div>
-            <div className="w-24 px-2 text-end truncate">سایز</div>
-            <div className="w-1/3 px-2 truncate">دانلود از</div>
-            <div className="flex-1 px-2 truncate">ذخیره در</div>
+        {/* Table Card */}
+        <div
+          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[12px]"
+          style={{ background: 'var(--kx-win)', boxShadow: 'var(--kx-hi)' }}
+        >
+          <div className="kx-btab kx-head">
+            <input
+              type="checkbox"
+              aria-label="Select all"
+              checked={allSelected}
+              onChange={(e) => toggleSelectAll(e.target.checked)}
+              style={{
+                accentColor: 'var(--kx-accent)',
+                width: 16,
+                height: 16,
+                margin: 0,
+              }}
+            />
+            <span
+              className="text-[12px] font-semibold"
+              style={{ color: 'var(--kx-muted)' }}
+            >
+              File name
+            </span>
+            <span
+              className="text-[12px] font-semibold"
+              style={{ color: 'var(--kx-muted)' }}
+            >
+              Type
+            </span>
+            <span
+              className="pe-[18px] text-right text-[12px] font-semibold"
+              style={{ color: 'var(--kx-muted)' }}
+            >
+              Size
+            </span>
+            <span
+              className="text-[12px] font-semibold"
+              style={{ color: 'var(--kx-muted)' }}
+            >
+              From
+            </span>
+            <span
+              className="text-[12px] font-semibold"
+              style={{ color: 'var(--kx-muted)' }}
+            >
+              Save to
+            </span>
           </div>
 
-          {/* Table Rows ScrollArea */}
-          <div className="flex-1 overflow-y-auto divide-y divide-border/20 text-xs">
+          <div className="min-h-0 flex-1 overflow-auto">
             {visibleItems.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-muted-foreground text-xs">
-                لینکی برای نمایش وجود ندارد
+              <div
+                className="py-10 text-center text-[13px]"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                No matching links found.
               </div>
             ) : (
-              visibleItems.map((item) => {
-                const itemSaveDir =
-                  destinationMode === 'custom_dir' && customDir
-                    ? `${customDir}\\${item.filename}`
-                    : destinationMode === 'type_group'
-                      ? `${defaultSaveDir}\\${item.category}\\${item.filename}`
-                      : `${defaultSaveDir}\\${item.filename}`
-
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => toggleItemSelect(item.id)}
-                    className={cn(
-                      'flex items-center h-8 w-full px-2 text-start transition-colors cursor-pointer hover:bg-zinc-800/50 outline-none',
-                      item.selected ? 'bg-sky-950/20' : 'opacity-75'
-                    )}
+              visibleItems.map((item) => (
+                <label
+                  key={item.id}
+                  className="kx-btab cursor-pointer hover:bg-[var(--kx-panel2)]"
+                >
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${item.filename}`}
+                    checked={item.selected}
+                    onChange={() => toggleItem(item.id)}
+                    style={{
+                      accentColor: 'var(--kx-accent)',
+                      width: 16,
+                      height: 16,
+                      margin: 0,
+                    }}
+                  />
+                  <span className="flex min-w-0 items-center gap-2.5 pe-3 font-semibold">
+                    <KaroxIcon
+                      name={getItemGlyph(item.category, item.extension)}
+                      size={16}
+                      style={{ color: 'var(--kx-text2)' }}
+                    />
+                    <span className="truncate" title={item.filename}>
+                      {item.filename}
+                    </span>
+                  </span>
+                  <span style={{ color: 'var(--kx-text2)' }}>
+                    {getFileTypeLabel(item.extension, item.category)}
+                  </span>
+                  <span
+                    className="pe-[18px] text-right"
+                    style={{ color: 'var(--kx-text2)' }}
                   >
-                    <div className="w-8 flex items-center justify-center shrink-0">
-                      <Checkbox
-                        checked={item.selected}
-                        onCheckedChange={() => toggleItemSelect(item.id)}
-                      />
-                    </div>
-                    <div className="w-1/4 px-2 flex items-center gap-2 min-w-0">
-                      {getItemIcon(item.category, item.extension)}
-                      <span
-                        className="truncate font-mono text-[11px] text-foreground"
-                        title={item.filename}
-                      >
-                        {item.filename}
-                      </span>
-                    </div>
-                    <div className="w-32 px-2 text-muted-foreground text-[11px] truncate">
-                      {getFileTypeLabel(item.extension, item.category)}
-                    </div>
-                    <div className="w-24 px-2 text-end font-mono text-[11px] text-foreground/80 shrink-0">
-                      {item.sizeBytes
-                        ? formatBytes(item.sizeBytes)
-                        : item.probed
-                          ? '--'
-                          : '...'}
-                    </div>
-                    <div
-                      className="w-1/3 px-2 text-muted-foreground/80 font-mono text-[11px] truncate"
-                      dir="ltr"
-                      title={item.url}
-                    >
-                      {item.url}
-                    </div>
-                    <div
-                      className="flex-1 px-2 text-muted-foreground/60 font-mono text-[11px] truncate"
-                      dir="ltr"
-                      title={itemSaveDir}
-                    >
-                      {itemSaveDir}
-                    </div>
-                  </button>
-                )
-              })
+                    {item.sizeBytes ? formatBytes(item.sizeBytes) : ''}
+                  </span>
+                  <span
+                    className="kx-mono truncate pe-3"
+                    style={{ color: 'var(--kx-muted)' }}
+                    dir="ltr"
+                    title={item.url}
+                  >
+                    {item.url.replace(/^https?:\/\//i, '')}
+                  </span>
+                  <span
+                    className="kx-mono truncate"
+                    style={{ color: 'var(--kx-muted)' }}
+                    dir="ltr"
+                    title={resolveItemSaveDir(item)}
+                  >
+                    {resolveItemSaveDir(item)}
+                  </span>
+                </label>
+              ))
             )}
           </div>
         </div>
 
-        {/* Bottom Options Panels */}
-        <div className="grid grid-cols-2 gap-3 shrink-0">
-          {/* Destination Box (ذخیره در) */}
-          <div className="flex flex-col gap-2 p-3 rounded-lg border border-border/60 bg-zinc-900/60 text-xs">
-            <span className="font-semibold text-foreground/90 pb-1 border-b border-border/40">
-              ذخیره در:
-            </span>
-            <label className="flex items-center gap-2 cursor-pointer">
+        {/* Bottom 2-Card Controls */}
+        <div className="flex shrink-0 flex-wrap gap-3.5">
+          {/* Save To Card */}
+          <div
+            className="kx-card flex flex-col gap-3 p-4"
+            style={{ flex: '1 1 420px', background: 'var(--kx-win)' }}
+          >
+            <b className="font-bold">Save to</b>
+
+            <label
+              className="flex cursor-pointer items-center gap-2.5"
+              style={{ color: 'var(--kx-text2)' }}
+            >
               <input
                 type="radio"
-                name="dest"
-                checked={destinationMode === 'type_group'}
-                onChange={() => setDestinationMode('type_group')}
-                className="text-sky-500"
-              />
-              <span>هر فایل در گروه مربوط به خود با توجه به نوع فایل</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="dest"
-                checked={destinationMode === 'single_queue'}
-                onChange={() => setDestinationMode('single_queue')}
-                className="text-sky-500"
-              />
-              <span className="shrink-0">همه فایل‌ها در یک گروه:</span>
-              <select
-                value={selectedQueue}
-                onChange={(e) => {
-                  setSelectedQueue(e.target.value)
-                  setDestinationMode('single_queue')
+                name="kx-bsave"
+                checked={saveMode === 'type'}
+                onChange={() => setSaveMode('type')}
+                style={{
+                  accentColor: 'var(--kx-accent)',
+                  width: 16,
+                  height: 16,
+                  margin: 0,
                 }}
-                className="h-6 px-2 text-xs rounded bg-zinc-800 border border-border/60 text-foreground"
+              />
+              Each file in its category folder, by file type
+            </label>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <label
+                className="flex cursor-pointer items-center gap-2.5"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                <input
+                  type="radio"
+                  name="kx-bsave"
+                  checked={saveMode === 'cat'}
+                  onChange={() => setSaveMode('cat')}
+                  style={{
+                    accentColor: 'var(--kx-accent)',
+                    width: 16,
+                    height: 16,
+                    margin: 0,
+                  }}
+                />
+                All files in one category
+              </label>
+              <select
+                className="kx-in"
+                style={{ width: 180 }}
+                disabled={saveMode !== 'cat'}
+                aria-label="Category"
+                value={singleCategory}
+                onChange={(e) => setSingleCategory(e.target.value)}
+              >
+                <option value="General">General</option>
+                <option value="Compressed">Compressed</option>
+                <option value="Programs">Programs</option>
+                <option value="Documents">Documents</option>
+                <option value="Music">Music</option>
+                <option value="Video">Video</option>
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <label
+                className="flex cursor-pointer items-center gap-2.5"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                <input
+                  type="radio"
+                  name="kx-bsave"
+                  checked={saveMode === 'dir'}
+                  onChange={() => setSaveMode('dir')}
+                  style={{
+                    accentColor: 'var(--kx-accent)',
+                    width: 16,
+                    height: 16,
+                    margin: 0,
+                  }}
+                />
+                All files in one folder
+              </label>
+              <input
+                className="kx-in kx-mono"
+                style={{ width: 200 }}
+                dir="ltr"
+                disabled={saveMode !== 'dir'}
+                aria-label="Folder"
+                value={customDir}
+                onChange={(e) => setCustomDir(e.target.value)}
+              />
+              <button
+                type="button"
+                className="kx-btn kx-sm"
+                disabled={saveMode !== 'dir'}
+                onClick={() => void handleBrowseDir()}
+              >
+                Browse
+              </button>
+            </div>
+          </div>
+
+          {/* Selection & Filters Card */}
+          <div
+            className="kx-card flex flex-col gap-3 p-4"
+            style={{ flex: '1 1 360px', background: 'var(--kx-win)' }}
+          >
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="kx-btn kx-sm"
+                onClick={() => toggleSelectAll(true)}
+              >
+                Select all
+              </button>
+              <button
+                type="button"
+                className="kx-btn kx-sm"
+                onClick={() => toggleSelectAll(false)}
+              >
+                Select none
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+              <label
+                className="flex cursor-pointer items-center gap-2.5"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={useLinkTextAsDescription}
+                  onChange={(e) =>
+                    setUseLinkTextAsDescription(e.target.checked)
+                  }
+                  style={{
+                    accentColor: 'var(--kx-accent)',
+                    width: 16,
+                    height: 16,
+                    margin: 0,
+                  }}
+                />
+                Use link text as description
+              </label>
+
+              <label
+                className="flex cursor-pointer items-center gap-2.5"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={hideHtml}
+                  onChange={(e) => setHideHtml(e.target.checked)}
+                  style={{
+                    accentColor: 'var(--kx-accent)',
+                    width: 16,
+                    height: 16,
+                    margin: 0,
+                  }}
+                />
+                Hide HTML pages
+              </label>
+
+              <label
+                className="flex cursor-pointer items-center gap-2.5"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={hideImages}
+                  onChange={(e) => setHideImages(e.target.checked)}
+                  style={{
+                    accentColor: 'var(--kx-accent)',
+                    width: 16,
+                    height: 16,
+                    margin: 0,
+                  }}
+                />
+                Hide images on the page
+              </label>
+
+              <label
+                className="flex cursor-pointer items-center gap-2.5"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={hideDuplicates}
+                  onChange={(e) => setHideDuplicates(e.target.checked)}
+                  style={{
+                    accentColor: 'var(--kx-accent)',
+                    width: 16,
+                    height: 16,
+                    margin: 0,
+                  }}
+                />
+                Hide duplicates
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div
+        className="flex items-center gap-2 px-5 py-3.5"
+        style={{ borderTop: '1px solid var(--kx-line)' }}
+      >
+        <button type="button" className="kx-btn kx-g" onClick={handleCancel}>
+          Cancel
+        </button>
+
+        {toastMsg && (
+          <span
+            className="flex items-center gap-2 font-semibold"
+            style={{ color: 'var(--kx-ok)' }}
+          >
+            <KaroxIcon name="okc" size={16} />
+            <span>{toastMsg}</span>
+          </span>
+        )}
+
+        <div className="flex-1" />
+
+        <button
+          type="button"
+          className="kx-btn"
+          disabled={selectedCount === 0 || isSubmitting}
+          onClick={handleAddQueueClick}
+        >
+          Add to queue
+        </button>
+
+        <button
+          type="button"
+          className="kx-btn kx-p"
+          disabled={selectedCount === 0 || isSubmitting}
+          onClick={handleStartDownloads}
+        >
+          <KaroxIcon name="dl" size={16} />
+          <span>Start download ({selectedCount})</span>
+        </button>
+      </div>
+
+      {/* Queue Selection Modal Overlay */}
+      {isQueueModalOpen && (
+        <div
+          data-testid="queue-selection-modal"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
+        >
+          <div
+            role="dialog"
+            aria-label="Choose a queue"
+            className="flex w-[380px] max-w-full flex-col gap-3.5 rounded-[16px] p-5"
+            style={{
+              background: 'var(--kx-panel)',
+              boxShadow: 'var(--kx-shadow), var(--kx-hi)',
+            }}
+          >
+            <b className="text-[15px] font-bold">Add to which queue?</b>
+            <p style={{ color: 'var(--kx-muted)' }}>
+              The files wait in the queue until it starts.
+            </p>
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="kx-bqsel"
+                className="text-[12px] font-semibold"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                Queue
+              </label>
+              <select
+                id="kx-bqsel"
+                className="kx-in"
+                value={queueModalTarget}
+                onChange={(e) => setQueueModalTarget(e.target.value)}
               >
                 {queuesList.map((q) => (
                   <option key={q.id} value={q.id}>
@@ -554,226 +851,40 @@ export function BatchDownloadWindow() {
                   </option>
                 ))}
               </select>
-            </label>
-            <div className="flex items-center gap-2 pt-1">
+            </div>
+            <label
+              className="flex cursor-pointer items-center gap-2.5"
+              style={{ color: 'var(--kx-text2)' }}
+            >
               <input
-                type="radio"
-                name="dest"
-                id="dest-custom-radio"
-                checked={destinationMode === 'custom_dir'}
-                onChange={() => setDestinationMode('custom_dir')}
-                className="text-sky-500"
-              />
-              <label
-                htmlFor="dest-custom-radio"
-                className="shrink-0 cursor-pointer"
-              >
-                همه فایل‌ها در یک مسیر:
-              </label>
-              <input
-                type="text"
-                value={customDir || defaultSaveDir}
-                onChange={(e) => {
-                  setCustomDir(e.target.value)
-                  setDestinationMode('custom_dir')
-                }}
-                className="flex-1 h-6 px-2 font-mono text-[11px] rounded bg-zinc-800 border border-border/60 text-foreground truncate"
-                dir="ltr"
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleBrowseDir}
-                className="h-6 px-2 text-[11px]"
-              >
-                جستجو...
-              </Button>
-            </div>
-          </div>
-
-          {/* Filters & Selection Controls */}
-          <div className="flex flex-col justify-between p-3 rounded-lg border border-border/60 bg-zinc-900/60 text-xs">
-            {/* Action Buttons Row */}
-            <div className="flex items-center gap-2 pb-2 border-b border-border/40">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => toggleSelectAll(true)}
-                className="h-6 px-2.5 text-[11px]"
-              >
-                علامت گذاری همه
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => toggleSelectAll(false)}
-                className="h-6 px-2.5 text-[11px]"
-              >
-                برداشتن علامت همه
-              </Button>
-            </div>
-
-            {/* Filter Checkboxes */}
-            <div className="grid grid-cols-2 gap-y-1.5 pt-1 text-[11px]">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="filter-desc"
-                  checked={useLinkTextAsDescription}
-                  onCheckedChange={(c) =>
-                    setUseLinkTextAsDescription(Boolean(c))
-                  }
-                />
-                <label htmlFor="filter-desc" className="cursor-pointer">
-                  استفاده از متن لینک به عنوان توضیحات
-                </label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="filter-html"
-                  checked={hideHtml}
-                  onCheckedChange={(c) => setHideHtml(Boolean(c))}
-                />
-                <label htmlFor="filter-html" className="cursor-pointer">
-                  عدم نمایش فایلهای HTML
-                </label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="filter-images"
-                  checked={hideImages}
-                  onCheckedChange={(c) => setHideImages(Boolean(c))}
-                />
-                <label htmlFor="filter-images" className="cursor-pointer">
-                  عکسهای موجود در صفحه پنهان شوند
-                </label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="filter-dupes"
-                  checked={hideDuplicates}
-                  onCheckedChange={(c) => setHideDuplicates(Boolean(c))}
-                />
-                <label htmlFor="filter-dupes" className="cursor-pointer">
-                  عدم نمایش فایلهای تکراری
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40 shrink-0">
-          <Button
-            variant="default"
-            size="sm"
-            disabled={selectedCount === 0 || isSubmitting}
-            onClick={handleStartDownloads}
-            className="px-5 bg-sky-600 hover:bg-sky-500 text-white font-semibold"
-          >
-            Start Download ({selectedCount})
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={selectedCount === 0 || isSubmitting}
-            onClick={handleAddQueueClick}
-            className="px-4 font-medium"
-          >
-            Add to Queue
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleCancel}
-            className="px-4"
-          >
-            انصراف
-          </Button>
-        </div>
-      </div>
-
-      {/* Add to Queue Selection Modal */}
-      {isQueueModalOpen && (
-        <div
-          data-testid="queue-selection-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
-        >
-          <div className="w-full max-w-md rounded-xl border border-border/80 bg-[#16171b] p-5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] text-foreground flex flex-col gap-4">
-            <div className="flex items-center justify-between border-b border-border/40 pb-3">
-              <h3 className="font-semibold text-sm">افزودن به صف دانلود</h3>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                onClick={() => setIsQueueModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground size-6"
-              >
-                ✕
-              </Button>
-            </div>
-
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              صف مورد نظر را برای افزودن فایل‌ها انتخاب کنید. دانلودها شروع
-              نمی‌شوند و در حالت توقف درون صف قرار می‌گیرند:
-            </p>
-
-            <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
-              {queuesList.map((q) => (
-                <label
-                  key={q.id}
-                  className={cn(
-                    'flex items-center justify-between p-2.5 rounded-lg border text-xs cursor-pointer transition-colors',
-                    queueModalTarget === q.id
-                      ? 'border-sky-500 bg-sky-500/10 text-foreground font-medium'
-                      : 'border-border/60 hover:bg-muted/20 text-muted-foreground'
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="queue-select"
-                      value={q.id}
-                      checked={queueModalTarget === q.id}
-                      onChange={() => setQueueModalTarget(q.id)}
-                      className="accent-sky-500"
-                    />
-                    <span>{q.name}</span>
-                  </div>
-                </label>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2 pt-1 border-t border-border/30">
-              <Checkbox
-                id="always-use-queue-chk"
+                type="checkbox"
                 checked={queueModalAlwaysUse}
-                onCheckedChange={(c) => setQueueModalAlwaysUse(Boolean(c))}
+                onChange={(e) => setQueueModalAlwaysUse(e.target.checked)}
+                style={{
+                  accentColor: 'var(--kx-accent)',
+                  width: 16,
+                  height: 16,
+                  margin: 0,
+                }}
               />
-              <label
-                htmlFor="always-use-queue-chk"
-                className="text-xs text-muted-foreground cursor-pointer select-none"
-              >
-                همیشه به این صف اضافه شود (عدم نمایش مجدد)
-              </label>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
+              Always add to this queue
+            </label>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                className="kx-btn kx-g"
                 onClick={() => setIsQueueModalOpen(false)}
-                className="h-8 px-4 text-xs"
               >
-                انصراف
-              </Button>
-              <Button
-                variant="default"
-                size="sm"
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="kx-btn kx-p"
                 disabled={!queueModalTarget || isSubmitting}
                 onClick={handleConfirmQueueModal}
-                className="h-8 px-4 text-xs bg-sky-600 hover:bg-sky-500 text-white font-medium"
               >
-                افزودن به صف
-              </Button>
+                Add to queue
+              </button>
             </div>
           </div>
         </div>

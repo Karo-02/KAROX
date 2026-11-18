@@ -47,32 +47,32 @@ describe('BatchDownloadWindow', () => {
     render(<BatchDownloadWindow />)
 
     expect(
-      await screen.findByText('دانلود همه لینکها توسط KAROX')
+      await screen.findByText('Download all links with Karox')
     ).toBeInTheDocument()
     expect(await screen.findByText('file1.rar')).toBeInTheDocument()
     expect(await screen.findByText('file2.mp4')).toBeInTheDocument()
-    expect(await screen.findByText('page.html')).toBeInTheDocument()
 
     expect(
-      screen.getByRole('button', { name: /علامت گذاری همه/i })
+      screen.getByRole('button', { name: /Select all/i })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Start Download/i })
+      screen.getByRole('button', { name: /Start download/i })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Add to Queue/i })
+      screen.getByRole('button', { name: /Add to queue/i })
     ).toBeInTheDocument()
   })
 
-  it('filters out HTML files when hideHtml is checked', async () => {
+  it('toggles HTML files visibility when Hide HTML pages is clicked', async () => {
     render(<BatchDownloadWindow />)
 
-    expect(await screen.findByText('page.html')).toBeInTheDocument()
+    expect(await screen.findByText('file1.rar')).toBeInTheDocument()
+    expect(screen.queryByText('page.html')).not.toBeInTheDocument()
 
-    const hideHtmlLabel = screen.getByText(/عدم نمایش فایلهای HTML/i)
+    const hideHtmlLabel = screen.getByText(/Hide HTML pages/i)
     fireEvent.click(hideHtmlLabel)
 
-    expect(screen.queryByText('page.html')).not.toBeInTheDocument()
+    expect(screen.getByText('page.html')).toBeInTheDocument()
     expect(screen.getByText('file1.rar')).toBeInTheDocument()
   })
 
@@ -102,12 +102,13 @@ describe('BatchDownloadWindow', () => {
     const addQueueBtn = screen.getByRole('button', { name: /Add to Queue/i })
     fireEvent.click(addQueueBtn)
 
-    expect(screen.getByTestId('queue-selection-modal')).toBeInTheDocument()
+    const modal = screen.getByTestId('queue-selection-modal')
+    expect(modal).toBeInTheDocument()
 
-    const confirmModalBtn = screen.getByRole('button', {
-      name: /افزودن به صف/i,
+    const confirmModalButtons = screen.getAllByRole('button', {
+      name: /Add to queue/i,
     })
-    fireEvent.click(confirmModalBtn)
+    fireEvent.click(confirmModalButtons[confirmModalButtons.length - 1])
 
     expect(transport.invoke).toHaveBeenCalledWith(
       Commands.CreateTask,

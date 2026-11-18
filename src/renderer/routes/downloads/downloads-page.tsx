@@ -1,486 +1,751 @@
-import { PanelShell } from '@renderer/components/desktop-kit/panel/panel-shell'
-import { Button } from '@renderer/components/ui/button'
-import { Skeleton } from '@renderer/components/ui/skeleton'
-import { useQueueEntryMap, useQueues } from '@renderer/hooks/use-queues'
+import {
+  KaroxIcon,
+  type KaroxIconName,
+} from '@renderer/components/karox/karox-icon'
+import {
+  SegmentedBar,
+  statusToTone,
+} from '@renderer/components/karox/segmented-bar'
+import {
+  useQueueDisplayName,
+  useQueueEntryMap,
+  useQueues,
+} from '@renderer/hooks/use-queues'
 import { useTaskList } from '@renderer/hooks/use-task-list'
-import { isTaskAvailable, resolveTaskRoute } from '@shared/lib/task-navigation'
-import type { TaskType } from '@shared/types/task'
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
-import { useTranslation } from 'react-i18next'
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router'
-import { DownloadsToolbar } from './downloads-toolbar'
-import {
-  applyFilter,
-  countTasksByQueue,
-  countTasksByTab,
-  countTasksByType,
-  type DownloadsTab,
-  isValidTab,
-  parseQueueParam,
-  parseTypeParam,
-  serializeTypeParam,
-  taskMatchesQuery,
-  taskMatchesQueue,
-  taskMatchesTab,
-} from './filter'
-import { GlobalStatsBar } from './global-stats-bar'
-import { resolveInspectorInset } from './inspector-inset'
-import { StatusTitleMenu } from './status-title-menu'
-import { useDownloadsSelection } from './store'
-import { TaskInspectorDrawer } from './task-inspector-drawer'
-import { TaskListPanel } from './task-list-panel'
+import { openAddTaskDialog } from '@renderer/lib/open-add-task-dialog'
+import { invokeQueueCommand } from '@renderer/lib/queue-commands'
+import { transport } from '@renderer/lib/transport'
+import { cn } from '@renderer/lib/utils'
+import { Commands } from '@shared/protocol/commands'
+import { Queries } from '@shared/protocol/queries'
+import { MAIN_QUEUE_ID } from '@shared/schemas/download-queue'
+import { type DownloadTask, TaskStatus, TaskType } from '@shared/types/task'
+import { formatBytes, formatSpeed } from '@shared/utils/format-bytes'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { TaskStatusDialog } from './task-status-dialog'
-import { useDownloadsView } from './view-preferences'
 
-interface ActiveDeepLink {
-  signature: string
-  taskId: string
+type CategoryKey =
+  | 'all'
+  | 'unf'
+  | 'fin'
+  | 'compressed'
+  | 'documents'
+  | 'music'
+  | 'programs'
+  | 'video'
+  | 'torrents'
+  | `queue:${string}`
+
+const EXT_GROUPS: Record<
+  'compressed' | 'documents' | 'music' | 'programs' | 'video',
+  Set<string>
+> = {
+  compressed: new Set(['zip', 'rar', '7z', 'gz', 'tar', 'bz2', 'xz', 'tgz']),
+  documents: new Set([
+    'pdf',
+    'doc',
+    'docx',
+    'xls',
+    'xlsx',
+    'ppt',
+    'pptx',
+    'epub',
+    'txt',
+    'md',
+    'csv',
+  ]),
+  music: new Set(['mp3', 'flac', 'm4a', 'wav', 'ogg', 'aac', 'wma', 'opus']),
+  programs: new Set([
+    'exe',
+    'msi',
+    'iso',
+    'dmg',
+    'apk',
+    'deb',
+    'rpm',
+    'appimage',
+    'pkg',
+    'img',
+  ]),
+  video: new Set(['mp4', 'mkv', 'webm', 'mov', 'avi', 'flv', 'wmv', 'm4v']),
 }
 
-const SKELETON_ROW_IDS = ['one', 'two', 'three', 'four', 'five', 'six']
-
-function TaskListSkeleton() {
-  const { t } = useTranslation()
-  return (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label={t('common.loading')}
-      data-testid="downloads-loading"
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border"
-    >
-      <div className="flex h-9 shrink-0 items-center gap-6 border-b border-border px-3">
-        <Skeleton className="h-3 w-1/3" />
-        <Skeleton className="ms-auto h-3 w-16" />
-      </div>
-      <div className="flex flex-col gap-4 px-3 py-4">
-        {SKELETON_ROW_IDS.map((id) => (
-          <div key={id} className="flex h-8 items-center gap-3">
-            <Skeleton className="size-4 rounded" />
-            <Skeleton className="h-3 w-2/5" />
-            <Skeleton className="ms-auto h-3 w-20" />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
+function getFileExtension(task: DownloadTask): string {
+  if (task.type === TaskType.Bt || task.type === TaskType.Magnet) return 'BT'
+  const name = task.finalName || task.filename || task.name || ''
+  const dot = name.lastIndexOf('.')
+  if (dot > 0 && dot < name.length - 1) {
+    return name.slice(dot + 1, dot + 5).toUpperCase()
+  }
+  return task.type.toUpperCase().slice(0, 4)
 }
 
-function TaskListUnavailable({ onRetry }: { onRetry(): void }) {
-  const { t } = useTranslation()
-  return (
-    <div
-      role="alert"
-      className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-10 text-center"
-    >
-      <p className="text-sm font-medium text-foreground">
-        {t('panel.downloads.empty.unavailable')}
-      </p>
-      <Button size="sm" variant="outline" onClick={onRetry}>
-        {t('panel.downloads.action.retry')}
-      </Button>
-    </div>
-  )
+function getTaskFileCategory(
+  task: DownloadTask
+):
+  | 'compressed'
+  | 'documents'
+  | 'music'
+  | 'programs'
+  | 'video'
+  | 'torrents'
+  | null {
+  if (task.type === TaskType.Bt || task.type === TaskType.Magnet) {
+    return 'torrents'
+  }
+  const name = (
+    task.finalName ||
+    task.filename ||
+    task.name ||
+    ''
+  ).toLowerCase()
+  const dot = name.lastIndexOf('.')
+  const ext = dot > 0 ? name.slice(dot + 1) : ''
+  for (const [key, set] of Object.entries(EXT_GROUPS) as Array<
+    ['compressed' | 'documents' | 'music' | 'programs' | 'video', Set<string>]
+  >) {
+    if (set.has(ext)) return key
+  }
+  return null
 }
 
-/** Slim in-place notice for the silent failure mode: a ready snapshot keeps
- *  the list rendered, so a failed resync would otherwise be invisible while
- *  the rows on screen may miss removals/terminal transitions. */
-function TaskListStaleBanner({ onRetry }: { onRetry(): void }) {
-  const { t } = useTranslation()
-  return (
-    <div
-      data-testid="downloads-stale-banner"
-      role="status"
-      className="flex shrink-0 items-center justify-between gap-3 rounded-md border border-border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground"
-    >
-      <span>{t('panel.downloads.stale.banner')}</span>
-      <Button size="sm" variant="outline" onClick={onRetry}>
-        {t('panel.downloads.action.retry')}
-      </Button>
-    </div>
-  )
+function formatEta(remainingBytes: number, speed: number): string {
+  if (speed <= 0 || remainingBytes <= 0) return ''
+  const sec = Math.ceil(remainingBytes / speed)
+  if (sec < 60) return `${sec} s`
+  const min = Math.floor(sec / 60)
+  const rem = sec % 60
+  if (min < 60) return rem > 0 ? `${min} min ${rem} s` : `${min} min`
+  const hr = Math.floor(min / 60)
+  const remMin = min % 60
+  return `${hr} h ${remMin} min`
+}
+
+function statusTagClass(status: TaskStatus, isQueueWaiting: boolean): string {
+  if (isQueueWaiting) return 'kx-t-queued'
+  switch (status) {
+    case TaskStatus.Downloading:
+    case TaskStatus.FetchingMetadata:
+    case TaskStatus.Finalizing:
+      return 'kx-t-run'
+    case TaskStatus.Completed:
+      return 'kx-t-done'
+    case TaskStatus.Seeding:
+      return 'kx-t-seed'
+    case TaskStatus.Error:
+      return 'kx-t-error'
+    case TaskStatus.Queued:
+      return 'kx-t-queued'
+    default:
+      return ''
+  }
+}
+
+function statusLabelText(
+  task: DownloadTask,
+  queueName: string,
+  isQueueWaiting: boolean
+): string {
+  if (isQueueWaiting) return `Waiting in ${queueName}`
+  switch (task.status) {
+    case TaskStatus.Downloading:
+      return 'Downloading'
+    case TaskStatus.Paused:
+      return 'Paused'
+    case TaskStatus.Error:
+      return task.errorMessage ? task.errorMessage.slice(0, 28) : 'Failed'
+    case TaskStatus.Queued:
+      return `Waiting in ${queueName}`
+    case TaskStatus.Seeding:
+      return 'Seeding'
+    case TaskStatus.Completed:
+      return 'Complete'
+    case TaskStatus.FetchingMetadata:
+      return 'Fetching metadata'
+    case TaskStatus.Finalizing:
+      return 'Finalizing'
+    default:
+      return task.status
+  }
+}
+
+function hashSeed(id: string): number {
+  let h = 0
+  for (let i = 0; i < id.length; i++) {
+    h = (h * 31 + id.charCodeAt(i)) | 0
+  }
+  return Math.abs(h % 97) + 1
+}
+
+function queueIconForId(id: string, icon?: string): KaroxIconName {
+  if (icon === 'moon' || id.toLowerCase().includes('night')) return 'moon'
+  if (icon === 'bolt' || id === MAIN_QUEUE_ID) return 'bolt'
+  if (icon === 'calendar') return 'cal'
+  if (icon === 'archive') return 'archive'
+  if (icon === 'gauge') return 'gauge'
+  return 'inbox'
 }
 
 export function DownloadsPage() {
-  const { filter: rawFilter } = useParams<{ filter: string }>()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const filter: DownloadsTab = isValidTab(rawFilter) ? rawFilter : 'all'
-
-  useEffect(() => {
-    if (rawFilter && !isValidTab(rawFilter)) {
-      navigate('/downloads/all', { replace: true })
-    }
-  }, [rawFilter, navigate])
-
-  const { tasks, status, hasReadySnapshot, retry } = useTaskList()
-  const types = useMemo(
-    () => parseTypeParam(searchParams.get('type')),
-    [searchParams]
-  )
-  const query = searchParams.get('q') ?? ''
-  const queueId = useMemo(
-    () => parseQueueParam(searchParams.get('queue')),
-    [searchParams]
-  )
+  const { tasks } = useTaskList()
   const { queues } = useQueues()
   const entryMap = useQueueEntryMap()
-  const taskParam = searchParams.get('task')?.trim() || null
-  const deepLinkSignature = `${location.key}:${location.pathname}${location.search}`
+  const displayName = useQueueDisplayName()
+  const [searchParams] = useSearchParams()
 
-  const counts = useMemo(() => countTasksByTab(tasks), [tasks])
-  const typeCounts = useMemo(
-    () =>
-      countTasksByType(
-        tasks.filter(
-          (task) =>
-            taskMatchesTab(task, filter) &&
-            taskMatchesQuery(task, query) &&
-            taskMatchesQueue(task, queueId, entryMap)
-        )
-      ),
-    [tasks, filter, query, queueId, entryMap]
-  )
-  const queueCounts = useMemo(
-    () =>
-      countTasksByQueue(
-        applyFilter(tasks, filter, types, query, null, entryMap),
-        entryMap
-      ),
-    [tasks, filter, types, query, entryMap]
-  )
-  const filtered = useMemo(
-    () => applyFilter(tasks, filter, types, query, queueId, entryMap),
-    [tasks, filter, types, query, queueId, entryMap]
-  )
+  const [category, setCategory] = useState<CategoryKey>('all')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false)
+  const [defaultDrive, setDefaultDrive] = useState('D:')
+  const [queuePending, setQueuePending] = useState(false)
 
-  const onTabChange = useCallback(
-    (next: DownloadsTab) => {
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.delete('task')
-      navigate(`/downloads/${next}${nextParams.size ? `?${nextParams}` : ''}`)
-    },
-    [navigate, searchParams]
-  )
+  const searchQuery = (searchParams.get('q') ?? '').trim().toLowerCase()
+  const deepTaskId = searchParams.get('task')
 
-  const onTypesChange = useCallback(
-    (next: TaskType[]) => {
-      const qs = serializeTypeParam(next)
-      const sp = new URLSearchParams(searchParams)
-      if (qs) sp.set('type', qs)
-      else sp.delete('type')
-      sp.delete('task')
-      setSearchParams(sp, { replace: true })
-    },
-    [searchParams, setSearchParams]
-  )
-
-  const onQueueChange = useCallback(
-    (next: string | null) => {
-      const params = new URLSearchParams(searchParams)
-      if (next) params.set('queue', next)
-      else params.delete('queue')
-      params.delete('task')
-      setSearchParams(params, { replace: true })
-    },
-    [searchParams, setSearchParams]
-  )
-
-  const onQueryChange = useCallback(
-    (next: string) => {
-      const params = new URLSearchParams(searchParams)
-      if (next) params.set('q', next)
-      else params.delete('q')
-      params.delete('task')
-      setSearchParams(params, { replace: true })
-    },
-    [searchParams, setSearchParams]
-  )
-
-  const select = useDownloadsSelection((s) => s.select)
-  const clearSelection = useDownloadsSelection((s) => s.clearSelection)
-  const consumedDeepLinks = useRef(new Set<string>())
-  const activeDeepLink = useRef<ActiveDeepLink | null>(null)
-  const handlingDeepLinkSelection = useRef(false)
-
-  const removeTaskQuery = useCallback(() => {
-    const active = activeDeepLink.current
-    if (active) consumedDeepLinks.current.add(active.signature)
-    activeDeepLink.current = null
-
-    if (!searchParams.has('task')) return
-    const next = new URLSearchParams(searchParams)
-    next.delete('task')
-    setSearchParams(next, { replace: true })
-  }, [searchParams, setSearchParams])
-
-  useLayoutEffect(() => {
-    if (!taskParam) {
-      activeDeepLink.current = null
-      return
+  useEffect(() => {
+    if (deepTaskId) {
+      setSelectedId(deepTaskId)
+      setStatusDialogOpen(true)
     }
-    if (activeDeepLink.current?.signature === deepLinkSignature) return
+  }, [deepTaskId])
 
-    activeDeepLink.current = {
-      signature: deepLinkSignature,
-      taskId: taskParam,
-    }
-    handlingDeepLinkSelection.current = true
-    clearSelection()
-    handlingDeepLinkSelection.current = false
-  }, [clearSelection, deepLinkSignature, taskParam])
-
-  useEffect(
-    () =>
-      useDownloadsSelection.subscribe((next, previous) => {
-        if (
-          handlingDeepLinkSelection.current ||
-          next.committedSelectedIds === previous.committedSelectedIds ||
-          activeDeepLink.current === null
-        ) {
-          return
+  useEffect(() => {
+    void transport
+      .invoke(Queries.GetSettings)
+      .then((res: unknown) => {
+        const dir = (res as { app?: { defaultSaveDir?: string } })?.app
+          ?.defaultSaveDir
+        if (typeof dir === 'string' && /^[A-Za-z]:/.test(dir)) {
+          setDefaultDrive(dir.slice(0, 2).toUpperCase())
         }
-        removeTaskQuery()
-      }),
-    [removeTaskQuery]
+      })
+      .catch(() => {})
+  }, [])
+
+  const queueNameById = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const q of queues) {
+      map.set(q.id, displayName(q))
+    }
+    return map
+  }, [queues, displayName])
+
+  const getTaskQueueId = useCallback(
+    (task: DownloadTask): string => {
+      return entryMap.get(task.id)?.queueId ?? MAIN_QUEUE_ID
+    },
+    [entryMap]
   )
 
-  useEffect(() => {
-    if (
-      !taskParam ||
-      consumedDeepLinks.current.has(deepLinkSignature) ||
-      !hasReadySnapshot
-    ) {
-      return
-    }
+  const getTaskQueueName = (task: DownloadTask): string => {
+    const qid = getTaskQueueId(task)
+    return queueNameById.get(qid) ?? 'Main queue'
+  }
 
-    const target = tasks.find(
-      (task) => task.id === taskParam && isTaskAvailable(task.status)
-    )
-    if (!target) {
-      consumedDeepLinks.current.add(deepLinkSignature)
-      useDownloadsView.getState().setInspectorVisible(false)
-      navigate(resolveTaskRoute(taskParam, undefined), { replace: true })
-      return
-    }
+  const matchesCategory = useCallback(
+    (task: DownloadTask, cat: CategoryKey): boolean => {
+      if (cat === 'all') return true
+      if (cat === 'unf') {
+        return (
+          task.status === TaskStatus.Downloading ||
+          task.status === TaskStatus.Paused ||
+          task.status === TaskStatus.Error ||
+          task.status === TaskStatus.Queued ||
+          task.status === TaskStatus.FetchingMetadata ||
+          task.status === TaskStatus.Finalizing
+        )
+      }
+      if (cat === 'fin') {
+        return (
+          task.status === TaskStatus.Completed ||
+          task.status === TaskStatus.Seeding
+        )
+      }
+      if (cat.startsWith('queue:')) {
+        return getTaskQueueId(task) === cat.slice('queue:'.length)
+      }
+      return getTaskFileCategory(task) === cat
+    },
+    [getTaskQueueId]
+  )
 
-    const matchesType = types.length === 0 || types.includes(target.type)
-    if (
-      !taskMatchesTab(target, filter) ||
-      !matchesType ||
-      !taskMatchesQuery(target, query) ||
-      !taskMatchesQueue(target, queueId, entryMap)
-    ) {
-      consumedDeepLinks.current.add(deepLinkSignature)
-      const next = new URLSearchParams(searchParams)
-      next.set('task', target.id)
-      next.delete('type')
-      next.delete('q')
-      next.delete('queue')
-      navigate(
-        {
-          pathname: '/downloads/all',
-          search: next.toString() ? `?${next.toString()}` : '',
-        },
-        { replace: true }
+  const filteredTasks = useMemo(() => {
+    return tasks.filter((task) => {
+      if (!matchesCategory(task, category)) return false
+      if (!searchQuery) return true
+      return (
+        task.name.toLowerCase().includes(searchQuery) ||
+        (task.finalName ?? '').toLowerCase().includes(searchQuery)
       )
-      return
+    })
+  }, [tasks, category, searchQuery, matchesCategory])
+
+  const selectedTask = useMemo(() => {
+    if (selectedId) {
+      const found = tasks.find((t) => t.id === selectedId)
+      if (found) return found
     }
+    return filteredTasks[0] ?? null
+  }, [selectedId, tasks, filteredTasks])
 
-    consumedDeepLinks.current.add(deepLinkSignature)
-    handlingDeepLinkSelection.current = true
-    select(target.id)
-    useDownloadsView.getState().setInspectorVisible(true)
-    handlingDeepLinkSelection.current = false
-  }, [
-    deepLinkSignature,
-    entryMap,
-    filter,
-    query,
-    queueId,
-    hasReadySnapshot,
-    navigate,
-    searchParams,
-    select,
-    taskParam,
-    tasks,
-    types,
-  ])
-
-  const [container, setContainer] = useState<HTMLElement | null>(null)
-  const taskListKey = `${filter}:${serializeTypeParam(types)}:${queueId ?? ''}`
-
-  // The inspector drawer overlays the page root without resizing the list, so
-  // the list must reserve scroll space for the band the drawer covers;
-  // otherwise rows in that band (typically the active ones, sorted last) can
-  // never scroll above the drawer's top edge.
-  const inspectorVisible = useDownloadsView((state) => state.inspectorVisible)
-  const inspectorSnap = useDownloadsView((state) => state.inspectorSnap)
-  const committedIds = useDownloadsSelection(
-    (state) => state.committedSelectedIds
-  )
-  const singleSelectedTask = useMemo(() => {
-    if (committedIds.size !== 1) return null
-    const [id] = committedIds
-    return tasks.find((t) => t.id === id) ?? null
-  }, [committedIds, tasks])
-
-  const isMultiSelection = committedIds.size > 1
-
-  useLayoutEffect(() => {
-    // Clearing selection closes the inspector. Selecting another task later
-    // must not reopen it without an explicit request to view its details.
-    if (inspectorVisible && committedIds.size === 0) {
-      useDownloadsView.getState().setInspectorVisible(false)
+  const activeCategoryTitle = useMemo(() => {
+    const labels: Record<string, string> = {
+      all: 'All downloads',
+      unf: 'Unfinished',
+      fin: 'Finished',
+      compressed: 'Compressed',
+      documents: 'Documents',
+      music: 'Music',
+      programs: 'Programs',
+      video: 'Video',
+      torrents: 'Torrents',
     }
-  }, [inspectorVisible, committedIds.size])
-
-  // Mirror useTaskInspectorState's open condition so scroll space is only
-  // reserved while the drawer actually overlays the page.
-  const inspectorOpen = useMemo(
-    () =>
-      inspectorVisible &&
-      tasks.some(
-        (task) => committedIds.has(task.id) && isTaskAvailable(task.status)
-      ),
-    [committedIds, inspectorVisible, tasks]
-  )
-  const [inspectorMetrics, setInspectorMetrics] = useState({
-    page: 0,
-    footer: 0,
-    grid: 0,
-  })
-  // biome-ignore lint/correctness/useExhaustiveDependencies: rebind when loading/empty states or the keyed task panel replace the observed elements without resizing the page root
-  useEffect(() => {
-    if (!container) return
-    const footerElement = container.querySelector<HTMLElement>(
-      '[data-slot="panel-shell-footer"]'
-    )
-    const gridElement = container.querySelector<HTMLElement>(
-      '[data-downloads-grid]'
-    )
-    const measure = () => {
-      const page = container.getBoundingClientRect().height
-      const footer = footerElement?.getBoundingClientRect().height ?? 0
-      const grid = gridElement?.getBoundingClientRect().height ?? 0
-      setInspectorMetrics((previous) =>
-        previous.page === page &&
-        previous.footer === footer &&
-        previous.grid === grid
-          ? previous
-          : { page, footer, grid }
-      )
+    if (category.startsWith('queue:')) {
+      const qid = category.slice('queue:'.length)
+      return queueNameById.get(qid) ?? 'Queue'
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(container)
-    // Header animations and footer content can resize the grid after the
-    // bounded page root has stopped resizing.
-    if (footerElement) observer.observe(footerElement)
-    if (gridElement) observer.observe(gridElement)
-    return () => observer.disconnect()
-  }, [container, status, hasReadySnapshot, filtered.length, taskListKey])
-  const inspectorInset = resolveInspectorInset({
-    pageHeight: inspectorMetrics.page,
-    footerHeight: inspectorMetrics.footer,
-    gridHeight: inspectorMetrics.grid,
-    snap: inspectorSnap,
-    open: inspectorOpen,
-  })
+    return labels[category] ?? 'All downloads'
+  }, [category, queueNameById])
 
-  const taskList =
-    status === 'loading' && !hasReadySnapshot ? (
-      <TaskListSkeleton />
-    ) : status === 'error' && !hasReadySnapshot ? (
-      <TaskListUnavailable onRetry={() => void retry()} />
-    ) : (
-      <TaskListPanel
-        key={taskListKey}
-        tasks={filtered}
-        hasAnyTasks={counts.all > 0}
-        selection={useDownloadsSelection}
-        filter={filter}
-        search={query}
-        onClearSearch={() => onQueryChange('')}
-        bottomInset={inspectorInset}
-      />
+  const activeQueueView = useMemo(() => {
+    if (category.startsWith('queue:')) {
+      const qid = category.slice('queue:'.length)
+      return queues.find((q) => q.id === qid) ?? queues[0]
+    }
+    return queues.find((q) => q.id === MAIN_QUEUE_ID) ?? queues[0]
+  }, [category, queues])
+
+  const queueRunning = activeQueueView?.runtime.running === true
+  const activeQueueLabel = activeQueueView
+    ? displayName(activeQueueView)
+    : 'Main queue'
+
+  const canResumeSelected =
+    selectedTask != null &&
+    (selectedTask.status === TaskStatus.Paused ||
+      selectedTask.status === TaskStatus.Queued ||
+      selectedTask.status === TaskStatus.Error)
+
+  const canPauseSelected =
+    selectedTask != null && selectedTask.status === TaskStatus.Downloading
+
+  const handleToggleQueue = async () => {
+    if (!activeQueueView || queuePending) return
+    setQueuePending(true)
+    await invokeQueueCommand(
+      queueRunning ? Commands.StopQueue : Commands.StartQueue,
+      { queueId: activeQueueView.id }
     )
+    setQueuePending(false)
+  }
+
+  const primaryCats: Array<{
+    key: CategoryKey
+    label: string
+    icon: KaroxIconName
+  }> = [
+    { key: 'all', label: 'All downloads', icon: 'inbox' },
+    { key: 'unf', label: 'Unfinished', icon: 'partial' },
+    { key: 'fin', label: 'Finished', icon: 'okc' },
+  ]
+
+  const fileTypeCats: Array<{
+    key: CategoryKey
+    label: string
+    icon: KaroxIconName
+  }> = [
+    { key: 'compressed', label: 'Compressed', icon: 'zip' },
+    { key: 'documents', label: 'Documents', icon: 'doc' },
+    { key: 'music', label: 'Music', icon: 'music' },
+    { key: 'programs', label: 'Programs', icon: 'app' },
+    { key: 'video', label: 'Video', icon: 'video' },
+    { key: 'torrents', label: 'Torrents', icon: 'magnet' },
+  ]
 
   return (
-    <div
-      ref={setContainer}
-      className="relative flex h-full min-h-0 flex-col overflow-hidden"
-    >
-      <div className="min-h-0 flex-1">
-        <PanelShell
-          title={
-            <StatusTitleMenu
-              tab={filter}
-              onTabChange={onTabChange}
-              counts={counts}
-              visibleCount={filtered.length}
+    <>
+      {/* Left Categories Rail (228px) */}
+      <aside
+        aria-label="Categories"
+        className="flex w-[228px] shrink-0 flex-col gap-[2px] overflow-y-auto px-[2px] pt-1 pb-3"
+      >
+        {primaryCats.map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            className={cn('kx-cat', category === c.key && 'kx-on')}
+            onClick={() => setCategory(c.key)}
+          >
+            <KaroxIcon name={c.icon} size={16} />
+            <span>{c.label}</span>
+            <span className="kx-n">
+              {tasks.filter((t) => matchesCategory(t, c.key)).length}
+            </span>
+          </button>
+        ))}
+
+        <div className="kx-sh">File types</div>
+        {fileTypeCats.map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            className={cn('kx-cat', category === c.key && 'kx-on')}
+            onClick={() => setCategory(c.key)}
+          >
+            <KaroxIcon name={c.icon} size={16} />
+            <span>{c.label}</span>
+            <span className="kx-n">
+              {tasks.filter((t) => matchesCategory(t, c.key)).length}
+            </span>
+          </button>
+        ))}
+
+        <div className="kx-sh">Queues</div>
+        {queues.map((q) => {
+          const key: CategoryKey = `queue:${q.id}`
+          return (
+            <button
+              key={q.id}
+              type="button"
+              className={cn('kx-cat', category === key && 'kx-on')}
+              onClick={() => setCategory(key)}
+            >
+              <KaroxIcon name={queueIconForId(q.id, q.config.icon)} size={16} />
+              <span className="truncate">{displayName(q)}</span>
+              <span className="kx-n">
+                {tasks.filter((t) => matchesCategory(t, key)).length}
+              </span>
+            </button>
+          )
+        })}
+
+        <div className="min-h-5 flex-1" />
+
+        {/* Disk Usage Card */}
+        <div className="kx-card p-[14px]">
+          <div className="flex justify-between text-[12px]">
+            <b style={{ fontWeight: 600 }}>Disk {defaultDrive}</b>
+            <span className="kx-num" style={{ color: 'var(--kx-muted)' }}>
+              Ready
+            </span>
+          </div>
+          <div
+            className="mt-2.5 h-[6px] overflow-hidden rounded-[3px]"
+            style={{ background: 'var(--kx-track)' }}
+          >
+            <div
+              className="h-full"
+              style={{ width: '42%', background: 'var(--kx-text2)' }}
             />
-          }
-          actions={
-            <DownloadsToolbar
-              tasks={tasks}
-              selection={useDownloadsSelection}
-              query={query}
-              onQueryChange={onQueryChange}
-              types={types}
-              onTypesChange={onTypesChange}
-              typeCounts={typeCounts}
-              queues={queues}
-              queueId={queueId}
-              onQueueChange={onQueueChange}
-              queueCounts={queueCounts}
-              onHideInspector={removeTaskQuery}
-            />
-          }
-          actionsPosition="end"
-          actionsDraggable
-          headerClassName="compact-header:py-1"
-          actionsClassName="min-w-0 flex-1"
-          footer={<GlobalStatsBar />}
-          contentClassName="px-6"
+          </div>
+          <div
+            className="kx-num mt-2 text-[12px]"
+            style={{ color: 'var(--kx-muted)' }}
+          >
+            {tasks.length} tracked {tasks.length === 1 ? 'file' : 'files'}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Downloads Content Card */}
+      <section
+        className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px]"
+        style={{ background: 'var(--kx-panel)', boxShadow: 'var(--kx-hi)' }}
+      >
+        {/* Header Row */}
+        <div className="flex flex-wrap items-center gap-3 px-[18px] pt-[18px] pb-3">
+          <h3
+            style={{
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: '-0.01em',
+            }}
+          >
+            {activeCategoryTitle}
+          </h3>
+          <span
+            className="kx-num font-medium"
+            style={{ color: 'var(--kx-muted)' }}
+          >
+            {filteredTasks.length}{' '}
+            {filteredTasks.length === 1 ? 'file' : 'files'}
+          </span>
+          <div className="flex-1" />
+          <button
+            type="button"
+            className="kx-btn"
+            onClick={() => void transport.invoke(Commands.OpenBatchDownload)}
+          >
+            <KaroxIcon name="links" size={16} />
+            Add several links
+          </button>
+          <button
+            type="button"
+            className="kx-btn kx-p"
+            onClick={() => openAddTaskDialog()}
+          >
+            <KaroxIcon name="plus" size={16} />
+            Add download
+          </button>
+        </div>
+
+        {/* Action Toolbar */}
+        <div
+          className="flex flex-wrap items-center gap-[2px] px-[14px] pb-3"
+          style={{ borderBottom: '1px solid var(--kx-line)' }}
         >
-          {status === 'error' && hasReadySnapshot ? (
-            <TaskListStaleBanner onRetry={() => void retry()} />
-          ) : null}
-          {taskList}
-        </PanelShell>
-      </div>
+          <button
+            type="button"
+            className="kx-btn kx-g"
+            disabled={!canResumeSelected}
+            onClick={() =>
+              selectedTask &&
+              void transport.invoke(Commands.ResumeTask, selectedTask.id)
+            }
+          >
+            <KaroxIcon name="play" size={16} />
+            Resume
+          </button>
+          <button
+            type="button"
+            className="kx-btn kx-g"
+            disabled={!canPauseSelected}
+            onClick={() =>
+              selectedTask &&
+              void transport.invoke(Commands.PauseTask, selectedTask.id)
+            }
+          >
+            <KaroxIcon name="pause" size={16} />
+            Pause
+          </button>
+          <button
+            type="button"
+            className="kx-btn kx-g"
+            onClick={() => void transport.invoke(Commands.PauseAllTasks)}
+          >
+            <KaroxIcon name="stop" size={16} />
+            Stop all
+          </button>
+          <button
+            type="button"
+            className="kx-btn kx-g"
+            disabled={!selectedTask}
+            onClick={() => {
+              if (!selectedTask) return
+              void transport.invoke(Commands.RemoveTask, {
+                taskId: selectedTask.id,
+                deleteWithFiles: false,
+              })
+            }}
+          >
+            <KaroxIcon name="trash" size={16} />
+            Delete
+          </button>
+
+          <span
+            className="mx-1.5 inline-block h-5 w-px shrink-0"
+            style={{ background: 'var(--kx-line2)' }}
+          />
+
+          <button
+            type="button"
+            className="kx-btn kx-g"
+            disabled={!selectedTask}
+            onClick={() => setStatusDialogOpen(true)}
+          >
+            <KaroxIcon name="status" size={16} />
+            File status
+          </button>
+
+          <div className="flex-1" />
+
+          <span
+            className="me-2 text-[12px] font-medium"
+            style={{ color: 'var(--kx-muted)' }}
+          >
+            {activeQueueLabel} is {queueRunning ? 'running' : 'stopped'}
+          </span>
+          <button
+            type="button"
+            className="kx-btn"
+            disabled={!activeQueueView || queuePending}
+            onClick={() => void handleToggleQueue()}
+          >
+            <KaroxIcon name="queue" size={16} />
+            <span>{queueRunning ? 'Stop queue' : 'Start queue'}</span>
+          </button>
+        </div>
+
+        {/* File Table */}
+        <div className="min-h-0 flex-1 overflow-auto">
+          <div className="min-w-[960px]">
+            <div className="kx-row kx-head">
+              <span />
+              <span
+                className="text-[12px] font-semibold"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                Name
+              </span>
+              <span
+                className="pe-[18px] text-right text-[12px] font-semibold"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                Size
+              </span>
+              <span
+                className="text-[12px] font-semibold"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                Progress
+              </span>
+              <span
+                className="pe-[18px] text-right text-[12px] font-semibold"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                Speed
+              </span>
+              <span
+                className="text-[12px] font-semibold"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                Time left
+              </span>
+              <span
+                className="text-[12px] font-semibold"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                Status
+              </span>
+              <span
+                className="text-[12px] font-semibold"
+                style={{ color: 'var(--kx-muted)' }}
+              >
+                Queue
+              </span>
+            </div>
+
+            {filteredTasks.length === 0 ? (
+              <div
+                className="px-5 py-14 text-center"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                <b
+                  className="mb-1 block text-[15px]"
+                  style={{ color: 'var(--kx-text)' }}
+                >
+                  Nothing here yet
+                </b>
+                Files show up here when they match this category or search.
+              </div>
+            ) : (
+              filteredTasks.map((task) => {
+                const isSelected = selectedTask?.id === task.id
+                const total = task.totalBytes || 0
+                const done = task.downloadedBytes || 0
+                const pct =
+                  task.status === TaskStatus.Completed ||
+                  task.status === TaskStatus.Seeding
+                    ? 100
+                    : total > 0
+                      ? Math.min(100, Math.round((done / total) * 100))
+                      : 0
+                const isDownloading = task.status === TaskStatus.Downloading
+                const entry = entryMap.get(task.id)
+                const isQueueWaiting =
+                  entry?.state === 'waiting' &&
+                  task.status === TaskStatus.Paused
+                const qName = getTaskQueueName(task)
+                const tone = isQueueWaiting
+                  ? 'queued'
+                  : statusToTone(task.status)
+                const ext = getFileExtension(task)
+                const remaining = Math.max(0, total - done)
+
+                return (
+                  <button
+                    key={task.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    className={cn('kx-row', isSelected && 'kx-on')}
+                    onClick={() => setSelectedId(task.id)}
+                    onDoubleClick={() => {
+                      setSelectedId(task.id)
+                      setStatusDialogOpen(true)
+                    }}
+                  >
+                    <span>
+                      <span className="kx-ext">{ext}</span>
+                    </span>
+                    <span
+                      className="truncate pe-4 font-semibold"
+                      title={task.name}
+                    >
+                      {task.name}
+                    </span>
+                    <span
+                      className="pe-[18px] text-right"
+                      style={{ color: 'var(--kx-text2)' }}
+                    >
+                      {total > 0 ? formatBytes(total) : '—'}
+                    </span>
+                    <span className="flex items-center gap-2.5 pe-[18px]">
+                      <SegmentedBar
+                        percent={pct}
+                        tone={tone}
+                        lanes={8}
+                        seed={hashSeed(task.id)}
+                      />
+                      <span
+                        className="w-[34px] text-right text-[12px]"
+                        style={{ color: 'var(--kx-text2)' }}
+                      >
+                        {pct}%
+                      </span>
+                    </span>
+                    <span
+                      className="pe-[18px] text-right"
+                      style={{ color: 'var(--kx-text2)' }}
+                    >
+                      {isDownloading && task.downloadSpeed > 0
+                        ? formatSpeed(task.downloadSpeed)
+                        : ''}
+                    </span>
+                    <span style={{ color: 'var(--kx-text2)' }}>
+                      {isDownloading
+                        ? formatEta(remaining, task.downloadSpeed)
+                        : ''}
+                    </span>
+                    <span>
+                      <span
+                        className={cn(
+                          'kx-tag kx-dot',
+                          statusTagClass(task.status, isQueueWaiting)
+                        )}
+                      >
+                        {statusLabelText(task, qName, isQueueWaiting)}
+                      </span>
+                    </span>
+                    <span
+                      className="truncate"
+                      style={{ color: 'var(--kx-text2)' }}
+                    >
+                      {qName}
+                    </span>
+                  </button>
+                )
+              })
+            )}
+          </div>
+        </div>
+      </section>
+
       <TaskStatusDialog
-        task={singleSelectedTask}
-        open={Boolean(inspectorVisible && singleSelectedTask)}
-        onOpenChange={(open) => {
-          useDownloadsView.getState().setInspectorVisible(open)
-          if (!open) removeTaskQuery()
-        }}
+        task={selectedTask}
+        open={Boolean(statusDialogOpen && selectedTask)}
+        onOpenChange={setStatusDialogOpen}
       />
-      {isMultiSelection && (
-        <TaskInspectorDrawer
-          selection={useDownloadsSelection}
-          tasks={tasks}
-          container={container}
-          onDismiss={removeTaskQuery}
-        />
-      )}
-    </div>
+    </>
   )
 }

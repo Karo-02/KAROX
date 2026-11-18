@@ -1,6 +1,5 @@
-import { CloseIcon, DownloadIcon } from '@renderer/components/icons'
+import { KaroxIcon } from '@renderer/components/karox/karox-icon'
 import { transport } from '@renderer/lib/transport'
-import { cn } from '@renderer/lib/utils'
 import { Commands } from '@shared/protocol/commands'
 import { Events } from '@shared/protocol/events'
 import { Queries } from '@shared/protocol/queries'
@@ -11,7 +10,6 @@ export function FloatingBadgeWindow() {
   const [isHovered, setIsHovered] = useState<boolean>(false)
 
   useEffect(() => {
-    // Initial fetch
     void transport
       .invoke(Queries.GetAccumulatedLinks)
       .then((links: unknown) => {
@@ -21,7 +19,6 @@ export function FloatingBadgeWindow() {
       })
       .catch(() => {})
 
-    // Real-time updates
     const handleUpdate = (payload: unknown) => {
       const data = payload as { count?: number }
       if (typeof data?.count === 'number') {
@@ -48,81 +45,78 @@ export function FloatingBadgeWindow() {
 
   return (
     <div
-      className="flex h-screen w-screen items-center justify-center bg-transparent select-none p-1"
-      style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+      className="flex h-screen w-screen items-center justify-center bg-transparent p-1 select-none"
+      style={
+        {
+          WebkitAppRegion: 'no-drag',
+          fontFamily: 'var(--kx-sans)',
+        } as React.CSSProperties
+      }
     >
       <section
         aria-label="Link accumulator badge"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={cn(
-          'group relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-full transition-all duration-200 shadow-xl border',
-          isHovered
-            ? 'bg-sky-950/90 border-sky-400/80 shadow-[0_0_20px_rgba(56,189,248,0.45)] scale-102'
-            : 'bg-zinc-950/90 border-zinc-800/80 shadow-black/60'
-        )}
+        className="inline-flex h-[44px] cursor-pointer items-center gap-2.5 rounded-full px-1.5 transition-all duration-150"
+        style={{
+          background: 'var(--kx-panel)',
+          color: 'var(--kx-text)',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35), var(--kx-hi)',
+        }}
       >
-        {/* Main Clickable Area */}
         <button
           type="button"
           onClick={handleClick}
-          className="flex items-center gap-2 cursor-pointer outline-none text-start bg-transparent border-0 p-0"
+          className="flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 outline-none"
+          style={{ color: 'inherit' }}
         >
-          {/* Dynamic Icon */}
-          <div className="flex items-center justify-center shrink-0">
-            {isHovered ? (
-              <div className="flex items-center justify-center size-6 rounded-full bg-sky-500/20 text-sky-400 animate-pulse">
-                <DownloadIcon className="size-4 text-sky-400" />
-              </div>
-            ) : (
-              <div className="flex items-center justify-center size-6 rounded-full bg-zinc-800 text-sky-400">
-                <svg
-                  aria-label="Links"
-                  role="img"
-                  className="size-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <title>Links</title>
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                </svg>
-              </div>
-            )}
-          </div>
+          <span
+            className="grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-150"
+            style={{
+              background: isHovered ? 'var(--kx-p-bg)' : 'var(--kx-panel3)',
+              color: isHovered ? '#ffffff' : 'var(--kx-text)',
+            }}
+          >
+            <KaroxIcon name={isHovered ? 'dl' : 'link'} size={16} />
+          </span>
 
-          {/* Text / Counter */}
-          <div className="flex items-center gap-1.5 text-xs font-medium">
-            {isHovered ? (
-              <span className="text-sky-300 font-semibold tracking-wide">
-                دانلود همه ({count})
+          {isHovered ? (
+            <>
+              <span
+                className="text-[13px] font-semibold"
+                style={{ color: 'var(--kx-text)' }}
+              >
+                Download all
               </span>
-            ) : (
-              <>
-                <span className="font-bold text-foreground font-mono text-sm">
-                  {count}
-                </span>
-                <span className="text-muted-foreground text-[11px]">
-                  لینک کپی‌شده
-                </span>
-              </>
-            )}
-          </div>
+              <span className="kx-num pe-2.5 text-[16px] font-bold">
+                {count}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="kx-num text-[16px] font-bold">{count}</span>
+              <span
+                className="pe-0.5 text-[13px] font-semibold"
+                style={{ color: 'var(--kx-text2)' }}
+              >
+                {count === 1 ? 'link copied' : 'links copied'}
+              </span>
+            </>
+          )}
         </button>
 
-        {/* Dismiss Button */}
-        <button
-          type="button"
-          onClick={handleDismiss}
-          className="ms-1 p-0.5 rounded-full text-muted-foreground/60 hover:text-foreground hover:bg-zinc-800/80 transition-colors"
-          title="بستن"
-        >
-          <CloseIcon className="size-3" />
-        </button>
+        {!isHovered && (
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label="Clear links"
+            title="Clear links"
+            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent transition-colors hover:bg-[var(--kx-panel2)]"
+            style={{ color: 'var(--kx-muted)' }}
+          >
+            <KaroxIcon name="x" size={14} />
+          </button>
+        )}
       </section>
     </div>
   )

@@ -308,11 +308,60 @@ function ConfirmationForm({
               ? t('popup.quickAdd.submitting')
               : t('popup.confirmDownload.expires', { seconds: remaining })}
           </p>
-          <DialogFooter className="shrink-0 flex-wrap">
+          <DialogFooter className="shrink-0 flex flex-col gap-2 sm:flex-col">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={disabled}
+              className="h-9 w-full rounded-[10px] bg-[#2E6BEA] text-white shadow-[0_6px_18px_rgba(46,107,234,0.38)] hover:bg-[#3A78F5]"
+            >
+              {t('popup.confirmDownload.startDownload', 'Start Download')}
+            </Button>
+            <div
+              className={
+                browserAllowed ? 'grid w-full grid-cols-2 gap-2' : 'w-full'
+              }
+            >
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={disabled}
+                onClick={handleQueueClick}
+                className="h-9 w-full rounded-[10px]"
+              >
+                {t('popup.confirmDownload.addToQueue', 'Add to Queue')}
+              </Button>
+              {browserAllowed && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={disabled}
+                  className="h-9 w-full rounded-[10px]"
+                  aria-describedby={
+                    browserDownloadContinues
+                      ? undefined
+                      : 'confirmation-browser-hint'
+                  }
+                  onClick={() => {
+                    setSubmittedDraft(draft)
+                    onDecide({ action: 'browser' })
+                  }}
+                >
+                  {t(
+                    browserDownloadContinues
+                      ? 'popup.confirmDownload.keepBrowser'
+                      : 'popup.confirmDownload.browser'
+                  )}
+                </Button>
+              )}
+            </div>
             <Button
               type="button"
               variant="ghost"
               size="sm"
+              className="h-9 w-full rounded-[10px]"
               onClick={() => onDecide({ action: 'cancel' })}
             >
               {t(
@@ -320,41 +369,6 @@ function ConfirmationForm({
                   ? 'popup.confirmDownload.close'
                   : 'popup.quickAdd.cancel'
               )}
-            </Button>
-            {browserAllowed && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={disabled}
-                aria-describedby={
-                  browserDownloadContinues
-                    ? undefined
-                    : 'confirmation-browser-hint'
-                }
-                onClick={() => {
-                  setSubmittedDraft(draft)
-                  onDecide({ action: 'browser' })
-                }}
-              >
-                {t(
-                  browserDownloadContinues
-                    ? 'popup.confirmDownload.keepBrowser'
-                    : 'popup.confirmDownload.browser'
-                )}
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={disabled}
-              onClick={handleQueueClick}
-            >
-              {t('popup.confirmDownload.addToQueue', 'Add to Queue')}
-            </Button>
-            <Button type="submit" size="sm" disabled={disabled}>
-              {t('popup.confirmDownload.startDownload', 'Start Download')}
             </Button>
           </DialogFooter>
         </form>

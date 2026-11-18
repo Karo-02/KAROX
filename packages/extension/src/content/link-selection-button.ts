@@ -95,53 +95,61 @@ export function createFloatingButton(
   btn.style.zIndex = '2147483647'
   btn.style.left = `${Math.max(10, x)}px`
   btn.style.top = `${Math.max(10, y + 14)}px`
-  btn.style.display = 'flex'
+  btn.style.display = 'inline-flex'
   btn.style.alignItems = 'center'
-  btn.style.gap = '8px'
-  btn.style.padding = '7px 12px'
-  btn.style.backgroundColor = 'rgba(15, 23, 42, 0.94)'
+  btn.style.gap = '10px'
+  btn.style.height = '40px'
+  btn.style.padding = '0 8px 0 16px'
+  btn.style.backgroundColor = '#2E6BEA'
   btn.style.color = '#ffffff'
-  btn.style.fontSize = '12px'
-  btn.style.fontWeight = '600'
-  btn.style.fontFamily = 'system-ui, -apple-system, sans-serif'
-  btn.style.borderRadius = '9999px'
-  btn.style.boxShadow =
-    '0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2)'
-  btn.style.border = '1px solid rgba(255, 255, 255, 0.15)'
-  btn.style.backdropFilter = 'blur(8px)'
+  btn.style.fontSize = '13px'
+  btn.style.fontWeight = '700'
+  btn.style.fontFamily =
+    '"Manrope", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif'
+  btn.style.borderRadius = '999px'
+  btn.style.boxShadow = '0 6px 18px rgba(46, 107, 234, 0.38)'
+  btn.style.border = '0'
   btn.style.cursor = 'pointer'
   btn.style.userSelect = 'none'
-  btn.style.transition = 'transform 0.15s ease, opacity 0.15s ease'
+  btn.style.transition = 'background-color 0.15s ease, transform 0.15s ease'
 
   // Icon SVG
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('width', '14')
-  svg.setAttribute('height', '14')
+  svg.setAttribute('width', '16')
+  svg.setAttribute('height', '16')
   svg.setAttribute('viewBox', '0 0 24 24')
   svg.setAttribute('fill', 'none')
-  svg.setAttribute('stroke', '#38bdf8')
-  svg.setAttribute('stroke-width', '2.5')
+  svg.setAttribute('stroke', '#ffffff')
+  svg.setAttribute('stroke-width', '1.8')
   svg.setAttribute('stroke-linecap', 'round')
   svg.setAttribute('stroke-linejoin', 'round')
-  svg.innerHTML =
-    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
+  svg.innerHTML = '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
   btn.appendChild(svg)
 
   // Label text
   const label = document.createElement('span')
-  label.textContent =
-    links.length > 1
-      ? `Download with KAROX (${links.length})`
-      : 'Download with KAROX'
+  label.textContent = 'Download with Karox'
   btn.appendChild(label)
 
+  // Circular count badge
+  const badge = document.createElement('span')
+  badge.textContent = String(links.length)
+  badge.style.display = 'grid'
+  badge.style.placeItems = 'center'
+  badge.style.minWidth = '24px'
+  badge.style.height = '24px'
+  badge.style.padding = '0 6px'
+  badge.style.borderRadius = '999px'
+  badge.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'
+  badge.style.fontVariantNumeric = 'tabular-nums'
+  badge.style.fontSize = '12px'
+  btn.appendChild(badge)
+
   btn.addEventListener('mouseenter', () => {
-    btn.style.transform = 'scale(1.05)'
-    btn.style.backgroundColor = 'rgba(30, 41, 59, 0.98)'
+    btn.style.backgroundColor = '#3A78F5'
   })
   btn.addEventListener('mouseleave', () => {
-    btn.style.transform = 'scale(1)'
-    btn.style.backgroundColor = 'rgba(15, 23, 42, 0.94)'
+    btn.style.backgroundColor = '#2E6BEA'
   })
 
   btn.addEventListener('mousedown', (e) => {
