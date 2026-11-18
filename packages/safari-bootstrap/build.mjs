@@ -69,7 +69,7 @@ const common = [
   'swiftc',
   '-O',
   '-swift-version',
-  '6',
+  '5',
   '-parse-as-library',
   '-target',
   `${arch === 'x64' ? 'x86_64' : arch}-apple-macos13.0`,
