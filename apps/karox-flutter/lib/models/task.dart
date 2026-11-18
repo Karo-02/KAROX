@@ -207,6 +207,8 @@ class DownloadQueue {
   final bool isActive;
   final List<String> taskIds;
 
+  bool get running => isActive;
+
   const DownloadQueue({
     required this.id,
     required this.name,

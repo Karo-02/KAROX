@@ -180,4 +180,80 @@ describe('DownloadsPage queue menus and Delete All Completed', () => {
       expect(refreshQueuesMock).toHaveBeenCalled()
     })
   })
+
+  it('shows direct contextual action buttons when a specific queue is selected', async () => {
+    render(
+      <MemoryRouter>
+        <DownloadsPage />
+      </MemoryRouter>
+    )
+
+    // Select the "Sync" queue in the sidebar
+    const syncNavBtn = screen.getByRole('button', { name: /^Sync/i })
+    fireEvent.click(syncNavBtn)
+
+    // Direct buttons should appear instead of dropdowns
+    const startSyncBtn = screen.getByRole('button', {
+      name: /Start Sync queue/i,
+    })
+    const stopSyncBtn = screen.getByRole('button', { name: /Stop Sync queue/i })
+    expect(startSyncBtn).toBeTruthy()
+    expect(stopSyncBtn).toBeTruthy()
+
+    // Since mock queue sync-q is not running, start is enabled and stop is disabled
+    expect((startSyncBtn as HTMLButtonElement).disabled).toBe(false)
+    expect((stopSyncBtn as HTMLButtonElement).disabled).toBe(true)
+
+    fireEvent.click(startSyncBtn)
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledWith(Commands.StartQueue, {
+        queueId: 'sync-q',
+      })
+    })
+  })
+
+  it('shows direct contextual action buttons when a file type category is selected', async () => {
+    // Add a paused task matching the compressed category
+    mockTasks.current.push(
+      makeDownloadTask({
+        id: 'zip-task-1',
+        url: 'https://example.com/archive.zip',
+        filename: 'archive.zip',
+        status: TaskStatus.Paused,
+        type: TaskType.Direct,
+        kind: TaskKind.Http,
+      })
+    )
+
+    render(
+      <MemoryRouter>
+        <DownloadsPage />
+      </MemoryRouter>
+    )
+
+    // Select Compressed category
+    const compressedNavBtn = screen.getByRole('button', {
+      name: /^Compressed/i,
+    })
+    fireEvent.click(compressedNavBtn)
+
+    const startCompressedBtn = screen.getByRole('button', {
+      name: /Start Compressed queue/i,
+    })
+    const stopCompressedBtn = screen.getByRole('button', {
+      name: /Stop Compressed queue/i,
+    })
+    expect(startCompressedBtn).toBeTruthy()
+    expect(stopCompressedBtn).toBeTruthy()
+
+    expect((startCompressedBtn as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(startCompressedBtn)
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledWith(
+        Commands.ResumeTask,
+        'zip-task-1'
+      )
+    })
+  })
 })

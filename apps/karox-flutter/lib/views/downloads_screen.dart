@@ -419,12 +419,118 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                 : null,
           ),
           const SizedBox(width: 12),
-          _buildStartQueueMenu(provider, kx),
-          const SizedBox(width: 6),
-          _buildPauseQueueMenu(provider, kx),
+          ..._buildQueueControls(context, provider, kx),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildQueueControls(
+    BuildContext context,
+    TaskProvider provider,
+    KaroxPalette kx,
+  ) {
+    final isGeneral =
+        _category == 'all' || _category == 'unf' || _category == 'fin';
+    if (isGeneral) {
+      return [
+        _buildStartQueueMenu(provider, kx),
+        const SizedBox(width: 6),
+        _buildPauseQueueMenu(provider, kx),
+      ];
+    }
+
+    if (_category.startsWith('queue:')) {
+      final qid = _category.substring('queue:'.length);
+      final queue = provider.queues.cast<DownloadQueue?>().firstWhere(
+            (q) => q?.id == qid,
+            orElse: () => null,
+          );
+      final rawName = queue?.name ?? provider.queueNameFor(qid);
+      final label = rawName.toLowerCase().endsWith('queue')
+          ? rawName
+          : '$rawName queue';
+      final isRunning = queue?.running ?? false;
+
+      return [
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: !isRunning ? kx.text : kx.muted,
+            side: BorderSide(color: kx.line2),
+            backgroundColor: kx.panel2,
+          ),
+          onPressed: !isRunning ? () => provider.startQueue(qid) : null,
+          icon: const Icon(Icons.play_arrow_rounded, size: 16),
+          label: Text('Start $label'),
+        ),
+        const SizedBox(width: 6),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: isRunning ? kx.text : kx.muted,
+            side: BorderSide(color: kx.line2),
+            backgroundColor: kx.panel2,
+          ),
+          onPressed: isRunning ? () => provider.pauseQueue(qid) : null,
+          icon: const Icon(Icons.stop_rounded, size: 16),
+          label: Text('Stop $label'),
+        ),
+      ];
+    }
+
+    // File type category
+    final rawName = _categoryTitle(provider);
+    final label =
+        rawName.toLowerCase().endsWith('queue') ? rawName : '$rawName queue';
+    final matchingTasks =
+        provider.tasks.where((t) => t.fileCategory == _category).toList();
+    final canStart = matchingTasks.any((t) =>
+        t.status == TaskStatus.paused ||
+        t.status == TaskStatus.queued ||
+        t.status == TaskStatus.error);
+    final canStop =
+        matchingTasks.any((t) => t.status == TaskStatus.downloading);
+
+    return [
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: canStart ? kx.text : kx.muted,
+          side: BorderSide(color: kx.line2),
+          backgroundColor: kx.panel2,
+        ),
+        onPressed: canStart
+            ? () {
+                for (final t in matchingTasks) {
+                  if (t.status == TaskStatus.paused ||
+                      t.status == TaskStatus.queued ||
+                      t.status == TaskStatus.error) {
+                    provider.resumeTask(t.id);
+                  }
+                }
+              }
+            : null,
+        icon: const Icon(Icons.play_arrow_rounded, size: 16),
+        label: Text('Start $label'),
+      ),
+      const SizedBox(width: 6),
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: canStop ? kx.text : kx.muted,
+          side: BorderSide(color: kx.line2),
+          backgroundColor: kx.panel2,
+        ),
+        onPressed: canStop
+            ? () {
+                for (final t in matchingTasks) {
+                  if (t.status == TaskStatus.downloading) {
+                    provider.pauseTask(t.id);
+                  }
+                }
+              }
+            : null,
+        icon: const Icon(Icons.stop_rounded, size: 16),
+        label: Text('Stop $label'),
+      ),
+    ];
   }
 
   Widget _buildStartQueueMenu(TaskProvider provider, KaroxPalette kx) {

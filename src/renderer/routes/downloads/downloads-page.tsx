@@ -413,6 +413,122 @@ export function DownloadsPage() {
     }
   }
 
+  const isGeneralCategory =
+    category === 'all' || category === 'unf' || category === 'fin'
+
+  const selectedQueueId = category.startsWith('queue:')
+    ? category.slice('queue:'.length)
+    : null
+  const selectedQueue = selectedQueueId
+    ? (queues.find((q) => q.id === selectedQueueId) ?? null)
+    : null
+
+  const isFileTypeCategory = !isGeneralCategory && !selectedQueueId
+  const matchingFileCategoryQueue = isFileTypeCategory
+    ? (queues.find(
+        (q) =>
+          q.config.name?.toLowerCase() === category.toLowerCase() ||
+          q.id.toLowerCase() === category.toLowerCase()
+      ) ?? null)
+    : null
+
+  const fileCategoryResumable = useMemo(() => {
+    if (!isFileTypeCategory) return []
+    return filteredTasks.filter(
+      (t) =>
+        t.status === TaskStatus.Paused ||
+        t.status === TaskStatus.Queued ||
+        t.status === TaskStatus.Error
+    )
+  }, [isFileTypeCategory, filteredTasks])
+
+  const fileCategoryPausable = useMemo(() => {
+    if (!isFileTypeCategory) return []
+    return filteredTasks.filter(
+      (t) =>
+        t.status === TaskStatus.Downloading ||
+        t.status === TaskStatus.FetchingMetadata
+    )
+  }, [isFileTypeCategory, filteredTasks])
+
+  const specificActionContext = useMemo(() => {
+    if (isGeneralCategory) return null
+
+    if (selectedQueue) {
+      const rawName = displayName(selectedQueue)
+      const cleanName = shortQueueLabel(rawName)
+      const label = cleanName.toLowerCase().endsWith('queue')
+        ? cleanName
+        : `${cleanName} queue`
+      const isRunning = selectedQueue.runtime.running === true
+      return {
+        startLabel: `Start ${label}`,
+        stopLabel: `Stop ${label}`,
+        canStart: !isRunning && !queuePending,
+        canStop: isRunning && !queuePending,
+        onStart: () => void handleStartQueue(selectedQueue.id),
+        onStop: () => void handlePauseQueue(selectedQueue.id),
+      }
+    }
+
+    if (isFileTypeCategory) {
+      const cleanName = activeCategoryTitle
+      const label = `${cleanName} queue`
+      if (matchingFileCategoryQueue) {
+        const isRunning = matchingFileCategoryQueue.runtime.running === true
+        return {
+          startLabel: `Start ${label}`,
+          stopLabel: `Stop ${label}`,
+          canStart: !isRunning && !queuePending,
+          canStop: isRunning && !queuePending,
+          onStart: () => void handleStartQueue(matchingFileCategoryQueue.id),
+          onStop: () => void handlePauseQueue(matchingFileCategoryQueue.id),
+        }
+      }
+
+      return {
+        startLabel: `Start ${label}`,
+        stopLabel: `Stop ${label}`,
+        canStart: fileCategoryResumable.length > 0 && !queuePending,
+        canStop: fileCategoryPausable.length > 0 && !queuePending,
+        onStart: async () => {
+          if (queuePending) return
+          setQueuePending(true)
+          try {
+            for (const t of fileCategoryResumable) {
+              await transport.invoke(Commands.ResumeTask, t.id)
+            }
+          } finally {
+            setQueuePending(false)
+          }
+        },
+        onStop: async () => {
+          if (queuePending) return
+          setQueuePending(true)
+          try {
+            for (const t of fileCategoryPausable) {
+              await transport.invoke(Commands.PauseTask, t.id)
+            }
+          } finally {
+            setQueuePending(false)
+          }
+        },
+      }
+    }
+
+    return null
+  }, [
+    isGeneralCategory,
+    selectedQueue,
+    isFileTypeCategory,
+    matchingFileCategoryQueue,
+    activeCategoryTitle,
+    fileCategoryResumable,
+    fileCategoryPausable,
+    queuePending,
+    displayName,
+  ])
+
   const primaryCats: Array<{
     key: CategoryKey
     label: string
@@ -565,12 +681,12 @@ export function DownloadsPage() {
 
         {/* Action Toolbar */}
         <div
-          className="flex flex-wrap items-center gap-[2px] px-[14px] pb-3"
+          className="flex flex-nowrap items-center gap-1.5 px-[14px] pb-3 overflow-x-auto overflow-y-visible min-h-[44px]"
           style={{ borderBottom: '1px solid var(--kx-line)' }}
         >
           <button
             type="button"
-            className="kx-btn kx-g"
+            className="kx-btn kx-g shrink-0"
             disabled={!canResumeSelected}
             onClick={() =>
               selectedTask &&
@@ -582,7 +698,7 @@ export function DownloadsPage() {
           </button>
           <button
             type="button"
-            className="kx-btn kx-g"
+            className="kx-btn kx-g shrink-0"
             disabled={!canPauseSelected}
             onClick={() =>
               selectedTask &&
@@ -594,7 +710,7 @@ export function DownloadsPage() {
           </button>
           <button
             type="button"
-            className="kx-btn kx-g"
+            className="kx-btn kx-g shrink-0"
             onClick={() => void transport.invoke(Commands.PauseAllTasks)}
           >
             <KaroxIcon name="stop" size={16} />
@@ -602,7 +718,7 @@ export function DownloadsPage() {
           </button>
           <button
             type="button"
-            className="kx-btn kx-g"
+            className="kx-btn kx-g shrink-0"
             disabled={!selectedTask}
             onClick={() => {
               if (!selectedTask) return
@@ -617,7 +733,7 @@ export function DownloadsPage() {
           </button>
           <button
             type="button"
-            className="kx-btn kx-g"
+            className="kx-btn kx-g shrink-0"
             disabled={completedTaskIds.length === 0 || clearingCompleted}
             title="Remove all finished downloads from queues (keeps files on disk)"
             onClick={() => void handleDeleteAllCompleted()}
@@ -633,7 +749,7 @@ export function DownloadsPage() {
 
           <button
             type="button"
-            className="kx-btn kx-g"
+            className="kx-btn kx-g shrink-0"
             disabled={!selectedTask}
             onClick={() => setStatusDialogOpen(true)}
           >
@@ -641,10 +757,10 @@ export function DownloadsPage() {
             File status
           </button>
 
-          <div className="flex-1" />
+          <div className="flex-1 min-w-[8px]" />
 
           <span
-            className="me-2 text-[12px] font-medium"
+            className="hidden xl:inline me-1 text-[12px] font-medium shrink-0"
             style={{ color: 'var(--kx-muted)' }}
           >
             {activeQueueLabel} is {queueRunning ? 'running' : 'stopped'}
@@ -652,163 +768,196 @@ export function DownloadsPage() {
 
           <div
             ref={queueMenuContainerRef}
-            className="relative flex items-center gap-1.5"
+            className="relative flex items-center gap-1.5 shrink-0"
           >
-            {/* Start Queue Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                className="kx-btn"
-                aria-haspopup="menu"
-                aria-expanded={openQueueMenu === 'start'}
-                disabled={queues.length === 0 || queuePending}
-                onClick={() =>
-                  setOpenQueueMenu((cur) => (cur === 'start' ? null : 'start'))
-                }
-              >
-                <KaroxIcon name="play" size={14} />
-                <span>Start Queue</span>
-                <KaroxIcon
-                  name="chev"
-                  size={13}
-                  style={{
-                    transform:
-                      openQueueMenu === 'start' ? 'rotate(180deg)' : undefined,
-                    transition: 'transform 120ms ease',
-                  }}
-                />
-              </button>
-              {openQueueMenu === 'start' && (
-                <div
-                  role="menu"
-                  aria-label="Start queue options"
-                  className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1"
-                  style={{
-                    background: 'var(--kx-panel2)',
-                    border: '1px solid var(--kx-line2)',
-                    boxShadow: 'var(--kx-sh)',
-                  }}
-                >
+            {isGeneralCategory || !specificActionContext ? (
+              <>
+                {/* Start Queue Dropdown */}
+                <div className="relative">
                   <button
                     type="button"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-2 text-start text-[12.5px] font-semibold transition-colors hover:bg-[var(--kx-hover)]"
-                    style={{ color: 'var(--kx-text)' }}
-                    onClick={() => void handleStartQueue('all')}
+                    className="kx-btn shrink-0"
+                    aria-haspopup="menu"
+                    aria-expanded={openQueueMenu === 'start'}
+                    disabled={queues.length === 0 || queuePending}
+                    onClick={() =>
+                      setOpenQueueMenu((cur) =>
+                        cur === 'start' ? null : 'start'
+                      )
+                    }
                   >
-                    <KaroxIcon name="play" size={13} />
-                    <span>Start All</span>
+                    <KaroxIcon name="play" size={14} />
+                    <span>Start Queue</span>
+                    <KaroxIcon
+                      name="chev"
+                      size={13}
+                      style={{
+                        transform:
+                          openQueueMenu === 'start'
+                            ? 'rotate(180deg)'
+                            : undefined,
+                        transition: 'transform 120ms ease',
+                      }}
+                    />
                   </button>
-                  <div
-                    className="my-1 h-px"
-                    style={{ background: 'var(--kx-line)' }}
-                  />
-                  {queues.map((q) => (
-                    <button
-                      key={q.id}
-                      type="button"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[12.5px] font-medium transition-colors hover:bg-[var(--kx-hover)]"
-                      style={{ color: 'var(--kx-text2)' }}
-                      onClick={() => void handleStartQueue(q.id)}
+                  {openQueueMenu === 'start' && (
+                    <div
+                      role="menu"
+                      aria-label="Start queue options"
+                      className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1"
+                      style={{
+                        background: 'var(--kx-panel2)',
+                        border: '1px solid var(--kx-line2)',
+                        boxShadow: 'var(--kx-sh)',
+                      }}
                     >
-                      <KaroxIcon
-                        name={queueIconForId(q.id, q.config.icon)}
-                        size={14}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-2 text-start text-[12.5px] font-semibold transition-colors hover:bg-[var(--kx-hover)]"
+                        style={{ color: 'var(--kx-text)' }}
+                        onClick={() => void handleStartQueue('all')}
+                      >
+                        <KaroxIcon name="play" size={13} />
+                        <span>Start All</span>
+                      </button>
+                      <div
+                        className="my-1 h-px"
+                        style={{ background: 'var(--kx-line)' }}
                       />
-                      <span className="min-w-0 flex-1 truncate">
-                        Start {shortQueueLabel(displayName(q))}
-                      </span>
-                      {q.runtime.running && (
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ background: 'var(--kx-ok)' }}
-                          title="Running"
-                        />
-                      )}
-                    </button>
-                  ))}
+                      {queues.map((q) => (
+                        <button
+                          key={q.id}
+                          type="button"
+                          role="menuitem"
+                          className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[12.5px] font-medium transition-colors hover:bg-[var(--kx-hover)]"
+                          style={{ color: 'var(--kx-text2)' }}
+                          onClick={() => void handleStartQueue(q.id)}
+                        >
+                          <KaroxIcon
+                            name={queueIconForId(q.id, q.config.icon)}
+                            size={14}
+                          />
+                          <span className="min-w-0 flex-1 truncate">
+                            Start {shortQueueLabel(displayName(q))}
+                          </span>
+                          {q.runtime.running && (
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{ background: 'var(--kx-ok)' }}
+                              title="Running"
+                            />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* Pause Queue Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                className="kx-btn"
-                aria-haspopup="menu"
-                aria-expanded={openQueueMenu === 'pause'}
-                disabled={queues.length === 0 || queuePending}
-                onClick={() =>
-                  setOpenQueueMenu((cur) => (cur === 'pause' ? null : 'pause'))
-                }
-              >
-                <KaroxIcon name="pause" size={14} />
-                <span>Pause Queue</span>
-                <KaroxIcon
-                  name="chev"
-                  size={13}
-                  style={{
-                    transform:
-                      openQueueMenu === 'pause' ? 'rotate(180deg)' : undefined,
-                    transition: 'transform 120ms ease',
-                  }}
-                />
-              </button>
-              {openQueueMenu === 'pause' && (
-                <div
-                  role="menu"
-                  aria-label="Pause queue options"
-                  className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1"
-                  style={{
-                    background: 'var(--kx-panel2)',
-                    border: '1px solid var(--kx-line2)',
-                    boxShadow: 'var(--kx-sh)',
-                  }}
-                >
+                {/* Pause Queue Dropdown */}
+                <div className="relative">
                   <button
                     type="button"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-2 text-start text-[12.5px] font-semibold transition-colors hover:bg-[var(--kx-hover)]"
-                    style={{ color: 'var(--kx-text)' }}
-                    onClick={() => void handlePauseQueue('all')}
+                    className="kx-btn shrink-0"
+                    aria-haspopup="menu"
+                    aria-expanded={openQueueMenu === 'pause'}
+                    disabled={queues.length === 0 || queuePending}
+                    onClick={() =>
+                      setOpenQueueMenu((cur) =>
+                        cur === 'pause' ? null : 'pause'
+                      )
+                    }
                   >
-                    <KaroxIcon name="pause" size={13} />
-                    <span>Pause All</span>
+                    <KaroxIcon name="pause" size={14} />
+                    <span>Pause Queue</span>
+                    <KaroxIcon
+                      name="chev"
+                      size={13}
+                      style={{
+                        transform:
+                          openQueueMenu === 'pause'
+                            ? 'rotate(180deg)'
+                            : undefined,
+                        transition: 'transform 120ms ease',
+                      }}
+                    />
                   </button>
-                  <div
-                    className="my-1 h-px"
-                    style={{ background: 'var(--kx-line)' }}
-                  />
-                  {queues.map((q) => (
-                    <button
-                      key={q.id}
-                      type="button"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[12.5px] font-medium transition-colors hover:bg-[var(--kx-hover)]"
-                      style={{ color: 'var(--kx-text2)' }}
-                      onClick={() => void handlePauseQueue(q.id)}
+                  {openQueueMenu === 'pause' && (
+                    <div
+                      role="menu"
+                      aria-label="Pause queue options"
+                      className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-[196px] overflow-hidden rounded-[10px] p-1"
+                      style={{
+                        background: 'var(--kx-panel2)',
+                        border: '1px solid var(--kx-line2)',
+                        boxShadow: 'var(--kx-sh)',
+                      }}
                     >
-                      <KaroxIcon
-                        name={queueIconForId(q.id, q.config.icon)}
-                        size={14}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-2 text-start text-[12.5px] font-semibold transition-colors hover:bg-[var(--kx-hover)]"
+                        style={{ color: 'var(--kx-text)' }}
+                        onClick={() => void handlePauseQueue('all')}
+                      >
+                        <KaroxIcon name="pause" size={13} />
+                        <span>Pause All</span>
+                      </button>
+                      <div
+                        className="my-1 h-px"
+                        style={{ background: 'var(--kx-line)' }}
                       />
-                      <span className="min-w-0 flex-1 truncate">
-                        Pause {shortQueueLabel(displayName(q))}
-                      </span>
-                      {q.runtime.running && (
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ background: 'var(--kx-ok)' }}
-                          title="Running"
-                        />
-                      )}
-                    </button>
-                  ))}
+                      {queues.map((q) => (
+                        <button
+                          key={q.id}
+                          type="button"
+                          role="menuitem"
+                          className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[12.5px] font-medium transition-colors hover:bg-[var(--kx-hover)]"
+                          style={{ color: 'var(--kx-text2)' }}
+                          onClick={() => void handlePauseQueue(q.id)}
+                        >
+                          <KaroxIcon
+                            name={queueIconForId(q.id, q.config.icon)}
+                            size={14}
+                          />
+                          <span className="min-w-0 flex-1 truncate">
+                            Pause {shortQueueLabel(displayName(q))}
+                          </span>
+                          {q.runtime.running && (
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{ background: 'var(--kx-ok)' }}
+                              title="Running"
+                            />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="kx-btn shrink-0"
+                  disabled={!specificActionContext.canStart}
+                  onClick={() => void specificActionContext.onStart()}
+                >
+                  <KaroxIcon name="play" size={14} />
+                  <span>{specificActionContext.startLabel}</span>
+                </button>
+                <button
+                  type="button"
+                  className="kx-btn shrink-0"
+                  disabled={!specificActionContext.canStop}
+                  onClick={() => void specificActionContext.onStop()}
+                >
+                  <KaroxIcon name="stop" size={14} />
+                  <span>{specificActionContext.stopLabel}</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 
