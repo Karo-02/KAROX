@@ -42,6 +42,8 @@ export interface WindowManagerDeps {
   /** Live policy so a settings change affects the next window dismissal
    * without rebuilding the manager or restarting the application. */
   retentionPolicy?: WindowRetentionPolicy
+  /** Application icon path or NativeImage applied to every created window. */
+  windowIcon?: string | Electron.NativeImage
 }
 
 export interface WindowRetentionPolicy {
@@ -416,6 +418,8 @@ export class WindowManager {
       resizable: config.resizable,
       maximizable: config.maximizable,
       show: false,
+      ...(config.skipTaskbar ? { skipTaskbar: true } : {}),
+      ...(this.deps.windowIcon ? { icon: this.deps.windowIcon } : {}),
       ...platformOpts,
       webPreferences: {
         preload: this.deps.preloadPath,

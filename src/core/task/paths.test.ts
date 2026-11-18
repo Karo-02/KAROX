@@ -1,5 +1,14 @@
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { isTempPath, toFinalPath, toIncompletePath, toTempPath } from './paths'
+import {
+  DEFAULT_TEMP_DOWNLOAD_FOLDER_NAME,
+  isPerTaskStagingDir,
+  isTempPath,
+  resolveHttpStagingDir,
+  toFinalPath,
+  toIncompletePath,
+  toTempPath,
+} from './paths'
 
 describe('toIncompletePath', () => {
   it('appends .karox to a file path', () => {
@@ -116,4 +125,53 @@ describe('isTempPath', () => {
       expect(isTempPath(input)).toBe(false)
     }
   )
+})
+
+describe('resolveHttpStagingDir', () => {
+  it('places Download Data inside saveDir when customTempDir is empty', () => {
+    const saveDir = path.resolve('/downloads')
+    expect(resolveHttpStagingDir('task-123', saveDir, '')).toBe(
+      path.join(saveDir, DEFAULT_TEMP_DOWNLOAD_FOLDER_NAME, 'task-123')
+    )
+  })
+
+  it('uses customTempDir when an absolute path is configured', () => {
+    const saveDir = path.resolve('/downloads')
+    const customDir = path.resolve('/temp/Download Data')
+    expect(resolveHttpStagingDir('task-123', saveDir, customDir)).toBe(
+      path.join(customDir, 'task-123')
+    )
+  })
+})
+
+describe('isPerTaskStagingDir', () => {
+  it('returns true for a per-task Download Data staging path', () => {
+    const saveDir = path.resolve('/downloads')
+    const finalPath = path.join(saveDir, 'movie.mp4')
+    const diskPath = path.join(
+      resolveHttpStagingDir('task-abc', saveDir),
+      'movie.mp4.karox'
+    )
+    expect(isPerTaskStagingDir(diskPath, finalPath, saveDir, 'task-abc')).toBe(
+      true
+    )
+  })
+
+  it('returns false when downloading directly into saveDir', () => {
+    const saveDir = path.resolve('/downloads')
+    const finalPath = path.join(saveDir, 'movie.mp4')
+    const diskPath = path.join(saveDir, 'movie.mp4.karox')
+    expect(isPerTaskStagingDir(diskPath, finalPath, saveDir, 'task-abc')).toBe(
+      false
+    )
+  })
+
+  it('returns false when parent directory name does not match taskId', () => {
+    const saveDir = path.resolve('/downloads')
+    const finalPath = path.join(saveDir, 'movie.mp4')
+    const diskPath = path.join(saveDir, 'other-folder', 'movie.mp4.karox')
+    expect(isPerTaskStagingDir(diskPath, finalPath, saveDir, 'task-abc')).toBe(
+      false
+    )
+  })
 })

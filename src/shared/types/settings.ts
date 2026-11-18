@@ -1,4 +1,5 @@
 import type {
+  DownloadStagingMode,
   FileDeletionMode,
   LinkPickerSettings,
   NotificationBadgeStyle,
@@ -231,6 +232,13 @@ export interface MotrixAppSettings {
   language: LanguagePreference
   directoryPreferences: DirectoryPreferences
   defaultSaveDir: string
+  /** Where in-progress HTTP/FTP chunks are written: directly in the destination
+   *  folder (`direct`) or isolated per task in a temporary `Download Data`
+   *  folder (`temp-folder`, IDM-style) and moved to destination on completion. */
+  downloadStagingMode: DownloadStagingMode
+  /** Optional custom root for `temp-folder` mode; empty defaults to
+   *  `<saveDir>/Download Data` (same volume for instant atomic move). */
+  tempDownloadDir: string
   /** Desktop task file deletion only; the server always deletes directly. */
   fileDeletionMode: FileDeletionMode
   notifyOnComplete: boolean

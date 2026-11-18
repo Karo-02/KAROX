@@ -17,6 +17,8 @@ import { DEFAULT_TRAY_ICON_COLOR, trayIconColorSchema } from './tray-icon-color'
 export const appUpdateChannelSchema = z.enum(['stable', 'beta'])
 export const fileDeletionModeSchema = z.enum(['trash', 'permanent'])
 export type FileDeletionMode = z.infer<typeof fileDeletionModeSchema>
+export const downloadStagingModeSchema = z.enum(['direct', 'temp-folder'])
+export type DownloadStagingMode = z.infer<typeof downloadStagingModeSchema>
 export const notificationBadgeStyleSchema = z.enum(['count', 'dot', 'hidden'])
 export type NotificationBadgeStyle = z.infer<
   typeof notificationBadgeStyleSchema
@@ -61,6 +63,8 @@ export const appSettingsSchema = z.object({
   // absolute platform download directory on first load. The renderer never
   // observes '' because settings are loaded before the UI mounts.
   defaultSaveDir: z.string().catch(''),
+  downloadStagingMode: downloadStagingModeSchema.catch('direct'),
+  tempDownloadDir: z.string().catch(''),
   fileDeletionMode: fileDeletionModeSchema.catch('trash'),
   directoryPreferences: DirectoryPreferencesSchema.catch({
     favorites: [],

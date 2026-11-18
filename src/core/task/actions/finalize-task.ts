@@ -35,6 +35,7 @@ import { resolvePublishedTargetPath } from '../finalize-target-name'
 import { fireAfterComplete, fireOnError } from '../hook-dispatch'
 import { normalizeTerminalRuntimeMetrics } from '../normalize-terminal-runtime-metrics'
 import type { OccurrenceDispatcher } from '../occurrences/occurrence-dispatcher'
+import { isPerTaskStagingDir } from '../paths'
 import {
   applyCompletedTaskAfterRename,
   applyTerminalStatusToTask,
@@ -316,6 +317,7 @@ async function finalizeHttp(
         finalizeOutcome,
         deps
       )
+      await cleanupHttpStagingDir(task, renameSource, desiredFinalPath, deps)
       return
     } catch (e) {
       const cause = (e as Error).message
@@ -381,10 +383,33 @@ async function finalizeHttp(
   )
   syncCompletionMetrics(task)
   await persistTaskTransition(task, previousStatus, deps, completedAt)
+  await cleanupHttpStagingDir(task, renameSource, desiredFinalPath, deps)
 
   deps.publishTaskUpdateNow()
   deps.log.info({ taskId: task.id }, 'finalize_http_completed')
   fireAfterComplete(deps, task, 'finalize')
+}
+
+async function cleanupHttpStagingDir(
+  task: Pick<DownloadTask, 'id' | 'saveDir'>,
+  renameSource: string,
+  desiredFinalPath: string,
+  deps: Pick<FinalizeTaskDeps, 'fs' | 'log'>
+): Promise<void> {
+  if (
+    !isPerTaskStagingDir(renameSource, desiredFinalPath, task.saveDir, task.id)
+  ) {
+    return
+  }
+  const stagingDir = path.dirname(renameSource)
+  try {
+    await deps.fs.removePathRecursive(stagingDir)
+  } catch (err) {
+    deps.log.warn(
+      { err, taskId: task.id, stagingDir },
+      'finalize_http_staging_dir_cleanup_failed'
+    )
+  }
 }
 
 async function commitHttpArtifactDurably(

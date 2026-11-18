@@ -27,6 +27,7 @@ import type { FileCleanupService } from '../file-cleanup-service'
 import type { MediaMetaStore } from '../media-meta-store'
 import { getMediaMetaPath } from '../media-task-files'
 import { outputPathIdentity } from '../output-path-identity'
+import { isPerTaskStagingDir } from '../paths'
 import type { TorrentMetaStore } from '../torrent-meta-store'
 import { getTaskOrWarn, type TaskActionDeps } from './shared'
 
@@ -268,6 +269,18 @@ async function removeTaskUnderMutation(
     !isClaimedByOtherTask(`${task.diskPath}.aria2`, task.id, deps)
       ? deps.fileCleanupService.cleanup(task.diskPath, task.type, true)
       : deps.fileCleanupService.cleanup(task.diskPath, task.type))
+    if (
+      isPerTaskStagingDir(task.diskPath, task.finalPath, task.saveDir, task.id)
+    ) {
+      await deps.fileCleanupService
+        .cleanup(path.dirname(task.diskPath), task.type)
+        .catch((err) => {
+          deps.log.warn(
+            { err, taskId, stagingDir: path.dirname(task.diskPath) },
+            'removeTask: staging directory cleanup failed'
+          )
+        })
+    }
     // Keep metadata with a retryable task if file cleanup (including trash)
     // fails. Removing both concurrently can orphan the retained BT task.
     if (task.torrentMetaPath)

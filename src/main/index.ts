@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { TaskActivityService, TaskActivityStore } from '@core/activity'
@@ -1792,15 +1792,43 @@ async function initializeMainProcess(): Promise<void> {
 
   const engineSettings = settingsManager.getEngine()
 
+  const resolveWindowIconPath = (): string | undefined => {
+    const candidates =
+      process.platform === 'win32'
+        ? [
+            path.join(process.resourcesPath, 'icons', 'karox.ico'),
+            path.join(
+              platform.extraResourceDir,
+              'tray',
+              'mo-tray-colorful-normal.ico'
+            ),
+            path.join(app.getAppPath(), 'build', 'icon.ico'),
+            path.resolve(__dirname, '../../build/icon.ico'),
+          ]
+        : [
+            path.join(
+              process.resourcesPath,
+              'icons',
+              'karox-appimage-256.png'
+            ),
+            path.join(process.resourcesPath, 'icons', 'karox-256.png'),
+            path.join(app.getAppPath(), 'build', '256x256.png'),
+            path.resolve(__dirname, '../../build/256x256.png'),
+          ]
+    return candidates.find((candidate) => existsSync(candidate))
+  }
+
   const gate = new DisclaimerGate({ settings: settingsManager })
   pendingDisclaimerGate = gate.isAccepted() ? null : gate
   const liquidGlass = new LiquidGlassController({ settingsManager })
+  const windowIcon = resolveWindowIconPath()
   windowManager = new WindowManager({
     settingsManager,
     preloadPath: path.join(__dirname, '../preload/preload.cjs'),
     loadUrl: loadWindowUrl,
     liquidGlass,
     rendererUrlPolicy,
+    windowIcon,
     resolveOpenTarget: (requested) =>
       !gate.isAccepted() && requested !== 'onboarding'
         ? 'onboarding'

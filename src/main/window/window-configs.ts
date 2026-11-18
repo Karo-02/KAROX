@@ -20,6 +20,7 @@ export interface WindowConfig {
   vibrancy: boolean
   liquidGlass: boolean
   transparent?: boolean
+  skipTaskbar?: boolean
 }
 
 export const WINDOW_CONFIGS: Record<WindowId, WindowConfig> = {
@@ -82,6 +83,7 @@ export const WINDOW_CONFIGS: Record<WindowId, WindowConfig> = {
     vibrancy: false,
     liquidGlass: false,
     transparent: true,
+    skipTaskbar: true,
   },
   onboarding: {
     id: 'onboarding',

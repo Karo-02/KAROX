@@ -53,6 +53,8 @@ export const ENGINE_DEFAULTS: EngineFields = {
 export const DOWNLOADS_DEFAULTS: DownloadsFields = {
   app: {
     defaultSaveDir: DEFAULT_APP_SETTINGS.defaultSaveDir,
+    downloadStagingMode: DEFAULT_APP_SETTINGS.downloadStagingMode,
+    tempDownloadDir: DEFAULT_APP_SETTINGS.tempDownloadDir,
     autofillClipboardLinks: DEFAULT_APP_SETTINGS.autofillClipboardLinks,
     clipboardMonitoring: DEFAULT_APP_SETTINGS.clipboardMonitoring,
     clipboardFileTypes: DEFAULT_APP_SETTINGS.clipboardFileTypes,

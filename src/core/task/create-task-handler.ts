@@ -90,7 +90,7 @@ import {
 } from './direct-resource-validator'
 import type { FinalNamePicker } from './final-name-picker'
 import { findPathOverrun } from './path-length'
-import { toIncompletePath } from './paths'
+import { resolveHttpStagingDir, toIncompletePath } from './paths'
 import {
   admitDownloadSources,
   admitHttpSource,
@@ -535,9 +535,20 @@ async function handleCreateTaskUnderAdmission(
 
   const taskType = deriveTaskType(req)
   let finalPath = path.join(effectiveSaveDir, finalName)
+  const httpStagingDir =
+    !isTorrentLikeType(taskType) &&
+    appSettings.downloadStagingMode === 'temp-folder'
+      ? resolveHttpStagingDir(
+          taskId,
+          effectiveSaveDir,
+          appSettings.tempDownloadDir
+        )
+      : null
   let diskPath = isTorrentLikeType(taskType)
     ? finalPath
-    : toIncompletePath(finalPath)
+    : httpStagingDir
+      ? path.join(httpStagingDir, `${finalName}${INCOMPLETE_SUFFIX}`)
+      : toIncompletePath(finalPath)
   // Anchor "now" early so the hook DTO's requestedAt and the persisted
   // task row share a clock — they are written in the same SQLite
   // transaction when plugin metadata is staged.
@@ -588,10 +599,14 @@ async function handleCreateTaskUnderAdmission(
   // Create the engine's directory before admission so aria2 can persist its
   // torrent metadata. Parsed BT maps payloads from its private metadata
   // directory into their final locations; unresolved BT uses the final
-  // container. HTTP keeps its incomplete suffix inside the chosen save root.
-  const ensureDir = btStoragePlan?.saveDir ?? effectiveSaveDir
+  // container. HTTP writes either into its per-task `Download Data` staging
+  // subfolder or directly inside the chosen save root.
+  const ensureDir = btStoragePlan?.saveDir ?? httpStagingDir ?? effectiveSaveDir
   try {
     await ensureDirectory(ensureDir)
+    if (httpStagingDir) {
+      await ensureDirectory(effectiveSaveDir)
+    }
   } catch (cause) {
     log.warn(
       { err: cause, ensureDir, taskType },
@@ -644,7 +659,7 @@ async function handleCreateTaskUnderAdmission(
     )
     dispatchEngine = dispatchCreateDownload({
       uris: canonicalUris,
-      saveDir: effectiveSaveDir,
+      saveDir: httpStagingDir ?? effectiveSaveDir,
       filename: `${finalName}${INCOMPLETE_SUFFIX}`,
       performanceProfile: engineSettings.performanceProfile,
       connections: req.connections,
@@ -662,9 +677,9 @@ async function handleCreateTaskUnderAdmission(
 
     const params: CreateDownloadParams = {
       uris: [...req.uris],
-      // applyPathOverrides HTTP equivalent: dir = saveDir,
+      // applyPathOverrides HTTP equivalent: dir = staging or saveDir,
       // out = <name><INCOMPLETE_SUFFIX>
-      saveDir: effectiveSaveDir,
+      saveDir: httpStagingDir ?? effectiveSaveDir,
       filename: `${finalName}${INCOMPLETE_SUFFIX}`,
       performanceProfile: engineSettings.performanceProfile,
       userAgent: engineSettings.userAgent,
@@ -682,7 +697,9 @@ async function handleCreateTaskUnderAdmission(
       finalName = await pickHttpFinalName(nextDesiredName)
       currentHttpDesiredName = nextDesiredName
       finalPath = path.join(effectiveSaveDir, finalName)
-      diskPath = toIncompletePath(finalPath)
+      diskPath = httpStagingDir
+        ? path.join(httpStagingDir, `${finalName}${INCOMPLETE_SUFFIX}`)
+        : toIncompletePath(finalPath)
       params.filename = `${finalName}${INCOMPLETE_SUFFIX}`
     }
 

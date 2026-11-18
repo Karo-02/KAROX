@@ -95,6 +95,10 @@ export function SettingsPage() {
 
   // Real settings state loaded from Queries.GetSettings
   const [defaultSaveDir, setDefaultSaveDir] = useState('D:\\Downloads')
+  const [downloadStagingMode, setDownloadStagingMode] = useState<
+    'direct' | 'temp-folder'
+  >('direct')
+  const [tempDownloadDir, setTempDownloadDir] = useState('')
   const [askSaveEach, setAskSaveEach] = useState(false)
   const [showStatusOnStart, setShowStatusOnStart] = useState(true)
   const [watchClipboard, setWatchClipboard] = useState(true)
@@ -140,6 +144,8 @@ export function SettingsPage() {
         const s = raw as {
           app?: {
             defaultSaveDir?: string
+            downloadStagingMode?: 'direct' | 'temp-folder'
+            tempDownloadDir?: string
             openAtLogin?: boolean
             minimizeToTray?: boolean
             taskNotification?: boolean
@@ -160,6 +166,15 @@ export function SettingsPage() {
         } | null
         if (!s) return
         if (s.app?.defaultSaveDir) setDefaultSaveDir(s.app.defaultSaveDir)
+        if (
+          s.app?.downloadStagingMode === 'direct' ||
+          s.app?.downloadStagingMode === 'temp-folder'
+        ) {
+          setDownloadStagingMode(s.app.downloadStagingMode)
+        }
+        if (typeof s.app?.tempDownloadDir === 'string') {
+          setTempDownloadDir(s.app.tempDownloadDir)
+        }
         if (typeof s.app?.openAtLogin === 'boolean')
           setOpenAtLogin(s.app.openAtLogin)
         if (typeof s.app?.minimizeToTray === 'boolean')
@@ -202,6 +217,29 @@ export function SettingsPage() {
     } catch {
       // ignore cancel
     }
+  }
+
+  const handleChangeTempDir = async () => {
+    try {
+      const initial = tempDownloadDir || defaultSaveDir
+      const picked = await electronServices.pickSaveDir?.(initial)
+      if (picked) {
+        setTempDownloadDir(picked)
+        await saveSettings({ app: { tempDownloadDir: picked } })
+      }
+    } catch {
+      // ignore cancel
+    }
+  }
+
+  const handleStagingModeChange = (mode: 'direct' | 'temp-folder') => {
+    setDownloadStagingMode(mode)
+    void saveSettings({ app: { downloadStagingMode: mode } })
+  }
+
+  const handleResetTempDir = () => {
+    setTempDownloadDir('')
+    void saveSettings({ app: { tempDownloadDir: '' } })
   }
 
   const handleThemeSelect = (next: 'light' | 'dark' | 'system') => {
@@ -700,6 +738,77 @@ export function SettingsPage() {
                     onChange={(e) => setReserveDisk(e.target.checked)}
                   />
                 </label>
+
+                <div className="kx-frow">
+                  <div className="kx-t">
+                    <b>Temporary download staging</b>
+                    <span>
+                      Download Data isolates each file in its own temporary
+                      subfolder, moves the finished file to your destination,
+                      and cleans up temporary data automatically
+                    </span>
+                  </div>
+                  <div className="kx-pill kx-s">
+                    <button
+                      type="button"
+                      className={cn(
+                        downloadStagingMode === 'direct' && 'kx-on'
+                      )}
+                      onClick={() => handleStagingModeChange('direct')}
+                    >
+                      Direct in folder
+                    </button>
+                    <button
+                      type="button"
+                      className={cn(
+                        downloadStagingMode === 'temp-folder' && 'kx-on'
+                      )}
+                      onClick={() => handleStagingModeChange('temp-folder')}
+                    >
+                      Download Data
+                    </button>
+                  </div>
+                </div>
+
+                {downloadStagingMode === 'temp-folder' && (
+                  <div className="kx-frow">
+                    <div className="kx-t">
+                      <b>Download Data folder</b>
+                      <span>
+                        Leave automatic to stage inside each destination
+                        folder&apos;s Download Data directory
+                      </span>
+                    </div>
+                    <span
+                      className="kx-in kx-mono flex items-center truncate"
+                      style={{ width: 200 }}
+                      dir="ltr"
+                      title={
+                        tempDownloadDir ||
+                        `${defaultSaveDir.replace(/[\\/]+$/, '')}\\Download Data`
+                      }
+                    >
+                      {tempDownloadDir ||
+                        `${defaultSaveDir.replace(/[\\/]+$/, '')}\\Download Data`}
+                    </span>
+                    <button
+                      type="button"
+                      className="kx-btn"
+                      onClick={() => void handleChangeTempDir()}
+                    >
+                      Change
+                    </button>
+                    {tempDownloadDir && (
+                      <button
+                        type="button"
+                        className="kx-btn kx-g"
+                        onClick={handleResetTempDir}
+                      >
+                        Auto
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 

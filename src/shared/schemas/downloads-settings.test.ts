@@ -13,7 +13,9 @@ describe('downloads settings capture fields', () => {
         'clipboardFileTypes',
         'clipboardMonitoring',
         'defaultSaveDir',
+        'downloadStagingMode',
         'fileDeletionMode',
+        'tempDownloadDir',
       ]
     )
     expect(
