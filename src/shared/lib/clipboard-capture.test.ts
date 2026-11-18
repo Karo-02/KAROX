@@ -4,7 +4,11 @@ import {
   MAX_CLIPBOARD_TEXT,
 } from '@shared/constants/capture'
 import { describe, expect, it } from 'vitest'
-import { extractCapturableUrls } from './clipboard-capture'
+import {
+  extractBatchUrlsFromTextOrHtml,
+  extractCapturableUrls,
+  extractHyperlinksFromHtml,
+} from './clipboard-capture'
 
 const MAGNET = 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567'
 const types = ['zip', 'iso', 'mp4']
@@ -126,5 +130,52 @@ describe('extractCapturableUrls', () => {
     expect(new Set(DEFAULT_CAPTURE_FILE_TYPES).size).toBe(
       DEFAULT_CAPTURE_FILE_TYPES.length
     )
+  })
+
+  it('extracts links and text from HTML DOM selection fragment', () => {
+    const html = `
+      <div>
+        <a href="https://dl.soft98.ir/win/part1.rar">Windows 11 Part 1</a>
+        <p>Some middle text</p>
+        <a href="https://dl.soft98.ir/win/part2.rar?token=123">Windows 11 Part 2</a>
+        <a href="#hash">Hash Link</a>
+      </div>
+    `
+    const extracted = extractHyperlinksFromHtml(html)
+    expect(extracted).toHaveLength(2)
+    expect(extracted[0]).toEqual({
+      url: 'https://dl.soft98.ir/win/part1.rar',
+      text: 'Windows 11 Part 1',
+    })
+    expect(extracted[1]).toEqual({
+      url: 'https://dl.soft98.ir/win/part2.rar?token=123',
+      text: 'Windows 11 Part 2',
+    })
+  })
+
+  it('extractBatchUrlsFromTextOrHtml prioritizes HTML hyperlinks and supports multiple text URLs', () => {
+    const html = `
+      <a href="https://example.com/file1.zip">File 1</a>
+      <a href="https://example.com/file2.zip">File 2</a>
+    `
+    const fromHtml = extractBatchUrlsFromTextOrHtml('File 1 File 2', html, [
+      'zip',
+    ])
+    expect(fromHtml).toHaveLength(2)
+    expect(fromHtml[0].url).toBe('https://example.com/file1.zip')
+    expect(fromHtml[0].text).toBe('File 1')
+
+    // Multiple URLs in plain text with surrounding words
+    const text = `
+      Check out these parts:
+      https://example.com/part1.rar
+      and also:
+      https://example.com/part2.rar
+      Enjoy!
+    `
+    const fromText = extractBatchUrlsFromTextOrHtml(text, '', ['rar'])
+    expect(fromText).toHaveLength(2)
+    expect(fromText[0].url).toBe('https://example.com/part1.rar')
+    expect(fromText[1].url).toBe('https://example.com/part2.rar')
   })
 })

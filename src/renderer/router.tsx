@@ -1,5 +1,6 @@
 import { createHashRouter, Navigate, type RouteObject } from 'react-router'
 import { AppLayout } from './layouts/app-layout'
+import { getKaroxStartTab } from './lib/karox-start-tab'
 import type { RouteHandle } from './router-types'
 import { DashboardPage } from './routes/dashboard/dashboard-page'
 import { DownloadsPage } from './routes/downloads/downloads-page'
@@ -11,6 +12,14 @@ import { QueuesPage } from './routes/queues/queues-page'
 import { SettingsPage } from './routes/settings/settings-page'
 import { TrackersPage } from './routes/trackers/trackers-page'
 
+function StartRoute() {
+  return getKaroxStartTab() === 'dash' ? (
+    <DashboardPage />
+  ) : (
+    <Navigate to="/downloads/all" replace />
+  )
+}
+
 const routes = [
   {
     path: '/',
@@ -18,6 +27,11 @@ const routes = [
     children: [
       {
         index: true,
+        element: <StartRoute />,
+        handle: { transparentInset: true } satisfies RouteHandle,
+      },
+      {
+        path: 'dashboard',
         element: <DashboardPage />,
         handle: { transparentInset: true } satisfies RouteHandle,
       },

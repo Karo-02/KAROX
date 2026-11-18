@@ -1,0 +1,24 @@
+name: karox_app
+description: "KAROX — Fast, Native Cross-Platform Download Manager powered by Rust Core"
+publish_to: 'none'
+version: 1.0.1+2
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  ffi: ^2.1.3
+  provider: ^6.1.2
+  path_provider: ^2.1.5
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

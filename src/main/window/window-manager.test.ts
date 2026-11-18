@@ -1,3 +1,5 @@
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { Events } from '@shared/protocol/events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -72,6 +74,8 @@ vi.mock('electron', () => {
     setMenuBarVisibility = vi.fn()
     setTitleBarOverlay = vi.fn()
     setWindowButtonVisibility = vi.fn()
+    setAlwaysOnTop = vi.fn()
+    moveTop = vi.fn()
     center = vi.fn()
     on = vi.fn().mockReturnThis()
     onceListeners: Record<string, ((...args: unknown[]) => void)[]> = {}
@@ -120,9 +124,11 @@ import { initializeRendererUrlPolicy } from './renderer-url-policy'
 import { WINDOW_CONFIGS } from './window-configs'
 import { WindowManager } from './window-manager'
 
+const testAppPath = path.resolve('/app')
+
 initializeRendererUrlPolicy({
   isPackaged: true,
-  appPath: '/app',
+  appPath: testAppPath,
 })
 
 function createMockSettingsManager(
@@ -367,7 +373,8 @@ describe('WindowManager', () => {
     const externalEvent = { preventDefault: vi.fn() }
     const redirectEvent = { preventDefault: vi.fn() }
 
-    navigate?.(trustedEvent, 'file:///app/dist/renderer/index.html?w=add-task')
+    const trustedUrl = `${pathToFileURL(path.join(testAppPath, 'dist/renderer/index.html')).href}?w=add-task`
+    navigate?.(trustedEvent, trustedUrl)
     navigate?.(externalEvent, 'https://attacker.example/')
     redirect?.(redirectEvent, 'file:///tmp/attacker.html')
 
@@ -1027,6 +1034,36 @@ describe('WindowManager', () => {
     expect(sendMock).toHaveBeenCalledWith(Events.SetAddTaskMode, {
       mode: 'torrent',
     })
+    vi.useRealTimers()
+  })
+
+  it('guarantees foreground focus on Windows by temporarily setting always-on-top for add-task', () => {
+    vi.useFakeTimers()
+    const sm = createMockSettingsManager()
+    const wm = new WindowManager({
+      settingsManager: sm,
+      preloadPath: '/fake/preload.cjs',
+      loadUrl: vi.fn(),
+      platform: 'win32',
+    })
+
+    wm.open('add-task')
+    const win = wm.get('add-task')
+    expect(win).not.toBeNull()
+    if (!win) return
+
+    const setAlwaysOnTop = win.setAlwaysOnTop as ReturnType<typeof vi.fn>
+    const focus = win.focus as ReturnType<typeof vi.fn>
+    setAlwaysOnTop.mockClear()
+    focus.mockClear()
+
+    wm.show('add-task')
+
+    expect(setAlwaysOnTop).toHaveBeenCalledWith(true, 'screen-saver')
+    expect(focus).toHaveBeenCalled()
+
+    vi.advanceTimersByTime(200)
+    expect(setAlwaysOnTop).toHaveBeenCalledWith(false)
     vi.useRealTimers()
   })
 })

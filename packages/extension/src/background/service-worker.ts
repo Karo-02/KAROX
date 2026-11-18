@@ -549,6 +549,53 @@ bus.on('bg.cancelDownload', async (params) => {
   await manager.cancelDownload(params.taskId)
   return { ok: true } as const
 })
+bus.on('bg.offerLinks', async (payload) => {
+  const {
+    items,
+    page,
+    origin = 'selection',
+  } = payload as {
+    items: Array<{ url: string; text?: string; kind?: string }>
+    page?: { url: string; title?: string }
+    origin?: string
+  }
+  if (!Array.isArray(items) || items.length === 0) return { ok: false }
+
+  try {
+    const offerId = crypto.randomUUID()
+    // biome-ignore lint/suspicious/noExplicitAny: extension method
+    const result = await (manager as any).request('karox/links/offer', {
+      offerId,
+      origin,
+      page,
+      items: items.map((it) => ({
+        url: it.url,
+        ...(it.text ? { text: it.text } : {}),
+        kind: it.kind ?? 'link',
+      })),
+    })
+    return { ok: true, result }
+  } catch {
+    try {
+      const firstUrl = items[0]?.url
+      const deepLink = firstUrl
+        ? `karox://new-task?uri=${encodeURIComponent(firstUrl)}`
+        : 'karox://new-task'
+      if (browser.tabs?.create) {
+        const tab = await browser.tabs.create({ url: deepLink, active: false })
+        if (tab?.id) {
+          setTimeout(
+            () => void browser.tabs.remove(tab.id as number).catch(() => {}),
+            1500
+          )
+        }
+      }
+    } catch {
+      // Protocol fallback is best-effort
+    }
+    return { ok: true }
+  }
+})
 
 function senderDocumentKey(value: string | undefined): string | null {
   if (!value) return null
@@ -850,6 +897,7 @@ const interceptionDeps = {
   nudge: pairNudge,
   notify,
   selfExtensionId: extensionId,
+  badge,
 }
 if (__BROWSER__ === 'firefox') {
   registerFirefoxInterception(interceptionDeps)

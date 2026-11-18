@@ -4,7 +4,7 @@ import type { ChromiumInterceptionDeps } from '@/background/interception/chromiu
 import { pickDownloadUrl } from '@/background/interception/eligibility'
 import { describeUrlForLog, log } from '@/background/log'
 import { decideTakeover } from '@/background/policy/decide-takeover'
-import type { TakeoverConfig } from '@/shared/takeover'
+import type { TakeoverConfig, TakeoverTarget } from '@/shared/takeover'
 
 /** Keep the original response alive: neither metadata probes nor an open form
  * can prove that a one-use URL will tolerate another request. */
@@ -20,20 +20,23 @@ export async function confirmInterceptedDownload(
   config: TakeoverConfig,
   capturedWindow: Promise<number | null> | undefined,
   deps: ChromiumInterceptionDeps,
-  capturedGuard?: HandoffGuard
+  capturedGuard?: HandoffGuard,
+  preparedTarget?: TakeoverTarget
 ): Promise<void> {
   if (!deps.confirm) return
-  const target = normalizeTarget({
-    url: pickDownloadUrl(item),
-    ...(item.referrer ? { referrer: item.referrer } : {}),
-    ...(item.filename ? { suggestedFilename: item.filename } : {}),
-    ...(item.mime ? { mime: item.mime } : {}),
-    sizeBytes:
-      typeof item.totalBytes === 'number' && item.totalBytes > 0
-        ? item.totalBytes
-        : null,
-    origin: 'auto',
-  })
+  const target =
+    preparedTarget ??
+    normalizeTarget({
+      url: pickDownloadUrl(item),
+      ...(item.referrer ? { referrer: item.referrer } : {}),
+      ...(item.filename ? { suggestedFilename: item.filename } : {}),
+      ...(item.mime ? { mime: item.mime } : {}),
+      sizeBytes:
+        typeof item.totalBytes === 'number' && item.totalBytes > 0
+          ? item.totalBytes
+          : null,
+      origin: 'auto',
+    })
   const decision = decideTakeover(config, target)
   log.debug(
     '[takeover] confirm-path decision=',

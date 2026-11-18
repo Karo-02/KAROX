@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Esito dell’invio sconosciuto. Controlla le attività prima di inviare di nuovo.",
     "submitUnknownBody": "Esito dell’invio sconosciuto. Controlla le attività prima di inviare di nuovo.",
     "taskDetailsBody": "Apri l’elenco delle attività per vedere i dettagli.",
-    "taskUpdatesTitle": "Altri aggiornamenti delle attività"
+    "taskUpdatesTitle": "Altri aggiornamenti delle attività",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Chiudi",
       "interceptedDescription": "Il browser ha già avviato il download. KAROX richiederà nuovamente il link, che potrebbe non funzionare se monouso. Il download originale continua e potrebbe creare un duplicato.",
       "earlyInterceptedDescription": "La richiesta originale del browser è stata annullata. Continuando con KAROX o il browser, il link verrà richiesto di nuovo; i link monouso potrebbero non funzionare.",
-      "keepBrowser": "Mantieni il download del browser"
+      "keepBrowser": "Mantieni il download del browser",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

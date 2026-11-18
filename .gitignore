@@ -36,6 +36,13 @@ coverage
 build/Release
 /build/legal/
 
+# Flutter
+apps/**/build/
+apps/**/.dart_tool/
+apps/**/.flutter-plugins
+apps/**/.flutter-plugins-dependencies
+apps/**/*.dll
+
 # Dependency directories
 node_modules/
 .pnpm-store/

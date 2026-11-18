@@ -34,7 +34,8 @@
     "submitUnknownTitle": "전송 결과를 확인할 수 없습니다. 다시 보내기 전에 작업을 확인하세요.",
     "submitUnknownBody": "전송 결과를 확인할 수 없습니다. 다시 보내기 전에 작업을 확인하세요.",
     "taskDetailsBody": "자세한 내용은 작업 목록에서 확인하세요.",
-    "taskUpdatesTitle": "추가 작업 업데이트"
+    "taskUpdatesTitle": "추가 작업 업데이트",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "닫기",
       "interceptedDescription": "브라우저에서 이미 다운로드를 시작했습니다. KAROX는 링크를 다시 요청하므로 일회용 링크는 실패할 수 있습니다. 원래 다운로드는 계속되며 중복 파일이 생길 수 있습니다.",
       "earlyInterceptedDescription": "브라우저의 원래 요청이 취소되었습니다. KAROX나 브라우저로 계속하면 링크를 다시 요청하므로 일회용 링크는 실패할 수 있습니다.",
-      "keepBrowser": "브라우저 다운로드 유지"
+      "keepBrowser": "브라우저 다운로드 유지",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

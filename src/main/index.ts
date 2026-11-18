@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { TaskActivityService, TaskActivityStore } from '@core/activity'
@@ -216,6 +216,7 @@ import {
   type CaptureWindowPresenter,
   createCaptureWindowPresenter,
 } from './platform/capture-window-presenter'
+import { ClipboardLinkAccumulator } from './platform/clipboard-accumulator'
 import {
   type ClipboardMonitorHandle,
   setupClipboardMonitor,
@@ -575,6 +576,7 @@ let linkBatchCoordinator: LinkBatchCoordinator | null = null
 // (TODO: the link picker window package), so batches stay pending and
 // report 'no-client' until then.
 const linkPickerPresenters = createLinkBatchPresenterSlot()
+let linkAccumulator: ClipboardLinkAccumulator | null = null
 let clipboardMonitor: ClipboardMonitorHandle | null = null
 const mainProcessWork = new MainProcessWorkCoordinator()
 const pollingNotificationUnsubscribers: Array<() => void> = []
@@ -622,6 +624,8 @@ function performCleanup(): Promise<void> {
     // drain below would otherwise wait for the dialog or its timeout.
     queueRuntime?.dispose()
     queueRuntime = null
+    linkAccumulator?.dismiss()
+    linkAccumulator = null
     clipboardMonitor?.destroy()
     clipboardMonitor = null
     capturePresenter?.dispose()
@@ -830,6 +834,18 @@ function openMagnetFileSelectionWindow(selection: MagnetFileSelectionPayload) {
 function openAddTask(params: AddTaskUrlParams) {
   capturePresenter?.notePresented(params)
   openAddTaskWindow(params)
+}
+
+function openBatchDownloadWindow(urls: string[]) {
+  if (!windowManager) return
+  windowManager.show('batch-download')
+  const win = windowManager.get('batch-download')
+  if (!win || win.isDestroyed()) return
+  dispatchWhenReady(win, Events.SetAddTaskMode, {
+    mode: 'links',
+    url: urls.join('\n'),
+    intent: 'add',
+  })
 }
 
 let protocolNoticeActive = false
@@ -1776,15 +1792,43 @@ async function initializeMainProcess(): Promise<void> {
 
   const engineSettings = settingsManager.getEngine()
 
+  const resolveWindowIconPath = (): string | undefined => {
+    const candidates =
+      process.platform === 'win32'
+        ? [
+            path.join(process.resourcesPath, 'icons', 'karox.ico'),
+            path.join(
+              platform.extraResourceDir,
+              'tray',
+              'mo-tray-colorful-normal.ico'
+            ),
+            path.join(app.getAppPath(), 'build', 'icon.ico'),
+            path.resolve(__dirname, '../../build/icon.ico'),
+          ]
+        : [
+            path.join(
+              process.resourcesPath,
+              'icons',
+              'karox-appimage-256.png'
+            ),
+            path.join(process.resourcesPath, 'icons', 'karox-256.png'),
+            path.join(app.getAppPath(), 'build', '256x256.png'),
+            path.resolve(__dirname, '../../build/256x256.png'),
+          ]
+    return candidates.find((candidate) => existsSync(candidate))
+  }
+
   const gate = new DisclaimerGate({ settings: settingsManager })
   pendingDisclaimerGate = gate.isAccepted() ? null : gate
   const liquidGlass = new LiquidGlassController({ settingsManager })
+  const windowIcon = resolveWindowIconPath()
   windowManager = new WindowManager({
     settingsManager,
     preloadPath: path.join(__dirname, '../preload/preload.cjs'),
     loadUrl: loadWindowUrl,
     liquidGlass,
     rendererUrlPolicy,
+    windowIcon,
     resolveOpenTarget: (requested) =>
       !gate.isAccepted() && requested !== 'onboarding'
         ? 'onboarding'
@@ -1868,6 +1912,8 @@ async function initializeMainProcess(): Promise<void> {
     if (mainWindowPlan.create) {
       windowManager.open('main', { show: mainWindowPlan.show })
     }
+    // Pre-warm the add-task window so clipboard links and protocol clicks open instantly (<20ms)
+    windowManager.precreate('add-task')
   } else {
     const disposeDisclaimerIpc = registerDisclaimerIpc({
       gate,
@@ -1901,6 +1947,7 @@ async function initializeMainProcess(): Promise<void> {
   if (!mainProcessWork.isAccepting()) return
   syncAutoLaunch(settingsManager.getApp().launchAtStartup)
   protocolManager.register()
+  windowManager?.precreate('add-task')
   runShellAsyncWork('legacy profile follow-up', () =>
     legacyProfileMigration.runPostReady()
   )
@@ -2523,6 +2570,12 @@ async function initializeMainProcess(): Promise<void> {
     presenter: linkPickerPresenters,
   })
   linkBatchCoordinator = activeLinkBatchCoordinator
+  linkPickerPresenters.register({
+    show(batch) {
+      const urls = batch.items.map((it) => it.url)
+      openBatchDownloadWindow(urls)
+    },
+  })
   const linkBatchService = new LinkBatchService({
     coordinator: activeLinkBatchCoordinator,
     createTask: async (request) => {
@@ -2554,6 +2607,24 @@ async function initializeMainProcess(): Promise<void> {
   // Start after restore so links of restored tasks are recognized as known.
   void mainProcessWork.waitForStartup().then(() => {
     if (!mainProcessWork.isAccepting() || clipboardMonitor) return
+    linkAccumulator = new ClipboardLinkAccumulator({
+      windowManager,
+      onOpenSingleTask: (url) => {
+        if (mainProcessWork.isAccepting()) {
+          openAddTask({
+            mode: 'links',
+            url,
+            intent: 'capture',
+            source: 'clipboard',
+          })
+        }
+      },
+      onOpenBatchDownload: (urls) => {
+        if (mainProcessWork.isAccepting()) {
+          openBatchDownloadWindow(urls)
+        }
+      },
+    })
     clipboardMonitor = setupClipboardMonitor({
       eventBus,
       getAppSettings: () => settingsManager.getApp(),
@@ -2562,9 +2633,17 @@ async function initializeMainProcess(): Promise<void> {
         const win = windowManager.get('add-task')
         return !!win && !win.isDestroyed() && win.isVisible()
       },
+      allowAccumulation: true,
       openCapture: (request) => {
         if (mainProcessWork.isAccepting()) {
-          openAddTask({ mode: 'links', ...request })
+          const urls = request.url
+            .split('\n')
+            .map((u) => u.trim())
+            .filter(Boolean)
+          linkAccumulator?.handleCopiedUrls(urls, {
+            items: request.items,
+            immediateBatch: urls.length > 1,
+          })
         }
       },
       log: getLogger('clipboard-monitor'),
@@ -3109,6 +3188,10 @@ async function initializeMainProcess(): Promise<void> {
     },
     captureCoordinator: activeCaptureCoordinator,
     linkBatch,
+    linkAccumulator: {
+      openBatchDownloader: () => linkAccumulator?.openBatchDownloader(),
+      dismiss: () => linkAccumulator?.dismiss(),
+    },
     bindCreateTask: (createTask) => {
       createTaskForLinkBatch = createTask
     },
@@ -3146,6 +3229,9 @@ async function initializeMainProcess(): Promise<void> {
     queueService,
     captureCoordinator: activeCaptureCoordinator,
     linkBatch,
+    linkAccumulator: {
+      getAccumulatedUrls: () => linkAccumulator?.getAccumulatedUrls() ?? [],
+    },
     getDirectResourceProxyOptions,
   })
   disposeIpcIngress = () => {

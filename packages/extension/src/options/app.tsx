@@ -32,104 +32,128 @@ export function App(): React.ReactElement {
   }, [])
   return (
     <TooltipProvider>
-      <div className="min-h-screen w-full px-4 py-8">
-        <div className="mx-auto w-full max-w-4xl space-y-7">
-          <div className="space-y-5 rounded-[1.625rem] border border-border/70 bg-accent pt-5 p-2.5 shadow-card">
-            <header className="flex flex-wrap items-center gap-4 px-3">
-              <div className="flex min-w-0 items-center gap-4">
-                <img src="/app-icon.png" alt="" className="size-14 shrink-0" />
-                <div className="flex min-w-0 flex-col">
-                  <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                    {t('options.title')}
-                  </h1>
-                  <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-                    {t('options.about.subtitle')}
-                  </p>
-                </div>
-              </div>
-              <nav
-                aria-label="KAROX"
-                className="ms-auto flex shrink-0 items-center gap-1"
-              >
-                <a
-                  href={LINKS.website}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={t('options.about.website')}
-                  title={t('options.about.website')}
-                  className={buttonVariants({
-                    size: 'icon-sm',
-                    variant: 'ghost',
-                  })}
-                >
-                  <Globe2Icon aria-hidden="true" />
-                </a>
-                <a
-                  href={LINKS.repo}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                  title="GitHub"
-                  className={buttonVariants({
-                    size: 'icon-sm',
-                    variant: 'ghost',
-                  })}
-                >
-                  <GitHubMark />
-                </a>
-              </nav>
-            </header>
-
-            <Tabs
-              value={tab}
-              onValueChange={(value) => {
-                setTab(value as string)
-                setPairingAction(null)
-                window.history.replaceState(null, '', `#${value}`)
-              }}
-              className=""
+      <div className="min-h-screen w-full bg-background px-4 py-6">
+        <div className="mx-auto flex min-h-[720px] w-full max-w-[1120px] flex-col overflow-hidden rounded-[16px] border border-border/70 bg-background shadow-card">
+          {/* Titlebar matching Karox redesign */}
+          <header className="flex h-[52px] shrink-0 items-center gap-3 border-b border-border/70 px-[18px]">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="shrink-0"
             >
-              <TabsList className="w-full bg-tab-background">
-                <TabsTrigger value="general">
-                  {t('options.tabs.general')}
-                </TabsTrigger>
-                {supportsBackendConnections() && (
-                  <TabsTrigger value="download">
-                    {t('options.tabs.download')}
-                  </TabsTrigger>
-                )}
-                {supportsBackendConnections() && (
-                  <TabsTrigger value="integration">
-                    {t('options.tabs.integration')}
-                  </TabsTrigger>
-                )}
-                <TabsTrigger value="help">{t('options.tabs.help')}</TabsTrigger>
-              </TabsList>
+              <rect x="1" y="1" width="22" height="22" rx="7" fill="#2E6BEA" />
+              <path
+                d="M8 6v12M8 13l7-7M11 10l5 8"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <h1 className="text-[14px] font-bold text-foreground">
+              {t('options.title')}
+            </h1>
+            <nav
+              aria-label="KAROX"
+              className="ms-auto flex shrink-0 items-center gap-1"
+            >
+              <a
+                href={LINKS.website}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={t('options.about.website')}
+                title={t('options.about.website')}
+                className={buttonVariants({
+                  size: 'icon-sm',
+                  variant: 'ghost',
+                })}
+              >
+                <Globe2Icon aria-hidden="true" />
+              </a>
+              <a
+                href={LINKS.repo}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+                className={buttonVariants({
+                  size: 'icon-sm',
+                  variant: 'ghost',
+                })}
+              >
+                <GitHubMark />
+              </a>
+            </nav>
+          </header>
 
-              <TabsContent value="general" className="">
-                <GeneralTab />
-              </TabsContent>
+          {/* 2-Pane Body: Left Nav Rail (220px) + Right Panel */}
+          <Tabs
+            value={tab}
+            onValueChange={(value) => {
+              setTab(value as string)
+              setPairingAction(null)
+              window.history.replaceState(null, '', `#${value}`)
+            }}
+            className="flex min-h-0 flex-1 flex-col md:flex-row"
+          >
+            <TabsList className="flex h-auto w-full shrink-0 flex-row gap-1 rounded-none border-b border-border/70 bg-background p-3 md:w-[220px] md:flex-col md:items-stretch md:justify-start md:border-e md:border-b-0">
+              <TabsTrigger
+                value="general"
+                className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+              >
+                {t('options.tabs.general')}
+              </TabsTrigger>
               {supportsBackendConnections() && (
-                <TabsContent value="download" className="">
-                  <DownloadTab />
-                </TabsContent>
+                <TabsTrigger
+                  value="download"
+                  className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+                >
+                  {t('options.tabs.download')}
+                </TabsTrigger>
               )}
               {supportsBackendConnections() && (
-                <TabsContent value="integration" className="">
-                  <IntegrationTab
-                    pairingAction={pairingAction}
-                    onPairingActionHandled={() => {
-                      setPairingAction(null)
-                      window.history.replaceState(null, '', '#integration')
-                    }}
-                  />
-                </TabsContent>
+                <TabsTrigger
+                  value="integration"
+                  className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+                >
+                  {t('options.tabs.integration')}
+                </TabsTrigger>
               )}
-              <TabsContent value="help" className="">
-                <HelpTab />
-              </TabsContent>
-            </Tabs>
-          </div>
+              <TabsTrigger
+                value="help"
+                className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+              >
+                {t('options.tabs.help')}
+              </TabsTrigger>
+            </TabsList>
+
+            <div className="min-w-0 flex-1 overflow-auto bg-card px-6 py-6 md:px-8">
+              <div className="max-w-[680px]">
+                <TabsContent value="general" className="mt-0">
+                  <GeneralTab />
+                </TabsContent>
+                {supportsBackendConnections() && (
+                  <TabsContent value="download" className="mt-0">
+                    <DownloadTab />
+                  </TabsContent>
+                )}
+                {supportsBackendConnections() && (
+                  <TabsContent value="integration" className="mt-0">
+                    <IntegrationTab
+                      pairingAction={pairingAction}
+                      onPairingActionHandled={() => setPairingAction(null)}
+                    />
+                  </TabsContent>
+                )}
+                <TabsContent value="help" className="mt-0">
+                  <HelpTab />
+                </TabsContent>
+              </div>
+            </div>
+          </Tabs>
         </div>
       </div>
     </TooltipProvider>

@@ -91,6 +91,7 @@ function makeDeps(magnetEnabled = true) {
     onNavigate,
     onNotice,
     mockWindow,
+    platform: 'darwin' as NodeJS.Platform,
   }
 }
 
@@ -159,6 +160,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       expect(pm.register()).toEqual({ magnetMatchesSetting: true })
 
@@ -188,6 +190,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       expect(pm.register()).toEqual({ magnetMatchesSetting: true })
 
@@ -218,6 +221,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       expect(pm.register()).toEqual({ magnetMatchesSetting: null })
 
@@ -308,6 +312,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
 
       expect(pm.register()).toEqual({ magnetMatchesSetting: false })
@@ -447,6 +452,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       pm.handle('magnet:?xt=urn:btih:abc123')
 
@@ -478,6 +484,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       pm.handle('https://example.com/file.zip')
       pm.handle('ftp://example.com/file.iso')
@@ -518,6 +525,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       const encoded = encodeURIComponent('https://example.com/file.zip')
       pm.handle(`karox://new-task?uri=${encoded}`)
@@ -550,6 +558,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       const encoded = encodeURIComponent(
         `magnet:?xt=urn:btih:${'a'.repeat(40)}`
@@ -585,6 +594,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       pm.handle('karox://')
 
@@ -615,6 +625,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       pm.handle('karox://plugins/example.archive-unpacker')
 
@@ -648,6 +659,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       // No dot namespace / uppercase / traversal-looking ids are all refused.
       pm.handle('karox://plugins/no-namespace')
@@ -684,6 +696,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       await pm.handleTorrentFile('/path/to/test.torrent')
 
@@ -723,6 +736,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       await pm.handleTorrentFile('/path/to/file.txt')
 
@@ -757,6 +771,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       await pm.handleTorrentFile('/path/to/a.torrent')
       await pm.handleTorrentFile('/path/to/b.torrent')
@@ -798,6 +813,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       await pm.handleTorrentFile('/path/to/a.torrent')
       await pm.handleTorrentFile('/path/to/b.torrent')
@@ -864,6 +880,7 @@ describe('createProtocolManager', () => {
         onShowMain,
         onNavigate,
         onNotice,
+        platform: 'darwin',
       })
       await pm.handleTorrentFile('/path/to/a.torrent')
       await pm.handleTorrentFile('/path/to/b.torrent')

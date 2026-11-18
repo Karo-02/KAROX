@@ -73,11 +73,12 @@ function filterOutExceptions(stdout, except = [], exceptDirectories = []) {
 
 let failed = 0
 for (const rule of rules) {
-  const res = spawnSync(
-    'grep',
-    ['-rnE', '--include=*.ts', '--include=*.tsx', rule.pattern, rule.dir],
-    { encoding: 'utf8' }
-  )
+  const isWindows = process.platform === 'win32'
+  const cmd = isWindows ? 'git' : 'grep'
+  const args = isWindows
+    ? ['-c', 'safe.directory=*', 'grep', '-n', '-E', rule.pattern, '--', `${rule.dir}*.ts`, `${rule.dir}*.tsx`, `${rule.dir}**/*.ts`, `${rule.dir}**/*.tsx`]
+    : ['-rnE', '--include=*.ts', '--include=*.tsx', rule.pattern, rule.dir]
+  const res = spawnSync(cmd, args, { encoding: 'utf8' })
   const noMatch =
     res.status === 1 ||
     (res.status === 2 && res.stderr.includes('No such file'))

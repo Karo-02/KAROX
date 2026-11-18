@@ -296,6 +296,10 @@ export interface CommandContext {
     DownloadCaptureCoordinator,
     'resolve' | 'listPending'
   >
+  linkAccumulator?: {
+    openBatchDownloader(): void
+    dismiss(): void
+  }
   /** Pending link batches (`ResolveLinkBatch`, `OfferLinkBatch`). */
   linkBatch: LinkBatchHandlerDeps
   /**
@@ -797,6 +801,14 @@ export function buildCommandHandlers(ctx: CommandContext): CommandHandlerMap {
     }).commands,
     ...createCaptureHandlers(captureCoordinator).commands,
     ...createLinkBatchHandlers(ctx.linkBatch).commands,
+
+    [Commands.OpenBatchDownload]: async (): Promise<void> => {
+      ctx.linkAccumulator?.openBatchDownloader()
+    },
+
+    [Commands.DismissLinkAccumulator]: async (): Promise<void> => {
+      ctx.linkAccumulator?.dismiss()
+    },
 
     [Commands.InstallCliTool]: async (payload: unknown) =>
       cliToolService.install(

@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "./karox-theme.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -112,57 +113,53 @@
    * The web renderer cannot reliably identify its host OS, so its base stack
    * intentionally relies on the cross-platform system-ui fallback.
    */
-  --app-font-sans:
-    "Inter Variable", ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-    "Noto Color Emoji";
+  --app-font-sans: var(--kx-sans);
   --radius: 0.625rem;
-  --dashboard-tile-radius: 18px;
+  --dashboard-tile-radius: 14px;
   --window-chrome-safe-area-leading: 77px;
   --window-chrome-safe-area-trailing: 24px;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: var(--kx-win);
+  --foreground: var(--kx-text);
+  --card: var(--kx-panel);
+  --card-foreground: var(--kx-text);
+  --popover: var(--kx-panel);
+  --popover-foreground: var(--kx-text);
+  --primary: var(--kx-p-bg);
+  --primary-foreground: var(--kx-p-ink);
+  --secondary: var(--kx-panel2);
+  --secondary-foreground: var(--kx-text);
+  --muted: var(--kx-panel2);
+  --muted-foreground: var(--kx-muted);
+  --accent: var(--kx-panel2);
+  --accent-foreground: var(--kx-text);
+  --destructive: var(--kx-err);
+  --border: var(--kx-line2);
+  --input: var(--kx-line2);
+  --ring: var(--kx-accent);
   /* Dashboard chart palette (HSL components — recharts/shadcn convention). */
-  --chart-1: 193 83% 50%; /* cyan, used for download */
+  --chart-1: 221 83% 55%; /* Karox accent blue, used for download */
   --chart-2: 243 96% 66%; /* blue-violet, used for upload */
-  --chart-3: 142 70% 50%;
-  --chart-4: 35 90% 60%;
-  --chart-5: 340 80% 60%;
+  --chart-3: 152 65% 54%;
+  --chart-4: 37 86% 62%;
+  --chart-5: 0 90% 72%;
 
   /* Semantic aliases consumed by SpeedTile / TransferTile. */
-  --color-down: hsl(var(--chart-1));
-  --color-down-fill: #e6f8fc;
+  --color-down: var(--kx-accent);
+  --color-down-fill: var(--kx-accent-soft);
   --color-up: hsl(var(--chart-2));
   --color-up-fill: #f1f0ff;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-inset: oklch(1 0 0 / 0.88);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar: var(--kx-win);
+  --sidebar-inset: var(--kx-panel);
+  --sidebar-foreground: var(--kx-text);
+  --sidebar-primary: var(--kx-p-bg);
+  --sidebar-primary-foreground: var(--kx-p-ink);
   /* Neutral overlays keep navigation states legible across the sidebar gradient. */
-  --sidebar-accent: rgb(0 0 0 / 4%);
-  --sidebar-active: rgb(0 0 0 / 9%);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --tab-background: oklch(0.95 0 0);
+  --sidebar-accent: var(--kx-panel2);
+  --sidebar-active: var(--kx-panel);
+  --sidebar-accent-foreground: var(--kx-text);
+  --sidebar-border: var(--kx-line);
+  --sidebar-ring: var(--kx-accent);
+  --tab-background: var(--kx-panel2);
 }
 
 /*
@@ -260,43 +257,43 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: var(--kx-win);
+  --foreground: var(--kx-text);
+  --card: var(--kx-panel);
+  --card-foreground: var(--kx-text);
+  --popover: var(--kx-panel);
+  --popover-foreground: var(--kx-text);
+  --primary: var(--kx-p-bg);
+  --primary-foreground: var(--kx-p-ink);
+  --secondary: var(--kx-panel2);
+  --secondary-foreground: var(--kx-text);
+  --muted: var(--kx-panel2);
+  --muted-foreground: var(--kx-muted);
+  --accent: var(--kx-panel2);
+  --accent-foreground: var(--kx-text);
+  --destructive: var(--kx-err);
+  --border: var(--kx-line2);
+  --input: var(--kx-line2);
+  --ring: var(--kx-accent);
   /* Dashboard chart palette — dark mode overrides. */
-  --chart-1: 193 83% 55%;
+  --chart-1: 219 100% 68%;
   --chart-2: 243 92% 72%;
-  --chart-3: 142 60% 50%;
-  --chart-4: 35 80% 60%;
-  --chart-5: 340 70% 60%;
-  --color-down-fill: oklch(0.62 0.13 218 / 0.18);
+  --chart-3: 151 64% 54%;
+  --chart-4: 37 86% 62%;
+  --chart-5: 0 100% 74%;
+  --color-down-fill: var(--kx-accent-soft);
   --color-up-fill: oklch(0.62 0.2 285 / 0.18);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-inset: oklch(0.145 0 0 / 0.65);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: rgb(255 255 255 / 6%);
-  --sidebar-active: rgb(255 255 255 / 14%);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --tab-background: oklch(0.269 0 0);
+  --sidebar: var(--kx-win);
+  --sidebar-inset: var(--kx-panel);
+  --sidebar-foreground: var(--kx-text);
+  --sidebar-primary: var(--kx-p-bg);
+  --sidebar-primary-foreground: var(--kx-p-ink);
+  --sidebar-accent: var(--kx-panel2);
+  --sidebar-active: var(--kx-panel);
+  --sidebar-accent-foreground: var(--kx-text);
+  --sidebar-border: var(--kx-line);
+  --sidebar-ring: var(--kx-accent);
+  --tab-background: var(--kx-panel2);
 }
 
 @layer base {
@@ -491,6 +488,26 @@ body.is-dashboard-resizing * {
 .drawer-slide-in {
   animation: drawer-slide-in-from-bottom 300ms cubic-bezier(0.32, 0.72, 0, 1)
     both;
+}
+
+@keyframes karox-speed-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.karox-speed-wave {
+  background-size: 200% 100%;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: karox-speed-shimmer 1.4s ease-in-out infinite;
 }
 
 /*

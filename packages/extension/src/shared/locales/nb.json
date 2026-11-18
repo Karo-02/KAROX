@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Resultatet av sendingen er ukjent. Sjekk oppgavene før du sender på nytt.",
     "submitUnknownBody": "Resultatet av sendingen er ukjent. Sjekk oppgavene før du sender på nytt.",
     "taskDetailsBody": "Åpne oppgavelisten for å se detaljer.",
-    "taskUpdatesTitle": "Flere oppgaveoppdateringer"
+    "taskUpdatesTitle": "Flere oppgaveoppdateringer",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Lukk",
       "interceptedDescription": "Nettleseren har allerede startet nedlastingen. KAROX ber om lenken på nytt, noe som kan mislykkes med engangslenker. Den opprinnelige nedlastingen fortsetter og kan lage en kopi.",
       "earlyInterceptedDescription": "Den opprinnelige nettleserforespørselen ble avbrutt. Hvis du fortsetter med KAROX eller nettleseren, hentes lenken på nytt; engangslenker kan mislykkes.",
-      "keepBrowser": "Behold nettlesernedlasting"
+      "keepBrowser": "Behold nettlesernedlasting",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

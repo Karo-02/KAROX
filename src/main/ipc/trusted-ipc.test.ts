@@ -1,3 +1,5 @@
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -19,12 +21,12 @@ import {
   registerTrustedIpcHandler,
 } from './trusted-ipc'
 
-const rendererUrl =
-  'file:///opt/Motrix/resources/app.asar/dist/renderer/index.html?w=main'
+const appPath = path.resolve('/opt/Motrix/resources/app.asar')
+const rendererUrl = `${pathToFileURL(path.join(appPath, 'dist/renderer/index.html')).href}?w=main`
 
 initializeRendererUrlPolicy({
   isPackaged: true,
-  appPath: '/opt/Motrix/resources/app.asar',
+  appPath,
 })
 
 function trustedEvent(url = rendererUrl) {

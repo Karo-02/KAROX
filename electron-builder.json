@@ -179,6 +179,14 @@
         "from": "./extra/tray/",
         "to": "./extra/tray/",
         "filter": ["mo-tray-colorful-*.ico"]
+      },
+      {
+        "from": "./build/icon.ico",
+        "to": "./icons/karox.ico"
+      },
+      {
+        "from": "./build/256x256.png",
+        "to": "./icons/karox-256.png"
       }
     ]
   },

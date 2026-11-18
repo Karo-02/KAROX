@@ -34,7 +34,8 @@
     "submitUnknownTitle": "نتيجة الإرسال غير معروفة. تحقّق من المهام قبل الإرسال مجددًا.",
     "submitUnknownBody": "نتيجة الإرسال غير معروفة. تحقّق من المهام قبل الإرسال مجددًا.",
     "taskDetailsBody": "افتح قائمة المهام لعرض التفاصيل.",
-    "taskUpdatesTitle": "المزيد من تحديثات المهام"
+    "taskUpdatesTitle": "المزيد من تحديثات المهام",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "إغلاق",
       "interceptedDescription": "بدأ المتصفح هذا التنزيل بالفعل. سيطلب KAROX الرابط مجددًا، وقد يفشل ذلك مع الروابط التي تُستخدم مرة واحدة. يستمر التنزيل الأصلي وقد ينتج ملف مكرر.",
       "earlyInterceptedDescription": "أُلغي طلب المتصفح الأصلي. المتابعة باستخدام KAROX أو المتصفح تعيد طلب الرابط؛ وقد تفشل الروابط الصالحة للاستخدام مرة واحدة.",
-      "keepBrowser": "الاحتفاظ بتنزيل المتصفح"
+      "keepBrowser": "الاحتفاظ بتنزيل المتصفح",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

@@ -71,6 +71,9 @@ function uriToAddTaskParams(url: string): AddTaskUrlParams | null {
     lower.startsWith('https:') ||
     lower.startsWith('ftp:')
   ) {
+    if (url.includes('\n')) {
+      return { mode: 'links', url }
+    }
     // A single direct link opens the "download file info" presentation.
     return { mode: 'links', url, intent: 'capture', source: 'protocol' }
   }
@@ -242,6 +245,9 @@ export function createProtocolManager(deps: ProtocolManagerDeps) {
           break
         case 'task':
           deps.onOpenTaskDetail(intent.id)
+          break
+        case 'launch':
+          // Silent launch into tray. Main window remains hidden.
           break
         case 'rejected':
           deps.onShowMain()

@@ -34,7 +34,8 @@
     "submitUnknownTitle": "送信結果を確認できません。再送信する前にタスクを確認してください。",
     "submitUnknownBody": "送信結果を確認できません。再送信する前にタスクを確認してください。",
     "taskDetailsBody": "詳細はタスク一覧で確認してください。",
-    "taskUpdatesTitle": "その他のタスク更新"
+    "taskUpdatesTitle": "その他のタスク更新",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "閉じる",
       "interceptedDescription": "ブラウザーはすでにダウンロードを開始しています。KAROX はリンクを再度リクエストするため、使い捨てリンクでは失敗する場合があります。元のダウンロードは継続し、重複する可能性があります。",
       "earlyInterceptedDescription": "ブラウザーの元のリクエストはキャンセルされました。KAROX またはブラウザーで続けるとリンクを再リクエストするため、使い捨てリンクでは失敗する場合があります。",
-      "keepBrowser": "ブラウザーのダウンロードを維持"
+      "keepBrowser": "ブラウザーのダウンロードを維持",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

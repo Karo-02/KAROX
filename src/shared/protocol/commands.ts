@@ -1,4 +1,6 @@
 export const Commands = {
+  OpenBatchDownload: 'command:openBatchDownload',
+  DismissLinkAccumulator: 'command:dismissLinkAccumulator',
   SetCompletionShutdown: 'command:setCompletionShutdown',
   SaveDownloadsSettings: 'command:saveDownloadsSettings',
   PauseTask: 'command:pauseTask',

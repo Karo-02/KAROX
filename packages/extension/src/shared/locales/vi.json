@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Chưa xác định được kết quả gửi. Hãy kiểm tra tác vụ trước khi gửi lại.",
     "submitUnknownBody": "Chưa xác định được kết quả gửi. Hãy kiểm tra tác vụ trước khi gửi lại.",
     "taskDetailsBody": "Mở danh sách tác vụ để xem chi tiết.",
-    "taskUpdatesTitle": "Các cập nhật tác vụ khác"
+    "taskUpdatesTitle": "Các cập nhật tác vụ khác",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Đóng",
       "interceptedDescription": "Trình duyệt đã bắt đầu tải xuống. KAROX sẽ yêu cầu lại liên kết, điều này có thể thất bại với liên kết dùng một lần. Lượt tải ban đầu vẫn tiếp tục và có thể tạo tệp trùng lặp.",
       "earlyInterceptedDescription": "Yêu cầu ban đầu của trình duyệt đã bị hủy. Tiếp tục bằng KAROX hoặc trình duyệt sẽ yêu cầu lại liên kết; liên kết dùng một lần có thể không hoạt động.",
-      "keepBrowser": "Giữ lượt tải của trình duyệt"
+      "keepBrowser": "Giữ lượt tải của trình duyệt",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

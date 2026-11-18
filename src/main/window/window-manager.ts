@@ -42,6 +42,8 @@ export interface WindowManagerDeps {
   /** Live policy so a settings change affects the next window dismissal
    * without rebuilding the manager or restarting the application. */
   retentionPolicy?: WindowRetentionPolicy
+  /** Application icon path or NativeImage applied to every created window. */
+  windowIcon?: string | Electron.NativeImage
 }
 
 export interface WindowRetentionPolicy {
@@ -130,9 +132,24 @@ export class WindowManager {
     }
 
     win.show()
-    win.focus()
+    const platform = this.deps.platform ?? process.platform
+    if (
+      platform === 'win32' &&
+      (id === 'add-task' || id === 'batch-download')
+    ) {
+      win.setAlwaysOnTop(true, 'screen-saver')
+      win.focus()
+      win.moveTop?.()
+      setTimeout(() => {
+        if (!win.isDestroyed()) {
+          win.setAlwaysOnTop(false)
+        }
+      }, 200)
+    } else if (id !== 'floating-badge') {
+      win.focus()
+    }
 
-    if (options && id === 'add-task') {
+    if (options && (id === 'add-task' || id === 'batch-download')) {
       setTimeout(() => {
         if (!win.isDestroyed()) {
           win.webContents.send(Events.SetAddTaskMode, options)
@@ -401,6 +418,8 @@ export class WindowManager {
       resizable: config.resizable,
       maximizable: config.maximizable,
       show: false,
+      ...(config.skipTaskbar ? { skipTaskbar: true } : {}),
+      ...(this.deps.windowIcon ? { icon: this.deps.windowIcon } : {}),
       ...platformOpts,
       webPreferences: {
         preload: this.deps.preloadPath,

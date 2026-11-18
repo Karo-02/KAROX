@@ -36,4 +36,5 @@ export type AppDeepLinkIntent =
   | { kind: 'draft'; mode: 'links' | 'torrent'; url?: string }
   | { kind: 'plugin'; id: string }
   | { kind: 'task'; id: string }
+  | { kind: 'launch' }
   | { kind: 'rejected'; notice: AppDeepLinkNotice }

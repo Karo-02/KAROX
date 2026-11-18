@@ -18,6 +18,7 @@
     "browserFallbackTitle": "Downloading in browser",
     "downloadComplete": "Download complete",
     "downloadFailed": "Download failed",
+    "enqueuedTitle": "Added to Queue",
     "handedToKarox": "Handed to KAROX",
     "notConnectedBody": "Pair KAROX to take over downloads.",
     "notConnectedTitle": "KAROX not connected",
@@ -520,7 +521,14 @@
       "close": "Close",
       "interceptedDescription": "The browser has already started this download. KAROX will request the link again, which may fail for one-use links. The original download continues and may produce a duplicate.",
       "earlyInterceptedDescription": "The original browser request was cancelled. Continuing with KAROX or the browser requests the link again; one-use links may fail.",
-      "keepBrowser": "Keep browser download"
+      "keepBrowser": "Keep browser download",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

@@ -34,7 +34,8 @@
     "submitUnknownTitle": "傳送結果待確認，請先查看任務，避免重複傳送。",
     "submitUnknownBody": "傳送結果待確認，請先查看任務，避免重複傳送。",
     "taskDetailsBody": "請在工作清單中查看詳細資訊。",
-    "taskUpdatesTitle": "更多工作動態"
+    "taskUpdatesTitle": "更多工作動態",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "關閉",
       "interceptedDescription": "瀏覽器已開始下載。KAROX 會重新請求連結，一次性連結可能失敗。原下載將繼續，可能產生重複檔案。",
       "earlyInterceptedDescription": "原瀏覽器請求已取消。選擇 KAROX 或瀏覽器下載都會重新請求連結，一次性連結可能失效。",
-      "keepBrowser": "保留瀏覽器下載"
+      "keepBrowser": "保留瀏覽器下載",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

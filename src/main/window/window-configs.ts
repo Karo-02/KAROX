@@ -20,6 +20,7 @@ export interface WindowConfig {
   vibrancy: boolean
   liquidGlass: boolean
   transparent?: boolean
+  skipTaskbar?: boolean
 }
 
 export const WINDOW_CONFIGS: Record<WindowId, WindowConfig> = {
@@ -52,6 +53,37 @@ export const WINDOW_CONFIGS: Record<WindowId, WindowConfig> = {
     vibrancy: false,
     liquidGlass: false,
     transparent: false,
+  },
+  'batch-download': {
+    id: 'batch-download',
+    title: 'Download All Links',
+    width: 880,
+    height: 580,
+    minWidth: 720,
+    minHeight: 480,
+    resizable: true,
+    route: WindowRoutes['batch-download'],
+    closeBehavior: 'hide',
+    persistBounds: true,
+    maximizable: true,
+    vibrancy: false,
+    liquidGlass: false,
+    transparent: false,
+  },
+  'floating-badge': {
+    id: 'floating-badge',
+    title: 'Link Accumulator',
+    width: 140,
+    height: 48,
+    resizable: false,
+    route: WindowRoutes['floating-badge'],
+    closeBehavior: 'hide',
+    persistBounds: false,
+    maximizable: false,
+    vibrancy: false,
+    liquidGlass: false,
+    transparent: true,
+    skipTaskbar: true,
   },
   onboarding: {
     id: 'onboarding',

@@ -34,7 +34,8 @@
     "submitUnknownTitle": "发送结果待确认，请先查看任务，避免重复发送。",
     "submitUnknownBody": "发送结果待确认，请先查看任务，避免重复发送。",
     "taskDetailsBody": "请在任务列表中查看详情。",
-    "taskUpdatesTitle": "更多任务动态"
+    "taskUpdatesTitle": "更多任务动态",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "关闭",
       "interceptedDescription": "浏览器已开始下载。KAROX 会重新请求链接，一次性链接可能失败。原下载将继续，可能产生重复文件。",
       "earlyInterceptedDescription": "原浏览器请求已取消。选择 KAROX 或浏览器下载都会重新请求链接，一次性链接可能失效。",
-      "keepBrowser": "保留浏览器下载"
+      "keepBrowser": "保留浏览器下载",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

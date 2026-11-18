@@ -34,7 +34,8 @@
     "submitUnknownTitle": "Verzendresultaat onbekend. Controleer de taken voordat je opnieuw verzendt.",
     "submitUnknownBody": "Verzendresultaat onbekend. Controleer de taken voordat je opnieuw verzendt.",
     "taskDetailsBody": "Open de takenlijst om de details te bekijken.",
-    "taskUpdatesTitle": "Meer taakupdates"
+    "taskUpdatesTitle": "Meer taakupdates",
+    "enqueuedTitle": "Added to Queue"
   },
   "options": {
     "diagnostics": {
@@ -520,7 +521,14 @@
       "close": "Sluiten",
       "interceptedDescription": "De browser heeft deze download al gestart. KAROX vraagt de link opnieuw op; bij eenmalige links kan dit mislukken. De oorspronkelijke download gaat door en kan een duplicaat opleveren.",
       "earlyInterceptedDescription": "Het oorspronkelijke browserverzoek is geannuleerd. Doorgaan met KAROX of de browser vraagt de link opnieuw op; eenmalige links kunnen mislukken.",
-      "keepBrowser": "Browserdownload behouden"
+      "keepBrowser": "Browserdownload behouden",
+      "startDownload": "Start Download",
+      "addToQueue": "Add to Queue",
+      "selectQueue": "Select Queue",
+      "selectQueueDesc": "Choose a queue for this download. Tasks remain paused until manually started.",
+      "alwaysUseQueue": "Always use this queue",
+      "autoEnqueue": "Auto-enqueue to queue without asking",
+      "autoEnqueueDescription": "Directly add intercepted downloads to the selected queue without showing a confirmation prompt. Downloads remain paused until started."
     }
   },
   "errors": {

@@ -64,7 +64,41 @@ export async function handleMenuClick(
   deps: MenuClickDeps
 ): Promise<void> {
   if (!supportsBackendConnections()) return
-  const url = info.linkUrl ?? info.srcUrl
+  let url = info.linkUrl ?? info.srcUrl
+  if (!url && typeof info.selectionText === 'string') {
+    const allMatches = info.selectionText
+      .trim()
+      .match(
+        /(?:https?:\/\/[^\s<>"'{}|\\^`]+|magnet:\?xt=urn:btih:[a-zA-Z0-9]{32,40}[^\s<>"'{}|\\^`]*)/gi
+      )
+    if (allMatches && allMatches.length > 1) {
+      try {
+        const firstUrl = allMatches[0]
+        const deepLink = `karox://new-task?uri=${encodeURIComponent(firstUrl)}`
+        if (browser.tabs?.create) {
+          const helperTab = await browser.tabs.create({
+            url: deepLink,
+            active: false,
+          })
+          if (helperTab?.id) {
+            setTimeout(
+              () =>
+                void browser.tabs
+                  .remove(helperTab.id as number)
+                  .catch(() => {}),
+              1500
+            )
+          }
+        }
+      } catch {
+        // Best-effort
+      }
+      return
+    }
+    if (allMatches?.[0]) {
+      url = allMatches[0]
+    }
+  }
   const referrer =
     typeof info.pageUrl === 'string' ? { referrer: info.pageUrl } : {}
   const tabTitle = typeof tab?.title === 'string' ? { tabTitle: tab.title } : {}
@@ -135,7 +169,7 @@ export function registerContextMenu(deps: MenuClickDeps): void {
     browser.contextMenus.create({
       id: MENU_ID,
       ...properties,
-      contexts: ['link', 'image', 'video', 'audio'],
+      contexts: ['link', 'image', 'video', 'audio', 'selection'],
     })
   })
 }
