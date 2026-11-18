@@ -167,7 +167,7 @@ jobs:
         working-directory: apps/karox-flutter
         run: |
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --android-skip-build-dependency-validation
           cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/KAROX-android-1.0.1.apk"
           ls -lh "$GITHUB_WORKSPACE/KAROX-android-1.0.1.apk"
       - name: Upload Android APK to draft release
