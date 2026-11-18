@@ -91,25 +91,26 @@ export function App(): React.ReactElement {
 
           {/* 2-Pane Body: Left Nav Rail (220px) + Right Panel */}
           <Tabs
+            orientation="vertical"
             value={tab}
             onValueChange={(value) => {
               setTab(value as string)
               setPairingAction(null)
               window.history.replaceState(null, '', `#${value}`)
             }}
-            className="flex min-h-0 flex-1 flex-col md:flex-row"
+            className="flex min-h-0 flex-1 flex-row gap-0"
           >
-            <TabsList className="flex h-auto w-full shrink-0 flex-row gap-1 rounded-none border-b border-border/70 bg-background p-3 md:w-[220px] md:flex-col md:items-stretch md:justify-start md:border-e md:border-b-0">
+            <TabsList className="flex h-full w-[220px] shrink-0 flex-col items-stretch justify-start rounded-none border-e border-border/70 bg-background p-3 group-data-vertical/tabs:h-full group-data-vertical/tabs:w-[220px]">
               <TabsTrigger
                 value="general"
-                className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+                className="h-9 w-full justify-start rounded-[10px] px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground data-active:bg-card data-active:font-semibold data-active:text-foreground dark:data-active:bg-card dark:data-active:text-foreground"
               >
                 {t('options.tabs.general')}
               </TabsTrigger>
               {supportsBackendConnections() && (
                 <TabsTrigger
                   value="download"
-                  className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+                  className="h-9 w-full justify-start rounded-[10px] px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground data-active:bg-card data-active:font-semibold data-active:text-foreground dark:data-active:bg-card dark:data-active:text-foreground"
                 >
                   {t('options.tabs.download')}
                 </TabsTrigger>
@@ -117,14 +118,14 @@ export function App(): React.ReactElement {
               {supportsBackendConnections() && (
                 <TabsTrigger
                   value="integration"
-                  className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+                  className="h-9 w-full justify-start rounded-[10px] px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground data-active:bg-card data-active:font-semibold data-active:text-foreground dark:data-active:bg-card dark:data-active:text-foreground"
                 >
                   {t('options.tabs.integration')}
                 </TabsTrigger>
               )}
               <TabsTrigger
                 value="help"
-                className="h-9 justify-start rounded-[10px] px-2.5 text-[13px] font-medium data-[active]:bg-card data-[active]:font-semibold"
+                className="h-9 w-full justify-start rounded-[10px] px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-card/50 hover:text-foreground data-active:bg-card data-active:font-semibold data-active:text-foreground dark:data-active:bg-card dark:data-active:text-foreground"
               >
                 {t('options.tabs.help')}
               </TabsTrigger>

@@ -177,7 +177,7 @@ it('requires pairing in Downloads and opens the Server editor from the prompt', 
       name: i18n.t('options.servers.addTitle'),
     })
   ).toBeTruthy()
-  expect(window.location.hash).toBe('#integration')
+  expect(window.location.hash).toBe('#integration/add-server')
   expect(
     vi
       .mocked(browser.runtime.sendMessage)
