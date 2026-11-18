@@ -1,4 +1,4 @@
-package app.karox.karox_app
+package com.karox.app
 
 import io.flutter.embedding.android.FlutterActivity
 

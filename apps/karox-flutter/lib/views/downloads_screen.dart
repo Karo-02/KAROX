@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
+import '../widgets/karox_widgets.dart';
+import 'add_download_dialog.dart';
 import 'batch_download_dialog.dart';
 import 'task_status_dialog.dart';
 
@@ -14,359 +16,101 @@ class DownloadsScreen extends StatefulWidget {
 }
 
 class _DownloadsScreenState extends State<DownloadsScreen> {
-  final TextEditingController _searchCtrl = TextEditingController();
+  String _category = 'all';
+  String? _selectedTaskId;
 
-  void _showAddSingleDialog(BuildContext context) {
-    final urlCtrl = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFF14151C),
-          title: const Text('New Download', style: TextStyle(fontWeight: FontWeight.bold)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: urlCtrl,
-                autofocus: true,
-                style: const TextStyle(fontSize: 13, color: KaroxTheme.textPrimary),
-                decoration: const InputDecoration(
-                  labelText: 'Download URL (HTTP/HTTPS/Magnet)',
-                  hintText: 'https://...',
-                  filled: true,
-                  fillColor: Color(0xFF1C1E26),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: KaroxTheme.emerald,
-                foregroundColor: Colors.black,
-              ),
-              onPressed: () {
-                final url = urlCtrl.text.trim();
-                if (url.isNotEmpty) {
-                  context.read<TaskProvider>().addTask(uris: [url], start: true);
-                }
-                Navigator.of(ctx).pop();
-              },
-              child: const Text('Start Download'),
-            ),
-          ],
-        );
-      },
-    );
+  bool _matchesCategory(DownloadTask task, String cat) {
+    if (cat == 'all') return true;
+    if (cat == 'unf') return task.status != TaskStatus.completed;
+    if (cat == 'fin') return task.status == TaskStatus.completed;
+    if (cat.startsWith('queue:')) {
+      return task.queueId == cat.substring('queue:'.length);
+    }
+    return task.fileCategory == cat;
+  }
+
+  String _categoryTitle(TaskProvider provider) {
+    const map = {
+      'all': 'All downloads',
+      'unf': 'Unfinished',
+      'fin': 'Finished',
+      'compressed': 'Compressed',
+      'documents': 'Documents',
+      'music': 'Music',
+      'programs': 'Programs',
+      'video': 'Video',
+      'torrents': 'Torrents',
+    };
+    if (_category.startsWith('queue:')) {
+      return provider.queueNameFor(_category.substring('queue:'.length));
+    }
+    return map[_category] ?? 'All downloads';
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
-    final tasks = provider.filteredTasks;
+    final kx = context.kx;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 820;
+    final query = provider.searchQuery.trim().toLowerCase();
 
-    return Scaffold(
-      body: Row(
+    final filtered = provider.tasks.where((t) {
+      if (!_matchesCategory(t, _category)) return false;
+      if (query.isEmpty) return true;
+      return t.name.toLowerCase().contains(query) ||
+          t.primaryUrl.toLowerCase().contains(query);
+    }).toList();
+
+    final selected = filtered.cast<DownloadTask?>().firstWhere(
+          (t) => t?.id == _selectedTaskId,
+          orElse: () => filtered.isNotEmpty ? filtered.first : null,
+        );
+
+    final completedCount = provider.completedCount;
+
+    if (!isDesktop) {
+      return _buildMobile(context, provider, kx, filtered, completedCount);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Sidebar
-          Container(
-            width: 220,
-            color: const Color(0xFF0F1015),
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // App Logo
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: KaroxTheme.emerald.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.bolt, color: KaroxTheme.emerald, size: 20),
-                      ),
-                      const SizedBox(width: 10),
-                      const Text(
-                        'KAROX',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.5,
-                          color: KaroxTheme.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Navigation Items
-                _buildSidebarItem(
-                  icon: Icons.list_alt,
-                  label: 'All Downloads',
-                  count: provider.tasks.length,
-                  isSelected: provider.filter == TaskFilter.all,
-                  onTap: () => provider.setFilter(TaskFilter.all),
-                ),
-                _buildSidebarItem(
-                  icon: Icons.arrow_downward,
-                  label: 'Downloading',
-                  count: provider.tasks.where((t) => t.status == TaskStatus.downloading).length,
-                  isSelected: provider.filter == TaskFilter.downloading,
-                  onTap: () => provider.setFilter(TaskFilter.downloading),
-                ),
-                _buildSidebarItem(
-                  icon: Icons.pause_circle_outline,
-                  label: 'Paused & Queued',
-                  count: provider.tasks.where((t) => t.status == TaskStatus.paused || t.status == TaskStatus.queued).length,
-                  isSelected: provider.filter == TaskFilter.paused,
-                  onTap: () => provider.setFilter(TaskFilter.paused),
-                ),
-                _buildSidebarItem(
-                  icon: Icons.check_circle_outline,
-                  label: 'Completed',
-                  count: provider.tasks.where((t) => t.status == TaskStatus.completed).length,
-                  isSelected: provider.filter == TaskFilter.completed,
-                  onTap: () => provider.setFilter(TaskFilter.completed),
-                ),
-
-                const Spacer(),
-                const Divider(color: Color(0xFF22242F)),
-                // Batch Links Trigger (for Ctrl+C or multi-link import)
-                ListTile(
-                  leading: const Icon(Icons.copy_all, color: KaroxTheme.sky, size: 20),
-                  title: const Text('Batch Links', style: TextStyle(fontSize: 13, color: KaroxTheme.textSecondary)),
-                  dense: true,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                  onTap: () {
-                    BatchDownloadDialog.show(context, [
-                      'https://dl3.soft98.ir/win/Windows.11.v26H2.Build.26300.part1.rar',
-                      'https://dl3.soft98.ir/win/Windows.11.v26H2.Build.26300.part2.rar',
-                      'https://dl3.soft98.ir/win/Windows.11.v26H2.Build.26300.part3.rar',
-                      'https://dl3.soft98.ir/win/Windows.11.v26H2.Build.26300.part4.rar',
-                      'https://dl3.soft98.ir/win/Windows.11.v26H2.Build.26300.part5.rar',
-                    ]);
-                  },
-                ),
-              ],
-            ),
+          // Left 228px Categories Rail
+          SizedBox(
+            width: 228,
+            child: _buildSidebar(context, provider, kx),
           ),
-
-          // Main Content Area
+          const SizedBox(width: 12),
+          // Right Rounded Content Card
           Expanded(
             child: Container(
-              color: const Color(0xFF13141B),
+              decoration: BoxDecoration(
+                color: kx.panel,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: kx.line),
+              ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  // Top Toolbar
-                  Container(
-                    height: 56,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: const BoxDecoration(
-                      border: Border(bottom: BorderSide(color: Color(0xFF22242F))),
-                    ),
-                    child: Row(
-                      children: [
-                        // Search
-                        SizedBox(
-                          width: 260,
-                          height: 36,
-                          child: TextField(
-                            controller: _searchCtrl,
-                            onChanged: provider.setSearchQuery,
-                            style: const TextStyle(fontSize: 12, color: KaroxTheme.textPrimary),
-                            decoration: InputDecoration(
-                              hintText: 'Search downloads...',
-                              hintStyle: const TextStyle(fontSize: 12, color: KaroxTheme.textTertiary),
-                              prefixIcon: const Icon(Icons.search, size: 16, color: KaroxTheme.textTertiary),
-                              filled: true,
-                              fillColor: const Color(0xFF191A23),
-                              contentPadding: EdgeInsets.zero,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(6),
-                                borderSide: const BorderSide(color: Color(0xFF282B38)),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(6),
-                                borderSide: const BorderSide(color: Color(0xFF282B38)),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: KaroxTheme.emerald,
-                            foregroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                          ),
-                          icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Add Task', style: TextStyle(fontWeight: FontWeight.bold)),
-                          onPressed: () => _showAddSingleDialog(context),
-                        ),
-                      ],
-                    ),
+                  _buildHeaderRow(context, provider, kx, filtered.length),
+                  _buildActionToolbar(
+                    context,
+                    provider,
+                    kx,
+                    selected,
+                    completedCount,
                   ),
-
-                  // Table Header
-                  Container(
-                    height: 38,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF101117),
-                      border: Border(bottom: BorderSide(color: Color(0xFF22242F))),
-                    ),
-                    child: const Row(
-                      children: [
-                        Expanded(flex: 5, child: Text('File Name', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: KaroxTheme.textSecondary))),
-                        Expanded(flex: 2, child: Text('Size', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: KaroxTheme.textSecondary))),
-                        Expanded(flex: 3, child: Text('Progress', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: KaroxTheme.textSecondary))),
-                        Expanded(flex: 2, child: Text('Status', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: KaroxTheme.textSecondary))),
-                        Expanded(flex: 2, child: Text('Speed', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: KaroxTheme.textSecondary))),
-                        SizedBox(width: 80, child: Text('Actions', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: KaroxTheme.textSecondary))),
-                      ],
-                    ),
-                  ),
-
-                  // Tasks List
+                  Divider(height: 1, color: kx.line),
                   Expanded(
-                    child: tasks.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.inbox_outlined, size: 48, color: KaroxTheme.textTertiary.withValues(alpha: 0.5)),
-                                const SizedBox(height: 12),
-                                const Text('No downloads in this view', style: TextStyle(color: KaroxTheme.textSecondary)),
-                              ],
-                            ),
-                          )
-                        : ListView.separated(
-                            itemCount: tasks.length,
-                            separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFF1B1D27)),
-                            itemBuilder: (context, index) {
-                              final task = tasks[index];
-                              return InkWell(
-                                onDoubleTap: () => TaskStatusDialog.show(context, task),
-                                hoverColor: const Color(0xFF1A1C26),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                  child: Row(
-                                    children: [
-                                      // Name
-                                      Expanded(
-                                        flex: 5,
-                                        child: Row(
-                                          children: [
-                                            const Icon(Icons.insert_drive_file, size: 18, color: KaroxTheme.textSecondary),
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: Text(
-                                                task.name,
-                                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: KaroxTheme.textPrimary),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      // Size
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(task.formattedTotal, style: const TextStyle(fontSize: 12, fontFamily: 'monospace', color: KaroxTheme.textSecondary)),
-                                      ),
-                                      // Progress
-                                      Expanded(
-                                        flex: 3,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            ClipRRect(
-                                              borderRadius: BorderRadius.circular(2),
-                                              child: LinearProgressIndicator(
-                                                value: task.progressPercent / 100.0,
-                                                minHeight: 5,
-                                                backgroundColor: const Color(0xFF262836),
-                                                valueColor: AlwaysStoppedAnimation<Color>(
-                                                  task.status == TaskStatus.downloading ? KaroxTheme.emerald : KaroxTheme.sky,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              '${task.progressPercent.toStringAsFixed(1)}% (${task.formattedDownloaded})',
-                                              style: const TextStyle(fontSize: 10, color: KaroxTheme.textTertiary),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      // Status
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          task.status.name.toUpperCase(),
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: task.status == TaskStatus.downloading
-                                                ? KaroxTheme.emerald
-                                                : (task.status == TaskStatus.completed ? KaroxTheme.sky : KaroxTheme.amber),
-                                          ),
-                                        ),
-                                      ),
-                                      // Speed
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          task.formattedSpeed,
-                                          style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: KaroxTheme.sky),
-                                        ),
-                                      ),
-                                      // Actions
-                                      SizedBox(
-                                        width: 80,
-                                        child: Row(
-                                          children: [
-                                            IconButton(
-                                              icon: Icon(
-                                                task.status == TaskStatus.downloading ? Icons.pause : Icons.play_arrow,
-                                                size: 18,
-                                                color: KaroxTheme.textSecondary,
-                                              ),
-                                              onPressed: () {
-                                                if (task.status == TaskStatus.downloading) {
-                                                  provider.pauseTask(task.id);
-                                                } else {
-                                                  provider.resumeTask(task.id);
-                                                }
-                                              },
-                                            ),
-                                            IconButton(
-                                              icon: const Icon(Icons.info_outline, size: 18, color: KaroxTheme.textSecondary),
-                                              tooltip: 'Status Details',
-                                              onPressed: () => TaskStatusDialog.show(context, task),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                    child: _buildDesktopTable(
+                      context,
+                      provider,
+                      kx,
+                      filtered,
+                      selected,
+                    ),
                   ),
                 ],
               ),
@@ -377,47 +121,908 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
     );
   }
 
-  Widget _buildSidebarItem({
-    required IconData icon,
-    required String label,
-    required int count,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFF1E202B) : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: ListTile(
-        leading: Icon(icon, size: 18, color: isSelected ? KaroxTheme.emerald : KaroxTheme.textSecondary),
-        title: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? KaroxTheme.textPrimary : KaroxTheme.textSecondary,
+  Widget _buildSidebar(
+      BuildContext context, TaskProvider provider, KaroxPalette kx) {
+    final primary = [
+      ('all', 'All downloads', Icons.inbox_rounded),
+      ('unf', 'Unfinished', Icons.timelapse_rounded),
+      ('fin', 'Finished', Icons.check_circle_outline_rounded),
+    ];
+    final fileTypes = [
+      ('compressed', 'Compressed', Icons.folder_zip_outlined),
+      ('documents', 'Documents', Icons.description_outlined),
+      ('music', 'Music', Icons.music_note_outlined),
+      ('programs', 'Programs', Icons.apps_rounded),
+      ('video', 'Video', Icons.movie_outlined),
+      ('torrents', 'Torrents', Icons.hub_outlined),
+    ];
+
+    Widget navItem(String key, String label, IconData icon) {
+      final active = _category == key;
+      final count =
+          provider.tasks.where((t) => _matchesCategory(t, key)).length;
+      return InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => setState(() => _category = key),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: active ? kx.active : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: active ? kx.text : kx.text2),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: active ? kx.text : kx.text2,
+                    fontSize: 13,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
+              Text(
+                '$count',
+                style: TextStyle(color: kx.muted, fontSize: 12),
+              ),
+            ],
           ),
         ),
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: isSelected ? KaroxTheme.emerald.withValues(alpha: 0.2) : const Color(0xFF1A1C24),
-            borderRadius: BorderRadius.circular(10),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 12),
+            children: [
+              for (final item in primary) navItem(item.$1, item.$2, item.$3),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 14, 10, 6),
+                child: Text(
+                  'File types',
+                  style: TextStyle(
+                    color: kx.muted,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              for (final item in fileTypes) navItem(item.$1, item.$2, item.$3),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 14, 10, 6),
+                child: Text(
+                  'Queues',
+                  style: TextStyle(
+                    color: kx.muted,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              for (final q in provider.queues)
+                navItem('queue:${q.id}', q.name, iconForQueue(q.icon)),
+            ],
           ),
-          child: Text(
-            '$count',
+        ),
+        // Bottom storage card
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: kx.panel,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: kx.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      provider.settings.downloadStagingMode ==
+                              StagingMode.tempFolder
+                          ? 'Download Data'
+                          : 'Direct Storage',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: kx.text,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    provider.isNativeEngine ? 'Rust Core' : 'Ready',
+                    style: TextStyle(color: kx.ok, fontSize: 11.5),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  minHeight: 5,
+                  value: 0.42,
+                  backgroundColor: kx.track,
+                  valueColor: AlwaysStoppedAnimation<Color>(kx.text2),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${provider.tasks.length} tracked ${provider.tasks.length == 1 ? 'file' : 'files'}',
+                style: TextStyle(color: kx.muted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeaderRow(
+    BuildContext context,
+    TaskProvider provider,
+    KaroxPalette kx,
+    int count,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            _categoryTitle(provider),
             style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: isSelected ? KaroxTheme.emerald : KaroxTheme.textTertiary,
+              color: kx.text,
+              fontSize: 21,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
             ),
           ),
-        ),
-        dense: true,
-        onTap: onTap,
+          Text(
+            '$count ${count == 1 ? 'file' : 'files'}',
+            style: TextStyle(color: kx.muted, fontSize: 13),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: kx.text,
+              side: BorderSide(color: kx.line2),
+              backgroundColor: kx.panel2,
+            ),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => const BatchDownloadDialog(),
+            ),
+            icon: const Icon(Icons.playlist_add_rounded, size: 17),
+            label: const Text('Add several links'),
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: kx.primaryBg,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => const AddDownloadDialog(),
+            ),
+            icon: const Icon(Icons.add_rounded, size: 17),
+            label: const Text('Add download'),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildActionToolbar(
+    BuildContext context,
+    TaskProvider provider,
+    KaroxPalette kx,
+    DownloadTask? selected,
+    int completedCount,
+  ) {
+    final canResume = selected != null &&
+        (selected.status == TaskStatus.paused ||
+            selected.status == TaskStatus.queued ||
+            selected.status == TaskStatus.error);
+    final canPause =
+        selected != null && selected.status == TaskStatus.downloading;
+
+    Widget ghostBtn(
+        IconData icon, String label, VoidCallback? onPressed) {
+      return TextButton.icon(
+        style: TextButton.styleFrom(
+          foregroundColor: onPressed != null ? kx.text : kx.muted,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          textStyle:
+              const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+        ),
+        onPressed: onPressed,
+        icon: Icon(icon, size: 16),
+        label: Text(label),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 14, 10),
+      child: Wrap(
+        spacing: 4,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ghostBtn(
+            Icons.play_arrow_rounded,
+            'Resume',
+            canResume ? () => provider.resumeTask(selected.id) : null,
+          ),
+          ghostBtn(
+            Icons.pause_rounded,
+            'Pause',
+            canPause ? () => provider.pauseTask(selected.id) : null,
+          ),
+          ghostBtn(
+            Icons.stop_rounded,
+            'Stop all',
+            provider.pauseAllTasks,
+          ),
+          ghostBtn(
+            Icons.delete_outline_rounded,
+            'Delete',
+            selected != null
+                ? () => provider.removeTask(selected.id, deleteFiles: false)
+                : null,
+          ),
+          ghostBtn(
+            Icons.check_circle_outline_rounded,
+            'Delete All Completed',
+            completedCount > 0
+                ? () {
+                    final removed = provider.deleteAllCompleted();
+                    if (removed > 0) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                              'Removed $removed completed download(s) from queues (files kept on disk)'),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  }
+                : null,
+          ),
+          Container(
+            width: 1,
+            height: 20,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            color: kx.line2,
+          ),
+          ghostBtn(
+            Icons.bar_chart_rounded,
+            'File status',
+            selected != null
+                ? () => showDialog<void>(
+                      context: context,
+                      builder: (_) => TaskStatusDialog(taskId: selected.id),
+                    )
+                : null,
+          ),
+          const SizedBox(width: 12),
+          _buildStartQueueMenu(provider, kx),
+          const SizedBox(width: 6),
+          _buildPauseQueueMenu(provider, kx),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStartQueueMenu(TaskProvider provider, KaroxPalette kx) {
+    return PopupMenuButton<String>(
+      tooltip: 'Start queue',
+      offset: const Offset(0, 38),
+      onSelected: (value) {
+        if (value == '__all__') {
+          provider.startAllQueues();
+        } else {
+          provider.startQueue(value);
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          value: '__all__',
+          child: Row(
+            children: [
+              Icon(Icons.play_arrow_rounded, size: 16, color: kx.text),
+              const SizedBox(width: 8),
+              Text(
+                'Start All',
+                style: TextStyle(
+                  color: kx.text,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        for (final q in provider.queues)
+          PopupMenuItem<String>(
+            value: q.id,
+            child: Row(
+              children: [
+                Icon(iconForQueue(q.icon), size: 15, color: kx.text2),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Start ${q.shortLabel}',
+                    style: TextStyle(color: kx.text2, fontSize: 13),
+                  ),
+                ),
+                if (q.isActive)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: kx.ok,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        decoration: BoxDecoration(
+          color: kx.panel2,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: kx.line2),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.play_arrow_rounded, size: 15, color: kx.text),
+            const SizedBox(width: 5),
+            Text(
+              'Start Queue',
+              style: TextStyle(
+                color: kx.text,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 15, color: kx.muted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPauseQueueMenu(TaskProvider provider, KaroxPalette kx) {
+    return PopupMenuButton<String>(
+      tooltip: 'Pause queue',
+      offset: const Offset(0, 38),
+      onSelected: (value) {
+        if (value == '__all__') {
+          provider.pauseAllQueues();
+        } else {
+          provider.pauseQueue(value);
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          value: '__all__',
+          child: Row(
+            children: [
+              Icon(Icons.pause_rounded, size: 16, color: kx.text),
+              const SizedBox(width: 8),
+              Text(
+                'Pause All',
+                style: TextStyle(
+                  color: kx.text,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        for (final q in provider.queues)
+          PopupMenuItem<String>(
+            value: q.id,
+            child: Row(
+              children: [
+                Icon(iconForQueue(q.icon), size: 15, color: kx.text2),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Pause ${q.shortLabel}',
+                    style: TextStyle(color: kx.text2, fontSize: 13),
+                  ),
+                ),
+                if (q.isActive)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: kx.ok,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        decoration: BoxDecoration(
+          color: kx.panel2,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: kx.line2),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.pause_rounded, size: 15, color: kx.text),
+            const SizedBox(width: 5),
+            Text(
+              'Pause Queue',
+              style: TextStyle(
+                color: kx.text,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 15, color: kx.muted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopTable(
+    BuildContext context,
+    TaskProvider provider,
+    KaroxPalette kx,
+    List<DownloadTask> tasks,
+    DownloadTask? selected,
+  ) {
+    if (tasks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.download_for_offline_outlined,
+                size: 40, color: kx.muted),
+            const SizedBox(height: 10),
+            Text(
+              'Nothing here yet',
+              style: TextStyle(
+                color: kx.text,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Add a download link or paste links to start.',
+              style: TextStyle(color: kx.text2, fontSize: 13),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: kx.line)),
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 44),
+              Expanded(
+                  flex: 4,
+                  child: Text('Name',
+                      style: TextStyle(
+                          color: kx.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600))),
+              SizedBox(
+                  width: 82,
+                  child: Text('Size',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                          color: kx.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600))),
+              const SizedBox(width: 16),
+              Expanded(
+                  flex: 3,
+                  child: Text('Progress',
+                      style: TextStyle(
+                          color: kx.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600))),
+              SizedBox(
+                  width: 90,
+                  child: Text('Speed',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                          color: kx.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600))),
+              const SizedBox(width: 12),
+              SizedBox(
+                  width: 74,
+                  child: Text('Time left',
+                      style: TextStyle(
+                          color: kx.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600))),
+              SizedBox(
+                  width: 132,
+                  child: Text('Status',
+                      style: TextStyle(
+                          color: kx.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600))),
+              SizedBox(
+                  width: 96,
+                  child: Text('Queue',
+                      style: TextStyle(
+                          color: kx.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600))),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            itemCount: tasks.length,
+            separatorBuilder: (_, __) => Divider(height: 1, color: kx.line),
+            itemBuilder: (context, index) {
+              final task = tasks[index];
+              final isSelected = selected?.id == task.id;
+              final qName = provider.queueNameFor(task.queueId);
+              final pct = task.progressPercent;
+
+              return InkWell(
+                onTap: () => setState(() => _selectedTaskId = task.id),
+                onDoubleTap: () {
+                  setState(() => _selectedTaskId = task.id);
+                  showDialog<void>(
+                    context: context,
+                    builder: (_) => TaskStatusDialog(taskId: task.id),
+                  );
+                },
+                child: Container(
+                  color: isSelected ? kx.selected : Colors.transparent,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                  child: Row(
+                    children: [
+                      KaroxExtBadge(ext: task.extensionBadge),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 4,
+                        child: Text(
+                          task.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: kx.text,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 82,
+                        child: Text(
+                          task.totalBytes > 0 ? formatBytes(task.totalBytes) : '—',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: kx.text2, fontSize: 12.5),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 3,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: KaroxSegmentedBar(
+                                segments: task.segmentProgress,
+                                percent: pct,
+                                status: task.status,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              width: 36,
+                              child: Text(
+                                '${pct.round()}%',
+                                textAlign: TextAlign.right,
+                                style:
+                                    TextStyle(color: kx.text2, fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        width: 90,
+                        child: Text(
+                          task.status == TaskStatus.downloading &&
+                                  task.downloadSpeed > 0
+                              ? formatSpeed(task.downloadSpeed)
+                              : '',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: kx.text2, fontSize: 12.5),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 74,
+                        child: Text(
+                          task.etaString,
+                          style: TextStyle(color: kx.text2, fontSize: 12),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 132,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: KaroxStatusTag(task: task, queueName: qName),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          qName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: kx.text2, fontSize: 12.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMobile(
+    BuildContext context,
+    TaskProvider provider,
+    KaroxPalette kx,
+    List<DownloadTask> tasks,
+    int completedCount,
+  ) {
+    final chips = [
+      ('all', 'All'),
+      ('unf', 'Unfinished'),
+      ('fin', 'Finished'),
+      for (final q in provider.queues) ('queue:${q.id}', q.shortLabel),
+    ];
+
+    return Column(
+      children: [
+        // Filter chips bar
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            itemCount: chips.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (context, index) {
+              final item = chips[index];
+              final active = _category == item.$1;
+              return ChoiceChip(
+                label: Text(item.$2),
+                selected: active,
+                onSelected: (_) => setState(() => _category = item.$1),
+                backgroundColor: kx.panel,
+                selectedColor: kx.primaryTint,
+                labelStyle: TextStyle(
+                  color: active ? kx.accent : kx.text2,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+                side: BorderSide(color: active ? kx.accent : kx.line),
+              );
+            },
+          ),
+        ),
+        // Queue & Completed quick actions row
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            children: [
+              _buildStartQueueMenu(provider, kx),
+              const SizedBox(width: 8),
+              _buildPauseQueueMenu(provider, kx),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: completedCount > 0 ? kx.text : kx.muted,
+                  side: BorderSide(color: kx.line2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+                onPressed: completedCount > 0
+                    ? () => provider.deleteAllCompleted()
+                    : null,
+                icon: const Icon(Icons.check_circle_outline_rounded, size: 15),
+                label: const Text('Delete All Completed',
+                    style: TextStyle(fontSize: 12)),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: kx.text,
+                  side: BorderSide(color: kx.line2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => const BatchDownloadDialog(),
+                ),
+                icon: const Icon(Icons.playlist_add_rounded, size: 15),
+                label: const Text('Batch', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: tasks.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.download_for_offline_outlined,
+                          size: 42, color: kx.muted),
+                      const SizedBox(height: 10),
+                      Text(
+                        'No downloads yet',
+                        style: TextStyle(
+                          color: kx.text,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Tap + to start a new download',
+                        style: TextStyle(color: kx.text2, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
+                  itemCount: tasks.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final task = tasks[index];
+                    final pct = task.progressPercent;
+                    final qName = provider.queueNameFor(task.queueId);
+                    final isRunning = task.status == TaskStatus.downloading;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (_) => TaskStatusDialog(taskId: task.id),
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: kx.panel,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: kx.line),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                KaroxExtBadge(ext: task.extensionBadge),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    task.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: kx.text,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  icon: Icon(
+                                    isRunning
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded,
+                                    size: 20,
+                                    color: kx.accent,
+                                  ),
+                                  onPressed: task.status == TaskStatus.completed
+                                      ? null
+                                      : () => isRunning
+                                          ? provider.pauseTask(task.id)
+                                          : provider.resumeTask(task.id),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: KaroxSegmentedBar(
+                                    segments: task.segmentProgress,
+                                    percent: pct,
+                                    status: task.status,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${pct.round()}%',
+                                  style:
+                                      TextStyle(color: kx.text2, fontSize: 12),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                KaroxStatusTag(task: task, queueName: qName),
+                                const Spacer(),
+                                Text(
+                                  isRunning && task.downloadSpeed > 0
+                                      ? '${formatSpeed(task.downloadSpeed)} · ${formatBytes(task.totalBytes)}'
+                                      : task.totalBytes > 0
+                                          ? formatBytes(task.totalBytes)
+                                          : qName,
+                                  style:
+                                      TextStyle(color: kx.muted, fontSize: 11.5),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }

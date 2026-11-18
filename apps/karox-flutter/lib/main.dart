@@ -1,37 +1,14 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:window_manager/window_manager.dart';
 import 'core/theme.dart';
 import 'providers/task_provider.dart';
-import 'views/downloads_screen.dart';
+import 'views/karox_shell.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-    await windowManager.ensureInitialized();
-
-    const windowOptions = WindowOptions(
-      size: Size(1100, 720),
-      minimumSize: Size(880, 560),
-      center: true,
-      backgroundColor: Colors.transparent,
-      skipTaskbar: false,
-      title: 'KAROX - Modern Cross-Platform Download Manager',
-    );
-
-    windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.show();
-      await windowManager.focus();
-    });
-  }
-
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => TaskProvider()),
-      ],
+    ChangeNotifierProvider(
+      create: (_) => TaskProvider(),
       child: const KaroxApp(),
     ),
   );
@@ -42,11 +19,18 @@ class KaroxApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TaskProvider>();
     return MaterialApp(
       title: 'KAROX',
       debugShowCheckedModeBanner: false,
-      theme: KaroxTheme.darkTheme,
-      home: const DownloadsScreen(),
+      theme: KaroxTheme.lightTheme,
+      darkTheme: KaroxTheme.darkTheme,
+      themeMode: provider.themeMode,
+      builder: (context, child) => Directionality(
+        textDirection: provider.textDirection,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: const KaroxShell(),
     );
   }
 }

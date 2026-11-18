@@ -1,0 +1,302 @@
+name: KAROX Multi-Platform Builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Which build set to run: hybrid (Option 1) or native-flutter (Option 2) or all'
+        type: choice
+        options:
+          - all
+          - hybrid
+          - native-flutter
+        default: all
+      release_tag:
+        description: 'Draft GitHub Release tag to attach built binaries to (bypasses Actions artifact quota)'
+        type: string
+        default: 'karox-builds-1.0.1'
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-release:
+    name: Ensure draft release container
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create or reuse draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --repo "${{ github.repository }}" \
+              --draft \
+              --prerelease \
+              --title "KAROX Multi-Platform Builds ($TAG)" \
+              --notes "Automated multi-platform build outputs (Linux, macOS, Android, iOS)."
+          fi
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # OPTION 1: Desktop Linux & macOS (Full Redesign Electron App)
+  # ──────────────────────────────────────────────────────────────────────────
+  desktop-linux:
+    name: Option 1 / Desktop Linux (AppImage + DEB)
+    needs: prepare-release
+    if: inputs.mode == 'all' || inputs.mode == 'hybrid'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.8.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - name: Install Linux packaging deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes rpm squashfs-tools zsync zstd libarchive-tools
+      - name: Install JS deps
+        run: pnpm install --frozen-lockfile
+        env:
+          MOTRIX_SKIP_ENGINE_FETCH: '1'
+          MOTRIX_SKIP_ELECTRON_REBUILD: '1'
+      - name: Hydrate Electron & aria2
+        run: |
+          node node_modules/electron/install.js
+          pnpm run fetch:engine --platform linux --arch x64
+      - name: Build & Package Linux (AppImage + DEB)
+        run: |
+          pnpm run build:builtin
+          pnpm run build:native-host -- --platform linux --arch x64
+          pnpm run build:finalize-fs -- --platform linux --arch x64
+          pnpm run build:electron
+          pnpm run stage:electron -- --platform linux --arch x64
+          pnpm exec electron-builder --linux AppImage deb --x64 --publish never
+      - name: Upload Linux packages to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          shopt -s nullglob
+          files=(release/*.AppImage release/*.deb)
+          echo "Uploading: ${files[*]}"
+          gh release upload "$TAG" "${files[@]}" --repo "${{ github.repository }}" --clobber
+
+  desktop-macos:
+    name: Option 1 / Desktop macOS (DMG + ZIP)
+    needs: prepare-release
+    if: inputs.mode == 'all' || inputs.mode == 'hybrid'
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.8.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - name: Install JS deps
+        run: pnpm install --frozen-lockfile
+        env:
+          MOTRIX_SKIP_ENGINE_FETCH: '1'
+          MOTRIX_SKIP_ELECTRON_REBUILD: '1'
+      - name: Hydrate Electron & aria2
+        run: |
+          node node_modules/electron/install.js
+          pnpm run fetch:engine --platform darwin --arch arm64
+      - name: Build & Package macOS (DMG + ZIP)
+        run: |
+          pnpm run build:builtin
+          pnpm run build:native-host -- --platform darwin --arch arm64
+          pnpm run build:finalize-fs -- --platform darwin --arch arm64
+          pnpm run build:safari-bootstrap -- --arch arm64
+          pnpm run build:electron
+          pnpm run stage:electron -- --platform darwin --arch arm64
+          CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac dmg zip --arm64 --publish never
+      - name: Upload macOS packages to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          shopt -s nullglob
+          files=(release/*.dmg release/*-arm64.zip)
+          echo "Uploading: ${files[*]}"
+          gh release upload "$TAG" "${files[@]}" --repo "${{ github.repository }}" --clobber
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # ANDROID APK (Flutter 3 + Rust Core)
+  # ──────────────────────────────────────────────────────────────────────────
+  flutter-android:
+    name: Flutter + Rust / Android APK
+    needs: prepare-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build Rust karox-core for Android ABIs
+        working-directory: crates/karox-core
+        run: |
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \
+            -o ../../apps/karox-flutter/android/app/src/main/jniLibs \
+            build --release
+      - name: Build Android Release APK
+        working-directory: apps/karox-flutter
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk ../../KAROX-android-1.0.1.apk
+      - name: Upload Android APK to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$TAG" KAROX-android-1.0.1.apk --repo "${{ github.repository }}" --clobber
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # iOS UNSIGNED IPA (Flutter 3 + Rust Core staticlib)
+  # ──────────────────────────────────────────────────────────────────────────
+  flutter-ios:
+    name: Flutter + Rust / iOS Unsigned IPA
+    needs: prepare-release
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - name: Build Rust karox-core staticlib for iOS (arm64)
+        working-directory: crates/karox-core
+        run: |
+          cargo build --release --target aarch64-apple-ios
+          mkdir -p ../../apps/karox-flutter/ios/Frameworks
+          cp target/aarch64-apple-ios/release/libkarox_core.a ../../apps/karox-flutter/ios/Frameworks/libkarox_core.a
+          cat << 'EOF' > ../../apps/karox-flutter/ios/Flutter/KaroxCore.xcconfig
+          OTHER_LDFLAGS = $(inherited) -force_load $(PROJECT_DIR)/Frameworks/libkarox_core.a
+          EOF
+      - name: Build iOS App & Package Unsigned IPA
+        working-directory: apps/karox-flutter
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/KAROX.app
+          cd build/ios/ipa
+          zip -r -y ../../../../KAROX-ios-unsigned-1.0.1.ipa Payload
+      - name: Upload iOS IPA to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$TAG" KAROX-ios-unsigned-1.0.1.ipa --repo "${{ github.repository }}" --clobber
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # OPTION 2: Native Flutter + Rust Desktop (Linux & macOS)
+  # ──────────────────────────────────────────────────────────────────────────
+  flutter-linux:
+    name: Option 2 / Native Flutter + Rust Linux
+    needs: prepare-release
+    if: inputs.mode == 'all' || inputs.mode == 'native-flutter'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install GTK3 Linux desktop build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+      - name: Build Rust karox-core for Linux x64
+        working-directory: crates/karox-core
+        run: |
+          cargo build --release
+          mkdir -p ../../apps/karox-flutter/linux/libs
+          cp target/release/libkarox_core.so ../../apps/karox-flutter/linux/libs/libkarox_core.so
+      - name: Build Native Flutter Linux Bundle
+        working-directory: apps/karox-flutter
+        run: |
+          flutter pub get
+          flutter build linux --release
+          tar -czf ../../KAROX-native-linux-x64-1.0.1.tar.gz -C build/linux/x64/release/bundle .
+      - name: Upload Native Linux archive to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$TAG" KAROX-native-linux-x64-1.0.1.tar.gz --repo "${{ github.repository }}" --clobber
+
+  flutter-macos:
+    name: Option 2 / Native Flutter + Rust macOS
+    needs: prepare-release
+    if: inputs.mode == 'all' || inputs.mode == 'native-flutter'
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - name: Build Rust karox-core dylib for macOS
+        working-directory: crates/karox-core
+        run: cargo build --release --target aarch64-apple-darwin
+      - name: Build Native Flutter macOS App & DMG
+        working-directory: apps/karox-flutter
+        run: |
+          flutter pub get
+          flutter build macos --release
+          APP_PATH="build/macos/Build/Products/Release/karox_app.app"
+          mkdir -p "$APP_PATH/Contents/Frameworks"
+          cp ../../crates/karox-core/target/aarch64-apple-darwin/release/libkarox_core.dylib "$APP_PATH/Contents/Frameworks/libkarox_core.dylib"
+          install_name_tool -id "@rpath/libkarox_core.dylib" "$APP_PATH/Contents/Frameworks/libkarox_core.dylib"
+          mkdir -p dist-macos
+          cp -R "$APP_PATH" dist-macos/KAROX.app
+          hdiutil create -volname "KAROX" -srcfolder dist-macos -ov -format UDZO ../../KAROX-native-macos-arm64-1.0.1.dmg
+          cd dist-macos && zip -r -y ../../../KAROX-native-macos-arm64-1.0.1.zip KAROX.app
+      - name: Upload Native macOS DMG & ZIP to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$TAG" KAROX-native-macos-arm64-1.0.1.dmg KAROX-native-macos-arm64-1.0.1.zip --repo "${{ github.repository }}" --clobber
