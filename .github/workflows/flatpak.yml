@@ -144,7 +144,7 @@ jobs:
             --output-dir "${{ runner.temp }}/flatpak-host-companion"
 
       - name: Upload x86_64 Flatpak host companion
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flatpak-host-companion-x86_64
           path: ${{ runner.temp }}/flatpak-host-companion/Motrix-Native-Host-0.0.0-ci-linux-x64.tar.gz
@@ -228,7 +228,7 @@ jobs:
           node scripts/prepare-flatpak-project.mjs "${args[@]}"
 
       - name: Upload prepared Flatpak source
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flatpak-source
           path: |
@@ -489,7 +489,7 @@ jobs:
             "flatpak-release/KAROX-${RELEASE_VERSION}-${FLATPAK_ARCH}.flatpak"
 
       - name: Upload verified Flatpak release bundle
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flatpak-release-${{ matrix.electron_arch }}
           path: flatpak-release/*.flatpak
