@@ -1,0 +1,59 @@
+KAROX
+Copyright (c) 2026-present Karo (https://github.com/Karo-02)
+
+Official Repository: https://github.com/Karo-02/KAROX
+
+================================================================================
+1. COPYRIGHT AND LICENSING
+================================================================================
+
+KAROX is an open-source multiplatform download manager and queue scheduler
+created and maintained by Karo (https://github.com/Karo-02).
+
+1.1 Application & Derived Components (MIT License)
+The KAROX desktop application (Electron), Node/Web server, shared core/UI,
+companion native host, and browser extension (@karox/extension) include work
+derived from Motrix (Copyright (c) 2018-present Dr_rOot) and are distributed
+under the MIT License. See the root `LICENSE` file for full MIT terms.
+
+1.2 Original KAROX Subsystems (Dual-Licensed: MIT OR Apache-2.0)
+Original native components created specifically for KAROX — including:
+  - `crates/karox-core/` (Rust download & queue scheduler engine core)
+  - `apps/karox-flutter/` (Multiplatform Flutter client for Android, iOS,
+    macOS, Linux, and Windows)
+are dual-licensed under the MIT License (`LICENSE`) or the Apache License,
+Version 2.0 (`LICENSE-APACHE`), at your option.
+
+1.3 Contributions
+All contributions submitted to KAROX are governed by the Developer Certificate
+of Origin (DCO) 1.1 and the inbound-equals-outbound licensing terms documented in
+`CONTRIBUTING.md`.
+
+================================================================================
+2. TRADEMARKS AND BRAND IDENTITY
+================================================================================
+
+Neither the MIT License nor the Apache License 2.0 grants permission to use the
+trade names, trademarks, service marks, logos, product names, or visual brand
+assets of KAROX or its author (`Karo`), including without limitation the name
+"KAROX", `karox://`, `com.karox.app`, and the KAROX application icons, except as
+required for reasonable and customary attribution in describing the origin of
+the Work and reproducing this NOTICE file.
+
+If you distribute a modified version or fork of this software, you must change
+the product name, application identifiers, and icon assets so end users are not
+misled into believing your build is an official release by Karo. See
+`TRADEMARKS.md` for the complete brand usage policy.
+
+================================================================================
+3. THIRD-PARTY SOFTWARE AND ASSETS
+================================================================================
+
+This software bundles or incorporates third-party open-source packages and
+external assets that remain subject to their own respective licenses (including
+aria2 under GPL-2.0-or-later with OpenSSL exception, Electron/Chromium, Rust
+crates, and proprietary font/trademark assets). They are NOT relicensed under
+KAROX's MIT or Apache-2.0 terms.
+
+Consult `THIRD_PARTY_NOTICES.md` and `THIRD_PARTY_LICENSES/` for the complete
+inventory, copyright notices, and full license texts of third-party software.

@@ -45,6 +45,22 @@
   ],
   "extraResources": [
     {
+      "from": "./LICENSE",
+      "to": "./LICENSE"
+    },
+    {
+      "from": "./LICENSE-APACHE",
+      "to": "./LICENSE-APACHE"
+    },
+    {
+      "from": "./NOTICE",
+      "to": "./NOTICE"
+    },
+    {
+      "from": "./TRADEMARKS.md",
+      "to": "./TRADEMARKS.md"
+    },
+    {
       "from": "./THIRD_PARTY_NOTICES.md",
       "to": "./THIRD_PARTY_NOTICES.md"
     },

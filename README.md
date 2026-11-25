@@ -189,25 +189,31 @@ KAROX is built with full backward compatibility in mind. On its very first run, 
 
 ---
 
-## 🤝 Contributing
+## 🤝 Contributing & Governance
 
 Contributions, bug reports, and suggestions are welcome!
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
 
-Please review [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before submitting.
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feat/my-feature`)
+3. Commit your changes using Conventional Commits and DCO sign-off (`git commit -s -m 'feat: add amazing feature'`)
+4. Push to the branch (`git push origin feat/my-feature`)
+5. Open a Pull Request targeting `main`
+
+Please review our community and legal policies before contributing:
+- **[Contributing Guide & DCO 1.1](CONTRIBUTING.md)** — architecture boundaries, quality gates, and contributor sign-off terms
+- **[Code of Conduct](CODE_OF_CONDUCT.md)** — community participation standards
+- **[Security Policy](SECURITY.md)** — private vulnerability disclosure process
+- **[Support Guide](SUPPORT.md)** — troubleshooting channels and issue triage
+- **[Changelog](CHANGELOG.md)** — release history and notable updates
 
 ---
 
-## 📄 License & Acknowledgments
+## 📄 Legal, Copyright & Licenses
 
-KAROX is open-source software licensed under the [MIT License](LICENSE).
-
-- **Creator & Lead Maintainer**: [Karo](https://github.com/Karo-02)
-- **Foundation**: Built upon the open-source Motrix project by Dr_rOot.
-- **Engine Core**: Powered by the high-performance [aria2](https://github.com/aria2/aria2) utility.
-
-Third-party dependencies and notices are detailed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Copyright Holder & Creator**: **Copyright © 2026-present [Karo](https://github.com/Karo-02)**
+- **Application License**: The KAROX desktop application, Node/Web server, shared core/UI, native host, and browser extension are licensed under the **[MIT License](LICENSE)**.
+- **Original Native Subsystems (`crates/karox-core`, `apps/karox-flutter`)**: Dual-licensed under **`MIT OR Apache-2.0`** ([MIT License](LICENSE) / [Apache License 2.0](LICENSE-APACHE)) at your option, providing explicit copyright, patent grant, trademark protection, and liability disclaimers.
+- **Brand & Trademark Policy**: The `KAROX` name, wordmark, logos, and official package identifiers are governed by **[TRADEMARKS.md](TRADEMARKS.md)**.
+- **Legal Notices & Attributions**: Complete attribution and licensing hierarchy are documented in **[NOTICE](NOTICE)**.
+- **Upstream Foundation**: Built upon the open-source Motrix project (`Copyright 2018-present Dr_rOot`) and powered by [aria2](https://github.com/aria2/aria2).
+- **Third-Party Compliance**: Bundled engines, fonts, brand artwork, Rust crates, and npm runtime notices are inventoried in **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** and **`THIRD_PARTY_LICENSES/`**.

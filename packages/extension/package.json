@@ -3,6 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "description": "KAROX browser extension for Chrome, Microsoft Edge, and Firefox (Manifest V3)",
+  "license": "MIT",
+  "author": {
+    "name": "Karo",
+    "url": "https://github.com/Karo-02"
+  },
+  "homepage": "https://github.com/Karo-02/KAROX",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Karo-02/KAROX.git",
+    "directory": "packages/extension"
+  },
   "type": "module",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"

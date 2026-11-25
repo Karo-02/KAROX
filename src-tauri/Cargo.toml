@@ -2,7 +2,10 @@
 name = "karox"
 version = "1.0.1"
 description = "KAROX Download Manager"
-authors = ["Karo"]
+authors = ["Karo <https://github.com/Karo-02>"]
+license = "MIT"
+repository = "https://github.com/Karo-02/KAROX"
+homepage = "https://github.com/Karo-02/KAROX"
 edition = "2024"
 rust-version = "1.90"
 

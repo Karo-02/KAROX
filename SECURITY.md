@@ -4,13 +4,13 @@ English | [简体中文](SECURITY.zh-CN.md)
 
 ## Supported Versions
 
-KAROX provides security fixes for the latest published KAROX v2 release. Older v2 prereleases and the frozen legacy v1 line are not routinely supported; users should reproduce an issue on the latest release before reporting it when possible.
+KAROX provides security fixes for the latest published KAROX `1.x` release (`main` branch). Older prereleases and the frozen legacy Motrix `v1` branch (`master`) are not routinely supported; users should reproduce an issue on the latest release before reporting it when possible.
 
 | Version | Supported |
 | --- | --- |
-| Latest published KAROX v2 release | Yes |
-| Older KAROX v2 prereleases | No |
-| Legacy Motrix v1 releases (the upstream project) | No |
+| Latest published KAROX `1.x` release (`main`) | Yes |
+| Older KAROX releases / prereleases | No |
+| Legacy Motrix `v1` releases (`master`) | No |
 
 ## Reporting a Vulnerability
 

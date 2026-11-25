@@ -77,19 +77,17 @@ docker compose exec server karox-admin pairing approve ABCD-EFGH
 可用。详见[从 Motrix 迁移](docs/migrate-from-motrix.zh-CN.md)；Docker 部署请见
 [从 Motrix Server 迁移](docs/docker-server.zh-CN.md#从-motrix-server-迁移)。
 
-## 参与贡献
+## 参与贡献与社区治理
 
-提交 Issue 或 Pull Request 前，请阅读 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)。
-安全问题请按 [SECURITY.zh-CN.md](SECURITY.zh-CN.md) 私下报告。参与项目须遵守
-[行为准则](CODE_OF_CONDUCT.zh-CN.md)。
+提交 Issue 或 Pull Request 前，请阅读 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)（含 **DCO 1.1 开发者原创声明**）以及我们的社区规范：
+- 安全问题请按 [SECURITY.zh-CN.md](SECURITY.zh-CN.md) 私下报告；
+- 一般支持问题与版本记录见 [SUPPORT.md](SUPPORT.md) 与 [CHANGELOG.md](CHANGELOG.md)；
+- 参与项目须遵守[行为准则](CODE_OF_CONDUCT.zh-CN.md)。
 
-## 许可证
+## 版权、商标与许可证
 
-KAROX 采用 [MIT 许可证](LICENSE)发布。
-
-Copyright 2018-present Dr_rOot (Motrix)
-
-Copyright 2026-present [Karo](https://github.com/Karo-02)
-
-基于 Dr_rOot 的 Motrix（Based on Motrix by Dr_rOot）。不受 MIT 许可覆盖的第三方
-素材见 [THIRD_PARTY_NOTICES.zh-CN.md](THIRD_PARTY_NOTICES.zh-CN.md)。
+- **版权声明**：Copyright © 2026-present [Karo](https://github.com/Karo-02) · Copyright © 2018-present Dr_rOot (Motrix)
+- **桌面端、服务端与扩展代码**：采用 [MIT 许可证](LICENSE)发布（完整法律声明见 [NOTICE](NOTICE)）。
+- **KAROX 原生原创子系统（`crates/karox-core` 与 `apps/karox-flutter`）**：适用 **`MIT OR Apache-2.0`** 双重许可（[MIT 许可证](LICENSE) / [Apache 2.0 许可证](LICENSE-APACHE)），包含完整的版权、专利、商标保护与免责条款。
+- **品牌与商标规范**：`KAROX` 名称、徽标与官方标识受 [TRADEMARKS.md](TRADEMARKS.md) 保护。
+- **第三方许可合规**：基于 Dr_rOot 的 Motrix（Based on Motrix by Dr_rOot）；不受 MIT/Apache 许可覆盖的第三方素材及依赖见 [THIRD_PARTY_NOTICES.zh-CN.md](THIRD_PARTY_NOTICES.zh-CN.md)。

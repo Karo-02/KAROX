@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "KAROX extension protocol (karox/* JSON-RPC methods) layered on MDXP: method constants, zod schemas, error helpers and test vectors",
   "license": "MIT",
+  "author": {
+    "name": "Karo",
+    "url": "https://github.com/Karo-02"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Karo-02/KAROX.git",
+    "directory": "packages/bridge-protocol"
+  },
   "private": true,
   "type": "module",
   "sideEffects": false,

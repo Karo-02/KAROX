@@ -130,9 +130,24 @@ cargo test --manifest-path packages/native-host/Cargo.toml --locked --all-target
 ## 提交 Pull Request
 
 - 目标分支使用 `main`，关联对应 Issue，并说明问题以及选择当前方案的原因。
-- 完整填写 Pull Request 模板，包括准确的验证命令、环境和结果。
+- 完整填写 [Pull Request 模板](.github/PULL_REQUEST_TEMPLATE.md)，包括准确的验证命令、环境和结果。
 - 可见界面发生变化时，请提供截图或录屏。
 - 生成文件和依赖改动应仅限于当前 Pull Request 所需范围。
 - 使用后续 Commit 响应评审意见；维护者通常会在合并功能 Pull Request 时采用压缩合并（squash merge）。
 
-贡献内容按照项目的 [MIT License](LICENSE) 接受。第三方资源可能适用其他条款，详情请参阅 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+## 许可证与开发者原创声明（DCO）
+
+本仓库采用 **Inbound = Outbound（传入即传出）** 贡献许可模式：
+
+- 对核心 Electron / Server / 浏览器扩展代码的贡献均依据仓库根目录的 [MIT License](LICENSE) 授权。
+- 对 KAROX 原生原创子系统（`crates/karox-core/` 与 `apps/karox-flutter/`）的贡献适用 **`MIT OR Apache-2.0`** 双重许可（见 [LICENSE](LICENSE) 与 [LICENSE-APACHE](LICENSE-APACHE)）。
+- 品牌名称、图标与商标规范请参阅 [TRADEMARKS.md](TRADEMARKS.md)，版权与归属声明位于 [NOTICE](NOTICE)，第三方资产及依赖条款记录于 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+提交 Pull Request 即表示你同意 **Developer Certificate of Origin (DCO) 1.1**（<https://developercertificate.org/>）并确认：
+
+1. 该贡献全部或部分由你创作，你有权按照本仓库声明的开源许可证提交；或
+2. 该贡献基于受兼容开源许可证约束的既有作品修改而来，且你有权根据该许可证按本仓库的许可证条款提交修改后的作品；或
+3. 该贡献由符合上述（1）或（2）条款的他人直接提供给你，且你未作篡改。
+4. 你理解并同意本项目及你的贡献属于公开信息，相关提交记录（含作者元数据与签署信息）将被永久保留，并可依据项目所声明的开源许可证进行再分发。
+
+请使用 `git commit -s` 对提交进行签署（自动附带 `Signed-off-by: Your Name <your.email@example.com>`）。

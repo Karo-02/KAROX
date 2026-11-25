@@ -2,8 +2,12 @@
 name = "karox-core"
 version = "1.0.1"
 edition = "2021"
-authors = ["Karo"]
+authors = ["Karo <https://github.com/Karo-02>"]
 description = "High-performance cross-platform download engine and queue scheduler core for KAROX"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Karo-02/KAROX"
+homepage = "https://github.com/Karo-02/KAROX"
+readme = "../../README.md"
 
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]

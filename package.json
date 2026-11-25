@@ -12,6 +12,13 @@
     "url": "https://github.com/Karo-02"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Karo-02/KAROX.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Karo-02/KAROX/issues"
+  },
   "main": "dist/main/index.cjs",
   "private": true,
   "scripts": {

@@ -130,9 +130,24 @@ Review the final diff, run `git diff --check`, and record the exact commands and
 ## Submit a Pull Request
 
 - Target `main`, link the related issue, and explain both the problem and the chosen solution.
-- Complete the pull request template, including the exact validation commands, environments, and results.
+- Complete the [pull request template](.github/PULL_REQUEST_TEMPLATE.md), including the exact validation commands, environments, and results.
 - Include screenshots or recordings for visible interface changes.
 - Keep generated files and dependency changes limited to what the pull request requires.
 - Address review feedback with follow-up commits. Maintainers normally squash feature pull requests when merging.
 
-Contributions are accepted under the repository's [MIT License](LICENSE). Third-party assets may have different terms documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Licensing & Developer Certificate of Origin (DCO)
+
+Contributions are accepted under an **inbound = outbound** licensing model:
+
+- Contributions to the core Electron/Server/Extension codebase are licensed under the repository's [MIT License](LICENSE).
+- Contributions to dual-licensed original KAROX subsystems (`crates/karox-core/` and `apps/karox-flutter/`) are licensed under **`MIT OR Apache-2.0`** ([LICENSE](LICENSE) / [LICENSE-APACHE](LICENSE-APACHE)).
+- Product branding, icons, and trademarks are governed by [TRADEMARKS.md](TRADEMARKS.md), attribution notices are documented in [NOTICE](NOTICE), and third-party license terms are tracked in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+By submitting a pull request, you agree to the **Developer Certificate of Origin (DCO) Version 1.1** (<https://developercertificate.org/>) and certify that:
+
+1. The contribution was created in whole or in part by you and you have the right to submit it under the open-source license(s) indicated in the file; or
+2. The contribution is based upon previous work covered under a compatible open-source license and you have the right under that license to submit the modified work under the repository's license(s); or
+3. The contribution was provided directly to you by someone who certified (1) or (2), and you have not modified it.
+4. You understand and agree that this project and the contribution are public and that a record of the contribution (including your commit metadata and sign-off) is maintained indefinitely and may be redistributed consistently with this project's licenses.
+
+Sign off your commits with `git commit -s` (adding `Signed-off-by: Your Name <your.email@example.com>`).
