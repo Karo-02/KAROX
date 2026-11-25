@@ -25,7 +25,7 @@ path = "src/bin/motrix-flatpak-native-host.rs"
 [dependencies]
 base64 = "0.22"
 hkdf = "0.12"
-hmac = "0.12"
+hmac = "0.13"
 home = "0.5"
 humantime = "2"
 serde = { version = "1", features = ["derive"] }
