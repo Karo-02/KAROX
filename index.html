@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style id="motrix-theme-bootstrap">
+      html,
+      body {
+        background: #ecedf0;
+        color: #111215;
+        color-scheme: light;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #0e0f11;
+          color: #f2f3f5;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Karox</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/renderer/index.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>KAROX tray icon</title>
+  <!-- Single-colour tray glyph on a 32-unit pixel grid. Shapes are fills only
+       (no strokes) so the artwork can be recoloured, used as a macOS template
+       image, and embedded by the tray speedometer. -->
+  <g id="glyph" fill="#000000">
+    <rect x="2" y="9" width="3" height="21" rx="1.5"/>
+    <rect x="7" y="2" width="3" height="28" rx="1.5"/>
+    <path d="M21.88 2.88L10.88 13.88A3 3 0 0 0 10.88 18.12L21.88 29.12A3 3 0 0 0 26.12 24.88L17.24 16L26.12 7.12A3 3 0 0 0 21.88 2.88Z"/>
+  </g>
+</svg>

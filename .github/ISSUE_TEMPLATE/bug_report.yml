@@ -1,0 +1,81 @@
+name: Bug Report
+description: Report a reproducible defect in KAROX desktop, server, mobile client, or extension
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue in **KAROX**. Please fill in all fields accurately so we can reproduce and resolve the defect quickly.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Target
+      description: Which KAROX application or package are you experiencing this issue on?
+      options:
+        - Windows (Desktop Installer / Portable)
+        - macOS (Apple Silicon / Intel)
+        - Linux (AppImage / DEB / RPM / Pacman / Flatpak / Snap)
+        - Android (APK)
+        - iOS (IPA)
+        - Docker / NAS Web Server
+        - Browser Extension (Chrome / Edge / Firefox)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: KAROX Version
+      description: Found in Settings -> About KAROX or your extension diagnostics page.
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: Operating System & Architecture
+      placeholder: "e.g. Windows 11 24H2 (x64), macOS 15 (arm64), Ubuntu 24.04"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal numbered steps required to trigger the issue.
+      placeholder: |
+        1. Open KAROX and navigate to '...'
+        2. Click '...'
+        3. Observe error / unexpected UI behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Screenshots
+      description: Paste sanitized logs or attach screenshots. IMPORTANT — remove any passwords, operator tokens, RPC secrets, or private URLs before posting!
+      render: shell
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: I searched existing open and closed issues to make sure this is not a duplicate.
+          required: true
+        - label: I confirmed this is not a security vulnerability (security issues must be reported privately via Security Advisories).
+          required: true
+        - label: I redacted all private credentials, tokens, and personal file paths from logs/screenshots.
+          required: true

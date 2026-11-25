@@ -1,0 +1,118 @@
+import '@testing-library/jest-dom/vitest'
+import '@renderer/lib/i18n'
+import {
+  DEFAULT_QUEUE_CONFIG,
+  MAIN_QUEUE_ID,
+} from '@shared/schemas/download-queue'
+import { TaskType } from '@shared/types/task'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  FilterSearchPanel,
+  type FilterSearchPanelProps,
+} from './filter-search-panel'
+
+const typeCounts = {
+  [TaskType.Http]: 2,
+  [TaskType.Magnet]: 1,
+  [TaskType.Bt]: 1,
+  [TaskType.Ftp]: 0,
+  [TaskType.Metalink]: 0,
+}
+
+function setup(props: Partial<FilterSearchPanelProps> = {}) {
+  const onTypesChange = vi.fn()
+  render(
+    <FilterSearchPanel
+      types={[]}
+      onTypesChange={onTypesChange}
+      typeCounts={typeCounts}
+      {...props}
+    />
+  )
+  return { onTypesChange, user: userEvent.setup() }
+}
+
+describe('FilterSearchPanel', () => {
+  it('adds and removes types without replacing the other selected types', async () => {
+    const { user, onTypesChange } = setup({
+      types: [TaskType.Bt, TaskType.Http],
+    })
+    await user.click(screen.getByRole('button', { name: /HTTP/i }))
+    expect(onTypesChange).toHaveBeenLastCalledWith([TaskType.Bt])
+    await user.click(screen.getByRole('button', { name: /Magnet/i }))
+    expect(onTypesChange).toHaveBeenLastCalledWith([
+      TaskType.Bt,
+      TaskType.Http,
+      TaskType.Magnet,
+    ])
+  })
+  it('disables unavailable unselected types but permits clearing a selected zero-count type', async () => {
+    const { user, onTypesChange } = setup({ types: [TaskType.Ftp] })
+    expect(screen.getByRole('button', { name: /Metalink/i })).toBeDisabled()
+    const ftp = screen.getByRole('button', { name: /FTP/i })
+    expect(ftp).toBeEnabled()
+    expect(ftp).toHaveAttribute('aria-pressed', 'true')
+    await user.click(ftp)
+    expect(onTypesChange).toHaveBeenCalledWith([])
+  })
+  it('resets all type filters', async () => {
+    const { user, onTypesChange } = setup({
+      types: [TaskType.Http, TaskType.Bt],
+    })
+    await user.click(screen.getByRole('button', { name: 'Reset filters' }))
+    expect(onTypesChange).toHaveBeenCalledWith([])
+  })
+
+  describe('queue chips', () => {
+    const queues = [
+      { id: MAIN_QUEUE_ID, config: DEFAULT_QUEUE_CONFIG },
+      { id: 'night', config: { ...DEFAULT_QUEUE_CONFIG, name: 'Night run' } },
+      { id: 'idle', config: { ...DEFAULT_QUEUE_CONFIG, name: 'Idle' } },
+    ]
+    const queueCounts = new Map([
+      [MAIN_QUEUE_ID, 3],
+      ['night', 2],
+    ])
+
+    it('hides the row unless more than one queue exists', () => {
+      setup({
+        queues: [queues[0]],
+        onQueueChange: vi.fn(),
+        queueCounts,
+      })
+      expect(screen.queryByText('Queue')).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /Main queue/ })
+      ).not.toBeInTheDocument()
+    })
+
+    it('lists localized queue names with counts and toggles the selection', async () => {
+      const onQueueChange = vi.fn()
+      const { user } = setup({ queues, onQueueChange, queueCounts })
+      const main = screen.getByRole('button', { name: /Main queue/ })
+      expect(main).toHaveTextContent('3')
+      expect(
+        screen.getByRole('button', { name: /Night run/ })
+      ).toHaveTextContent('2')
+      await user.click(screen.getByRole('button', { name: /Night run/ }))
+      expect(onQueueChange).toHaveBeenLastCalledWith('night')
+    })
+
+    it('clears the selected queue and disables empty unselected queues', async () => {
+      const onQueueChange = vi.fn()
+      const { user } = setup({
+        queues,
+        queueId: 'night',
+        onQueueChange,
+        queueCounts,
+      })
+      const night = screen.getByRole('button', { name: /Night run/ })
+      expect(night).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('button', { name: /Idle/ })).toBeDisabled()
+      await user.click(night)
+      expect(onQueueChange).toHaveBeenLastCalledWith(null)
+    })
+  })
+})

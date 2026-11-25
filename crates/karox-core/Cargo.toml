@@ -1,0 +1,29 @@
+[package]
+name = "karox-core"
+version = "1.0.0"
+edition = "2021"
+authors = ["Karo <https://github.com/Karo-02>"]
+description = "High-performance cross-platform download engine and queue scheduler core for KAROX"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Karo-02/KAROX"
+homepage = "https://github.com/Karo-02/KAROX"
+readme = "../../README.md"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync", "time", "net"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json", "gzip", "deflate"] }
+futures = "0.3"
+anyhow = "1.0"
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio-test = "0.4"

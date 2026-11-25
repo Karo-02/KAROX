@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/Karo-02/KAROX/security/advisories/new
+    about: Never disclose security flaws publicly. Submit privately via GitHub Security Advisories.
+  - name: Ask a Question / Support / Discussion
+    url: https://github.com/Karo-02/KAROX/discussions
+    about: Use GitHub Discussions for usage help, NAS setup questions, and general ideas.

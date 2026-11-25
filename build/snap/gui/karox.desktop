@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=KAROX
+GenericName=Download Manager
+Comment=Full-featured download manager
+Keywords=download;bittorrent;magnet;aria2;
+Exec=karox %U
+Terminal=false
+Type=Application
+Icon=${SNAP}/meta/gui/icon.png
+StartupWMClass=KAROX
+Categories=Network;FileTransfer;P2P;
+MimeType=application/x-bittorrent;x-scheme-handler/magnet;x-scheme-handler/karox;
+X-GNOME-UsesNotifications=true

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>KAROX torrent file</title>
+  <!-- KAROX .torrent document icon, master artwork (renders 48 px and larger).
+       A graphite page with a folded corner keeps it distinct from the
+       application tile; the accent magnet with data streaks falling into it
+       marks BitTorrent and magnet content. Small sizes use
+       karox-torrent-small.svg. -->
+  <defs>
+    <linearGradient id="page-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232838"/>
+      <stop offset="1" stop-color="#0C0E15"/>
+    </linearGradient>
+    <linearGradient id="fold-fill" x1="632" y1="92" x2="832" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4A5370"/>
+      <stop offset="1" stop-color="#2B3144"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="512" cy="560" r="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".2"/>
+      <stop offset=".25" stop-color="#FFFFFF" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="380" y1="400" x2="660" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <linearGradient id="stream" x1="0" y1="250" x2="0" y2="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <linearGradient id="pole" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F8FF"/>
+      <stop offset="1" stop-color="#C9D6EA"/>
+    </linearGradient>
+    <path id="page" d="M256 92H632L832 292V868A64 64 0 0 1 768 932H256A64 64 0 0 1 192 868V156A64 64 0 0 1 256 92Z"/>
+    <clipPath id="page-clip">
+      <use href="#page"/>
+    </clipPath>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="fold-shadow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <g id="magnet">
+      <path d="M472 262V600M512 302V600M552 342V600" stroke="url(#stream)" stroke-width="24" stroke-linecap="round"/>
+      <path d="M400 470V600A112 112 0 0 0 624 600V470" fill="none" stroke="url(#accent)" stroke-width="88"/>
+      <rect x="356" y="398" width="88" height="72" fill="url(#pole)"/>
+      <rect x="580" y="398" width="88" height="72" fill="url(#pole)"/>
+    </g>
+  </defs>
+  <use href="#page" fill="#000000" fill-opacity=".45" transform="translate(0 10)" filter="url(#shadow)"/>
+  <use href="#page" fill="url(#page-fill)"/>
+  <g clip-path="url(#page-clip)">
+    <rect width="1024" height="1024" fill="url(#halo)"/>
+    <use href="#page" fill="none" stroke="url(#rim)" stroke-width="5"/>
+    <path d="M632 92V244A48 48 0 0 0 680 292H832Z" fill="#000000" fill-opacity=".5" transform="translate(-6 14)" filter="url(#fold-shadow)"/>
+  </g>
+  <path d="M632 92V244A48 48 0 0 0 680 292H832Z" fill="url(#fold-fill)"/>
+  <use href="#magnet" opacity=".5" filter="url(#glow)"/>
+  <use href="#magnet"/>
+</svg>

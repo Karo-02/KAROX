@@ -1,0 +1,27 @@
+# Default repository ownership
+* @Karo-02
+
+# Licensing, copyright, legal notices, security, and governance
+/LICENSE @Karo-02
+/LICENSE-APACHE @Karo-02
+/NOTICE @Karo-02
+/TRADEMARKS.md @Karo-02
+/SECURITY.md @Karo-02
+/SECURITY.zh-CN.md @Karo-02
+/CONTRIBUTING.md @Karo-02
+/CONTRIBUTING.zh-CN.md @Karo-02
+/CODE_OF_CONDUCT.md @Karo-02
+/THIRD_PARTY_NOTICES.md @Karo-02
+/THIRD_PARTY_NOTICES.zh-CN.md @Karo-02
+/THIRD_PARTY_LICENSES/ @Karo-02
+
+# Release automation, signing configuration, and packaging contracts
+/.github/ @Karo-02
+/electron-builder.json @Karo-02
+/electron-builder.signing.json @Karo-02
+/scripts/ @Karo-02
+
+# Original KAROX native subsystems and brand identity
+/src/shared/brand.ts @Karo-02
+/crates/karox-core/ @Karo-02
+/apps/karox-flutter/ @Karo-02

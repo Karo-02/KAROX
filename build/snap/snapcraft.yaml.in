@@ -1,0 +1,82 @@
+name: karox
+title: KAROX
+summary: Full-featured download manager
+description: |
+  KAROX is a full-featured download manager that supports HTTP, FTP,
+  BitTorrent, Magnet, and Metalink downloads. It is based on Motrix.
+license: MIT
+website: https://github.com/Karo-02/KAROX
+source-code: https://github.com/Karo-02/KAROX
+issues: https://github.com/Karo-02/KAROX/issues
+version: '@KAROX_VERSION@'
+base: core24
+grade: stable
+confinement: strict
+assumes:
+  - snapd2.46
+
+platforms:
+  @SNAP_ARCH@:
+    build-on:
+      - @SNAP_ARCH@
+    build-for:
+      - @SNAP_ARCH@
+
+plugs:
+  browser-support:
+    interface: browser-support
+    allow-sandbox: false
+  browser-native-messaging:
+    interface: personal-files
+    write:
+      - $HOME/.config/google-chrome/NativeMessagingHosts/app.motrix.bridge.json
+      - $HOME/.config/microsoft-edge/NativeMessagingHosts/app.motrix.bridge.json
+      - $HOME/.mozilla/native-messaging-hosts/app.motrix.bridge.json
+      - $HOME/.config/google-chrome/NativeMessagingHosts/app.karox.bridge.json
+      - $HOME/.config/microsoft-edge/NativeMessagingHosts/app.karox.bridge.json
+      - $HOME/.mozilla/native-messaging-hosts/app.karox.bridge.json
+
+apps:
+  karox:
+    command: app/karox --no-sandbox
+    extensions:
+      - gnome
+    environment:
+      KAROX_BRIDGE_DATA_DIR: $SNAP_USER_COMMON/bridge
+      TMPDIR: $XDG_RUNTIME_DIR
+    plugs:
+      - audio-playback
+      - browser-native-messaging
+      - browser-support
+      - home
+      - network
+      - network-bind
+      - removable-media
+      - screen-inhibit-control
+      - unity7
+  native-host:
+    command: app/resources/bin/motrix-native-host
+    environment:
+      MOTRIX_BRIDGE_DATA_DIR: $SNAP_USER_COMMON/bridge
+    plugs:
+      - desktop
+      - network
+
+parts:
+  karox:
+    plugin: nil
+    source: app
+    override-build: |
+      craftctl default
+      mkdir -p "$CRAFT_PART_INSTALL/app"
+      cp --archive "$CRAFT_PART_SRC"/. "$CRAFT_PART_INSTALL/app/"
+    stage-packages:
+      - libayatana-appindicator3-1
+      - libnspr4
+      - libnss3
+      - libnotify4
+      - libsecret-1-0
+      - libxss1
+      - util-linux
+    prime:
+      - -app/chrome-sandbox

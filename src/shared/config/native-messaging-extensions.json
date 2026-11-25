@@ -1,0 +1,11 @@
+{
+  "chromium": [
+    "lggbokfckofcgjndaboioakcmincinpo",
+    "efcflljngohddnmfmebiamigoikmdfbf"
+  ],
+  "firefox": [
+    "motrix-extension@motrix.app",
+    "karox-extension@karo-02.github.io"
+  ],
+  "safari": ["app.motrix.safari.extension"]
+}

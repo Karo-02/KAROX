@@ -1,0 +1,56 @@
+name: Feature Request
+description: Propose a new capability, UI enhancement, or platform improvement for KAROX
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a focused enhancement for **KAROX**. For broad questions or workflow brainstorming, consider starting in [GitHub Discussions](https://github.com/Karo-02/KAROX/discussions).
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Component
+      options:
+        - Desktop App (Windows / macOS / Linux)
+        - Download Engine & Queue Scheduler
+        - Mobile Clients (Android / iOS)
+        - Browser Extension
+        - Docker / NAS Web Server
+        - Plugins & Integration
+        - Documentation / Translations
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What limitation, workflow friction, or missing capability are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this feature working, including UI, CLI, or configuration details.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Optional — any workarounds or alternative designs you considered.
+
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Contribution Alignment
+      options:
+        - label: I searched existing issues and discussions for similar requests.
+          required: true
+        - label: I understand accepted contributions are subject to KAROX's open-source licenses (`LICENSE` / `LICENSE-APACHE`) and DCO.
+          required: true

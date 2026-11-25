@@ -1,0 +1,32 @@
+# Reviewed gitleaks allowlist. Each entry is one exact finding fingerprint
+# (commit:file:rule:line) that was reviewed and judged safe. No directory or
+# glob patterns: any new or moved finding still fails the scan.
+
+# MBP1 pairing-protocol test vector generated in-repo by scripts/generate-bridge-pairing-vectors.mjs; not a credential, docs/ is not shipped.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:docs/bridge-pairing-protocol-vectors.json:generic-api-key:83
+# MBP1 pairing-protocol test vector generated in-repo by scripts/generate-bridge-pairing-vectors.mjs; not a credential, docs/ is not shipped.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:docs/bridge-pairing-protocol-vectors.json:generic-api-key:110
+# MBP1 pairing-protocol test vector generated in-repo by scripts/generate-bridge-pairing-vectors.mjs; not a credential, docs/ is not shipped.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:docs/bridge-pairing-protocol-vectors.json:generic-api-key:160
+# MBP1 pairing-protocol test vector generated in-repo by scripts/generate-bridge-pairing-vectors.mjs; not a credential, docs/ is not shipped.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:docs/bridge-pairing-protocol-vectors.json:generic-api-key:161
+# MBP1 pairing-protocol test vector (extension test fixture, older revision of the docs vectors); only imported by tests.
+fd413192518ec966df49775bf4f6df5bf13494fd:packages/extension/src/background/mbp1/__fixtures__/mbp1-vectors.json:generic-api-key:83
+# MBP1 pairing-protocol test vector (extension test fixture, older revision of the docs vectors); only imported by tests.
+fd413192518ec966df49775bf4f6df5bf13494fd:packages/extension/src/background/mbp1/__fixtures__/mbp1-vectors.json:generic-api-key:110
+# MBP1 pairing-protocol test vector (extension test fixture, older revision of the docs vectors); only imported by tests.
+fd413192518ec966df49775bf4f6df5bf13494fd:packages/extension/src/background/mbp1/__fixtures__/mbp1-vectors.json:generic-api-key:160
+# MBP1 pairing-protocol test vector (extension test fixture, older revision of the docs vectors); only imported by tests.
+fd413192518ec966df49775bf4f6df5bf13494fd:packages/extension/src/background/mbp1/__fixtures__/mbp1-vectors.json:generic-api-key:161
+# RFC 6455 sample nonce used as a Sec-WebSocket-Key header in a test.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:src/core/bridge/__tests__/mbp1-transport.test.ts:generic-api-key:160
+# RFC 6455 sample nonce used as a Sec-WebSocket-Key header in a test.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:src/core/bridge/__tests__/mbp1-transport.test.ts:generic-api-key:359
+# Test-only TLS key for a self-signed 127.0.0.1 certificate inside a test file; never shipped.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:src/core/task/direct-resource-validator.proxy.test.ts:private-key:51
+# Test TLS key for the deliberately expired certificate fixture; used by integration tests only, never shipped.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:src/server/bridge/__fixtures__/expired-motrix.test-key.pem:private-key:1
+# Test TLS key fixture trusted only by the test CA in src/server/bridge/__fixtures__; used by integration/e2e tests, never shipped.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:src/server/bridge/__fixtures__/motrix.test-key.pem:private-key:1
+# Alphabet constant (RPC_SECRET_ALPHABET): the public character set random aria2 RPC secrets are drawn from; not itself a secret.
+0f75fdd7174210620ab8ef01e8bdb0063fe685d3:src/shared/utils/rpc-secret.ts:generic-api-key:1

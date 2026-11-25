@@ -1,0 +1,141 @@
+{
+  "description": "Release inputs of the KAROX v1.0.0 tag run (GitHub Actions run 39820353009 on commit cf72613, channel stable, platform set without-macos), as the Assemble job downloaded them. File names, byte sizes, and update-manifest YAML are copied verbatim from the uploaded artifacts; package bytes are not stored. tests/scripts/fixtures/materialize-release-inputs.mjs recreates the input tree with placeholder bytes.",
+  "version": "1.0.0",
+  "channel": "stable",
+  "platformSet": "without-macos",
+  "artifacts": [
+    {
+      "name": "release-input-linux-x64",
+      "path": "release-input-linux-x64",
+      "files": [
+        {
+          "name": "KAROX-1.0.0-x64.pacman",
+          "size": 131233218
+        },
+        {
+          "name": "KAROX-1.0.0-x86_64.AppImage",
+          "size": 132010499
+        },
+        {
+          "name": "KAROX-1.0.0-x86_64.AppImage.zsync",
+          "size": 225836
+        },
+        {
+          "name": "KAROX-1.0.0.x86_64.rpm",
+          "size": 97630013
+        },
+        {
+          "name": "KAROX_1.0.0_amd64.deb",
+          "size": 109974272
+        },
+        {
+          "name": "Motrix-Native-Host-1.0.0-linux-x64.tar.gz",
+          "size": 416808
+        },
+        {
+          "name": "latest-linux.yml",
+          "size": 833
+        },
+        {
+          "name": "size-reports/linux-x64.json",
+          "size": 22243
+        }
+      ],
+      "manifests": {
+        "latest-linux.yml": "version: 1.0.0\nfiles:\n  - url: KAROX-1.0.0-x86_64.AppImage\n    sha512: c0Ch1jX90oQKOmTguZ5F5s2TrjLISwjIQXT78LOI1UX7XR9jJUNpzWgsxxuzrGzFafH+XbXNrRSq3aUei6aQew==\n    size: 132010499\n    blockMapSize: 137223\n  - url: KAROX_1.0.0_amd64.deb\n    sha512: cfyy5kk1lF3rUks5ZbzyAj7Ip5Rml5ZNxBkYiysnpoDOoE0j8ILivEJ6uCqbo9m4eIxz60VkTn96XRaSJ4RWew==\n    size: 109974272\n  - url: KAROX-1.0.0.x86_64.rpm\n    sha512: YiYD1dhbh/PmRttjGc5+lsq+lGHzTaVWLzfJdzAW4MJIskpeF3CliDTYrcV2P+jSsHaC4FE8FTahO4IFRHzCjQ==\n    size: 97630013\n  - url: KAROX-1.0.0-x64.pacman\n    sha512: CzEeVrAWgf9XNM2mFxQrxQcAganGDj9s7nsIm9sLEsWHgOkw3r+Y2RM+rd5mSnAFtwBQqfu3fLzIQfPOWq9LIw==\n    size: 131233218\npath: KAROX-1.0.0-x86_64.AppImage\nsha512: c0Ch1jX90oQKOmTguZ5F5s2TrjLISwjIQXT78LOI1UX7XR9jJUNpzWgsxxuzrGzFafH+XbXNrRSq3aUei6aQew==\nreleaseDate: '2026-10-22T17:15:27.462Z'\n"
+      }
+    },
+    {
+      "name": "release-input-linux-arm64",
+      "path": "release-input-linux-arm64",
+      "files": [
+        {
+          "name": "KAROX-1.0.0-arm64.AppImage",
+          "size": 132446321
+        },
+        {
+          "name": "KAROX-1.0.0-arm64.AppImage.zsync",
+          "size": 226576
+        },
+        {
+          "name": "KAROX-1.0.0-aarch64.pacman",
+          "size": 132666707
+        },
+        {
+          "name": "KAROX-1.0.0.aarch64.rpm",
+          "size": 92872633
+        },
+        {
+          "name": "KAROX_1.0.0_arm64.deb",
+          "size": 105440780
+        },
+        {
+          "name": "Motrix-Native-Host-1.0.0-linux-arm64.tar.gz",
+          "size": 392251
+        },
+        {
+          "name": "latest-linux-arm64.yml",
+          "size": 836
+        },
+        {
+          "name": "size-reports/linux-arm64.json",
+          "size": 22262
+        }
+      ],
+      "manifests": {
+        "latest-linux-arm64.yml": "version: 1.0.0\nfiles:\n  - url: KAROX-1.0.0-arm64.AppImage\n    sha512: lNCR0PLVajjDoVU5x9SMalPczB+BljbgZtsWkTNgIEsZ1mhXiGucBjIEV5DKZ/t8e53uvolxHozq05z5DpJqXA==\n    size: 132446321\n    blockMapSize: 138853\n  - url: KAROX_1.0.0_arm64.deb\n    sha512: EYG2RFAW2hCdOhsx0QdrFn9mW1LS5G8D/j4FFPy3WgyCQVtMS28SegHNKfFSrH3O9wszoFViGl+KOCQlifxpoA==\n    size: 105440780\n  - url: KAROX-1.0.0.aarch64.rpm\n    sha512: jH9PdFIMZWHTtrekdNHU7z0/6pMV37PIiu3BeTdVmitHpo3iy+m3xuy622QhSO8c/lxo70lyJxjJRzEIRFzHNw==\n    size: 92872633\n  - url: KAROX-1.0.0-aarch64.pacman\n    sha512: wji3sADdwTgfvzUE/JOoXndz9CA+lVR2c7BJ6o4RmF34EQPME5Z9ae5WAvdHxJCGD4YlLdm52ssuKSHfAoa7KA==\n    size: 132666707\npath: KAROX-1.0.0-arm64.AppImage\nsha512: lNCR0PLVajjDoVU5x9SMalPczB+BljbgZtsWkTNgIEsZ1mhXiGucBjIEV5DKZ/t8e53uvolxHozq05z5DpJqXA==\nreleaseDate: '2026-10-22T17:16:57.593Z'\n"
+      }
+    },
+    {
+      "name": "release-input-win32-x64",
+      "path": "release-input-win32-x64",
+      "files": [
+        {
+          "name": "KAROX-1.0.0-win.zip",
+          "size": 167740484
+        },
+        {
+          "name": "KAROX-Setup-1.0.0.exe.blockmap",
+          "size": 138467
+        },
+        {
+          "name": "KAROX-Setup-1.0.0.exe",
+          "size": 130836061
+        },
+        {
+          "name": "latest.yml",
+          "size": 339
+        },
+        {
+          "name": "size-reports/win32-x64.json",
+          "size": 22256
+        }
+      ],
+      "manifests": {
+        "latest.yml": "version: 1.0.0\nfiles:\n  - url: KAROX-Setup-1.0.0.exe\n    sha512: dpvj0hn7utPQHtDGC9k/vcD37YWcQ/GUaCo7w0TTyzJIzdu37C3pIj2bII9kdknCfj9eyLskwrNypLGGZzR4Fg==\n    size: 130836061\npath: KAROX-Setup-1.0.0.exe\nsha512: dpvj0hn7utPQHtDGC9k/vcD37YWcQ/GUaCo7w0TTyzJIzdu37C3pIj2bII9kdknCfj9eyLskwrNypLGGZzR4Fg==\nreleaseDate: '2026-10-22T17:20:25.293Z'\n"
+      }
+    },
+    {
+      "name": "flatpak-release-x64",
+      "path": "release-input-linux-x64/flatpak",
+      "files": [
+        {
+          "name": "KAROX-1.0.0-x86_64.flatpak",
+          "size": 101670880
+        }
+      ],
+      "manifests": {}
+    },
+    {
+      "name": "flatpak-release-arm64",
+      "path": "release-input-linux-arm64/flatpak",
+      "files": [
+        {
+          "name": "KAROX-1.0.0-aarch64.flatpak",
+          "size": 96407752
+        }
+      ],
+      "manifests": {}
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.Karo_02.KAROX</id>
+
+  <name>KAROX</name>
+  <summary>Full-featured download manager</summary>
+
+  <developer id="io.github.karo_02">
+    <name>Karo</name>
+  </developer>
+
+  <project_license>MIT</project_license>
+  <metadata_license>CC0-1.0</metadata_license>
+
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </recommends>
+
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+
+  <description>
+    <p>
+      KAROX is a full-featured download manager that supports HTTP, FTP,
+      BitTorrent and Magnet downloads. It is based on Motrix.
+    </p>
+    <ul>
+      <li>Simple and clear user interface</li>
+      <li>BitTorrent and Magnet support with selective file download</li>
+      <li>Daily automatic tracker list refresh</li>
+      <li>UPnP and NAT-PMP port mapping</li>
+      <li>Up to 10 concurrent tasks, up to 64 threads per task</li>
+      <li>User-Agent spoofing</li>
+      <li>System tray for quick operation</li>
+      <li>Light and dark themes</li>
+      <li>Optional removal of files when removing tasks</li>
+      <li>Internationalization</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.Karo_02.KAROX.desktop</launchable>
+
+  <url type="homepage">https://github.com/Karo-02/KAROX</url>
+  <url type="bugtracker">https://github.com/Karo-02/KAROX/issues</url>
+  <url type="help">https://github.com/Karo-02/KAROX/tree/main/docs</url>
+  <url type="vcs-browser">https://github.com/Karo-02/KAROX</url>
+
+  <content_rating type="oars-1.1"/>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#3cf0d8</color>
+    <color type="primary" scheme_preference="dark">#1d2130</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Active downloads view</caption>
+      <image>https://raw.githubusercontent.com/Karo-02/KAROX/main/screenshots/motrix-downloads-en-light.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Active downloads view (dark theme)</caption>
+      <image>https://raw.githubusercontent.com/Karo-02/KAROX/main/screenshots/motrix-downloads-en-dark.webp</image>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="1.0.0" date="2026-11-25">
+      <description>
+        <p>
+          KAROX 1.0.0 release. Features modern redesigned UI, IDM-style queues
+          and dual staging modes, multiplatform support, and installs cleanly
+          under its own name, application id, and karox:// URL scheme.
+        </p>
+      </description>
+    </release>
+  </releases>
+</component>

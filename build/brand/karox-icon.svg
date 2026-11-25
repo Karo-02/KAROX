@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>KAROX</title>
+  <!-- KAROX application icon, master artwork (renders 48 px and larger).
+       Graphite squircle tile on the macOS 824/1024 icon grid; the K stem is
+       three rising data streaks that fade in from the top, the arm and leg are
+       one solid chevron. Small sizes use karox-icon-small.svg. -->
+  <defs>
+    <linearGradient id="tile-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D2130"/>
+      <stop offset="1" stop-color="#0A0C13"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="512" cy="540" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CF0D8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#3CF0D8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/>
+      <stop offset=".25" stop-color="#FFFFFF" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="280" y1="280" x2="720" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <linearGradient id="stream" x1="0" y1="252" x2="0" y2="772" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F80FF" stop-opacity=".1"/>
+      <stop offset=".55" stop-color="#2F80FF"/>
+      <stop offset="1" stop-color="#3CF0D8"/>
+    </linearGradient>
+    <path id="tile" d="M378.2 100H645.8C725.9 100 765.9 100 809.1 113.6C856.1 130.8 893.2 167.9 910.4 214.9C924 258.1 924 298.1 924 378.2V645.8C924 725.9 924 765.9 910.4 809.1C893.2 856.1 856.1 893.2 809.1 910.4C765.9 924 725.9 924 645.8 924H378.2C298.1 924 258.1 924 214.9 910.4C167.9 893.2 130.8 856.1 113.6 809.1C100 765.9 100 725.9 100 645.8V378.2C100 298.1 100 258.1 113.6 214.9C130.8 167.9 167.9 130.8 214.9 113.6C258.1 100 298.1 100 378.2 100Z"/>
+    <clipPath id="tile-clip">
+      <use href="#tile"/>
+    </clipPath>
+    <!-- The drop shadow blurs a separate copy of the tile to avoid banding. -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <g id="mark">
+      <path d="M331 381V751M387 327V751M443 273V751" stroke="url(#stream)" stroke-width="42" stroke-linecap="round"/>
+      <path d="M670 296L458 512L670 728" fill="none" stroke="url(#accent)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <use href="#tile" fill="#000000" fill-opacity=".45" transform="translate(0 10)" filter="url(#shadow)"/>
+  <use href="#tile" fill="url(#tile-fill)"/>
+  <g clip-path="url(#tile-clip)">
+    <rect width="1024" height="1024" fill="url(#halo)"/>
+    <use href="#tile" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  </g>
+  <use href="#mark" opacity=".55" filter="url(#glow)"/>
+  <use href="#mark"/>
+</svg>
