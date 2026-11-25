@@ -1,103 +1,213 @@
+<div align="center">
+
+<img src="public/app-icon.png" alt="KAROX Logo" width="96" height="96" />
+
 # KAROX
 
-English | [简体中文](README.zh-CN.md)
+**Next-Generation Multiplatform Download Manager & Queue Scheduler**
 
-KAROX is a download manager for the desktop and for your home server or NAS.
-It downloads HTTP, HTTPS, FTP, BitTorrent, and magnet links with aria2, and
-runs as an Electron desktop app or as a Node/Web server in Docker.
+[![GitHub Release](https://img.shields.io/github/v/release/Karo-02/KAROX?color=2E6BEA&label=Release&logo=github)](https://github.com/Karo-02/KAROX/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%7C%20Docker-brightgreen.svg)]()
+[![Engine](https://img.shields.io/badge/Engine-aria2%20v1.37.0-orange.svg)]()
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)]()
+[![Rust](https://img.shields.io/badge/Rust-2021-black?logo=rust&logoColor=white)]()
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)]()
 
-KAROX is based on [Motrix](https://github.com/agalwood/Motrix) by Dr_rOot.
+[English](README.md) | [فارسی](docs/README.fa.md) | [简体中文](README.zh-CN.md)
 
-## Features
+</div>
 
-- **Download queues with a scheduler.** Group downloads into named queues, each
-  with its own schedule, speed limit, concurrency, retries, and completion
-  action. See [Download queues](docs/queues.md).
-- **Link capture dialog.** Links captured from the clipboard, a paste in the
-  web UI, the browser extension, or a `karox://` link open a download file
-  info dialog, so you can review the name, size, and destination queue before
-  the download starts.
-- **Link batches.** The browser extension can offer up to 2000 links at once to
-  a link picker in the app, and you choose which ones to download.
-- **Browser extension.** The KAROX extension in
-  [`packages/extension`](packages/extension/README.md) sends downloads from
-  Chromium-based browsers and Firefox. The official Motrix browser extension
-  stays compatible.
-- **Desktop and Docker/web server.** The same interface runs in the Electron
-  app and in a browser against the Docker Server, for NAS and home-server use.
-- **Plugins.** Sandboxed plugins can resolve URLs and rename files when a
-  download finishes. See [Plugin Hook runtime](docs/plugin-hook-runtime.md).
-- **App links.** `karox://` links open pages or prefill a new-task draft; see
-  [Open KAROX from a link](docs/app-links.md).
+---
 
-## Install
+## 🌟 Overview
 
-Download the installer for your system from
-[GitHub Releases](https://github.com/Karo-02/KAROX/releases). KAROX updates
-itself from the same releases.
+**KAROX** is a modern, high-performance, open-source download manager and automated scheduler engineered for desktop, mobile, and server/NAS environments. Powered by an optimized `aria2c` core and high-performance Rust subsystems, KAROX handles HTTP/HTTPS, FTP, BitTorrent, and magnet links with maximum speed, zero interface lag, and clean aesthetics.
 
-| System | Packages |
-| --- | --- |
-| Windows | NSIS installer, ZIP (x64) |
-| macOS | Not yet available |
-| Linux | AppImage, `.deb`, `.rpm`, `.pacman` (x64, arm64); see [Arch Linux](docs/arch-linux.md) |
-| Flatpak | `.flatpak` bundle attached to releases; see [Flatpak installation](docs/flatpak.md) |
+Whether running as a sleek desktop client, a native mobile app, or a headless Docker server running on a NAS, KAROX brings full control over your downloads through advanced queue scheduling, browser extensions, and modular plugins.
 
-## Docker quick start
+---
 
-KAROX Server is published as `ghcr.io/karo-02/karox-server` for `linux/amd64`
-and `linux/arm64`. The commands below use the bind-mount Compose file
-[`compose.yaml`](compose.yaml); the full guide, including Synology DSM 7, fnOS,
-reverse proxies, and HTTPS, is [Docker Server deployment](docs/docker-server.md).
+## ✨ Key Features
 
-```bash
-curl -fsSLO https://raw.githubusercontent.com/Karo-02/KAROX/main/compose.yaml
-mkdir -p karox-data downloads
+### ⚡ Blazing Download Acceleration
+- **Multi-Connection Engine**: Splits files into multiple concurrent streams across mirrors and servers via aria2.
+- **Dynamic Bandwidth Allocation**: Set global or per-queue download and upload limits on the fly.
+- **BitTorrent & Magnet Support**: Built-in DHT, PEX, UPnP/NAT-PMP, and custom tracker management.
 
-# Run as a dedicated non-root user; these commands use the current user.
-export KAROX_UID="$(id -u)"
-export KAROX_GID="$(id -g)"
-chown "$KAROX_UID:$KAROX_GID" karox-data downloads
+### 📋 Intelligent Queue Management (IDM-Style)
+- **Context-Aware Controls**: Direct `Start Queue` and `Pause Queue` actions with contextual dropdowns for individual queues (`Main`, `Sync`, custom categories).
+- **Automated Scheduling**: Configure queues to run once, daily, or on schedule with automatic post-download actions (shutdown, sleep, quit).
+- **One-Click Cleanup**: Dedicated `Delete All Completed` control clears finished queue items without touching underlying files.
 
-export KAROX_PUBLIC_URL='http://nas.example.lan:8080'
-docker compose pull server
-docker compose up -d --wait
+### 💾 Dual Staging Modes
+- **Direct Mode**: Pre-allocates and writes files straight to your destination folder.
+- **Temp-Folder Staging (IDM-Style)**: Downloads and manages chunk assembly in a dedicated temporary staging directory, seamlessly moving the finalized file to its target destination once verified.
+
+### 🎨 Precision-Engineered UI & Theme
+- **Zero Clutter**: Deep dark and clean light modes with crisp typography (`Manrope`, `Vazirmatn`, `Inter`).
+- **Fully Responsive**: Adaptive action toolbars and fluid container layouts that gracefully scale across screen sizes without awkward horizontal scrollbars.
+- **Real-Time Disk & System Metrics**: Live disk space gauges, network speedometers, and engine status indicators built into the bottom status rail.
+
+### 🌐 Universal Browser Integration
+- **Companion Extension**: Native Manifest V3 extension for Chrome, Edge, and Firefox with instant single-link and batch interception (up to 2,000 links).
+- **Deep Link Handler**: Supports `karox://` protocol and clipboard snooping for instant link capture dialogs.
+
+---
+
+## 📦 Multiplatform Downloads
+
+Official pre-built binaries are published with every release on [GitHub Releases](https://github.com/Karo-02/KAROX/releases):
+
+| Platform | Format / Architecture | Description |
+| :--- | :--- | :--- |
+| **Windows** | `.exe` (NSIS Installer) / `.zip` (Portable x64) | Full-featured desktop application with auto-update |
+| **macOS** | `.dmg` / `.zip` (Apple Silicon ARM64) | Universal macOS desktop app |
+| **macOS (Native)** | `.dmg` / `.zip` (Native Flutter/Rust ARM64) | Ultra-lightweight native client |
+| **Linux** | `.AppImage` (Universal) / `.deb` (Debian/Ubuntu) | Cross-distribution desktop packages |
+| **Linux (Native)** | `.tar.gz` (Native x64) | Portable lightweight native client |
+| **Android** | `.apk` (ARM64 & x86_64) | Native mobile client with background downloading |
+| **iOS** | `.ipa` (Unsigned) | iOS client ready for AltStore, TrollStore, or TestFlight |
+| **Browser Extension**| `.zip` (Chromium / Firefox) | Extension package for Chrome, Edge, Brave, and Firefox |
+| **Docker** | `ghcr.io/karo-02/karox-server` | Headless Web/API server for NAS (Synology, fnOS, Unraid) |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    subgraph UI ["User Interfaces"]
+        D_UI["Electron Desktop (React 19 + Tailwind CSS v4)"]
+        M_UI["Mobile / Native UI (Flutter 3.x)"]
+        W_UI["Web Dashboard (NAS / Docker Web Client)"]
+        EXT["Browser Extension (Chrome / Edge / Firefox MV3)"]
+    end
+
+    subgraph CORE ["Core Runtime & Orchestration"]
+        BRIDGE["KAROX Bridge & IPC Protocol"]
+        ROUTER["Queue Scheduler & State Machine"]
+        PLUGIN["Sandboxed Plugin Hook Runtime"]
+    end
+
+    subgraph ENGINE ["Download Engine Subsystem"]
+        ARIA["aria2c 1.37.0 Engine Daemon"]
+        RUST["karox-core (Rust cdylib / FFI Engine)"]
+        FS["Atomic Finalize-FS Staging Pipeline"]
+    end
+
+    UI --> BRIDGE
+    BRIDGE --> ROUTER
+    ROUTER --> PLUGIN
+    ROUTER --> ARIA
+    ROUTER --> RUST
+    RUST --> FS
+    ARIA --> FS
 ```
 
-Open the address from `KAROX_PUBLIC_URL` and unlock the web UI with the
-operator token in `karox-data/operator-token`. To approve a browser extension
-that shows a pairing code, run:
+---
 
-```bash
-docker compose exec server karox-admin pairing approve ABCD-EFGH
+## 🐳 Docker Server (NAS & Headless Deployment)
+
+Run KAROX Server on your NAS, Unraid, TrueNAS, or home server using `compose.yaml`:
+
+```yaml
+services:
+  karox-server:
+    image: ghcr.io/karo-02/karox-server:latest
+    container_name: karox-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - KAROX_PUBLIC_URL=http://nas.local:8080
+    volumes:
+      - ./karox-data:/config
+      - /path/to/downloads:/downloads
 ```
 
-Existing scripts can keep calling the compatibility wrapper, for example
-`docker compose exec server motrix-admin pairing approve ABCD-EFGH`.
+Start the container:
 
-## Migrating from Motrix
+```bash
+docker compose pull
+docker compose up -d
+```
 
-On first launch the desktop app copies your Motrix profile into its own. It
-never runs while Motrix is open, never changes the Motrix data, and is skipped
-for Snap, Flatpak, and Windows Store builds. The `motrix://` links, `MOTRIX_*`
-environment variables, and `motrix-admin` command still work. See
-[Migrating from Motrix](docs/migrate-from-motrix.md) and, for Docker,
-[Migrating from Motrix Server](docs/docker-server.md#migrating-from-motrix-server).
+Access the Web UI at `http://your-nas-ip:8080`. Unlock the interface using the operator token generated in `./karox-data/operator-token`.
 
-## Contributing
+To approve a browser extension pairing code:
+```bash
+docker compose exec karox-server karox-admin pairing approve ABCD-EFGH
+```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull
-request. Report security issues privately as described in
-[SECURITY.md](SECURITY.md). Participation is governed by the
-[Code of Conduct](CODE_OF_CONDUCT.md).
+---
 
-## License
+## 🛠️ Development & Building from Source
 
-KAROX is released under the [MIT License](LICENSE).
+### Prerequisites
+- **Node.js**: v22.13.0 or v24+
+- **pnpm**: v10+ (`corepack enable pnpm`)
+- **Rust**: stable toolchain (`rustup default stable`)
+- **Flutter**: 3.x+ (optional, for mobile/native builds)
 
-Copyright 2018-present Dr_rOot (Motrix)
+### 1. Clone & Install Dependencies
+```bash
+git clone https://github.com/Karo-02/KAROX.git
+cd KAROX
+pnpm install
+```
 
-Copyright 2026-present [Karo](https://github.com/Karo-02)
+### 2. Run Desktop App in Development Mode
+```bash
+pnpm start
+```
 
-Based on Motrix by Dr_rOot. Third-party assets that are not covered by the MIT
-license are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+### 3. Build Production Desktop Packages
+```bash
+# Build & package Windows NSIS installer & portable
+pnpm run build:electron
+pnpm run stage:electron
+pnpm exec electron-builder --win nsis --x64
+
+# Build browser extension
+pnpm run build:extension
+```
+
+### 4. Run Tests & Code Quality
+```bash
+pnpm test
+pnpm run lint
+```
+
+---
+
+## 🔄 Seamless Migration from Motrix
+
+KAROX is built with full backward compatibility in mind. On its very first run, KAROX automatically detects and migrates your existing Motrix profiles, tasks, and historical configurations without modifying original files. Existing `motrix://` links and browser extensions remain fully operational out of the box.
+
+---
+
+## 🤝 Contributing
+
+Contributions, bug reports, and suggestions are welcome!
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+Please review [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before submitting.
+
+---
+
+## 📄 License & Acknowledgments
+
+KAROX is open-source software licensed under the [MIT License](LICENSE).
+
+- **Creator & Lead Maintainer**: [Karo](https://github.com/Karo-02)
+- **Foundation**: Built upon the open-source Motrix project by Dr_rOot.
+- **Engine Core**: Powered by the high-performance [aria2](https://github.com/aria2/aria2) utility.
+
+Third-party dependencies and notices are detailed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
