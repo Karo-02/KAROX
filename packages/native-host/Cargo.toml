@@ -23,7 +23,7 @@ name = "motrix-flatpak-native-host"
 path = "src/bin/motrix-flatpak-native-host.rs"
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 hkdf = "0.12"
 hmac = "0.12"
 home = "0.5"
