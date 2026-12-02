@@ -263,14 +263,14 @@ jobs:
           persist-credentials: false
 
       - name: Download prepared Flatpak source
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: flatpak-source
           path: flatpak
 
       - name: Download x86_64 Flatpak host companion
         if: matrix.flatpak_arch == 'x86_64'
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: flatpak-host-companion-x86_64
           path: ${{ runner.temp }}/flatpak-host-companion
