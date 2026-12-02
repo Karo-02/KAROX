@@ -51,7 +51,7 @@
   "dependencies": {
     "@base-ui/react": "1.8.0",
     "@fontsource-variable/inter": "^5.3.0",
-    "@hookform/resolvers": "^5.9.1",
+    "@hookform/resolvers": "^7.0.9",
     "@karox/bridge-protocol": "workspace:*",
     "@motrix/mdxp": "^0.8.1",
     "@noble/curves": "2.4.0",
