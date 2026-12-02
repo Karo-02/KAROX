@@ -717,7 +717,7 @@ jobs:
     # that tooling is ready.
     steps:
       - name: Download isolated signing input
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: signing-input-${{ matrix.target }}
           path: signing-transport
@@ -1660,19 +1660,19 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Download target release inputs
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: release-input-*
           path: release-input
 
       - name: Download verified x86_64 Flatpak
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: flatpak-release-x64
           path: release-input/release-input-linux-x64/flatpak
 
       - name: Download verified aarch64 Flatpak
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: flatpak-release-arm64
           path: release-input/release-input-linux-arm64/flatpak
@@ -1721,7 +1721,7 @@ jobs:
           persist-credentials: false
 
       - name: Download validated release
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-bundle
           path: release
@@ -2008,13 +2008,13 @@ jobs:
         uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
 
       - name: Download amd64 platform build metadata
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: container-build-linux-amd64
           path: ${{ runner.temp }}/container-build-metadata/amd64
 
       - name: Download arm64 platform build metadata
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: container-build-linux-arm64
           path: ${{ runner.temp }}/container-build-metadata/arm64
@@ -2389,7 +2389,7 @@ jobs:
       RELEASE_PLATFORM_SET: ${{ needs.preflight.outputs.platform_set }}
     steps:
       - name: Download validated release
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-bundle
           path: release
